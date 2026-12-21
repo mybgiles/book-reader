@@ -346,6 +346,42 @@
   .character-badge{ border:1px solid var(--line); background:var(--card); color:var(--muted);
                    border-radius:999px; padding:.14rem .55rem; font-size:.72rem; font-weight:600; }
   .character-desc{ font-family:var(--serif); font-size:.96rem; line-height:1.5; margin:0 0 .45rem; }
+  .character-aliases{ margin:.1rem 0 .55rem; }
+  .character-aliases-head{ font-size:.8rem; font-weight:700; color:var(--muted);
+                   margin:0 0 .3rem; }
+  .character-alias-list{ display:flex; flex-wrap:wrap; gap:.35rem; margin:0 0 .4rem; }
+  .character-alias-chip{ display:inline-flex; align-items:center; gap:.25rem;
+                   border:1px solid var(--line); background:var(--card);
+                   color:var(--ink); border-radius:999px;
+                   padding:.16rem .3rem .16rem .6rem; font-size:.8rem;
+                   font-weight:600; line-height:1.3; }
+  .character-alias-chip .alias-scope{ color:var(--muted); font-weight:500;
+                   font-size:.72rem; }
+  .character-alias-remove{ border:0; background:transparent; color:var(--muted);
+                   cursor:pointer; width:1.35rem; height:1.35rem; min-height:1.35rem;
+                   border-radius:50%; padding:0; font-size:1rem; line-height:1;
+                   display:inline-flex; align-items:center; justify-content:center; }
+  .character-alias-remove:hover,.character-alias-remove:focus-visible{
+                   color:#b91c1c; outline:2px solid var(--accent); outline-offset:1px; }
+  .character-alias-none{ font-size:.82rem; color:var(--muted); margin:0 0 .4rem; }
+  .character-rename{ margin:.1rem 0 .55rem; }
+  .character-rename-head{ font-size:.8rem; font-weight:700;
+                   color:var(--muted); margin:0 0 .3rem; }
+  .character-alias-add,.character-merge-row,.character-rename-row{
+                   display:flex; gap:.4rem;
+                   flex-wrap:wrap; align-items:center; }
+  .character-alias-add .text-input,.character-merge-row .text-input,
+  .character-rename-row .text-input{
+                   flex:1 1 150px; min-width:0; width:auto; }
+  .character-alias-add .btn,.character-merge-row .btn,
+  .character-rename-row .btn{
+                   padding:.3rem .7rem; font-size:.82rem; }
+  .character-merge{ margin:.55rem 0 .1rem; }
+  .character-merge-head{ font-size:.8rem; font-weight:700; color:var(--muted);
+                   margin:0 0 .3rem; }
+  .character-merge-note{ font-size:.82rem; line-height:1.45; color:var(--muted);
+                   margin:.4rem 0 0; }
+  .character-merge-note strong{ color:var(--ink); }
   .character-source-lines{ font-size:.8rem; color:var(--muted); line-height:1.5; margin:0 0 .5rem; }
   .character-status{ font-size:.82rem; color:var(--muted); line-height:1.45; margin:.45rem 0 0; }
   .character-status.error{ color:#b91c1c; }
@@ -1028,12 +1064,12 @@
     </div>
     <div class="panel" id="panel-characters" hidden>
       <h3 class="characters-panel-head">Characters in this book</h3>
-      <p class="characters-panel-lede">Use the <strong>Upload photo</strong> button on any character card below to add your own image of that character. It is analysed on this device and combined with the book description for scene images, and shared with every book in the series. Characters with an uploaded photo are shown first, then those with a generated image, then those with no image yet — most references first within each group. <strong>Delete</strong> on a card removes a minor character from this book (the shared character stays in the library for other books, and a rescan can bring them back). <strong>Rescan for new characters</strong> looks through this book again and lets you tick which names not already in the list to import. A PDF that has never been scanned before has its characters added automatically when it is opened.</p>
+      <p class="characters-panel-lede">Use the <strong>Upload photo</strong> button on any character card below to add your own image of that character. It is analysed on this device and combined with the book description for scene images, and shared with every book in the series. Characters with an uploaded photo are shown first, then those with a generated image, then those with no image yet — most references first within each group. Each card lists the character’s <strong>Aliases</strong> — add or remove other names for the same person there — an editable <strong>Character name</strong> (renaming keeps the same character, image, description and references, with the previous name kept as an alias; a name that already belongs to another character offers a merge instead of a duplicate), and a <strong>Merge into…</strong> control: merging a character into another already in this book makes the merged name (and its aliases) aliases of the target in this book, combines their references, and removes the merged card; the shared character stays in the library for other books, just like Delete. <strong>Delete</strong> on a card removes a minor character from this book (the shared character stays in the library for other books, and a rescan can bring them back). <strong>Rescan for new characters</strong> looks through this book again and lets you tick which names not already in the list to import. A PDF that has never been scanned before has its characters added automatically when it is opened.</p>
       <div class="characters-toolbar">
         <button class="btn" id="rescanCharactersBtn" type="button"><svg aria-hidden="true"><use href="#i-search"/></svg>Rescan for new characters</button>
         <span class="characters-toolbar-note" id="characterScanNote">Names found by a rescan are never added silently — you tick the ones to import, including any you deleted before.</span>
       </div>
-      <p class="hint info-text" data-info-label="About characters"><strong>Characters.</strong> Every character detected in the book is listed here: characters with an uploaded photo first, then characters with a generated image, then characters with no image yet, and within each group by number of references in the book text — most references first. The shared library on the main page uses the same order, with references totalled across your catalog books where known. Uploading, removing or generating an image re-sorts the list straight away. Similar names stay separate people (for example Old Bob and Bob Freemark are never merged, and a lone shared first name such as “Bob” is counted for neither), while other names for the same person are merged as aliases. Upload a photo or image of a character and it is analysed on this device only — the likely face region and the colours of hair, beard, skin and clothing around it — and combined with the appearance description inferred from the book text; the photo itself is never sent anywhere. That combined description is the one used when creating chapter scene images, for the main character and for other characters in a scene. If no image is uploaded, a character image is created from the book description in the book’s established style (the scene itself, edge to edge — no frame, border or text): when you first open this tab, images for the three most-referenced characters without one are created automatically, one at a time so the free image service is not hammered, and every other character’s image is created on demand with its Generate button; clicking a character’s empty placeholder (or its Upload photo button) opens the photo picker instead. Clicking a <em>generated</em> character image regenerates it; clicking an <em>uploaded</em> image enlarges it to 80% of the screen instead and never regenerates over it. You can replace an uploaded image, or remove it to return to a generated image, and you can edit a description if you want — editing is optional. Characters live in a shared character library outside any single book, so a book series reuses the same character image and description in every book: a character first seen in one book appears in the next with the same image and description, matched by name and aliases (similar names are never guessed — if a match is wrong you can unlink it and link a different shared character instead). Each book can carry an age variation of a character — an age and appearance adjustment with its own variant description and variant image, generated from the shared description adjusted for that book’s age or uploaded as a variant photo — without changing the shared character or any other book; scene images in that book use the variation, other books use the shared base. Deleting a book does not delete shared characters. Delete on a character card here removes that character from this book only — the shared character stays in the library for other books — and the deletion is remembered for this book, so reopening it, rebuilding the profile or generating scenes never re-adds them. Rescan for new characters reads the book again and lists every name found that is not already in the list, with reference counts, as a tick-box list (Select all / Select none included); only ticked characters are imported, and characters deleted before appear marked as previously deleted and start unticked, so ticking one is how you bring them back. When a new PDF that has never been scanned before is opened, its characters are added automatically and linked into the shared library without prompting; once a book has been scanned, new names only arrive through that rescan list. Deleting a character from the main-page library instead removes the shared character everywhere — library and every book it appears in — after a confirmation, and that deletion is remembered too. Characters, descriptions and images are saved with the book’s catalog entry, the shared library is saved separately in this browser, and both — image files and all, including per-book age variations — are included in the catalog export backup. Generated images use the same free Pollinations service as chapter scenes, so the character description and style text are sent to it; skip generation for private texts and upload your own image instead.</p>
+      <p class="hint info-text" data-info-label="About characters"><strong>Characters.</strong> Every character detected in the book is listed here: characters with an uploaded photo first, then characters with a generated image, then characters with no image yet, and within each group by number of references in the book text — most references first. The shared library on the main page uses the same order, with references totalled across your catalog books where known. Uploading, removing or generating an image re-sorts the list straight away. Similar names stay separate people (for example Old Bob and Bob Freemark are never merged, and a lone shared first name such as “Bob” is counted for neither), while other names for the same person are merged as aliases. Every card, here and in the main-page library, shows its Aliases list with an add box and a remove × on each alias; aliases are other names for the same person, so references to any of them count for that character, scene prompts and character detection treat them as the same character, and a rescan never lists an alias as a new character. Adding an alias that is already another character is refused — use Merge into… instead. Merge into… on a card here merges this character into another character already in this book: the merged character’s name and its existing aliases become aliases of the target in this book, their reference counts combine, and the merged card is removed, while the shared character stays in the library for other books (merging in the main-page library instead merges the shared characters in every book, after a confirmation). The target keeps its own image and description; if the target has no image and the merged character does, that image carries over, an uploaded photo being preferred over a generated image. Removing a merge alias afterwards lets a rescan offer that name again as a separate character, unticked and marked previously deleted. Upload a photo or image of a character and it is analysed on this device only — the likely face region and the colours of hair, beard, skin and clothing around it — and combined with the appearance description inferred from the book text; the photo itself is never sent anywhere. That combined description is the one used when creating chapter scene images, for the main character and for other characters in a scene. If no image is uploaded, a character image is created from the book description in the book’s established style (the scene itself, edge to edge — no frame, border or text): when you first open this tab, images for the three most-referenced characters without one are created automatically, one at a time so the free image service is not hammered, and every other character’s image is created on demand with its Generate button; clicking a character’s empty placeholder (or its Upload photo button) opens the photo picker instead. Clicking a <em>generated</em> character image regenerates it; clicking an <em>uploaded</em> image enlarges it to 80% of the screen instead and never regenerates over it. You can replace an uploaded image, or remove it to return to a generated image, and you can edit a description if you want — editing is optional. Characters live in a shared character library outside any single book, so a book series reuses the same character image and description in every book: a character first seen in one book appears in the next with the same image and description, matched by name and aliases (similar names are never guessed — if a match is wrong you can unlink it and link a different shared character instead). Each book can carry an age variation of a character — an age and appearance adjustment with its own variant description and variant image, generated from the shared description adjusted for that book’s age or uploaded as a variant photo — without changing the shared character or any other book; scene images in that book use the variation, other books use the shared base. Deleting a book does not delete shared characters. Delete on a character card here removes that character from this book only — the shared character stays in the library for other books — and the deletion is remembered for this book, so reopening it, rebuilding the profile or generating scenes never re-adds them. Rescan for new characters reads the book again and lists every name found that is not already in the list, with reference counts, as a tick-box list (Select all / Select none included); only ticked characters are imported, and characters deleted before appear marked as previously deleted and start unticked, so ticking one is how you bring them back. When a new PDF that has never been scanned before is opened, its characters are added automatically and linked into the shared library without prompting; once a book has been scanned, new names only arrive through that rescan list. Deleting a character from the main-page library instead removes the shared character everywhere — library and every book it appears in — after a confirmation, and that deletion is remembered too. Characters, descriptions and images are saved with the book’s catalog entry, the shared library is saved separately in this browser, and both — image files and all, including per-book age variations — are included in the catalog export backup. Generated images use the same free Pollinations service as chapter scenes, so the character description and style text are sent to it; skip generation for private texts and upload your own image instead.</p>
       <div id="characterList"><p class="hint">Load a book and its characters will appear here — uploaded photos first, then generated images, most references first in each group.</p></div>
     </div>
     <div class="panel" id="panel-bookmarks" hidden>
@@ -1126,7 +1162,7 @@
         <div class="catalog-head">
           <div>
             <h2>Characters</h2>
-            <p>Your shared character library, kept outside any single book so a series reuses the same character image and description in every book. Open it to upload, replace or remove a character photo, edit a description, and see which books each character appears in. Characters with an uploaded photo are shown first, then those with a generated image, then those with no image yet — most references first within each group. While a book is open, the same characters are in the side panel’s <strong>Characters</strong> tab.</p>
+            <p>Your shared character library, kept outside any single book so a series reuses the same character image and description in every book. Open it to upload, replace or remove a character photo, edit a description and its Aliases, merge one character into another, and see which books each character appears in. Characters with an uploaded photo are shown first, then those with a generated image, then those with no image yet — most references first within each group. While a book is open, the same characters are in the side panel’s <strong>Characters</strong> tab.</p>
             <span id="charactersHomeSummary" aria-live="polite"></span>
           </div>
           <button class="btn primary" id="charactersHomeBtn"><svg><use href="#i-people"/></svg>Open Characters</button>
@@ -1319,7 +1355,7 @@
       <h2 id="charactersTitle">Characters</h2>
       <button class="icon-btn" id="charactersCloseTop" aria-label="Close Characters and return to the main screen"><svg><use href="#i-close"/></svg></button>
     </div>
-    <p class="info-text" data-info-label="About the shared character library">Shared character library — kept outside any single book, so every book in a series reuses the same character image and description (each book can still carry its own age variation in its Characters tab). Use <strong>Upload photo</strong> on any card to add your own image: it is analysed on this device only and combined with the description inferred from the book, and that combined description is what chapter scene images use. The photo itself is never sent anywhere. Characters with an uploaded photo are shown first, then those with a generated image, then those with no image yet; within each group they are ordered by total references across your catalog books where known, most references first. Delete on a card here removes the shared character from the library and from every book it appears in, after a confirmation; deleting from a book’s own Characters tab only removes them from that book and is remembered there. Rescan (here, for the open book, or in a book’s Characters tab) lists names found in the book that are not in its list as a tick-box list — previously deleted names marked and unticked — and imports only the ones you tick. A PDF that has never been scanned before has its characters added automatically when it is opened.</p>
+    <p class="info-text" data-info-label="About the shared character library">Shared character library — kept outside any single book, so every book in a series reuses the same character image and description (each book can still carry its own age variation in its Characters tab). Use <strong>Upload photo</strong> on any card to add your own image: it is analysed on this device only and combined with the description inferred from the book, and that combined description is what chapter scene images use. The photo itself is never sent anywhere. Characters with an uploaded photo are shown first, then those with a generated image, then those with no image yet; within each group they are ordered by total references across your catalog books where known, most references first. Every card shows its Aliases list — add or remove other names for the same person with the add box and the × on each alias — and an editable Character name: renaming keeps the same character, image, description, references and book links, the previous name is kept as an alias so scans still recognise it, and a new name that already belongs to another character offers a merge into that character instead of a duplicate; references to an alias count for that character, and scans, rescans and scene prompts treat aliases as the same character, never as a new one. Merge into… on a card here merges this shared character into another character already in the library, after a confirmation: the merged character’s name and its existing aliases become aliases of the target, their references combine in every book, the merged character is removed from the library and from every book’s list (books that had only the merged character now show the target), and future scans recognise the alias as the target instead of re-adding it. The target keeps its own image and description; if it has no image and the merged character does, that image carries over, an uploaded photo being preferred over a generated image. Merging from a book’s own Characters tab instead merges only in that book, like deleting there. Delete on a card here removes the shared character from the library and from every book it appears in, after a confirmation; deleting from a book’s own Characters tab only removes them from that book and is remembered there. Rescan (here, for the open book, or in a book’s Characters tab) lists names found in the book that are not in its list as a tick-box list — previously deleted names marked and unticked — and imports only the ones you tick. A PDF that has never been scanned before has its characters added automatically when it is opened.</p>
     <div class="global-character-add">
       <label for="newGlobalCharacterName">Add a character to the library</label>
       <input class="text-input" id="newGlobalCharacterName" type="text" placeholder="Character name, e.g. Old Bob" autocomplete="off">
@@ -1327,7 +1363,7 @@
     </div>
     <div class="characters-toolbar" style="margin-top:.9rem">
       <button class="btn" id="rescanCharactersHomeBtn" type="button"><svg aria-hidden="true"><use href="#i-search"/></svg>Rescan open book for new characters</button>
-      <span class="characters-toolbar-note info-text" data-info-label="About deleting and rescanning" id="characterScanHomeNote">Deleting a character here removes the shared character from the library and from every book it appears in — you will be asked to confirm. Deleting from a book’s own Characters tab only removes them from that book. Rescanning reads the open book’s text; open a book first if none is open.</span>
+      <span class="characters-toolbar-note info-text" data-info-label="About deleting and rescanning" id="characterScanHomeNote">Deleting or merging a character here affects the shared library and every book it appears in — you will be asked to confirm. Deleting or merging from a book’s own Characters tab only affects that book. Rescanning reads the open book’s text; open a book first if none is open.</span>
     </div>
     <div id="globalCharacterList" class="global-character-list"></div>
     <div class="mrow">
@@ -9229,8 +9265,16 @@ function normalizeSceneStyle(raw){
       const desc = str(c.description, 600);
       return {
         name: str(c.name, 80),
-        aliases: (Array.isArray(c.aliases) ? c.aliases : []).slice(0, 6)
-          .map(a => str(a, 80)).filter(Boolean),
+        /* shared aliases (also on the shared-library character),
+           book-only aliases from merging in this book, and aliases
+           the user removed so detection never re-adds them */
+        aliases: cleanCharacterAliases(str(c.name, 80), c.aliases),
+        bookAliases: cleanCharacterAliases(str(c.name, 80),
+          c.bookAliases).filter(a =>
+            !cleanCharacterAliases(str(c.name, 80), c.aliases)
+              .some(x => normWord(x) === normWord(a))),
+        removedAliases: cleanCharacterAliases(str(c.name, 80),
+          c.removedAliases),
         /* legacy placeholder text ("invent one clear design…") is not a
            description: treat it as missing so the user is asked instead */
         description: /no appearance details found|invent one clear design/i.test(desc)
@@ -9401,6 +9445,250 @@ function markCharacterBookScanned(style){
   style.characterScannedAt = new Date().toISOString();
   return style;
 }
+
+/* ---- aliases and merging characters ----
+   An alias is another name for the same person: references to it
+   count for the character, detection and scene prompts treat it as
+   that character, and a rescan never lists it as new. Shared
+   aliases live on the shared-library character and in every book;
+   book-only aliases (bookAliases) come from merging in one book
+   and apply only there, exactly like deleting from a book.
+   removedAliases remembers aliases the user removed so automatic
+   detection does not silently put them back. */
+const CHARACTER_ALIAS_LIMIT = 24;
+function cleanCharacterAliases(name, aliases){
+  const out = [];
+  (Array.isArray(aliases) ? aliases : []).forEach(a => {
+    const clean = String(a == null ? "" : a)
+      .replace(/\s+/g, " ").trim().slice(0, 80);
+    if(clean.length < 2) return;
+    if(name && normWord(clean) === normWord(name)) return;
+    if(out.some(x => normWord(x) === normWord(clean))) return;
+    out.push(clean);
+  });
+  return out.slice(0, CHARACTER_ALIAS_LIMIT);
+}
+function addCharacterAliases(owner, field, names, excludeNames){
+  if(!owner) return [];
+  const exclude = new Set((excludeNames || [])
+    .map(n => normWord(n)));
+  const current = cleanCharacterAliases(owner.name, owner[field]);
+  const added = [];
+  (names || []).forEach(n => {
+    const clean = String(n || "").replace(/\s+/g, " ").trim()
+      .slice(0, 80);
+    if(clean.length < 2 || exclude.has(normWord(clean))) return;
+    if(owner.name && normWord(clean) === normWord(owner.name)) return;
+    if(current.some(x => normWord(x) === normWord(clean))) return;
+    if(current.length >= CHARACTER_ALIAS_LIMIT) return;
+    current.push(clean);
+    added.push(clean);
+  });
+  owner[field] = current;
+  return added;
+}
+function removeCharacterAliases(owner, field, names){
+  if(!owner) return;
+  const drop = new Set((names || []).map(n => normWord(n)));
+  owner[field] = cleanCharacterAliases(owner.name, owner[field])
+    .filter(a => !drop.has(normWord(a)));
+}
+/* The image a merge keeps: the target's own, except that an
+   uploaded photo is preferred over a generated image (and over no
+   image), so a user's photo is never lost in a merge. */
+function preferredCharacterPortrait(targetPortrait, sourcePortrait){
+  if(!targetPortrait) return sourcePortrait || null;
+  if(!sourcePortrait) return targetPortrait;
+  if(targetPortrait.source !== "uploaded" &&
+     sourcePortrait.source === "uploaded") return sourcePortrait;
+  return targetPortrait;
+}
+function cloneCharacterPortrait(portrait){
+  return portrait ? JSON.parse(JSON.stringify(portrait)) : null;
+}
+/* Fold one character record's counts and fill-ins into another.
+   Mentions and chapter counts combine (sum) for a merge; for an
+   import fold of a duplicate they take the max so restoring a
+   backup never double-counts. The target keeps its own
+   description and variation; the source only fills gaps. */
+function mergeCharacterRecordFields(target, source, opts){
+  opts = opts || {};
+  if(!target || !source || target === source) return target;
+  const combine = (a, b) => opts.maxCounts
+    ? Math.max(a || 0, b || 0) : (a || 0) + (b || 0);
+  target.mentions = combine(target.mentions, source.mentions);
+  target.chapterCounts = target.chapterCounts || {};
+  Object.keys(source.chapterCounts || {}).forEach(k => {
+    target.chapterCounts[k] = combine(target.chapterCounts[k],
+      source.chapterCounts[k]);
+  });
+  target.referenceChapterKeys = target.referenceChapterKeys || [];
+  (source.referenceChapterKeys || []).forEach(k => {
+    if(!target.referenceChapterKeys.includes(k))
+      target.referenceChapterKeys.push(k);
+  });
+  if(source.userAdded) target.userAdded = true;
+  if(source.mainCharacterRecorded)
+    target.mainCharacterRecorded = true;
+  if(!target.variation && source.variation)
+    target.variation = source.variation;
+  if(!hasCharacterDescription(target) &&
+     hasCharacterDescription(source) && !target.variation){
+    target.description = source.description;
+    target.descriptionSource = source.descriptionSource || "";
+    target.autoDescriptor = !!source.autoDescriptor;
+    if(source.userEdited) target.userEdited = true;
+  }
+  if(!target.bookDescription && source.bookDescription)
+    target.bookDescription = source.bookDescription;
+  if(!target.imageDescription && source.imageDescription)
+    target.imageDescription = source.imageDescription;
+  if(!target.descriptionBeforeUpload &&
+     source.descriptionBeforeUpload)
+    target.descriptionBeforeUpload = source.descriptionBeforeUpload;
+  if(!target.globalId && source.globalId && opts.keepGlobalId)
+    target.globalId = source.globalId;
+  target.unlinkedGlobalIds = target.unlinkedGlobalIds || [];
+  (source.unlinkedGlobalIds || []).forEach(id => {
+    if(id && id !== target.globalId &&
+       !target.unlinkedGlobalIds.includes(id))
+      target.unlinkedGlobalIds.push(id);
+  });
+  target.removedAliases = cleanCharacterAliases(target.name,
+    (target.removedAliases || []).concat(source.removedAliases || []));
+  if(String(source.updatedAt || "") >
+       String(target.updatedAt || "") && !opts.touch)
+    target.updatedAt = source.updatedAt;
+  return target;
+}
+/* Merge the source character into the target character in one
+   book's registry: the source's name and aliases become aliases
+   of the target (shared aliases for a library merge, book-only
+   aliases for a merge in this book), reference counts combine,
+   the source card is removed and remembered so scans never
+   re-add it separately while the alias stands. Records that are
+   themselves alias records of either character fold in too.
+   Returns null when either character is not in the book. */
+function mergeBookCharacter(style, sourceName, targetName, opts){
+  opts = opts || {};
+  if(!style || !Array.isArray(style.characters)) return null;
+  const byName = name => style.characters.find(c =>
+    normWord(c.name) === normWord(name)) || null;
+  const target = byName(targetName) ||
+    (opts.targetGlobalId ? style.characters.find(c =>
+      c.globalId === opts.targetGlobalId) : null);
+  const source = byName(sourceName) ||
+    (opts.sourceGlobalId ? style.characters.find(c =>
+      c.globalId === opts.sourceGlobalId && c !== target) : null);
+  if(!target || !source || target === source) return null;
+  const sourceNames = characterAliasNames(source);
+  const targetNames = characterAliasNames(target);
+  const group = style.characters.filter(c => c !== target &&
+    (c === source ||
+     (opts.sourceGlobalId && c.globalId === opts.sourceGlobalId) ||
+     sourceNames.some(n => normWord(n) === normWord(c.name)) ||
+     targetNames.some(n => normWord(n) === normWord(c.name))));
+  const addedNames = [];
+  group.forEach(c => characterAliasNames(c).forEach(n => {
+    if(!addedNames.some(x => normWord(x) === normWord(n)))
+      addedNames.push(n);
+  }));
+  /* effective images: a variation image is this book's own */
+  const targetPortrait = (target.variation &&
+      target.variation.portrait) || target.portrait || null;
+  const sourcePortrait = group.map(c =>
+      (c.variation && c.variation.portrait) || c.portrait || null)
+    .filter(Boolean)
+    .sort((a, b) => (a.source === "uploaded" ? 0 : 1) -
+                    (b.source === "uploaded" ? 0 : 1))[0] || null;
+  const keptPortrait = preferredCharacterPortrait(
+    targetPortrait, sourcePortrait);
+  const carriedPortrait = keptPortrait &&
+      keptPortrait !== targetPortrait
+    ? cloneCharacterPortrait(keptPortrait) : null;
+  group.forEach(c => mergeCharacterRecordFields(target, c, opts));
+  if(carriedPortrait){
+    if(target.variation) target.variation.portrait = carriedPortrait;
+    else target.portrait = carriedPortrait;
+    const donor = group.find(c =>
+      ((c.variation && c.variation.portrait) || c.portrait) ===
+        sourcePortrait);
+    if(donor && carriedPortrait.source === "uploaded" &&
+       !target.variation && !hasCharacterDescription(target)){
+      if(hasCharacterDescription(donor)){
+        target.description = donor.description;
+        target.descriptionSource =
+          donor.descriptionSource || target.descriptionSource;
+      }
+      if(donor.imageDescription)
+        target.imageDescription = donor.imageDescription;
+      if(donor.descriptionBeforeUpload)
+        target.descriptionBeforeUpload =
+          donor.descriptionBeforeUpload;
+    }
+  }
+  const exclude = [target.name].concat(target.aliases || [],
+    target.bookAliases || []);
+  let addedAliases;
+  if(opts.sharedAliases){
+    addedAliases = addCharacterAliases(target, "aliases",
+      addedNames, exclude);
+    removeCharacterAliases(target, "bookAliases", addedNames);
+    removeCharacterAliases(target, "removedAliases", addedNames);
+  }else{
+    addedAliases = addCharacterAliases(target, "bookAliases",
+      addedNames, exclude);
+  }
+  style.characters = style.characters.filter(c =>
+    !group.includes(c));
+  const when = new Date().toISOString();
+  group.forEach(c => markCharacterRemoved(style, c.name, when));
+  clearCharacterRemoved(style, target.name);
+  target.updatedAt = when;
+  return { target, source, addedAliases,
+           sourceNames: group.map(c => c.name),
+           carriedPortrait };
+}
+/* A book that had only the merged character now shows the target:
+   seed a target record and merge the source into it, so counts,
+   variation and image carry across exactly as in a two-card
+   merge. Used by library merges and by imports of older backups. */
+function convertBookCharacterToTarget(style, sourceName,
+    targetName, opts){
+  opts = opts || {};
+  if(!style || !Array.isArray(style.characters)) return null;
+  const existingTarget = style.characters.find(c =>
+    normWord(c.name) === normWord(targetName) ||
+    (opts.targetGlobalId && c.globalId === opts.targetGlobalId));
+  if(existingTarget)
+    return mergeBookCharacter(style, sourceName, targetName, opts);
+  const source = style.characters.find(c =>
+    normWord(c.name) === normWord(sourceName) ||
+    (opts.sourceGlobalId && c.globalId === opts.sourceGlobalId));
+  if(!source) return null;
+  style.characters.push({
+    name: targetName,
+    aliases: cleanCharacterAliases(targetName, opts.targetAliases),
+    bookAliases: [], removedAliases: [],
+    description: opts.targetDescription || "",
+    referenceChapterKeys: [], mentions: 0, chapterCounts: {},
+    userEdited: false, userAdded: false,
+    mainCharacterRecorded: false, autoDescriptor: false,
+    descriptionSource: opts.targetDescriptionSource || "",
+    autoDescFingerprint: "",
+    portrait: cloneCharacterPortrait(opts.targetPortrait),
+    bookDescription: opts.targetBookDescription || "",
+    imageDescription: "", descriptionBeforeUpload: "",
+    autoPortraitTried: false,
+    globalId: opts.targetGlobalId || "", variation: null,
+    unlinkedGlobalIds: [], linkPending: false, updatedAt: null
+  });
+  const result = mergeBookCharacter(style, sourceName, targetName,
+    Object.assign({}, opts, { sharedAliases: true }));
+  if(result && opts.targetGlobalId)
+    result.target.globalId = opts.targetGlobalId;
+  return result;
+}
 /* Delete a character from this book only: every registry record
    for that person (the card's record plus any alias records that
    were merged into it) goes, and the names are remembered as
@@ -9418,6 +9706,10 @@ function deleteBookCharacter(style, name, aliases){
   });
   const when = new Date().toISOString();
   markCharacterRemoved(style, name, when);
+  names.forEach(n => {
+    if(normWord(n) !== normWord(name))
+      markCharacterRemoved(style, n, when);
+  });
   removed.forEach(c => {
     if(normWord(c.name) !== normWord(name))
       markCharacterRemoved(style, c.name, when);
@@ -9438,11 +9730,63 @@ function applyDetectedCharacters(style, detected, autoAddNew){
   (style.characters || []).forEach(c => {
     previous[normWord(c.name)] = c;
   });
+  /* Aliases already in the list own their detected names: a
+     merged or aliased name folds into its character (counts
+     combine) instead of coming back as a separate character.
+     An alias that is also another listed character's name, or
+     that two characters share, is ambiguous and folds nowhere. */
+  const aliasOwners = {};
+  (style.characters || []).forEach(c => {
+    characterAliasNames(c).forEach(n => {
+      if(normWord(n) === normWord(c.name)) return;
+      if(previous[normWord(n)]) return;
+      const key = normWord(n);
+      if(aliasOwners[key] && aliasOwners[key] !== c)
+        aliasOwners[key] = null;
+      else if(!(key in aliasOwners)) aliasOwners[key] = c;
+    });
+  });
+  const folded = [];
+  const foldedByName = {};
+  (detected || []).forEach(c => {
+    const owner = aliasOwners[normWord(c.name)];
+    let cand = c;
+    if(owner && normWord(owner.name) !== normWord(c.name)){
+      cand = Object.assign({}, c, { name: owner.name,
+        aliases: cleanCharacterAliases(owner.name,
+          (c.aliases || []).concat(c.name)),
+        bookAliases: (owner.bookAliases || []).some(a =>
+            normWord(a) === normWord(c.name)) ? [c.name] : [] });
+    }
+    const existing = foldedByName[normWord(cand.name)];
+    if(existing){
+      existing.mentions = (existing.mentions || 0) +
+        (cand.mentions || 0);
+      existing.chapterCounts = existing.chapterCounts || {};
+      Object.keys(cand.chapterCounts || {}).forEach(k => {
+        existing.chapterCounts[k] =
+          (existing.chapterCounts[k] || 0) + cand.chapterCounts[k];
+      });
+      existing.aliases = cleanCharacterAliases(existing.name,
+        (existing.aliases || []).concat(cand.aliases || []));
+      existing.bookAliases = cleanCharacterAliases(existing.name,
+        (existing.bookAliases || []).concat(cand.bookAliases || []));
+      if(!hasCharacterDescription(existing) &&
+         hasCharacterDescription(cand)){
+        existing.description = cand.description;
+        existing.bookDescription = cand.bookDescription;
+        existing.descriptionSource = cand.descriptionSource;
+      }
+    }else{
+      folded.push(cand);
+      foldedByName[normWord(cand.name)] = cand;
+    }
+  });
   const next = [];
   const addedNames = [];
-  (detected || []).forEach(c => {
+  folded.forEach(c => {
     const key = normWord(c.name);
-    if(removed.has(key)) return;
+    if(removed.has(key) && !previous[key]) return;
     const prev = previous[key];
     /* already-scanned book: a name not already in the list (by
        name or alias) is not added here — rescan checklist only */
@@ -9458,9 +9802,18 @@ function applyDetectedCharacters(style, detected, autoAddNew){
       c.bookDescription = prev.bookDescription || c.bookDescription;
       c.imageDescription = prev.imageDescription || "";
       c.descriptionBeforeUpload = prev.descriptionBeforeUpload || "";
-      (prev.aliases || []).forEach(a => {
-        if(!c.aliases.includes(a)) c.aliases.push(a);
-      });
+      c.removedAliases = cleanCharacterAliases(c.name,
+        prev.removedAliases);
+      /* the user's alias list stands: detected aliases join it
+         unless the user removed that alias before */
+      c.aliases = cleanCharacterAliases(c.name,
+        (prev.aliases || []).concat((c.aliases || []).filter(a =>
+          !c.removedAliases.some(x =>
+            normWord(x) === normWord(a)))));
+      c.bookAliases = cleanCharacterAliases(c.name,
+        (prev.bookAliases || []).concat(c.bookAliases || []))
+        .filter(a => !c.aliases.some(x =>
+          normWord(x) === normWord(a)));
       if(prev.userEdited || prev.userAdded ||
          prev.mainCharacterRecorded || prev.autoDescriptor ||
          prev.variation ||
@@ -9477,6 +9830,10 @@ function applyDetectedCharacters(style, detected, autoAddNew){
         c.updatedAt = prev.updatedAt;
       }
     }else{
+      c.aliases = cleanCharacterAliases(c.name, c.aliases);
+      c.bookAliases = cleanCharacterAliases(c.name, c.bookAliases);
+      c.removedAliases = cleanCharacterAliases(c.name,
+        c.removedAliases);
       addedNames.push(c.name);
     }
     next.push(c);
@@ -9485,8 +9842,19 @@ function applyDetectedCharacters(style, detected, autoAddNew){
   /* keep user-added / user-edited characters the detector missed,
      and any character with a portrait, an uploaded-photo
      description, an age variation or a shared-library link, so
-     their image and description are never lost */
+     their image and description are never lost — unless the
+     record is now an alias of a character already in the list,
+     in which case it folds into that character instead of
+     reappearing as a duplicate */
   Object.values(previous).forEach(c => {
+    const host = next.find(x => x !== c &&
+      characterAliasNames(x).some(n =>
+        normWord(n) === normWord(c.name)));
+    if(host){
+      mergeCharacterRecordFields(host, c, { maxCounts: true });
+      if(!host.portrait && c.portrait) host.portrait = c.portrait;
+      return;
+    }
     if((c.userAdded || c.userEdited || c.mainCharacterRecorded ||
         c.portrait || c.variation || c.globalId ||
         c.descriptionSource === "uploaded+book") &&
@@ -9505,8 +9873,7 @@ function applyDetectedCharacters(style, detected, autoAddNew){
 function buildRescanCandidates(style, detected){
   const inBook = new Set();
   (style.characters || []).forEach(c => {
-    inBook.add(normWord(c.name));
-    (c.aliases || []).forEach(a => inBook.add(normWord(a)));
+    characterAliasNames(c).forEach(n => inBook.add(normWord(n)));
   });
   const removed = new Set((style.removedCharacters || [])
     .map(n => normWord(n)));
@@ -9520,7 +9887,7 @@ function buildRescanCandidates(style, detected){
     if((c.aliases || []).some(a => inBook.has(normWord(a)) &&
         !removed.has(normWord(a)))) return;
     candidates.push({ record: c, name: c.name,
-      aliases: (c.aliases || []).slice(),
+      aliases: cleanCharacterAliases(c.name, c.aliases),
       references: c.mentions || 0,
       description: c.description || "",
       previouslyRemoved: removed.has(key) ||
@@ -9548,8 +9915,10 @@ function importRescanCharacters(style, candidates, selectedNames){
   (candidates || []).forEach(candidate => {
     if(!selected.has(normWord(candidate.name))) return;
     if((style.characters || []).some(c =>
-        normWord(c.name) === normWord(candidate.name))){
-      clearCharacterRemoved(style, candidate.name);
+        characterAliasNames(c).some(n =>
+          normWord(n) === normWord(candidate.name)))){
+      /* already in the list, possibly as an alias of another
+         character: never import it as a separate character */
       return;
     }
     if(style.characters.length >= 40){
@@ -9558,7 +9927,8 @@ function importRescanCharacters(style, candidates, selectedNames){
     }
     const record = candidate.record
       ? JSON.parse(JSON.stringify(candidate.record))
-      : { name: candidate.name, aliases: [], description: "",
+      : { name: candidate.name, aliases: [], bookAliases: [],
+          removedAliases: [], description: "",
           referenceChapterKeys: [], mentions: candidate.references || 0,
           chapterCounts: {}, userEdited: false, userAdded: true,
           mainCharacterRecorded: false, autoDescriptor: false,
@@ -9567,6 +9937,12 @@ function importRescanCharacters(style, candidates, selectedNames){
           descriptionBeforeUpload: "", autoPortraitTried: false,
           globalId: "", variation: null, unlinkedGlobalIds: [],
           linkPending: false, updatedAt: null };
+    record.aliases = cleanCharacterAliases(record.name,
+      record.aliases);
+    record.bookAliases = cleanCharacterAliases(record.name,
+      record.bookAliases);
+    record.removedAliases = cleanCharacterAliases(record.name,
+      record.removedAliases);
     record.updatedAt = new Date().toISOString();
     clearCharacterRemoved(style, candidate.name);
     (record.aliases || []).forEach(a =>
@@ -9665,6 +10041,15 @@ function mergeSceneStyles(existingRaw, incomingRaw){
     .map(n => normWord(n)));
   const byName = {};
   merged.characters.forEach(c => { byName[normWord(c.name)] = c; });
+  /* An incoming character whose name is an alias of a character
+     already here was merged into that character: fold it in
+     instead of resurrecting it as a separate card. A source
+     record newer than the merge (re-added after unmerging) stays
+     separate and the alias comes off the target. */
+  const aliasHostFor = c => merged.characters.find(x =>
+    normWord(x.name) !== normWord(c.name) &&
+    characterAliasNames(x).some(n =>
+      normWord(n) === normWord(c.name))) || null;
   incoming.characters.forEach(c => {
     const key = normWord(c.name);
     if(removed.has(key)){
@@ -9676,7 +10061,44 @@ function mergeSceneStyles(existingRaw, incomingRaw){
       }else return;
     }
     let cur = byName[key];
+    if(!cur){
+      const host = aliasHostFor(c);
+      if(host && String(c.updatedAt || "") >
+           String(host.updatedAt || "") &&
+         !incomingRemoved.has(key)){
+        removeCharacterAliases(host, "aliases", [c.name]);
+        removeCharacterAliases(host, "bookAliases", [c.name]);
+        addCharacterAliases(host, "removedAliases", [c.name]);
+      }else if(host){
+        cur = host;
+      }
+    }
     if(!cur){ merged.characters.push(c); byName[key] = c; cur = c; }
+    /* aliases, book-only merge aliases and removed-alias
+       tombstones merge by union, so a merge or an alias edit in
+       either copy survives the import */
+    if(cur !== c){
+      cur.removedAliases = cleanCharacterAliases(cur.name,
+        (cur.removedAliases || []).concat(c.removedAliases || []));
+      cur.aliases = cleanCharacterAliases(cur.name,
+        (cur.aliases || []).concat(c.aliases || [],
+          normWord(c.name) !== normWord(cur.name) &&
+          characterAliasNames(cur).some(n =>
+            normWord(n) === normWord(c.name)) ? [c.name] : []))
+        .filter(a => !cur.removedAliases.some(x =>
+          normWord(x) === normWord(a)));
+      cur.bookAliases = cleanCharacterAliases(cur.name,
+        (cur.bookAliases || []).concat(c.bookAliases || []))
+        .filter(a => !cur.aliases.some(x =>
+            normWord(x) === normWord(a)) &&
+          !cur.removedAliases.some(x =>
+            normWord(x) === normWord(a)));
+      cur.chapterCounts = cur.chapterCounts || {};
+      Object.keys(c.chapterCounts || {}).forEach(k => {
+        cur.chapterCounts[k] = Math.max(cur.chapterCounts[k] || 0,
+          c.chapterCounts[k]);
+      });
+    }
     else if(c.userEdited && !cur.userEdited){
       cur.description = c.description; cur.userEdited = true;
       cur.descriptionSource = "user";
@@ -9723,7 +10145,9 @@ function mergeSceneStyles(existingRaw, incomingRaw){
         String(c.variation.updatedAt || "") >
           String(cur.variation.updatedAt || "")))
       cur.variation = c.variation;
-    if(!cur.globalId && c.globalId) cur.globalId = c.globalId;
+    if(!cur.globalId && c.globalId &&
+       normWord(c.name) === normWord(cur.name))
+      cur.globalId = c.globalId;
     (c.unlinkedGlobalIds || []).forEach(id => {
       if(!cur.unlinkedGlobalIds.includes(id))
         cur.unlinkedGlobalIds.push(id);
@@ -9732,7 +10156,34 @@ function mergeSceneStyles(existingRaw, incomingRaw){
     if(String(c.updatedAt || "") > String(cur.updatedAt || ""))
       cur.updatedAt = c.updatedAt;
   });
-  merged.characters = merged.characters.filter(c => !removed.has(normWord(c.name))).slice(0, 40);
+  merged.characters = merged.characters.filter(c =>
+    !removed.has(normWord(c.name)) ||
+    merged.characters.some(x => x !== c &&
+      characterAliasNames(x).some(n =>
+        normWord(n) === normWord(c.name)) &&
+      String(x.updatedAt || "") < String(c.updatedAt || "")));
+  /* A merged backup imported over a pre-merge list (or the
+     reverse) can leave both cards standing with one name as the
+     other's alias: fold the alias card into its character,
+     counts taking the max so nothing double-counts. */
+  let foldedDuplicate = true;
+  while(foldedDuplicate){
+    foldedDuplicate = false;
+    for(const c of merged.characters.slice()){
+      const host = merged.characters.find(x => x !== c &&
+        characterAliasNames(x).some(n =>
+          normWord(n) === normWord(c.name)) &&
+        String(x.updatedAt || "") >= String(c.updatedAt || ""));
+      if(host && mergeBookCharacter(merged, c.name, host.name, {
+          sharedAliases: (host.aliases || []).some(a =>
+            normWord(a) === normWord(c.name)),
+          maxCounts: true })){
+        foldedDuplicate = true;
+        break;
+      }
+    }
+  }
+  merged.characters = merged.characters.slice(0, 40);
   syncRemovedCharacterNames(merged);
   return merged;
 }
@@ -10387,8 +10838,71 @@ function detectCharacters(){
       });
     }else merged.push(cand);
   });
-  merged.sort((a, b) => b.count - a.count);
-  return merged.slice(0, 24).map(cand => {
+  /* Names already known as aliases — from this book's list
+     (shared or book-only merge aliases) or the shared library —
+     belong to that character: fold them in so a merged character
+     is never detected as a separate person again, and their
+     references count for the target. An alias that is also a
+     listed character's own name, or that two characters share,
+     is ambiguous and folds nowhere. */
+  const registry = (state.sceneStyle &&
+    state.sceneStyle.characters) || [];
+  const registryNames = new Set(registry.map(c => normWord(c.name)));
+  const aliasOwners = {};
+  const noteAliasOwner = (alias, ownerName, bookOnly) => {
+    if(normWord(alias) === normWord(ownerName)) return;
+    if(registryNames.has(normWord(alias))) return;
+    const key = normWord(alias);
+    const prev = aliasOwners[key];
+    if(prev && normWord(prev.name) !== normWord(ownerName))
+      aliasOwners[key] = null;
+    else if(prev) prev.bookOnly = prev.bookOnly && bookOnly;
+    else if(!(key in aliasOwners))
+      aliasOwners[key] = { name: ownerName, bookOnly: !!bookOnly };
+  };
+  registry.forEach(c => {
+    (c.aliases || []).forEach(a => noteAliasOwner(a, c.name, false));
+    (c.bookAliases || []).forEach(a =>
+      noteAliasOwner(a, c.name, true));
+  });
+  if(typeof loadGlobalCharacters === "function")
+    loadGlobalCharacters().forEach(g =>
+      (g.aliases || []).forEach(a =>
+        noteAliasOwner(a, g.name, false)));
+  const foldedDetected = [];
+  const detectedByName = {};
+  merged.forEach(cand => {
+    const owner = aliasOwners[normWord(cand.name)];
+    let item = cand;
+    if(owner && normWord(owner.name) !== normWord(cand.name)){
+      item = Object.assign({}, cand, { name: owner.name,
+        aliases: (cand.aliases || []).concat(
+          owner.bookOnly ? [] : [cand.name]),
+        bookAliases: (cand.bookAliases || []).concat(
+          owner.bookOnly ? [cand.name] : []) });
+    }
+    const existing = detectedByName[normWord(item.name)];
+    if(existing){
+      existing.count += item.count;
+      Object.keys(item.chapters || {}).forEach(k => {
+        existing.chapters[k] = (existing.chapters[k] || 0) +
+          item.chapters[k];
+      });
+      existing.aliases = cleanCharacterAliases(existing.name,
+        (existing.aliases || []).concat(item.aliases || []));
+      existing.bookAliases = cleanCharacterAliases(existing.name,
+        (existing.bookAliases || []).concat(item.bookAliases || []));
+      (item.sentences || []).forEach(text => {
+        if(existing.sentences.length < 80)
+          existing.sentences.push(text);
+      });
+    }else{
+      foldedDetected.push(item);
+      detectedByName[normWord(item.name)] = item;
+    }
+  });
+  foldedDetected.sort((a, b) => b.count - a.count);
+  return foldedDetected.slice(0, 24).map(cand => {
     const names = [cand.name].concat(cand.aliases || []);
     const otherNames = merged.filter(c => c !== cand).map(c => c.name);
     const nearTexts = [];
@@ -10419,7 +10933,12 @@ function detectCharacters(){
        existing image and/or the wider book text */
     const description = [lead].concat(traits).filter(Boolean).join("; ");
     return {
-      name: cand.name, aliases: cand.aliases || [], description,
+      name: cand.name,
+      aliases: cleanCharacterAliases(cand.name, cand.aliases),
+      bookAliases: cleanCharacterAliases(cand.name, cand.bookAliases)
+        .filter(a => !cleanCharacterAliases(cand.name, cand.aliases)
+          .some(x => normWord(x) === normWord(a))),
+      removedAliases: [], description,
       referenceChapterKeys: [],
       mentions: cand.count, chapterCounts: cand.chapters,
       userEdited: false, userAdded: false,
@@ -10495,7 +11014,8 @@ function escapeRegExpText(s){
 }
 function characterAliasNames(c){
   const names = [];
-  [c && c.name].concat((c && c.aliases) || []).forEach(n => {
+  [c && c.name].concat((c && c.aliases) || [],
+    (c && c.bookAliases) || []).forEach(n => {
     const name = String(n || "").replace(/\s+/g, " ").trim();
     if(name.length >= 2 && !names.some(x => normWord(x) === normWord(name)))
       names.push(name);
@@ -10675,6 +11195,7 @@ function analyzeChapterMainCharacter(chapter){
   const cacheKey = [chapter.key, sentences.length, chapter.startChar,
     chapter.endChar,
     style.characters.map(c => c.name + ":" +
+      characterAliasNames(c).join(",") + ":" +
       (c.referenceChapterKeys || []).join(",")).join(";"),
     style.removedCharacters.join(";")].join("|");
   if(chapter._mainCharCache && chapter._mainCharCache.key === cacheKey)
@@ -10901,10 +11422,14 @@ function recordMainCharacter(candidate, chapter, refs){
      scene generation. The candidate still describes them for this
      prompt; only the registry entry waits for an explicit import
      (or the automatic add when a never-scanned PDF first opens). */
-  if(removedCharacterRecord(style, candidate.name)) return null;
-  let changed = false;
   let character = candidate.character ||
-    style.characters.find(c => normWord(c.name) === normWord(candidate.name));
+    style.characters.find(c => normWord(c.name) ===
+      normWord(candidate.name)) ||
+    style.characters.find(c => characterAliasNames(c).some(n =>
+      normWord(n) === normWord(candidate.name)));
+  if(!character && removedCharacterRecord(style, candidate.name))
+    return null;
+  let changed = false;
   if(!character && characterBookAlreadyScanned(style)){
     if(!hasCharacterDescription(candidate))
       candidate.description =
@@ -10913,7 +11438,11 @@ function recordMainCharacter(candidate, chapter, refs){
   }
   if(!character){
     character = { name: candidate.name,
-      aliases: (candidate.aliases || []).slice(), description: "",
+      aliases: cleanCharacterAliases(candidate.name,
+        candidate.aliases),
+      bookAliases: cleanCharacterAliases(candidate.name,
+        candidate.bookAliases),
+      removedAliases: [], description: "",
       referenceChapterKeys: (candidate.referenceChapterKeys || []).slice(),
       mentions: candidate.mentions || 0, chapterCounts: {},
       userEdited: false, userAdded: false,
@@ -11968,6 +12497,10 @@ function renderSceneStylePanel(force){
       .map(({ c, i }) =>
       '<div class="style-char">' +
       '<div class="style-char-head"><strong>' + esc(c.name) + "</strong>" +
+      (characterAliasNames(c).length > 1
+        ? '<span class="hint">Aliases: ' +
+          esc(characterAliasNames(c).slice(1).join(", ")) +
+          "</span>" : "") +
       '<span class="hint">' + (c.userAdded ? "added by you" :
         c.mentions + " mentions in " +
         Object.keys(c.chapterCounts || {}).length + " chapters") +
@@ -12135,7 +12668,7 @@ async function handleSceneStyleAction(act, btn){
       return;
     }
     deleteBookCharacter(style, character.name,
-      character.aliases || []);
+      characterAliasNames(character).slice(1));
     invalidateScenePrompts(); persistSceneStyle();
     renderSceneStylePanel(true); renderScenes(); renderCharacters(true);
     toast(character.name + " deleted from this book’s character list and won’t be re-added automatically. Rescan for new characters can bring them back." +
@@ -12146,6 +12679,19 @@ async function handleSceneStyleAction(act, btn){
     const name = ($("newCharName").value || "").replace(/\s+/g, " ").trim().slice(0, 80);
     const description = ($("newCharDesc").value || "").replace(/\s+/g, " ").trim().slice(0, 600);
     if(!name){ toast("Give the character a name first."); return; }
+    const aliasOwner = style.characters.find(c =>
+      normWord(c.name) !== normWord(name) &&
+      characterAliasNames(c).some(n =>
+        normWord(n) === normWord(name)));
+    if(aliasOwner){
+      toast("“" + name + "” is already an alias of " +
+        aliasOwner.name + " in this book — references to “" +
+        name + "” count for " + aliasOwner.name +
+        ". Remove the alias on " + aliasOwner.name +
+        "’s card in the Characters tab first if it should be " +
+        "a separate character.");
+      return;
+    }
     clearCharacterRemoved(style, name);
     const existing = style.characters.find(c => normWord(c.name) === normWord(name));
     if(existing){
@@ -12159,6 +12705,7 @@ async function handleSceneStyleAction(act, btn){
         c.name.split(/\s+/).includes(lone));
       style.characters.push({ name,
         aliases: lone && !sharedLone ? [lone] : [],
+        bookAliases: [], removedAliases: [],
         description,
         referenceChapterKeys: [],
         mentions: 0, chapterCounts: {}, userEdited: true, userAdded: true,
@@ -13533,7 +14080,10 @@ const characterUiState = {
   autoOpenedFor: null, countCache: {},
   globalStatus: {}, globalError: {}, globalEditOpen: new Set(),
   globalDrafts: {}, globalRemoveConfirm: new Set(),
-  globalDeleteConfirm: new Set(), rescanCandidates: [],
+  globalDeleteConfirm: new Set(), mergeConfirm: new Set(),
+  globalMergeConfirm: new Set(), renameConfirm: new Set(),
+  globalRenameConfirm: new Set(), renameDrafts: {},
+  globalRenameDrafts: {}, rescanCandidates: [],
   rescanReturnFocus: null
 };
 function normalizeGlobalCharacter(raw){
@@ -13547,8 +14097,8 @@ function normalizeGlobalCharacter(raw){
     id: str(raw.id, 80) || ("g" + Date.now().toString(36) +
       Math.random().toString(36).slice(2, 8)),
     name,
-    aliases: (Array.isArray(raw.aliases) ? raw.aliases : []).slice(0, 8)
-      .map(a => str(a, 80)).filter(Boolean),
+    aliases: cleanCharacterAliases(name, raw.aliases),
+    removedAliases: cleanCharacterAliases(name, raw.removedAliases),
     baseDescription: /no appearance details found|invent one clear design/i
       .test(base) ? "" : base,
     bookDescription: str(raw.bookDescription, 600),
@@ -13593,9 +14143,13 @@ function normalizeDeletedGlobalCharacter(raw){
     .trim().slice(0, 80);
   if(!name) return null;
   return { id: String(raw.id || "").slice(0, 80), name,
-    aliases: (Array.isArray(raw.aliases) ? raw.aliases : [])
-      .slice(0, 8).map(a => String(a || "").trim().slice(0, 80))
-      .filter(Boolean),
+    aliases: cleanCharacterAliases(name, raw.aliases),
+    /* set when the character was merged into another shared
+       character, so older backups fold into the target instead
+       of resurrecting the merged character */
+    mergedIntoId: String(raw.mergedIntoId || "").slice(0, 80),
+    mergedIntoName: String(raw.mergedIntoName || "")
+      .replace(/\s+/g, " ").trim().slice(0, 80),
     deletedAt: raw.deletedAt || null };
 }
 function loadDeletedGlobalCharacters(){
@@ -13629,6 +14183,19 @@ function markGlobalCharacterDeleted(global){
   state.deletedGlobalCharacters = list.slice(-200);
   saveDeletedGlobalCharacters();
 }
+function markGlobalCharacterMerged(source, target){
+  if(!source || !target) return;
+  const list = loadDeletedGlobalCharacters();
+  const existing = deletedGlobalCharacterFor(source.id, source.name);
+  const record = { id: source.id, name: source.name,
+    aliases: cleanCharacterAliases(source.name, source.aliases),
+    mergedIntoId: target.id, mergedIntoName: target.name,
+    deletedAt: new Date().toISOString() };
+  if(existing) Object.assign(existing, record);
+  else list.push(record);
+  state.deletedGlobalCharacters = list.slice(-200);
+  saveDeletedGlobalCharacters();
+}
 function clearGlobalCharacterDeleted(id, name){
   const before = loadDeletedGlobalCharacters().length;
   state.deletedGlobalCharacters =
@@ -13650,12 +14217,18 @@ function globalCharacterById(id){
 function findGlobalCharacterMatch(record){
   const globals = loadGlobalCharacters()
     .filter(g => !(record.unlinkedGlobalIds || []).includes(g.id));
-  const bookNames = characterAliasNames(record);
+  /* book-only merge aliases never link a book record to a
+     shared character: that merge applies to one book only */
+  const bookNames = [record.name].concat(record.aliases || []);
   const exact = globals.filter(g =>
-    normWord(g.name) === normWord(record.name));
+    normWord(g.name) === normWord(record.name) &&
+    !(g.removedAliases || []).some(a =>
+      normWord(a) === normWord(record.name)));
   if(exact.length === 1) return { global: exact[0], ambiguous: [] };
   if(exact.length > 1) return { global: null, ambiguous: exact };
   const aliasMatches = globals.filter(g => {
+    if((g.removedAliases || []).some(a =>
+        normWord(a) === normWord(record.name))) return false;
     const globalNames = characterAliasNames(g);
     return bookNames.some(bn => globalNames.some(gn =>
       normWord(bn) === normWord(gn) &&
@@ -13675,7 +14248,9 @@ function findGlobalCharacterMatch(record){
 function createGlobalCharacterFromRecord(record){
   const global = normalizeGlobalCharacter({
     name: record.name,
-    aliases: (record.aliases || []).slice(),
+    aliases: cleanCharacterAliases(record.name, record.aliases),
+    removedAliases: cleanCharacterAliases(record.name,
+      record.removedAliases),
     baseDescription: record.description || "",
     bookDescription: record.bookDescription || record.description || "",
     imageDescription: record.imageDescription || "",
@@ -13741,21 +14316,51 @@ function syncBookCharactersFromGlobal(){
       }
     }
     if(!global) return;
-    /* aliases learned in any book join the shared record */
-    (record.aliases || []).forEach(a => {
-      if(normWord(a) !== normWord(global.name) &&
-         !global.aliases.some(x => normWord(x) === normWord(a))){
-        global.aliases.push(a);
-        changedGlobal = true;
-      }
-    });
-    characterAliasNames(global).forEach(a => {
-      if(normWord(a) !== normWord(record.name) &&
-         !(record.aliases || []).some(x => normWord(x) === normWord(a))){
-        record.aliases = (record.aliases || []).concat(a);
-        changedBook = true;
-      }
-    });
+    /* Aliases learned in any book join the shared record, and
+       shared aliases join the book record — except aliases the
+       user removed, whose tombstones travel both ways so a
+       removal is never undone by another book or a rescan.
+       Book-only merge aliases stay in this book. */
+    const removedAliases = cleanCharacterAliases(global.name,
+      (global.removedAliases || []).concat(
+        record.removedAliases || []));
+    if(removedAliases.join("|") !==
+       (global.removedAliases || []).join("|")){
+      global.removedAliases = removedAliases;
+      changedGlobal = true;
+    }
+    const sharedAliases = cleanCharacterAliases(global.name,
+      (global.aliases || []).concat(record.aliases || []))
+      .filter(a => !removedAliases.some(x =>
+        normWord(x) === normWord(a)));
+    if(sharedAliases.join("|") !==
+       (global.aliases || []).join("|")){
+      global.aliases = sharedAliases;
+      global.updatedAt = new Date().toISOString();
+      changedGlobal = true;
+    }
+    const recordAliases = cleanCharacterAliases(record.name,
+      [global.name].concat(sharedAliases));
+    if(recordAliases.join("|") !==
+       (record.aliases || []).join("|")){
+      record.aliases = recordAliases;
+      changedBook = true;
+    }
+    const recordRemoved = cleanCharacterAliases(record.name,
+      removedAliases);
+    if(recordRemoved.join("|") !==
+       (record.removedAliases || []).join("|")){
+      record.removedAliases = recordRemoved;
+      changedBook = true;
+    }
+    const bookAliases = cleanCharacterAliases(record.name,
+      record.bookAliases).filter(a =>
+        !recordAliases.some(x => normWord(x) === normWord(a)));
+    if(bookAliases.join("|") !==
+       (record.bookAliases || []).join("|")){
+      record.bookAliases = bookAliases;
+      changedBook = true;
+    }
     /* a shared base with no description yet adopts this book's */
     if(!global.baseDescription && record.description &&
        !record.variation){
@@ -13865,7 +14470,7 @@ function liveCharacterReferencesByGlobalId(){
     state.totalChars,
     state.sceneStyle ? state.sceneStyle.characters.map(c =>
       c.globalId + ":" + c.name + ":" +
-      (c.aliases || []).join(",")).join("|") : ""].join("|");
+      characterAliasNames(c).join(",")).join("|") : ""].join("|");
   if(liveCharacterRefsCache && liveCharacterRefsCache.key === key)
     return liveCharacterRefsCache.map;
   characterEntries().forEach(entry => {
@@ -13898,7 +14503,8 @@ function globalCharacterStats(global, liveRefs){
       Array.isArray(book.sceneStyle.characters)
       ? book.sceneStyle.characters : [];
     const matches = chars.filter(c => c.globalId === global.id ||
-      (!c.globalId && normWord(c.name) === normWord(global.name)));
+      (!c.globalId && characterAliasNames(global).some(n =>
+        normWord(n) === normWord(c.name))));
     if(!matches.length) return;
     addBook(book.title);
     if(state.bookOpen && book.id &&
@@ -13944,13 +14550,16 @@ function characterEntries(){
     .filter(cand => cand.character)
     .map(cand => {
       const record = cand.character;
+      const entryGlobal = globalCharacterById(record.globalId);
       const entry = {
         candidate: cand, record, name: cand.name,
-        aliases: (cand.aliases || []).filter(a =>
-          normWord(a) !== normWord(cand.name)),
+        aliases: cleanCharacterAliases(cand.name,
+          (record.aliases || []).concat(record.bookAliases || [],
+            entryGlobal ? entryGlobal.aliases || [] : [],
+            cand.aliases || [])),
         description: record.description || cand.description || "",
         portrait: record.portrait || cand.portrait || null,
-        global: globalCharacterById(record.globalId),
+        global: entryGlobal,
         variation: record.variation || null
       };
       const stats = characterReferenceStats(entry);
@@ -14076,18 +14685,18 @@ function updateCharacterScanNotes(){
      it rescans that book */
   if(homeBtn) homeBtn.disabled = false;
   if(homeNote && !hasBook)
-    homeNote.textContent = "Deleting a character here removes " +
-      "the shared character from the library and from every book " +
-      "it appears in — you will be asked to confirm. Deleting " +
-      "from a book’s own Characters tab only removes them from " +
+    homeNote.textContent = "Deleting or merging a character " +
+      "here affects the shared character library and every book " +
+      "it appears in — you will be asked to confirm. Deleting or " +
+      "merging from a book’s own Characters tab only affects " +
       "that book. Rescanning reads the open book’s text, so open " +
       "a book first; a PDF that has never been scanned before " +
       "has its characters added automatically when it opens.";
   else if(homeNote && hasBook)
-    homeNote.textContent = "Deleting a character here removes " +
-      "the shared character from the library and from every book " +
-      "it appears in — you will be asked to confirm. Deleting " +
-      "from a book’s own Characters tab only removes them from " +
+    homeNote.textContent = "Deleting or merging a character " +
+      "here affects the shared character library and every book " +
+      "it appears in — you will be asked to confirm. Deleting or " +
+      "merging from a book’s own Characters tab only affects " +
       "that book. Rescan reads “" + (state.title || "the open book") +
       "” and lists names not in its character list for you to " +
       "tick and import.";
@@ -14117,10 +14726,93 @@ function renderCharacters(force){
       sharedLibraryHtml(entries);
     return;
   }
-  list.innerHTML = entries.map(entry => characterCardHtml(entry)).join("") +
+  list.innerHTML = entries.map(entry =>
+    characterCardHtml(entry, entries)).join("") +
     sharedLibraryHtml(entries);
 }
-function characterCardHtml(entry){
+
+/* Aliases list + Merge into… control, shown on every character
+   card in the book tab and the shared library. */
+function characterAliasesHtml(config){
+  const chips = config.aliases.length
+    ? '<div class="character-alias-list">' +
+      config.aliases.map(alias => {
+        const locked = (config.lockedAliases || []).some(a =>
+          normWord(a) === normWord(alias.name));
+        return '<span class="character-alias-chip">' +
+          esc(alias.name) +
+          (alias.scope
+            ? ' <span class="alias-scope">(' + esc(alias.scope) +
+              ")</span>" : "") +
+          (locked
+            ? '<span class="alias-scope" title="' +
+              esc("This is the shared character’s name; unlink " +
+                "the shared character to remove it") + '">shared name</span>'
+            : '<button type="button" class="character-alias-remove" ' +
+              config.removeAttrs(alias.name) +
+              ' aria-label="' + esc("Remove alias " + alias.name +
+                " from " + config.ownerName) +
+              '" title="' + esc("Remove alias " + alias.name) +
+              '">×</button>') +
+          "</span>";
+      }).join("") + "</div>"
+    : '<p class="character-alias-none">No aliases yet — add ' +
+      "another name this character is known by.</p>";
+  return '<div class="character-aliases">' +
+    '<p class="character-aliases-head">Aliases</p>' + chips +
+    '<div class="character-alias-add">' +
+    '<input type="text" class="text-input" ' + config.inputAttrs +
+    ' placeholder="Add an alias, e.g. a nickname or full name" ' +
+    'aria-label="' + esc("New alias for " + config.ownerName) +
+    '" autocomplete="off">' +
+    '<button type="button" class="btn" ' + config.addAttrs +
+    ">Add alias</button></div></div>";
+}
+function characterMergeHtml(config){
+  const targets = config.targets || [];
+  const confirmTarget = config.confirmTarget || "";
+  const options = targets.map(t =>
+    '<option value="' + esc(t.value) + '"' +
+    (String(t.value) === String(confirmTarget) ? " selected" : "") +
+    ">" + esc(t.label) + "</option>").join("");
+  return '<div class="character-merge">' +
+    '<p class="character-merge-head">Merge into…</p>' +
+    (targets.length
+      ? '<div class="character-merge-row">' +
+        '<select class="text-input" ' + config.selectAttrs +
+        ' aria-label="' + esc("Character to merge " +
+          config.ownerName + " into") + '">' +
+        '<option value="">Choose a character already added…</option>' +
+        options + "</select>" +
+        '<button type="button" class="btn' +
+        (confirmTarget ? " danger" : "") + '" ' +
+        config.buttonAttrs + ">" +
+        (confirmTarget ? "Confirm merge" : "Merge") +
+        "</button></div>" +
+        (confirmTarget
+          ? '<p class="character-merge-note">' +
+            config.confirmNote(confirmTarget) + "</p>"
+          : '<p class="character-merge-note">' +
+            esc(config.note) + "</p>")
+      : '<p class="character-merge-note">No other character ' +
+        "to merge into yet — add another character first.</p>") +
+    "</div>";
+}
+
+function characterRenameHtml(config){
+  return '<div class="character-rename">' +
+    '<p class="character-rename-head">Character name</p>' +
+    '<div class="character-rename-row">' +
+    '<input type="text" class="text-input" ' + config.inputAttrs +
+    ' value="' + esc(config.value) + '" aria-label="' +
+    esc("Name of " + config.ownerName) + '" autocomplete="off">' +
+    '<button type="button" class="btn' +
+    (config.confirmLabel ? " danger" : "") + '" ' +
+    config.buttonAttrs + ">" +
+    esc(config.confirmLabel || "Rename") + "</button></div>" +
+    '<p class="character-merge-note">' + config.note + "</p></div>";
+}
+function characterCardHtml(entry, allEntries){
   const record = entry.record;
   const name = entry.name;
   const portrait = entry.portrait;
@@ -14250,6 +14942,8 @@ function characterCardHtml(entry){
       .filter(g => !entry.global || g.id !== entry.global.id))
     .map(({ global: g }) =>
       '<option value="' + esc(g.id) + '">' + esc(g.name) +
+      ((g.aliases || []).length
+        ? " (aliases: " + esc(g.aliases.join(", ")) + ")" : "") +
       (g.sourceBookTitle ? " — from “" + esc(g.sourceBookTitle) + "”" : "") +
       (g.baseDescription
         ? " · " + esc(cleanCharacterDescription(g.baseDescription)
@@ -14328,17 +15022,90 @@ function characterCardHtml(entry){
       : "") +
     '<span class="character-click-hint">' + esc(clickHint) + "</span>" +
     "</div>";
+  const renameConfirmKey =
+    Array.from(characterUiState.renameConfirm)
+      .find(k => k.startsWith(name + "\u0000"));
+  const renameConfirmName = renameConfirmKey
+    ? renameConfirmKey.slice(name.length + 1) : "";
+  const renameHtml = characterRenameHtml({
+    ownerName: name,
+    value: characterUiState.renameDrafts[name] != null
+      ? characterUiState.renameDrafts[name] : name,
+    inputAttrs: 'data-char-name-input="' + esc(name) + '"',
+    buttonAttrs: 'data-char-act="rename" data-char-name="' +
+      esc(name) + '"',
+    confirmLabel: renameConfirmName
+      ? "Merge into " + renameConfirmName + " instead" : "",
+    note: renameConfirmName
+      ? "“" + esc(renameConfirmName) + "” is already a " +
+        "character, so renaming would duplicate them. Press " +
+        "<strong>Merge into " + esc(renameConfirmName) +
+        " instead</strong> to merge " + esc(name) + " into " +
+        esc(renameConfirmName) + " in this book — “" + esc(name) +
+        "” becomes an alias, references combine, and this card " +
+        "is removed. Or edit the name to something else."
+      : "Rename keeps the same character, image, description, " +
+        "references and book links; “" + esc(name) + "” is kept " +
+        "as an alias so scans still recognise it." +
+        (entry.global
+          ? " This is a shared character, so the new name " +
+            "applies in every book."
+          : "")
+  });
+  const bookAliasKeys = new Set((record.bookAliases || [])
+    .map(a => normWord(a)));
+  const aliasesHtml = characterAliasesHtml({
+    ownerName: name,
+    aliases: entry.aliases.map(a => ({ name: a,
+      scope: bookAliasKeys.has(normWord(a)) ? "this book"
+        : entry.global ? "shared" : "" })),
+    lockedAliases: entry.global ? [entry.global.name] : [],
+    inputAttrs: 'data-char-alias-input="' + esc(name) + '"',
+    addAttrs: 'data-char-act="add-alias" data-char-name="' +
+      esc(name) + '"',
+    removeAttrs: alias => 'data-char-act="remove-alias" ' +
+      'data-char-name="' + esc(name) + '" data-alias="' +
+      esc(alias) + '"'
+  });
+  const mergeConfirmKey = Array.from(characterUiState.mergeConfirm)
+    .find(k => k.startsWith(name + "\u0000"));
+  const mergeConfirmTarget = mergeConfirmKey
+    ? mergeConfirmKey.slice(name.length + 1) : "";
+  const mergeHtml = characterMergeHtml({
+    ownerName: name,
+    targets: (allEntries || []).filter(e =>
+        normWord(e.name) !== normWord(name))
+      .map(e => ({ value: e.name,
+        label: e.name + " — " + e.references +
+          (e.references === 1 ? " reference" : " references") })),
+    confirmTarget: mergeConfirmTarget,
+    selectAttrs: 'data-char-merge-select="' + esc(name) + '"',
+    buttonAttrs: 'data-char-act="merge" data-char-name="' +
+      esc(name) + '"',
+    note: "Merge " + name + " into another character in this " +
+      "book: the name becomes an alias of the target here, " +
+      "references combine, and this card is removed. The shared " +
+      "character stays in the library for other books.",
+    confirmNote: target => "Merge <strong>" + esc(name) +
+      "</strong> into <strong>" + esc(target) + "</strong> in " +
+      "this book? “" + esc(name) + "” and its aliases become " +
+      "aliases of " + esc(target) + " here, their references " +
+      "combine, and the " + esc(name) + " card is removed from " +
+      "this book. " + esc(target) + " keeps its own image and " +
+      "description (an uploaded photo carries over if " +
+      esc(target) + " has no image). The shared character " +
+      "stays in the library for other books — merge there to " +
+      "merge everywhere. Press Confirm merge to do it."
+  });
   return '<div class="character-item">' + imageHtml + uploadRowHtml +
     '<div class="character-head"><span class="cname">' + esc(name) +
     '</span><span class="character-refs">' + entry.references +
     (entry.references === 1 ? " reference" : " references") +
     "</span></div>" +
     '<div class="character-meta">' +
-    (entry.aliases.length
-      ? "Also: " + esc(entry.aliases.join(", ")) + " · " : "") +
     "in " + entry.chapterCount +
     (entry.chapterCount === 1 ? " chapter" : " chapters") +
-    " of this book</div>" +
+    " of this book</div>" + renameHtml +
     '<div class="character-badges">' +
     '<span class="character-badge">' +
     esc(characterDescriptionSourceLabel(entry)) + "</span>" +
@@ -14349,7 +15116,7 @@ function characterCardHtml(entry){
       : entry.global
       ? '<span class="character-badge">Shared across books</span>'
       : '<span class="character-badge">Not linked</span>') +
-    "</div>" +
+    "</div>" + aliasesHtml +
     (desc
       ? '<p class="character-desc">' + esc(desc) + "</p>"
       : '<p class="character-desc">No description yet — it will be ' +
@@ -14394,6 +15161,7 @@ function characterCardHtml(entry){
           ? "The shared character stays in the library for other books."
           : "") + "</p>"
       : "") +
+    mergeHtml +
     '<details class="character-prompt" data-char-details="' +
     esc(name) + '"' +
     (characterUiState.detailsOpen.has(name) ? " open" : "") +
@@ -14427,6 +15195,12 @@ function sharedLibraryHtml(entries){
     e.global ? e.global.id : ""));
   const others = sortedGlobalCharacters(
     globals.filter(g => !inBook.has(g.id)));
+  const mergeTargets = sortedGlobalCharacters(globals)
+    .map(({ global: g, stats }) => ({ value: g.id,
+      label: g.name + (stats.referencesKnown
+        ? " — " + stats.references +
+          (stats.references === 1 ? " reference" : " references")
+        : "") }));
   return '<h3 class="side-head" style="margin-top:1rem">Shared ' +
     "character library</h3>" +
     '<p class="hint">' + globals.length + " shared character" +
@@ -14441,7 +15215,8 @@ function sharedLibraryHtml(entries){
         "then generated images, then no image, most references " +
         "first in each group:" : "") + "</p>" +
     others.map(({ global: g, stats }) => globalCharacterCardHtml(g,
-      { compact: true, addToBook: true, stats })).join("");
+      { compact: true, addToBook: true, stats, mergeTargets }))
+      .join("");
 }
 /* ---- shared character library on the main page ----
    The same global characters the Characters tab links to, reachable
@@ -14462,7 +15237,8 @@ function booksForGlobalCharacter(global){
       Array.isArray(book.sceneStyle.characters)
       ? book.sceneStyle.characters : [];
     if(chars.some(c => c.globalId === global.id ||
-         (!c.globalId && normWord(c.name) === normWord(global.name))))
+         (!c.globalId && characterAliasNames(global).some(n =>
+           normWord(n) === normWord(c.name)))))
       add(book.title);
   });
   if(state.bookOpen && state.sceneStyle &&
@@ -14577,6 +15353,87 @@ function globalCharacterCardHtml(global, opts){
       '<button class="btn" data-global-act="cancel-edit" ' +
       'data-global-id="' + esc(global.id) + '">Cancel</button></div>'
     : "";
+  const renameConfirmKey =
+    Array.from(characterUiState.globalRenameConfirm)
+      .find(k => k.startsWith(global.id + "\u0000"));
+  const renameConfirmName = renameConfirmKey
+    ? renameConfirmKey.slice(global.id.length + 1) : "";
+  const renameHtml = characterRenameHtml({
+    ownerName: name,
+    value: characterUiState.globalRenameDrafts[global.id] != null
+      ? characterUiState.globalRenameDrafts[global.id] : name,
+    inputAttrs: 'data-global-name-input="' + esc(global.id) + '"',
+    buttonAttrs: 'data-global-act="rename" data-global-id="' +
+      esc(global.id) + '"',
+    confirmLabel: renameConfirmName
+      ? "Merge into " + renameConfirmName + " instead" : "",
+    note: renameConfirmName
+      ? "“" + esc(renameConfirmName) + "” is already a shared " +
+        "character, so renaming would duplicate them. Press " +
+        "<strong>Merge into " + esc(renameConfirmName) +
+        " instead</strong> to merge " + esc(name) + " into " +
+        esc(renameConfirmName) + " everywhere — “" + esc(name) +
+        "” becomes an alias, references combine, and this card " +
+        "is removed. Or edit the name to something else."
+      : "Rename keeps the same shared character, image, " +
+        "description, references and book links in every book; " +
+        "“" + esc(name) + "” is kept as an alias so scans still " +
+        "recognise it."
+  });
+  const aliasesHtml = characterAliasesHtml({
+    ownerName: name,
+    aliases: cleanCharacterAliases(name, global.aliases)
+      .map(a => ({ name: a, scope: "shared" })),
+    lockedAliases: [],
+    inputAttrs: 'data-global-alias-input="' + esc(global.id) + '"',
+    addAttrs: 'data-global-act="add-alias" data-global-id="' +
+      esc(global.id) + '"',
+    removeAttrs: alias => 'data-global-act="remove-alias" ' +
+      'data-global-id="' + esc(global.id) + '" data-alias="' +
+      esc(alias) + '"'
+  });
+  const mergeTargets = (opts.mergeTargets ||
+    loadGlobalCharacters().filter(g => g.id !== global.id)
+      .sort((a, b) => a.name.localeCompare(b.name, undefined,
+        { sensitivity: "base" }))
+      .map(g => ({ value: g.id, label: g.name })))
+    .filter(t => String(t.value) !== String(global.id));
+  const mergeConfirmKey =
+    Array.from(characterUiState.globalMergeConfirm)
+      .find(k => k.startsWith(global.id + "\u0000"));
+  const mergeConfirmTargetId = mergeConfirmKey
+    ? mergeConfirmKey.slice(global.id.length + 1) : "";
+  const mergeConfirmTarget = mergeConfirmTargetId
+    ? globalCharacterById(mergeConfirmTargetId) : null;
+  const mergeHtml = characterMergeHtml({
+    ownerName: name,
+    targets: mergeTargets,
+    confirmTarget: mergeConfirmTargetId,
+    selectAttrs: 'data-global-merge-select="' + esc(global.id) + '"',
+    buttonAttrs: 'data-global-act="merge" data-global-id="' +
+      esc(global.id) + '"',
+    note: "Merge " + name + " into another shared character: " +
+      "the name becomes an alias of the target, references " +
+      "combine, and " + name + " is removed from the library " +
+      "and every book. You will be asked to confirm.",
+    confirmNote: () => "Merge <strong>" + esc(name) +
+      "</strong> into <strong>" +
+      esc(mergeConfirmTarget ? mergeConfirmTarget.name : "") +
+      "</strong> everywhere? “" + esc(name) + "” and its " +
+      "aliases become aliases of " +
+      esc(mergeConfirmTarget ? mergeConfirmTarget.name : "") +
+      ", their references combine in every book, and " +
+      esc(name) + " is removed from the shared library and " +
+      "from every book’s character list (a book that had only " +
+      esc(name) + " will show " +
+      esc(mergeConfirmTarget ? mergeConfirmTarget.name : "") +
+      " instead). The target keeps its own image and " +
+      "description; if it has no image and " + esc(name) +
+      " does, that image carries over, an uploaded photo " +
+      "preferred. Future scans will recognise “" + esc(name) +
+      "” as the target, not a new character. Press Confirm " +
+      "merge to do it."
+  });
   return '<div class="character-item">' + imageHtml + uploadRowHtml +
     '<div class="character-head"><span class="cname">' + esc(name) +
     "</span>" +
@@ -14589,13 +15446,11 @@ function globalCharacterCardHtml(global, opts){
       : "") +
     "</div>" +
     '<div class="character-meta">' +
-    (global.aliases.length
-      ? "Also: " + esc(global.aliases.join(", ")) + " · " : "") +
     (global.sourceBookTitle
       ? "first seen in “" + esc(global.sourceBookTitle) + "” · " : "") +
     (uploaded ? "uploaded photo (shared)"
       : generated ? "generated image (shared)" : "no image yet") +
-    "</div>" +
+    "</div>" + renameHtml + aliasesHtml +
     (desc
       ? '<p class="character-desc">' + esc(desc) + "</p>"
       : '<p class="character-desc">No description yet — it will ' +
@@ -14630,6 +15485,7 @@ function globalCharacterCardHtml(global, opts){
     '">' + (characterUiState.globalDeleteConfirm.has(global.id)
       ? "Confirm delete everywhere" : "Delete") + "</button>" +
     "</div>" +
+    mergeHtml +
     (characterUiState.globalDeleteConfirm.has(global.id)
       ? '<p class="character-delete-note">Delete the shared ' +
         "character " + esc(name) + " from the library" +
@@ -14682,9 +15538,16 @@ function renderGlobalCharacterLibrary(force){
   /* Uploaded photos first, then generated images, then no image;
      within each group, total references across catalog books where
      known, most first (see compareCharactersForDisplay). */
-  list.innerHTML = sortedGlobalCharacters(globals)
+  const sorted = sortedGlobalCharacters(globals);
+  const mergeTargets = sorted.map(({ global: g, stats }) => ({
+    value: g.id,
+    label: g.name + (stats.referencesKnown
+      ? " — " + stats.references +
+        (stats.references === 1 ? " reference" : " references")
+      : "") }));
+  list.innerHTML = sorted
     .map(({ global: g, stats }) =>
-      globalCharacterCardHtml(g, { stats })).join("");
+      globalCharacterCardHtml(g, { stats, mergeTargets })).join("");
 }
 function openCharactersLibrary(){
   loadGlobalCharacters();
@@ -14801,7 +15664,7 @@ function openCharacterRescan(returnEl){
             "to link by hand");
         const sub = [
           candidate.aliases.length
-            ? "Also: " + candidate.aliases.join(", ") : "",
+            ? "Aliases: " + candidate.aliases.join(", ") : "",
           candidate.chapterCount
             ? "in " + candidate.chapterCount +
               (candidate.chapterCount === 1
@@ -14895,7 +15758,7 @@ function deleteGlobalCharacterEverywhere(global){
       c.globalId === global.id);
     if(!records.length) return;
     records.forEach(c => deleteBookCharacter(style, c.name,
-      c.aliases || []));
+      characterAliasNames(c).slice(1)));
     if(title && !affected.some(t =>
         normWord(t) === normWord(title))) affected.push(title);
   };
@@ -14924,6 +15787,703 @@ function deleteGlobalCharacterEverywhere(global){
   renderCharacters(true);
   renderSceneStylePanel(true);
   return { books: affected };
+}
+
+/* ---- editing aliases and merging characters ---- */
+function characterBookStyles(){
+  const styles = [];
+  if(state.bookOpen && state.sceneStyle)
+    styles.push({ style: state.sceneStyle, title: state.title,
+                  isOpen: true });
+  (state.catalog || []).forEach(book => {
+    if(book.id && book.id === state.currentBookId &&
+       state.bookOpen) return;
+    if(book.sceneStyle && Array.isArray(book.sceneStyle.characters))
+      styles.push({ style: book.sceneStyle, title: book.title,
+                    isOpen: false });
+  });
+  return styles;
+}
+function updateLinkedBookAliases(global){
+  characterBookStyles().forEach(({ style }) => {
+    (style.characters || []).forEach(record => {
+      if(record.globalId !== global.id) return;
+      record.aliases = cleanCharacterAliases(record.name,
+        [global.name].concat(global.aliases || []));
+      record.removedAliases = cleanCharacterAliases(record.name,
+        global.removedAliases);
+      record.bookAliases = cleanCharacterAliases(record.name,
+        record.bookAliases).filter(a =>
+          !record.aliases.some(x => normWord(x) === normWord(a)));
+    });
+  });
+}
+function cleanNewCharacterAlias(raw){
+  return String(raw || "").replace(/\s+/g, " ").trim().slice(0, 80);
+}
+/* Why an alias cannot be added, or "" when it can. An alias that
+   is already another character (or another character's alias)
+   is refused: merging is the way to say they are one person. */
+function characterAliasProblem(alias, ownerName, ownAliases,
+    others){
+  if(alias.length < 2)
+    return "Type an alias of at least two characters first.";
+  if(normWord(alias) === normWord(ownerName))
+    return "“" + alias + "” is already this character’s name.";
+  if((ownAliases || []).some(a => normWord(a) === normWord(alias)))
+    return "“" + alias + "” is already an alias of " + ownerName + ".";
+  if((ownAliases || []).length >= CHARACTER_ALIAS_LIMIT)
+    return ownerName + " already has " + CHARACTER_ALIAS_LIMIT +
+      " aliases — remove one before adding another.";
+  for(const other of others || []){
+    if(normWord(other.name) === normWord(alias))
+      return "“" + alias + "” is already a character — use " +
+        "Merge into… on one of the cards to merge them instead " +
+        "of adding the name as an alias.";
+    if((other.aliases || []).some(a =>
+        normWord(a) === normWord(alias)))
+      return "“" + alias + "” is already an alias of " +
+        other.name + " — merge the characters instead if they " +
+        "are the same person.";
+  }
+  return "";
+}
+function finishCharacterAliasChange(message, focusSelector){
+  if(state.bookOpen){
+    syncBookCharactersFromGlobal();
+    invalidateScenePrompts();
+    persistSceneStyle();
+    renderScenes();
+  }
+  renderCharacters(true);
+  renderSceneStylePanel(true);
+  toast(message);
+  if(focusSelector){
+    const input = document.querySelector(focusSelector);
+    if(input) input.focus();
+  }
+}
+function addSharedCharacterAlias(global, rawAlias){
+  const alias = cleanNewCharacterAlias(rawAlias);
+  const others = loadGlobalCharacters()
+    .filter(g => g.id !== global.id)
+    .map(g => ({ name: g.name, aliases: g.aliases || [] }));
+  if(state.bookOpen && state.sentences.length)
+    characterEntries().forEach(entry => {
+      if(entry.global && entry.global.id === global.id) return;
+      others.push({ name: entry.name, aliases: entry.aliases });
+    });
+  const problem = characterAliasProblem(alias, global.name,
+    global.aliases, others);
+  if(problem){ toast(problem); return false; }
+  addCharacterAliases(global, "aliases", [alias]);
+  removeCharacterAliases(global, "removedAliases", [alias]);
+  global.updatedAt = new Date().toISOString();
+  saveGlobalCharacters();
+  updateLinkedBookAliases(global);
+  saveCatalog();
+  finishCharacterAliasChange("Alias “" + alias + "” added to " +
+    global.name + " — references to “" + alias + "” now count " +
+    "for " + global.name + " in every book, and scans will not " +
+    "list it as a new character.",
+    '[data-global-alias-input="' + CSS.escape(global.id) + '"]');
+  return true;
+}
+function removeSharedCharacterAlias(global, alias){
+  removeCharacterAliases(global, "aliases", [alias]);
+  addCharacterAliases(global, "removedAliases", [alias]);
+  global.updatedAt = new Date().toISOString();
+  saveGlobalCharacters();
+  updateLinkedBookAliases(global);
+  saveCatalog();
+  finishCharacterAliasChange("Alias “" + alias + "” removed " +
+    "from " + global.name + ". It will not be re-added " +
+    "automatically; a rescan can offer the name again as a " +
+    "separate character.",
+    '[data-global-alias-input="' + CSS.escape(global.id) + '"]');
+  return true;
+}
+function addBookCharacterAlias(entry, rawAlias){
+  const alias = cleanNewCharacterAlias(rawAlias);
+  if(entry.global) return addSharedCharacterAlias(entry.global,
+    alias);
+  const others = characterEntries()
+    .filter(e => normWord(e.name) !== normWord(entry.name))
+    .map(e => ({ name: e.name, aliases: e.aliases }))
+    .concat(loadGlobalCharacters().map(g =>
+      ({ name: g.name, aliases: g.aliases || [] })));
+  const problem = characterAliasProblem(alias, entry.name,
+    entry.aliases, others);
+  if(problem){ toast(problem); return false; }
+  addCharacterAliases(entry.record, "aliases", [alias]);
+  removeCharacterAliases(entry.record, "removedAliases", [alias]);
+  entry.record.updatedAt = new Date().toISOString();
+  finishCharacterAliasChange("Alias “" + alias + "” added to " +
+    entry.name + " — references to “" + alias + "” now count " +
+    "for " + entry.name + ", and scans will not list it as a " +
+    "new character.",
+    '[data-char-alias-input="' + CSS.escape(entry.name) + '"]');
+  return true;
+}
+function removeBookCharacterAlias(entry, alias){
+  const record = entry.record;
+  if((record.bookAliases || []).some(a =>
+      normWord(a) === normWord(alias))){
+    removeCharacterAliases(record, "bookAliases", [alias]);
+    record.updatedAt = new Date().toISOString();
+    finishCharacterAliasChange("Alias “" + alias + "” removed " +
+      "from " + entry.name + " in this book. A rescan can " +
+      "offer the name again as a separate character, marked " +
+      "previously deleted and unticked.",
+      '[data-char-alias-input="' + CSS.escape(entry.name) + '"]');
+    return true;
+  }
+  if(entry.global)
+    return removeSharedCharacterAlias(entry.global, alias);
+  removeCharacterAliases(record, "aliases", [alias]);
+  addCharacterAliases(record, "removedAliases", [alias]);
+  record.updatedAt = new Date().toISOString();
+  finishCharacterAliasChange("Alias “" + alias + "” removed " +
+    "from " + entry.name + ". It will not be re-added " +
+    "automatically.",
+    '[data-char-alias-input="' + CSS.escape(entry.name) + '"]');
+  return true;
+}
+function cleanupMergedCharacterUi(name, globalId){
+  characterUiState.queue = characterUiState.queue
+    .filter(j => normWord(j.name) !== normWord(name));
+  characterUiState.cancelNames.add(name);
+  delete characterUiState.status[name];
+  delete characterUiState.error[name];
+  characterUiState.editOpen.delete(name);
+  characterUiState.detailsOpen.delete(name);
+  delete characterUiState.drafts[name];
+  Array.from(characterUiState.mergeConfirm).forEach(k => {
+    if(k.startsWith(name + "\u0000"))
+      characterUiState.mergeConfirm.delete(k);
+  });
+  if(globalId){
+    characterUiState.globalDeleteConfirm.delete(globalId);
+    characterUiState.globalRemoveConfirm.delete(globalId);
+    characterUiState.globalEditOpen.delete(globalId);
+    delete characterUiState.globalDrafts[globalId];
+    delete characterUiState.globalStatus[globalId];
+    delete characterUiState.globalError[globalId];
+    Array.from(characterUiState.globalMergeConfirm).forEach(k => {
+      if(k.startsWith(globalId + "\u0000"))
+        characterUiState.globalMergeConfirm.delete(k);
+    });
+  }
+}
+/* Merge in this book only, like deleting from a book: the merged
+   name becomes a book-only alias of the target here, references
+   combine, and the shared character stays in the library for
+   other books. When both cards are the same shared character,
+   the alias is shared, since the identity already is. */
+function mergeBookCharactersInOpenBook(sourceEntry, targetEntry){
+  const style = getSceneStyle();
+  const sameGlobal = !!(sourceEntry.global && targetEntry.global &&
+    sourceEntry.global.id === targetEntry.global.id);
+  const result = mergeBookCharacter(style, sourceEntry.name,
+    targetEntry.name, {
+      sharedAliases: sameGlobal,
+      sourceGlobalId: sourceEntry.global
+        ? sourceEntry.global.id : "",
+      targetGlobalId: targetEntry.global
+        ? targetEntry.global.id : ""
+    });
+  if(!result){
+    toast("Could not merge " + sourceEntry.name + " into " +
+      targetEntry.name + " — one of them is no longer in this " +
+      "book’s character list.");
+    renderCharacters(true);
+    return null;
+  }
+  const target = result.target;
+  if(sameGlobal && targetEntry.global){
+    addCharacterAliases(targetEntry.global, "aliases",
+      result.addedAliases.concat(sourceEntry.name));
+    removeCharacterAliases(targetEntry.global, "removedAliases",
+      result.addedAliases.concat(sourceEntry.name));
+    targetEntry.global.updatedAt = new Date().toISOString();
+    saveGlobalCharacters();
+    updateLinkedBookAliases(targetEntry.global);
+  }else if(result.carriedPortrait && targetEntry.global &&
+           !target.variation){
+    /* the target had no image of its own: the carried image
+       becomes its shared image */
+    targetEntry.global.portrait = result.carriedPortrait;
+    if(!targetEntry.global.baseDescription &&
+       hasCharacterDescription(target))
+      targetEntry.global.baseDescription = target.description;
+    targetEntry.global.updatedAt = new Date().toISOString();
+    saveGlobalCharacters();
+  }else if(targetEntry.global &&
+           !targetEntry.global.baseDescription &&
+           hasCharacterDescription(target)){
+    targetEntry.global.baseDescription = target.description;
+    targetEntry.global.updatedAt = new Date().toISOString();
+    saveGlobalCharacters();
+  }
+  cleanupMergedCharacterUi(sourceEntry.name, null);
+  syncBookCharactersFromGlobal();
+  invalidateScenePrompts();
+  persistSceneStyle();
+  saveCatalog();
+  renderScenes();
+  renderCharacters(true);
+  renderSceneStylePanel(true);
+  toast(sourceEntry.name + " merged into " + targetEntry.name +
+    " in this book — “" + sourceEntry.name + "”" +
+    (result.addedAliases.length > 1
+      ? " and its aliases (" +
+        result.addedAliases.filter(a =>
+          normWord(a) !== normWord(sourceEntry.name)).join(", ") +
+        ")"
+      : "") +
+    " now count as aliases of " + targetEntry.name +
+    ", their references are combined, and the " +
+    sourceEntry.name + " card is removed from this book. " +
+    (sameGlobal
+      ? "Both cards were the same shared character, so the " +
+        "alias is shared with every book."
+      : "The shared character stays in the library for other " +
+        "books — merge in the main-page library to merge " +
+        "everywhere.") +
+    (result.carriedPortrait
+      ? " " + targetEntry.name + " had no image, so " +
+        sourceEntry.name + "’s image carried over."
+      : ""));
+  return result;
+}
+/* Merge two shared characters everywhere: the merged name and
+   its aliases become shared aliases of the target, references
+   combine in every book, books that had only the merged
+   character now show the target, and the merged character
+   leaves the library. A merged-into record stops older backups
+   resurrecting it as a separate character. */
+function mergeGlobalCharactersEverywhere(source, target){
+  if(!source || !target || source.id === target.id) return null;
+  const sourceName = source.name, targetName = target.name;
+  const addedNames = [source.name].concat(source.aliases || []);
+  const keptPortrait = preferredCharacterPortrait(
+    target.portrait, source.portrait);
+  const carriedPortrait = keptPortrait &&
+      keptPortrait !== target.portrait
+    ? cloneCharacterPortrait(keptPortrait) : null;
+  if(carriedPortrait) target.portrait = carriedPortrait;
+  if(!hasCharacterDescription({ description:
+        target.baseDescription }) &&
+     hasCharacterDescription({ description:
+        source.baseDescription })){
+    target.baseDescription = source.baseDescription;
+    target.descriptionSource = source.descriptionSource || "";
+    if(source.userEdited) target.userEdited = true;
+  }
+  if(!target.bookDescription && source.bookDescription)
+    target.bookDescription = source.bookDescription;
+  if(!target.imageDescription && source.imageDescription)
+    target.imageDescription = source.imageDescription;
+  if(!target.descriptionBeforeUpload &&
+     source.descriptionBeforeUpload)
+    target.descriptionBeforeUpload = source.descriptionBeforeUpload;
+  if(!target.styleNotes && source.styleNotes)
+    target.styleNotes = source.styleNotes;
+  if(!target.sourceBookTitle && source.sourceBookTitle)
+    target.sourceBookTitle = source.sourceBookTitle;
+  target.removedAliases = cleanCharacterAliases(target.name,
+    (target.removedAliases || []).concat(
+      source.removedAliases || []))
+    .filter(a => !addedNames.some(n =>
+      normWord(n) === normWord(a)) &&
+      normWord(a) !== normWord(target.name));
+  const addedAliases = addCharacterAliases(target, "aliases",
+    addedNames);
+  removeCharacterAliases(target, "removedAliases", addedNames);
+  target.autoPortraitTried = !target.portrait &&
+    !!target.autoPortraitTried && !!source.autoPortraitTried;
+  target.updatedAt = new Date().toISOString();
+  const affectedBooks = [];
+  characterBookStyles().forEach(({ style, title }) => {
+    const sourceRecord = (style.characters || []).find(c =>
+      c.globalId === source.id ||
+      (!c.globalId && normWord(c.name) === normWord(sourceName)));
+    const targetRecord = (style.characters || []).find(c =>
+      c.globalId === target.id ||
+      normWord(c.name) === normWord(targetName));
+    if(sourceRecord && targetRecord &&
+       sourceRecord !== targetRecord){
+      mergeBookCharacter(style, sourceRecord.name,
+        targetRecord.name, { sharedAliases: true,
+          sourceGlobalId: source.id, targetGlobalId: target.id });
+    }else if(sourceRecord){
+      convertBookCharacterToTarget(style, sourceRecord.name,
+        targetName, { sourceGlobalId: source.id,
+          targetGlobalId: target.id,
+          targetAliases: target.aliases,
+          targetPortrait: target.portrait,
+          targetDescription: target.baseDescription,
+          targetDescriptionSource: target.descriptionSource,
+          targetBookDescription: target.bookDescription });
+    }else if(targetRecord){
+      addCharacterAliases(targetRecord, "aliases", addedNames);
+      removeCharacterAliases(targetRecord, "bookAliases",
+        addedNames);
+      removeCharacterAliases(targetRecord, "removedAliases",
+        addedNames);
+      markCharacterRemoved(style, sourceName);
+      targetRecord.updatedAt = new Date().toISOString();
+    }
+    if(sourceRecord && title &&
+       !affectedBooks.some(t => normWord(t) === normWord(title)))
+      affectedBooks.push(title);
+  });
+  state.globalCharacters = loadGlobalCharacters()
+    .filter(g => g.id !== source.id);
+  saveGlobalCharacters();
+  markGlobalCharacterMerged(source, target);
+  clearGlobalCharacterDeleted(target.id, target.name);
+  cleanupMergedCharacterUi(sourceName, source.id);
+  if(state.bookOpen){
+    syncBookCharactersFromGlobal();
+    invalidateScenePrompts();
+    persistSceneStyle();
+  }
+  saveCatalog();
+  renderCatalog();
+  renderScenes();
+  renderCharacters(true);
+  renderSceneStylePanel(true);
+  toast(sourceName + " merged into " + targetName +
+    " everywhere — “" + sourceName + "”" +
+    (addedAliases.length > 1
+      ? " and its aliases (" +
+        addedAliases.filter(a =>
+          normWord(a) !== normWord(sourceName)).join(", ") + ")"
+      : "") +
+    " are now aliases of " + targetName +
+    ", their references are combined" +
+    (affectedBooks.length
+      ? " in " + affectedBooks.map(t => "“" + t + "”").join(", ")
+      : "") +
+    ", and " + sourceName + " is removed from the shared " +
+    "library and every book’s character list. Future scans " +
+    "recognise the alias as " + targetName + " instead of " +
+    "re-adding it." +
+    (carriedPortrait
+      ? " " + targetName + " had no image of its own, so " +
+        sourceName + "’s " +
+        (carriedPortrait.source === "uploaded"
+          ? "uploaded photo" : "image") + " carried over."
+      : ""));
+  return { books: affectedBooks, addedAliases, carriedPortrait };
+}
+
+/* ---- renaming characters ----
+   A rename keeps the same record — image, description,
+   references and book links — and the previous name is kept as
+   an alias, so scans and rescans still recognise it and never
+   re-add it as a separate character. A new name that already
+   belongs to another character offers a merge into that
+   character instead of creating a duplicate. */
+function migrateCharacterUiName(oldName, newName){
+  if(normWord(oldName) === normWord(newName)) return;
+  ["status", "error", "drafts"].forEach(field => {
+    if(characterUiState[field][oldName] != null &&
+       characterUiState[field][newName] == null)
+      characterUiState[field][newName] =
+        characterUiState[field][oldName];
+    delete characterUiState[field][oldName];
+  });
+  ["editOpen", "detailsOpen"].forEach(field => {
+    if(characterUiState[field].delete(oldName))
+      characterUiState[field].add(newName);
+  });
+  characterUiState.queue.forEach(job => {
+    if(normWord(job.name) === normWord(oldName)) job.name = newName;
+  });
+  if(characterUiState.uploadName &&
+     normWord(characterUiState.uploadName) === normWord(oldName))
+    characterUiState.uploadName = newName;
+  delete characterUiState.renameDrafts[oldName];
+  Array.from(characterUiState.renameConfirm).forEach(k => {
+    if(k.startsWith(oldName + "\u0000"))
+      characterUiState.renameConfirm.delete(k);
+  });
+  Array.from(characterUiState.mergeConfirm).forEach(k => {
+    if(k.startsWith(oldName + "\u0000"))
+      characterUiState.mergeConfirm.delete(k);
+  });
+  if(state.chapters) state.chapters.forEach(chapter => {
+    if(chapter.mainCharacterName &&
+       normWord(chapter.mainCharacterName) === normWord(oldName))
+      chapter.mainCharacterName = newName;
+  });
+}
+function renameGlobalCharacter(global, rawName, alsoOldName){
+  const newName = cleanNewCharacterAlias(rawName);
+  const oldName = global.name;
+  if(newName.length < 2){
+    toast("Type a name of at least two characters first.");
+    return false;
+  }
+  if(newName === oldName){
+    toast(oldName + " already has that name.");
+    return false;
+  }
+  const collision = loadGlobalCharacters().find(g =>
+    g.id !== global.id &&
+    (normWord(g.name) === normWord(newName) ||
+     (g.aliases || []).some(a =>
+       normWord(a) === normWord(newName))));
+  if(collision && normWord(newName) !== normWord(oldName)){
+    const key = global.id + "\u0000" + collision.name;
+    if(!characterUiState.globalRenameConfirm.has(key)){
+      characterUiState.globalRenameDrafts[global.id] = newName;
+      Array.from(characterUiState.globalRenameConfirm)
+        .forEach(k => {
+          if(k.startsWith(global.id + "\u0000"))
+            characterUiState.globalRenameConfirm.delete(k);
+        });
+      characterUiState.globalRenameConfirm.add(key);
+      renderCharacters(true);
+      const btn = document.querySelector(
+        '[data-global-act="rename"][data-global-id="' +
+        CSS.escape(global.id) + '"]');
+      if(btn) btn.focus();
+      setTimeout(() => {
+        if(characterUiState.globalRenameConfirm.delete(key))
+          renderCharacters(false);
+      }, 20000);
+      return false;
+    }
+    characterUiState.globalRenameConfirm.delete(key);
+    delete characterUiState.globalRenameDrafts[global.id];
+    mergeGlobalCharactersEverywhere(global, collision);
+    return true;
+  }
+  if(normWord(newName) !== normWord(oldName) &&
+     !(global.aliases || []).some(a =>
+       normWord(a) === normWord(oldName)) &&
+     (global.aliases || []).length >= CHARACTER_ALIAS_LIMIT){
+    toast(global.name + " already has " + CHARACTER_ALIAS_LIMIT +
+      " aliases, so the previous name could not be kept as an " +
+      "alias. Remove an alias first, then rename.");
+    return false;
+  }
+  global.name = newName;
+  if(normWord(newName) !== normWord(oldName)){
+    addCharacterAliases(global, "aliases", [oldName]);
+    removeCharacterAliases(global, "removedAliases", [oldName]);
+  }
+  if(alsoOldName && normWord(alsoOldName) !== normWord(newName) &&
+     normWord(alsoOldName) !== normWord(oldName)){
+    addCharacterAliases(global, "aliases", [alsoOldName]);
+    removeCharacterAliases(global, "removedAliases", [alsoOldName]);
+  }
+  removeCharacterAliases(global, "aliases", [newName]);
+  global.updatedAt = new Date().toISOString();
+  saveGlobalCharacters();
+  /* book records linked to this character follow the rename;
+     the previous name stays as their alias too */
+  characterBookStyles().forEach(({ style }) => {
+    let touched = false;
+    (style.characters || []).forEach(record => {
+      if(record.globalId !== global.id) return;
+      if(normWord(record.name) === normWord(oldName) ||
+         (alsoOldName &&
+          normWord(record.name) === normWord(alsoOldName))){
+        record.name = newName;
+        touched = true;
+      }
+      record.aliases = cleanCharacterAliases(record.name,
+        [global.name].concat(global.aliases || []));
+      record.bookAliases = cleanCharacterAliases(record.name,
+        record.bookAliases).filter(a =>
+          !record.aliases.some(x => normWord(x) === normWord(a)));
+      record.removedAliases = cleanCharacterAliases(record.name,
+        global.removedAliases);
+      record.updatedAt = global.updatedAt;
+    });
+    if(touched && normWord(newName) !== normWord(oldName)){
+      markCharacterRemoved(style, oldName);
+      if(alsoOldName &&
+         normWord(alsoOldName) !== normWord(newName))
+        markCharacterRemoved(style, alsoOldName);
+    }
+    if(touched) clearCharacterRemoved(style, newName);
+  });
+  clearGlobalCharacterDeleted(global.id, newName);
+  delete characterUiState.globalRenameDrafts[global.id];
+  Array.from(characterUiState.globalRenameConfirm).forEach(k => {
+    if(k.startsWith(global.id + "\u0000"))
+      characterUiState.globalRenameConfirm.delete(k);
+  });
+  migrateCharacterUiName(oldName, newName);
+  if(alsoOldName) migrateCharacterUiName(alsoOldName, newName);
+  if(state.bookOpen){
+    syncBookCharactersFromGlobal();
+    invalidateScenePrompts();
+    persistSceneStyle();
+  }
+  saveCatalog();
+  renderCatalog();
+  renderScenes();
+  renderCharacters(true);
+  renderSceneStylePanel(true);
+  toast(oldName + " renamed to " + newName + " — same shared " +
+    "character, image, description, references and book links" +
+    (normWord(newName) !== normWord(oldName)
+      ? ", and “" + oldName + "” is kept as an alias so scans " +
+        "still recognise it and do not re-add it separately."
+      : "."));
+  const input = document.querySelector(
+    '[data-global-name-input="' + CSS.escape(global.id) + '"]');
+  if(input) input.focus();
+  return true;
+}
+function renameBookCharacter(entry, rawName){
+  const newName = cleanNewCharacterAlias(rawName);
+  const oldName = entry.name;
+  if(newName.length < 2){
+    toast("Type a name of at least two characters first.");
+    return false;
+  }
+  if(newName === oldName){
+    toast(oldName + " already has that name.");
+    return false;
+  }
+  /* a shared character renames everywhere, unless the new name
+     is another character in this book, which merges here */
+  const bookCollision = normWord(newName) === normWord(oldName)
+    ? null
+    : characterEntries().find(e =>
+        normWord(e.name) !== normWord(oldName) &&
+        (normWord(e.name) === normWord(newName) ||
+         e.aliases.some(a => normWord(a) === normWord(newName))));
+  if(bookCollision){
+    const key = oldName + "\u0000" + bookCollision.name;
+    if(!characterUiState.renameConfirm.has(key)){
+      characterUiState.renameDrafts[oldName] = newName;
+      Array.from(characterUiState.renameConfirm).forEach(k => {
+        if(k.startsWith(oldName + "\u0000"))
+          characterUiState.renameConfirm.delete(k);
+      });
+      characterUiState.renameConfirm.add(key);
+      renderCharacters(true);
+      const btn = document.querySelector(
+        '#characterList [data-char-act="rename"]' +
+        '[data-char-name="' + CSS.escape(oldName) + '"]');
+      if(btn) btn.focus();
+      setTimeout(() => {
+        if(characterUiState.renameConfirm.delete(key))
+          renderCharacters(false);
+      }, 20000);
+      return false;
+    }
+    characterUiState.renameConfirm.delete(key);
+    delete characterUiState.renameDrafts[oldName];
+    mergeBookCharactersInOpenBook(entry, bookCollision);
+    return true;
+  }
+  if(entry.global) return renameGlobalCharacter(entry.global,
+    newName, entry.name);
+  const globalCollision = normWord(newName) ===
+      normWord(oldName) ? null
+    : loadGlobalCharacters().find(g =>
+        normWord(g.name) === normWord(newName) ||
+        (g.aliases || []).some(a =>
+          normWord(a) === normWord(newName)));
+  if(globalCollision){
+    const key = oldName + "\u0000" + globalCollision.name;
+    if(!characterUiState.renameConfirm.has(key)){
+      characterUiState.renameDrafts[oldName] = newName;
+      characterUiState.renameConfirm.add(key);
+      renderCharacters(true);
+      const btn = document.querySelector(
+        '#characterList [data-char-act="rename"]' +
+        '[data-char-name="' + CSS.escape(oldName) + '"]');
+      if(btn) btn.focus();
+      setTimeout(() => {
+        if(characterUiState.renameConfirm.delete(key))
+          renderCharacters(false);
+      }, 20000);
+      return false;
+    }
+    characterUiState.renameConfirm.delete(key);
+    delete characterUiState.renameDrafts[oldName];
+    /* bring the shared target into this book, then merge into
+       it here instead of duplicating it */
+    const style = getSceneStyle();
+    clearCharacterRemoved(style, globalCollision.name);
+    (globalCollision.aliases || []).forEach(a =>
+      clearCharacterRemoved(style, a));
+    style.characters.push({
+      name: globalCollision.name,
+      aliases: cleanCharacterAliases(globalCollision.name,
+        globalCollision.aliases),
+      bookAliases: [],
+      removedAliases: cleanCharacterAliases(globalCollision.name,
+        globalCollision.removedAliases),
+      description: globalCollision.baseDescription || "",
+      referenceChapterKeys: [], mentions: 0, chapterCounts: {},
+      userEdited: false, userAdded: true,
+      mainCharacterRecorded: false, autoDescriptor: false,
+      descriptionSource: globalCollision.descriptionSource || "",
+      autoDescFingerprint: "",
+      portrait: globalCollision.portrait || null,
+      bookDescription: globalCollision.bookDescription || "",
+      imageDescription: globalCollision.imageDescription || "",
+      descriptionBeforeUpload: "", autoPortraitTried: false,
+      globalId: globalCollision.id, variation: null,
+      unlinkedGlobalIds: [], linkPending: false,
+      updatedAt: new Date().toISOString()
+    });
+    syncBookCharactersFromGlobal();
+    const targetEntry = characterEntryByName(globalCollision.name);
+    const sourceEntry = characterEntryByName(oldName);
+    if(targetEntry && sourceEntry)
+      mergeBookCharactersInOpenBook(sourceEntry, targetEntry);
+    return true;
+  }
+  const record = entry.record;
+  if(normWord(newName) !== normWord(oldName) &&
+     !entry.aliases.some(a => normWord(a) === normWord(oldName)) &&
+     entry.aliases.length >= CHARACTER_ALIAS_LIMIT){
+    toast(oldName + " already has " + CHARACTER_ALIAS_LIMIT +
+      " aliases, so the previous name could not be kept as an " +
+      "alias. Remove an alias first, then rename.");
+    return false;
+  }
+  record.name = newName;
+  if(normWord(newName) !== normWord(oldName)){
+    addCharacterAliases(record, "aliases", [oldName]);
+    removeCharacterAliases(record, "removedAliases", [oldName]);
+    markCharacterRemoved(getSceneStyle(), oldName);
+  }
+  removeCharacterAliases(record, "aliases", [newName]);
+  removeCharacterAliases(record, "bookAliases", [newName]);
+  clearCharacterRemoved(getSceneStyle(), newName);
+  record.updatedAt = new Date().toISOString();
+  delete characterUiState.renameDrafts[oldName];
+  migrateCharacterUiName(oldName, newName);
+  syncBookCharactersFromGlobal();
+  invalidateScenePrompts();
+  persistSceneStyle();
+  saveCatalog();
+  renderScenes();
+  renderCharacters(true);
+  renderSceneStylePanel(true);
+  toast(oldName + " renamed to " + newName + " in this book — " +
+    "same character, image, description and references" +
+    (normWord(newName) !== normWord(oldName)
+      ? ", and “" + oldName + "” is kept as an alias so scans " +
+        "still recognise it and do not re-add it separately."
+      : "."));
+  const input = document.querySelector(
+    '[data-char-name-input="' + CSS.escape(newName) + '"]');
+  if(input) input.focus();
+  return true;
 }
 async function handleGlobalCharacterImageFile(global, file){
   if(!global || !file) return;
@@ -15093,6 +16653,51 @@ function handleGlobalCharacterAction(btn){
         : "") +
       ". They will not be re-added automatically; a rescan in a " +
       "book can import them again as a new shared character.");
+  }else if(act === "rename"){
+    const card = btn.closest(".character-item");
+    const input = card
+      ? card.querySelector("[data-global-name-input]") : null;
+    if(input) renameGlobalCharacter(global, input.value);
+  }else if(act === "add-alias"){
+    const card = btn.closest(".character-item");
+    const input = card
+      ? card.querySelector("[data-global-alias-input]") : null;
+    if(input) addSharedCharacterAlias(global, input.value);
+  }else if(act === "remove-alias"){
+    removeSharedCharacterAlias(global, btn.dataset.alias || "");
+  }else if(act === "merge"){
+    const card = btn.closest(".character-item");
+    const select = card
+      ? card.querySelector("[data-global-merge-select]") : null;
+    const target = select
+      ? globalCharacterById(select.value) : null;
+    if(!target){
+      toast("Choose a character already added to merge " + name +
+        " into first.");
+      if(select) select.focus();
+      return;
+    }
+    const key = global.id + "\u0000" + target.id;
+    if(!characterUiState.globalMergeConfirm.has(key)){
+      Array.from(characterUiState.globalMergeConfirm)
+        .forEach(k => {
+          if(k.startsWith(global.id + "\u0000"))
+            characterUiState.globalMergeConfirm.delete(k);
+        });
+      characterUiState.globalMergeConfirm.add(key);
+      renderCharacters(true);
+      const confirmBtn = document.querySelector(
+        '[data-global-act="merge"][data-global-id="' +
+        CSS.escape(global.id) + '"]');
+      if(confirmBtn) confirmBtn.focus();
+      setTimeout(() => {
+        if(characterUiState.globalMergeConfirm.delete(key))
+          renderCharacters(false);
+      }, 15000);
+      return;
+    }
+    characterUiState.globalMergeConfirm.delete(key);
+    mergeGlobalCharactersEverywhere(global, target);
   }else if(act === "edit"){
     characterUiState.globalEditOpen.add(global.id);
     renderGlobalCharacterLibrary(true);
@@ -15179,6 +16784,41 @@ $("globalCharacterList").addEventListener("input", e => {
   if(ta) characterUiState.globalDrafts[ta.dataset.globalEdit] =
     ta.value;
 });
+$("globalCharacterList").addEventListener("input", e => {
+  const nameInput = e.target.closest("[data-global-name-input]");
+  if(nameInput)
+    characterUiState.globalRenameDrafts[
+      nameInput.dataset.globalNameInput] = nameInput.value;
+});
+$("globalCharacterList").addEventListener("keydown", e => {
+  const nameInput = e.target.closest("[data-global-name-input]");
+  if(nameInput && e.key === "Enter"){
+    e.preventDefault();
+    const global = globalCharacterById(
+      nameInput.dataset.globalNameInput);
+    if(global) renameGlobalCharacter(global, nameInput.value);
+    return;
+  }
+  const input = e.target.closest("[data-global-alias-input]");
+  if(!input || e.key !== "Enter") return;
+  e.preventDefault();
+  const global = globalCharacterById(input.dataset.globalAliasInput);
+  if(global) addSharedCharacterAlias(global, input.value);
+});
+$("globalCharacterList").addEventListener("change", e => {
+  const select = e.target.closest("[data-global-merge-select]");
+  if(!select) return;
+  const id = select.dataset.globalMergeSelect;
+  let changed = false;
+  Array.from(characterUiState.globalMergeConfirm).forEach(k => {
+    if(k.startsWith(id + "\u0000") &&
+       k !== id + "\u0000" + select.value){
+      characterUiState.globalMergeConfirm.delete(k);
+      changed = true;
+    }
+  });
+  if(changed) renderCharacters(true);
+});
 function addGlobalCharacterFromForm(){
   const input = $("newGlobalCharacterName");
   const name = input.value.replace(/\s+/g, " ").trim().slice(0, 80);
@@ -15192,6 +16832,18 @@ function addGlobalCharacterFromForm(){
   if(existing){
     toast(existing.name + " is already in the character library — " +
       "use the Upload photo button on their card.");
+    input.value = "";
+    renderGlobalCharacterLibrary(true);
+    return;
+  }
+  const aliasOf = loadGlobalCharacters().find(g =>
+    (g.aliases || []).some(a => normWord(a) === normWord(name)));
+  if(aliasOf){
+    toast("“" + name + "” is already an alias of " + aliasOf.name +
+      " in the character library — references to “" + name +
+      "” count for " + aliasOf.name + ". Remove the alias on " +
+      aliasOf.name + "’s card first if it should be a separate " +
+      "character.");
     input.value = "";
     renderGlobalCharacterLibrary(true);
     return;
@@ -15710,6 +17362,76 @@ $("characterList").addEventListener("input", e => {
   const ta = e.target.closest("[data-char-edit]");
   if(ta) characterUiState.drafts[ta.dataset.charEdit] = ta.value;
 });
+$("characterList").addEventListener("input", e => {
+  const globalName = e.target.closest("[data-global-name-input]");
+  if(globalName)
+    characterUiState.globalRenameDrafts[
+      globalName.dataset.globalNameInput] = globalName.value;
+  const nameInput = e.target.closest("[data-char-name-input]");
+  if(nameInput)
+    characterUiState.renameDrafts[nameInput.dataset.charNameInput] =
+      nameInput.value;
+});
+$("characterList").addEventListener("keydown", e => {
+  const globalName = e.target.closest("[data-global-name-input]");
+  if(globalName && e.key === "Enter"){
+    e.preventDefault();
+    const global = globalCharacterById(
+      globalName.dataset.globalNameInput);
+    if(global) renameGlobalCharacter(global, globalName.value);
+    return;
+  }
+  const nameInput = e.target.closest("[data-char-name-input]");
+  if(nameInput && e.key === "Enter"){
+    e.preventDefault();
+    const entry = characterEntryByName(
+      nameInput.dataset.charNameInput);
+    if(entry) renameBookCharacter(entry, nameInput.value);
+    return;
+  }
+  const globalInput = e.target.closest("[data-global-alias-input]");
+  if(globalInput && e.key === "Enter"){
+    e.preventDefault();
+    const global = globalCharacterById(
+      globalInput.dataset.globalAliasInput);
+    if(global) addSharedCharacterAlias(global, globalInput.value);
+    return;
+  }
+  const input = e.target.closest("[data-char-alias-input]");
+  if(!input || e.key !== "Enter") return;
+  e.preventDefault();
+  const entry = characterEntryByName(input.dataset.charAliasInput);
+  if(entry) addBookCharacterAlias(entry, input.value);
+});
+$("characterList").addEventListener("change", e => {
+  const globalSelect = e.target.closest(
+    "[data-global-merge-select]");
+  if(globalSelect){
+    const id = globalSelect.dataset.globalMergeSelect;
+    let changed = false;
+    Array.from(characterUiState.globalMergeConfirm).forEach(k => {
+      if(k.startsWith(id + "\u0000") &&
+         k !== id + "\u0000" + globalSelect.value){
+        characterUiState.globalMergeConfirm.delete(k);
+        changed = true;
+      }
+    });
+    if(changed) renderCharacters(true);
+    return;
+  }
+  const select = e.target.closest("[data-char-merge-select]");
+  if(!select) return;
+  const name = select.dataset.charMergeSelect;
+  let changed = false;
+  Array.from(characterUiState.mergeConfirm).forEach(k => {
+    if(k.startsWith(name + "\u0000") &&
+       k !== name + "\u0000" + select.value){
+      characterUiState.mergeConfirm.delete(k);
+      changed = true;
+    }
+  });
+  if(changed) renderCharacters(true);
+});
 $("characterList").addEventListener("click", e => {
   const globalBtn = e.target.closest("[data-global-act]");
   if(globalBtn){ handleGlobalCharacterAction(globalBtn); return; }
@@ -15866,6 +17588,50 @@ $("characterList").addEventListener("click", e => {
       (hadGlobal
         ? " The shared character stays in the library for other books."
         : ""));
+  }else if(act === "rename"){
+    const card = btn.closest(".character-item");
+    const input = card
+      ? card.querySelector("[data-char-name-input]") : null;
+    if(input) renameBookCharacter(entry, input.value);
+  }else if(act === "add-alias"){
+    const card = btn.closest(".character-item");
+    const input = card
+      ? card.querySelector("[data-char-alias-input]") : null;
+    if(input) addBookCharacterAlias(entry, input.value);
+  }else if(act === "remove-alias"){
+    removeBookCharacterAlias(entry, btn.dataset.alias || "");
+  }else if(act === "merge"){
+    const card = btn.closest(".character-item");
+    const select = card
+      ? card.querySelector("[data-char-merge-select]") : null;
+    const targetEntry = select && select.value
+      ? characterEntryByName(select.value) : null;
+    if(!targetEntry){
+      toast("Choose a character already added to merge " + name +
+        " into first.");
+      if(select) select.focus();
+      return;
+    }
+    const key = name + "\u0000" + targetEntry.name;
+    if(!characterUiState.mergeConfirm.has(key)){
+      Array.from(characterUiState.mergeConfirm).forEach(k => {
+        if(k.startsWith(name + "\u0000"))
+          characterUiState.mergeConfirm.delete(k);
+      });
+      characterUiState.mergeConfirm.add(key);
+      renderCharacters(true);
+      const confirmBtn = document.querySelector(
+        '#characterList [data-char-act="merge"]' +
+        '[data-char-name="' + CSS.escape(name) + '"]');
+      if(confirmBtn) confirmBtn.focus();
+      setTimeout(() => {
+        if(characterUiState.mergeConfirm.delete(key))
+          renderCharacters(false);
+      }, 15000);
+      return;
+    }
+    characterUiState.mergeConfirm.delete(key);
+    mergeBookCharactersInOpenBook(entry, targetEntry);
   }else if(act === "edit"){
     characterUiState.editOpen.add(name);
     renderCharacters(true);
@@ -17636,7 +19402,11 @@ function exportBookBackup(book, extraCaptions){
     });
     characterFiles.push({
       name: c.name, aliases: c.aliases || [],
+      bookAliases: c.bookAliases || [],
+      removedAliases: c.removedAliases || [],
       references: c.mentions || 0,
+      chapterCounts: c.chapterCounts || {},
+      updatedAt: c.updatedAt || null,
       description: c.description || "",
       bookDescription: c.bookDescription || "",
       imageDescription: c.imageDescription || "",
@@ -17760,6 +19530,7 @@ function buildCatalogExport(catalog, opts){
     totals.sharedCharacters++;
     return {
       id: g.id, name: g.name, aliases: g.aliases || [],
+      removedAliases: g.removedAliases || [],
       baseDescription: g.baseDescription || "",
       bookDescription: g.bookDescription || "",
       imageDescription: g.imageDescription || "",
@@ -17776,6 +19547,8 @@ function buildCatalogExport(catalog, opts){
   const deletedCharacterLibrary =
     loadDeletedGlobalCharacters().map(d => ({
       id: d.id, name: d.name, aliases: d.aliases || [],
+      mergedIntoId: d.mergedIntoId || "",
+      mergedIntoName: d.mergedIntoName || "",
       deletedAt: d.deletedAt || null }));
   totals.deletedSharedCharacters = deletedCharacterLibrary.length;
   return {
@@ -17793,7 +19566,8 @@ function buildCatalogExport(catalog, opts){
                  "shared character library with base descriptions, style notes and character image files (characterLibrary)",
                  "per-book characters, shared-library links and age variations with variant image files (backup.characters)",
                  "deleted-character and character-scan state per book (backup.deletedCharacters, backup.characterScan, also in sceneStyle) so deleted minor characters stay deleted and already-scanned books do not auto-add names again",
-                 "shared characters deleted from the library (deletedCharacterLibrary) so an older backup does not resurrect them"],
+                 "shared characters deleted from the library (deletedCharacterLibrary) so an older backup does not resurrect them",
+                 "character aliases and merges: shared aliases and removed-alias records in characterLibrary, per-book and book-only merge aliases in backup.characters, and merged-into records in deletedCharacterLibrary, so merged characters stay merged after a restore"],
       localFiles: "Local PDF/MP3 files themselves are NOT included. They are referenced by name, size and type in localFileReferences; their captions, images, bookmarks and anchors ARE included. After importing, edit the book and re-add those files (same name and size) to re-link everything.",
       counts: totals
     },
@@ -17883,10 +19657,36 @@ function restoreImportedBook(raw){
         x && normWord(x.name) === normWord(entry.name));
       if(!c){
         c = { name: entry.name, aliases: entry.aliases || [],
+              bookAliases: entry.bookAliases || [],
+              removedAliases: entry.removedAliases || [],
               description: entry.description || "",
-              mentions: entry.references || 0 };
+              mentions: entry.references || 0,
+              chapterCounts: entry.chapterCounts || {},
+              updatedAt: entry.updatedAt || null };
         book.sceneStyle.characters.push(c);
       }
+      c.removedAliases = cleanCharacterAliases(c.name,
+        (c.removedAliases || []).concat(entry.removedAliases || []));
+      c.aliases = cleanCharacterAliases(c.name,
+        (c.aliases || []).concat(entry.aliases || []))
+        .filter(a => !c.removedAliases.some(x =>
+          normWord(x) === normWord(a)));
+      c.bookAliases = cleanCharacterAliases(c.name,
+        (c.bookAliases || []).concat(entry.bookAliases || []))
+        .filter(a => !c.aliases.some(x =>
+            normWord(x) === normWord(a)) &&
+          !c.removedAliases.some(x =>
+            normWord(x) === normWord(a)));
+      if(entry.references)
+        c.mentions = Math.max(c.mentions || 0, entry.references);
+      c.chapterCounts = c.chapterCounts || {};
+      Object.keys(entry.chapterCounts || {}).forEach(k => {
+        c.chapterCounts[k] = Math.max(c.chapterCounts[k] || 0,
+          entry.chapterCounts[k]);
+      });
+      if(String(entry.updatedAt || "") >
+           String(c.updatedAt || ""))
+        c.updatedAt = entry.updatedAt;
       if(!c.description && entry.description)
         c.description = entry.description;
       if(!c.bookDescription && entry.bookDescription)
@@ -17995,6 +19795,19 @@ function mergeGlobalCharacterLibrary(existingLibrary, incomingLibrary){
   (incomingLibrary || []).forEach(incoming => {
     let cur = library.find(g => g.id === incoming.id);
     if(!cur){
+      /* an incoming character whose name is now an alias of a
+         library character was merged into it: fold it in rather
+         than resurrecting it as a separate character */
+      const aliasHosts = library.filter(g =>
+        normWord(g.name) !== normWord(incoming.name) &&
+        (g.aliases || []).some(a =>
+          normWord(a) === normWord(incoming.name)));
+      if(aliasHosts.length === 1 &&
+         String(incoming.updatedAt || "") <=
+           String(aliasHosts[0].updatedAt || ""))
+        cur = aliasHosts[0];
+    }
+    if(!cur){
       const matches = library.filter(g =>
         normWord(g.name) === normWord(incoming.name) ||
         characterAliasNames(g).some(a =>
@@ -18012,10 +19825,17 @@ function mergeGlobalCharacterLibrary(existingLibrary, incomingLibrary){
     updated++;
     const incomingNewer = String(incoming.updatedAt || "") >
       String(cur.updatedAt || "");
-    (incoming.aliases || []).forEach(a => {
-      if(!cur.aliases.some(x => normWord(x) === normWord(a)))
-        cur.aliases.push(a);
-    });
+    cur.removedAliases = cleanCharacterAliases(cur.name,
+      (cur.removedAliases || []).concat(
+        incoming.removedAliases || []));
+    cur.aliases = cleanCharacterAliases(cur.name,
+      (cur.aliases || []).concat(incoming.aliases || [],
+        normWord(incoming.name) !== normWord(cur.name) &&
+        (cur.aliases || []).some(a =>
+          normWord(a) === normWord(incoming.name))
+          ? [incoming.name] : []))
+      .filter(a => !cur.removedAliases.some(x =>
+        normWord(x) === normWord(a)));
     if(incoming.portrait && (!cur.portrait ||
         (incoming.portrait.source === "uploaded" &&
          cur.portrait.source !== "uploaded") ||
@@ -18053,6 +19873,46 @@ function mergeGlobalCharacterLibrary(existingLibrary, incomingLibrary){
     if(!cur.sourceBookTitle && incoming.sourceBookTitle)
       cur.sourceBookTitle = incoming.sourceBookTitle;
   });
+  /* A merged library imported over a pre-merge one leaves both
+     cards standing with one name as the other's alias: fold the
+     merged character into its target. */
+  let foldedDuplicate = true;
+  while(foldedDuplicate){
+    foldedDuplicate = false;
+    for(const source of library.slice()){
+      const host = library.find(g => g !== source &&
+        (g.aliases || []).some(a =>
+          normWord(a) === normWord(source.name)) &&
+        String(g.updatedAt || "") >=
+          String(source.updatedAt || ""));
+      if(!host) continue;
+      host.aliases = cleanCharacterAliases(host.name,
+        (host.aliases || []).concat(source.name,
+          source.aliases || []))
+        .filter(a => !(host.removedAliases || []).some(x =>
+          normWord(x) === normWord(a)));
+      host.removedAliases = cleanCharacterAliases(host.name,
+        (host.removedAliases || []).concat(
+          source.removedAliases || []))
+        .filter(a => !host.aliases.some(x =>
+          normWord(x) === normWord(a)));
+      const kept = preferredCharacterPortrait(
+        host.portrait, source.portrait);
+      if(kept && kept !== host.portrait){
+        host.portrait = kept;
+        images++;
+      }
+      if(!host.baseDescription && source.baseDescription)
+        host.baseDescription = source.baseDescription;
+      if(!host.bookDescription && source.bookDescription)
+        host.bookDescription = source.bookDescription;
+      if(!host.styleNotes && source.styleNotes)
+        host.styleNotes = source.styleNotes;
+      library.splice(library.indexOf(source), 1);
+      foldedDuplicate = true;
+      break;
+    }
+  }
   return { library, added, updated, images };
 }
 /* Merge deleted-shared-character records and apply them to the
@@ -18183,11 +20043,44 @@ function mergeCatalogImport(existingCatalog, incomingBooks, incomingLibrary, inc
     const style = book.sceneStyle;
     if(!style || !Array.isArray(style.characters)) return;
     style.characters.slice().forEach(c => {
+      if(!style.characters.includes(c)) return;
       const record = deletedMerge.deleted.find(d =>
-        d.id && c.globalId && d.id === c.globalId);
-      if(record && !(c.updatedAt &&
+        (d.id && c.globalId && d.id === c.globalId) ||
+        (d.mergedIntoId &&
+         normWord(d.name) === normWord(c.name)));
+      if(!record || (c.updatedAt &&
           String(c.updatedAt) > String(record.deletedAt || "")))
+        return;
+      const target = record.mergedIntoId
+        ? deletedMerge.library.find(g =>
+            g.id === record.mergedIntoId ||
+            normWord(g.name) ===
+              normWord(record.mergedIntoName || ""))
+        : null;
+      if(target){
+        /* merged, not deleted: this book's character becomes
+           the target, references combined */
+        const targetRecord = style.characters.find(x =>
+          x !== c && (x.globalId === target.id ||
+            normWord(x.name) === normWord(target.name)));
+        if(targetRecord)
+          mergeBookCharacter(style, c.name, targetRecord.name, {
+            sharedAliases: true, sourceGlobalId: c.globalId,
+            targetGlobalId: target.id, maxCounts: true });
+        else
+          convertBookCharacterToTarget(style, c.name, target.name, {
+            sourceGlobalId: c.globalId,
+            targetGlobalId: target.id,
+            targetAliases: target.aliases,
+            targetPortrait: target.portrait,
+            targetDescription: target.baseDescription,
+            targetDescriptionSource: target.descriptionSource,
+            targetBookDescription: target.bookDescription,
+            maxCounts: true });
+      }else if(record.id && c.globalId &&
+               c.globalId === record.id){
         deleteBookCharacter(style, c.name, c.aliases || []);
+      }
     });
   });
   counts.sharedCharacters = deletedMerge.library.length;
