@@ -382,6 +382,37 @@
   .global-character-add .text-input{ flex:1 1 200px; min-width:0; width:auto; }
   .character-books{ font-size:.82rem; line-height:1.5; color:var(--muted); margin:0 0 .5rem; }
   .character-books strong{ color:var(--ink); }
+  /* Delete / rescan controls for the character list */
+  .characters-toolbar{ display:flex; gap:.5rem; flex-wrap:wrap; align-items:center;
+                   margin:0 0 .8rem; }
+  .characters-toolbar .btn{ padding:.45rem .85rem; font-size:.88rem; }
+  .characters-toolbar-note{ flex:1 1 100%; font-size:.8rem; line-height:1.45;
+                   color:var(--muted); }
+  .character-delete-note{ font-size:.82rem; line-height:1.5; color:#b91c1c;
+                   margin:.45rem 0 0; }
+  :root[data-theme="dark"] .character-delete-note{ color:#f87171; }
+  @media (prefers-color-scheme: dark){ :root[data-theme="auto"] .character-delete-note{ color:#f87171; } }
+  #characterRescanBackdrop{ position:fixed; inset:0; background:rgba(20,16,8,.55);
+                   z-index:86; display:none; align-items:center;
+                   justify-content:center; padding:1rem; }
+  #characterRescanBackdrop.on{ display:flex; }
+  .rescan-list{ display:grid; gap:.45rem; margin:.8rem 0; }
+  .rescan-item{ display:flex; gap:.65rem; align-items:flex-start;
+                   border:1px solid var(--line); border-radius:12px;
+                   background:var(--paper); padding:.6rem .75rem;
+                   cursor:pointer; }
+  .rescan-item input[type="checkbox"]{ width:1.15rem; height:1.15rem;
+                   margin-top:.15rem; flex:none; accent-color:var(--accent); }
+  .rescan-item .rmeta{ flex:1 1 auto; min-width:0; }
+  .rescan-item .rname{ font-family:var(--serif); font-weight:600;
+                   font-size:1.02rem; line-height:1.3; }
+  .rescan-item .rrefs{ margin-left:auto; flex:none; font-size:.8rem;
+                   font-weight:700; color:var(--accent);
+                   font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .rescan-item .rsub{ font-size:.8rem; line-height:1.45; color:var(--muted);
+                   margin-top:.15rem; }
+  .rescan-actions{ display:flex; gap:.5rem; flex-wrap:wrap; align-items:center; }
+  .rescan-actions .spacer{ flex:1 1 auto; }
   @media (max-width:560px){
     .character-upload-row .character-upload-btn{ flex:1 1 auto; justify-content:center; }
     .tabs button{ font-size:.76rem; padding:.55rem 0; }
@@ -997,8 +1028,12 @@
     </div>
     <div class="panel" id="panel-characters" hidden>
       <h3 class="characters-panel-head">Characters in this book</h3>
-      <p class="characters-panel-lede">Use the <strong>Upload photo</strong> button on any character card below to add your own image of that character. It is analysed on this device and combined with the book description for scene images, and shared with every book in the series. Characters with an uploaded photo are shown first, then those with a generated image, then those with no image yet — most references first within each group.</p>
-      <p class="hint info-text" data-info-label="About characters"><strong>Characters.</strong> Every character detected in the book is listed here: characters with an uploaded photo first, then characters with a generated image, then characters with no image yet, and within each group by number of references in the book text — most references first. The shared library on the main page uses the same order, with references totalled across your catalog books where known. Uploading, removing or generating an image re-sorts the list straight away. Similar names stay separate people (for example Old Bob and Bob Freemark are never merged, and a lone shared first name such as “Bob” is counted for neither), while other names for the same person are merged as aliases. Upload a photo or image of a character and it is analysed on this device only — the likely face region and the colours of hair, beard, skin and clothing around it — and combined with the appearance description inferred from the book text; the photo itself is never sent anywhere. That combined description is the one used when creating chapter scene images, for the main character and for other characters in a scene. If no image is uploaded, a character image is created from the book description in the book’s established style (the scene itself, edge to edge — no frame, border or text): when you first open this tab, images for the three most-referenced characters without one are created automatically, one at a time so the free image service is not hammered, and every other character’s image is created on demand with its Generate button; clicking a character’s empty placeholder (or its Upload photo button) opens the photo picker instead. Clicking a <em>generated</em> character image regenerates it; clicking an <em>uploaded</em> image enlarges it to 80% of the screen instead and never regenerates over it. You can replace an uploaded image, or remove it to return to a generated image, and you can edit a description if you want — editing is optional. Characters live in a shared character library outside any single book, so a book series reuses the same character image and description in every book: a character first seen in one book appears in the next with the same image and description, matched by name and aliases (similar names are never guessed — if a match is wrong you can unlink it and link a different shared character instead). Each book can carry an age variation of a character — an age and appearance adjustment with its own variant description and variant image, generated from the shared description adjusted for that book’s age or uploaded as a variant photo — without changing the shared character or any other book; scene images in that book use the variation, other books use the shared base. Deleting a book does not delete shared characters. Characters, descriptions and images are saved with the book’s catalog entry, the shared library is saved separately in this browser, and both — image files and all, including per-book age variations — are included in the catalog export backup. Generated images use the same free Pollinations service as chapter scenes, so the character description and style text are sent to it; skip generation for private texts and upload your own image instead.</p>
+      <p class="characters-panel-lede">Use the <strong>Upload photo</strong> button on any character card below to add your own image of that character. It is analysed on this device and combined with the book description for scene images, and shared with every book in the series. Characters with an uploaded photo are shown first, then those with a generated image, then those with no image yet — most references first within each group. <strong>Delete</strong> on a card removes a minor character from this book (the shared character stays in the library for other books, and a rescan can bring them back). <strong>Rescan for new characters</strong> looks through this book again and lets you tick which names not already in the list to import. A PDF that has never been scanned before has its characters added automatically when it is opened.</p>
+      <div class="characters-toolbar">
+        <button class="btn" id="rescanCharactersBtn" type="button"><svg aria-hidden="true"><use href="#i-search"/></svg>Rescan for new characters</button>
+        <span class="characters-toolbar-note" id="characterScanNote">Names found by a rescan are never added silently — you tick the ones to import, including any you deleted before.</span>
+      </div>
+      <p class="hint info-text" data-info-label="About characters"><strong>Characters.</strong> Every character detected in the book is listed here: characters with an uploaded photo first, then characters with a generated image, then characters with no image yet, and within each group by number of references in the book text — most references first. The shared library on the main page uses the same order, with references totalled across your catalog books where known. Uploading, removing or generating an image re-sorts the list straight away. Similar names stay separate people (for example Old Bob and Bob Freemark are never merged, and a lone shared first name such as “Bob” is counted for neither), while other names for the same person are merged as aliases. Upload a photo or image of a character and it is analysed on this device only — the likely face region and the colours of hair, beard, skin and clothing around it — and combined with the appearance description inferred from the book text; the photo itself is never sent anywhere. That combined description is the one used when creating chapter scene images, for the main character and for other characters in a scene. If no image is uploaded, a character image is created from the book description in the book’s established style (the scene itself, edge to edge — no frame, border or text): when you first open this tab, images for the three most-referenced characters without one are created automatically, one at a time so the free image service is not hammered, and every other character’s image is created on demand with its Generate button; clicking a character’s empty placeholder (or its Upload photo button) opens the photo picker instead. Clicking a <em>generated</em> character image regenerates it; clicking an <em>uploaded</em> image enlarges it to 80% of the screen instead and never regenerates over it. You can replace an uploaded image, or remove it to return to a generated image, and you can edit a description if you want — editing is optional. Characters live in a shared character library outside any single book, so a book series reuses the same character image and description in every book: a character first seen in one book appears in the next with the same image and description, matched by name and aliases (similar names are never guessed — if a match is wrong you can unlink it and link a different shared character instead). Each book can carry an age variation of a character — an age and appearance adjustment with its own variant description and variant image, generated from the shared description adjusted for that book’s age or uploaded as a variant photo — without changing the shared character or any other book; scene images in that book use the variation, other books use the shared base. Deleting a book does not delete shared characters. Delete on a character card here removes that character from this book only — the shared character stays in the library for other books — and the deletion is remembered for this book, so reopening it, rebuilding the profile or generating scenes never re-adds them. Rescan for new characters reads the book again and lists every name found that is not already in the list, with reference counts, as a tick-box list (Select all / Select none included); only ticked characters are imported, and characters deleted before appear marked as previously deleted and start unticked, so ticking one is how you bring them back. When a new PDF that has never been scanned before is opened, its characters are added automatically and linked into the shared library without prompting; once a book has been scanned, new names only arrive through that rescan list. Deleting a character from the main-page library instead removes the shared character everywhere — library and every book it appears in — after a confirmation, and that deletion is remembered too. Characters, descriptions and images are saved with the book’s catalog entry, the shared library is saved separately in this browser, and both — image files and all, including per-book age variations — are included in the catalog export backup. Generated images use the same free Pollinations service as chapter scenes, so the character description and style text are sent to it; skip generation for private texts and upload your own image instead.</p>
       <div id="characterList"><p class="hint">Load a book and its characters will appear here — uploaded photos first, then generated images, most references first in each group.</p></div>
     </div>
     <div class="panel" id="panel-bookmarks" hidden>
@@ -1095,6 +1130,7 @@
             <span id="charactersHomeSummary" aria-live="polite"></span>
           </div>
           <button class="btn primary" id="charactersHomeBtn"><svg><use href="#i-people"/></svg>Open Characters</button>
+          <button class="btn" id="rescanCharactersStripBtn" type="button"><svg aria-hidden="true"><use href="#i-search"/></svg>Rescan for new characters</button>
         </div>
       </section>
 
@@ -1283,15 +1319,40 @@
       <h2 id="charactersTitle">Characters</h2>
       <button class="icon-btn" id="charactersCloseTop" aria-label="Close Characters and return to the main screen"><svg><use href="#i-close"/></svg></button>
     </div>
-    <p>Shared character library — kept outside any single book, so every book in a series reuses the same character image and description (each book can still carry its own age variation in its Characters tab). Use <strong>Upload photo</strong> on any card to add your own image: it is analysed on this device only and combined with the description inferred from the book, and that combined description is what chapter scene images use. The photo itself is never sent anywhere. Characters with an uploaded photo are shown first, then those with a generated image, then those with no image yet; within each group they are ordered by total references across your catalog books where known, most references first.</p>
+    <p>Shared character library — kept outside any single book, so every book in a series reuses the same character image and description (each book can still carry its own age variation in its Characters tab). Use <strong>Upload photo</strong> on any card to add your own image: it is analysed on this device only and combined with the description inferred from the book, and that combined description is what chapter scene images use. The photo itself is never sent anywhere. Characters with an uploaded photo are shown first, then those with a generated image, then those with no image yet; within each group they are ordered by total references across your catalog books where known, most references first. Delete on a card here removes the shared character from the library and from every book it appears in, after a confirmation; deleting from a book’s own Characters tab only removes them from that book and is remembered there. Rescan (here, for the open book, or in a book’s Characters tab) lists names found in the book that are not in its list as a tick-box list — previously deleted names marked and unticked — and imports only the ones you tick. A PDF that has never been scanned before has its characters added automatically when it is opened.</p>
     <div class="global-character-add">
       <label for="newGlobalCharacterName">Add a character to the library</label>
       <input class="text-input" id="newGlobalCharacterName" type="text" placeholder="Character name, e.g. Old Bob" autocomplete="off">
       <button class="btn" id="addGlobalCharacterBtn" type="button"><svg><use href="#i-people"/></svg>Add character</button>
     </div>
+    <div class="characters-toolbar" style="margin-top:.9rem">
+      <button class="btn" id="rescanCharactersHomeBtn" type="button"><svg aria-hidden="true"><use href="#i-search"/></svg>Rescan open book for new characters</button>
+      <span class="characters-toolbar-note" id="characterScanHomeNote">Deleting a character here removes the shared character from the library and from every book it appears in — you will be asked to confirm. Deleting from a book’s own Characters tab only removes them from that book. Rescanning reads the open book’s text; open a book first if none is open.</span>
+    </div>
     <div id="globalCharacterList" class="global-character-list"></div>
     <div class="mrow">
       <button class="btn" id="charactersClose">Close</button>
+    </div>
+  </div>
+</div>
+
+<div id="characterRescanBackdrop" role="dialog" aria-modal="true" aria-labelledby="characterRescanTitle">
+  <div class="modal wide">
+    <div class="modal-head">
+      <h2 id="characterRescanTitle">Rescan for new characters</h2>
+      <button class="icon-btn" id="characterRescanCloseTop" aria-label="Close the character rescan without importing"><svg><use href="#i-close"/></svg></button>
+    </div>
+    <p id="characterRescanIntro">Tick the characters you want to import into this book. Only ticked characters are added; unticked names stay out, and characters you deleted before are marked and start unticked.</p>
+    <div class="rescan-actions">
+      <button class="btn" id="characterRescanSelectAll" type="button">Select all</button>
+      <button class="btn" id="characterRescanSelectNone" type="button">Select none</button>
+      <span class="spacer"></span>
+      <span id="characterRescanCount" aria-live="polite"></span>
+    </div>
+    <div id="characterRescanList" class="rescan-list"></div>
+    <div class="mrow">
+      <button class="btn primary" id="characterRescanImport" type="button" disabled>Import selected</button>
+      <button class="btn" id="characterRescanClose" type="button">Cancel</button>
     </div>
   </div>
 </div>
@@ -1503,6 +1564,7 @@ const state = {
   chapters: [], pendingSceneImages: null, pendingChapterSummaries: null,
   pendingAnchorsByAudio: null,
   sceneStyle: null, globalCharacters: [], globalCharactersLoaded: false,
+  deletedGlobalCharacters: [], deletedGlobalCharactersLoaded: false,
   openSummaries: {}, summaryGenToken: 0, seekGuard: null,
   sceneJob: null, sceneOn: true, sceneIntensity: 50,
   bgChapterKey: null, bgImageKey: null, bgLayer: 0,
@@ -9209,6 +9271,43 @@ function normalizeSceneStyle(raw){
       return { hex: String(p.hex).toLowerCase(), name: str(p.name, 40) };
     }).filter(Boolean);
   const seedNum = Math.round(+raw.seed);
+  /* Characters the user deleted from this book, with when, so a
+     rescan can offer them back (unticked) and an import merge can
+     tell a later re-import from an older deletion. The plain name
+     list is kept alongside for older readers of this data. */
+  const removedByKey = new Map();
+  const noteRemoved = (name, removedAt) => {
+    const clean = str(name, 80);
+    if(!clean) return;
+    const key = normWord(clean);
+    const prev = removedByKey.get(key);
+    if(!prev || String(removedAt || "") > String(prev.removedAt || ""))
+      removedByKey.set(key,
+        { name: clean, removedAt: removedAt || null });
+  };
+  (Array.isArray(raw.removedCharacterRecords)
+    ? raw.removedCharacterRecords : []).slice(0, 200).forEach(r => {
+      if(r && typeof r === "object") noteRemoved(r.name, r.removedAt);
+      else noteRemoved(r, null);
+    });
+  (Array.isArray(raw.removedCharacters)
+    ? raw.removedCharacters : []).slice(0, 200)
+    .forEach(n => noteRemoved(n, null));
+  /* A character record newer than its deletion was re-imported
+     after being deleted: the record wins and the deletion is
+     dropped. Otherwise the deletion wins and the record goes. */
+  const keptCharacters = characters.filter(c => {
+    const removed = removedByKey.get(normWord(c.name));
+    if(!removed) return true;
+    if(removed.removedAt && c.updatedAt &&
+       String(c.updatedAt) > String(removed.removedAt)){
+      removedByKey.delete(normWord(c.name));
+      return true;
+    }
+    return false;
+  });
+  const removedCharacterRecords =
+    Array.from(removedByKey.values()).slice(0, 200);
   return {
     version: 2,
     monochrome: !!raw.monochrome,
@@ -9225,11 +9324,257 @@ function normalizeSceneStyle(raw){
     fingerprint: str(raw.fingerprint, 200),
     textFingerprint: str(raw.textFingerprint, 200),
     analyzedAt: raw.analyzedAt || null,
-    characters,
-    removedCharacters: (Array.isArray(raw.removedCharacters)
-      ? raw.removedCharacters : []).slice(0, 50)
-      .map(n => str(n, 80)).filter(Boolean)
+    /* Which PDF text the character list was last scanned from.
+       A fingerprint that does not match the open PDF means that
+       PDF has not been scanned for characters yet, so its
+       characters are added automatically on open; a matching
+       fingerprint means new names only arrive through the
+       rescan checklist, and deleted names stay deleted. */
+    characterScanFingerprint: str(raw.characterScanFingerprint, 200),
+    characterScannedAt: raw.characterScannedAt || null,
+    characters: keptCharacters,
+    removedCharacters: removedCharacterRecords.map(r => r.name),
+    removedCharacterRecords
   };
+}
+/* ---- character delete / rescan / auto-add bookkeeping ----
+   Pure helpers over a book's scene-style registry, shared by the
+   Characters tab, the shared library, the style refresh and the
+   export/import merge. */
+function syncRemovedCharacterNames(style){
+  if(!style) return style;
+  if(!Array.isArray(style.removedCharacterRecords))
+    style.removedCharacterRecords =
+      (style.removedCharacters || []).map(name =>
+        ({ name, removedAt: null }));
+  style.removedCharacters =
+    style.removedCharacterRecords.map(r => r.name);
+  return style;
+}
+function removedCharacterRecord(style, name){
+  if(!style) return null;
+  syncRemovedCharacterNames(style);
+  return style.removedCharacterRecords
+    .find(r => normWord(r.name) === normWord(name)) || null;
+}
+function markCharacterRemoved(style, name, when){
+  if(!style || !name) return null;
+  syncRemovedCharacterNames(style);
+  const existing = removedCharacterRecord(style, name);
+  const removedAt = when || new Date().toISOString();
+  if(existing){
+    if(String(removedAt) > String(existing.removedAt || ""))
+      existing.removedAt = removedAt;
+  }else{
+    style.removedCharacterRecords.push({ name, removedAt });
+    style.removedCharacterRecords =
+      style.removedCharacterRecords.slice(-200);
+  }
+  return syncRemovedCharacterNames(style);
+}
+function clearCharacterRemoved(style, name){
+  if(!style || !name) return style;
+  syncRemovedCharacterNames(style);
+  style.removedCharacterRecords = style.removedCharacterRecords
+    .filter(r => normWord(r.name) !== normWord(name));
+  return syncRemovedCharacterNames(style);
+}
+/* Identity of the open PDF's text for character scanning: page
+   count, total length and a hash of the first/last sentences.
+   Reopening the same PDF matches (retitling the book does not
+   rescan it); a different
+   book (or a different edition) does not. */
+function characterScanFingerprintForBook(){
+  if(!state.sentences.length) return "";
+  return "scan-v1|" + bookFingerprint() + "|" +
+    state.sentences.length;
+}
+function characterBookAlreadyScanned(style){
+  const fingerprint = characterScanFingerprintForBook();
+  return !!(fingerprint && style &&
+    style.characterScanFingerprint === fingerprint);
+}
+function markCharacterBookScanned(style){
+  if(!style) return style;
+  const fingerprint = characterScanFingerprintForBook();
+  if(fingerprint) style.characterScanFingerprint = fingerprint;
+  style.characterScannedAt = new Date().toISOString();
+  return style;
+}
+/* Delete a character from this book only: every registry record
+   for that person (the card's record plus any alias records that
+   were merged into it) goes, and the names are remembered as
+   deleted for this book so auto-add and rescans never silently
+   bring them back. The shared library character is untouched.
+   Returns the records that were removed. */
+function deleteBookCharacter(style, name, aliases){
+  if(!style || !name) return [];
+  const names = [name].concat(aliases || []);
+  const keys = new Set(names.map(n => normWord(n)));
+  const removed = [];
+  style.characters = (style.characters || []).filter(c => {
+    if(keys.has(normWord(c.name))){ removed.push(c); return false; }
+    return true;
+  });
+  const when = new Date().toISOString();
+  markCharacterRemoved(style, name, when);
+  removed.forEach(c => {
+    if(normWord(c.name) !== normWord(name))
+      markCharacterRemoved(style, c.name, when);
+  });
+  return removed;
+}
+/* Fold freshly detected characters into the registry.
+   autoAddNew is true only for a PDF that has never been scanned:
+   its characters are added automatically. For an already-scanned
+   book only characters already in the list are refreshed (counts,
+   descriptions) — a newly detected name waits for the rescan
+   checklist, and a deleted name is never re-added either way.
+   User edits, portraits, variations and library links survive. */
+function applyDetectedCharacters(style, detected, autoAddNew){
+  const removed = new Set((style.removedCharacters || [])
+    .map(n => normWord(n)));
+  const previous = {};
+  (style.characters || []).forEach(c => {
+    previous[normWord(c.name)] = c;
+  });
+  const next = [];
+  const addedNames = [];
+  (detected || []).forEach(c => {
+    const key = normWord(c.name);
+    if(removed.has(key)) return;
+    const prev = previous[key];
+    /* already-scanned book: a name not already in the list (by
+       name or alias) is not added here — rescan checklist only */
+    if(!prev && !autoAddNew) return;
+    if(prev){
+      c.referenceChapterKeys = (prev.referenceChapterKeys || []).slice();
+      c.portrait = prev.portrait || null;
+      c.variation = prev.variation || null;
+      c.globalId = prev.globalId || "";
+      c.unlinkedGlobalIds = (prev.unlinkedGlobalIds || []).slice();
+      c.linkPending = !!prev.linkPending;
+      c.autoPortraitTried = !!prev.autoPortraitTried;
+      c.bookDescription = prev.bookDescription || c.bookDescription;
+      c.imageDescription = prev.imageDescription || "";
+      c.descriptionBeforeUpload = prev.descriptionBeforeUpload || "";
+      (prev.aliases || []).forEach(a => {
+        if(!c.aliases.includes(a)) c.aliases.push(a);
+      });
+      if(prev.userEdited || prev.userAdded ||
+         prev.mainCharacterRecorded || prev.autoDescriptor ||
+         prev.variation ||
+         prev.descriptionSource === "uploaded+book" ||
+         (prev.portrait && prev.portrait.source === "uploaded") ||
+         (c.referenceChapterKeys.length &&
+          hasCharacterDescription(prev))){
+        c.description = prev.description;
+        c.userEdited = prev.userEdited; c.userAdded = prev.userAdded;
+        c.mainCharacterRecorded = prev.mainCharacterRecorded;
+        c.autoDescriptor = prev.autoDescriptor;
+        c.descriptionSource = prev.descriptionSource || "";
+        c.autoDescFingerprint = prev.autoDescFingerprint || "";
+        c.updatedAt = prev.updatedAt;
+      }
+    }else{
+      addedNames.push(c.name);
+    }
+    next.push(c);
+    delete previous[key];
+  });
+  /* keep user-added / user-edited characters the detector missed,
+     and any character with a portrait, an uploaded-photo
+     description, an age variation or a shared-library link, so
+     their image and description are never lost */
+  Object.values(previous).forEach(c => {
+    if((c.userAdded || c.userEdited || c.mainCharacterRecorded ||
+        c.portrait || c.variation || c.globalId ||
+        c.descriptionSource === "uploaded+book") &&
+       !removed.has(normWord(c.name)))
+      next.push(c);
+  });
+  style.characters = next.slice(0, 40);
+  return { addedNames: addedNames.filter(name =>
+    style.characters.some(c => normWord(c.name) === normWord(name))) };
+}
+/* Names a rescan found that are not in the book's character list:
+   freshly detected names plus deleted names the detector no
+   longer surfaces (so they can still be brought back). Deleted
+   names are flagged previouslyRemoved and start unticked in the
+   checklist, exactly like every other candidate. */
+function buildRescanCandidates(style, detected){
+  const inBook = new Set();
+  (style.characters || []).forEach(c => {
+    inBook.add(normWord(c.name));
+    (c.aliases || []).forEach(a => inBook.add(normWord(a)));
+  });
+  const removed = new Set((style.removedCharacters || [])
+    .map(n => normWord(n)));
+  const candidates = [];
+  const seen = new Set();
+  (detected || []).forEach(c => {
+    const key = normWord(c.name);
+    if(seen.has(key)) return;
+    seen.add(key);
+    if(inBook.has(key)) return;
+    if((c.aliases || []).some(a => inBook.has(normWord(a)) &&
+        !removed.has(normWord(a)))) return;
+    candidates.push({ record: c, name: c.name,
+      aliases: (c.aliases || []).slice(),
+      references: c.mentions || 0,
+      description: c.description || "",
+      previouslyRemoved: removed.has(key) ||
+        (c.aliases || []).some(a => removed.has(normWord(a))) });
+  });
+  (style.removedCharacterRecords || []).forEach(r => {
+    const key = normWord(r.name);
+    if(seen.has(key) || inBook.has(key)) return;
+    seen.add(key);
+    candidates.push({ record: null, name: r.name, aliases: [],
+      references: 0, description: "", previouslyRemoved: true });
+  });
+  candidates.sort((a, b) => b.references - a.references ||
+    a.name.localeCompare(b.name, undefined,
+      { sensitivity: "base" }));
+  return candidates;
+}
+/* Import the ticked rescan candidates into the book. Clearing the
+   deletion record is what makes the import stick across reopen,
+   refresh and export/import; unticked candidates are untouched. */
+function importRescanCharacters(style, candidates, selectedNames){
+  const selected = new Set((selectedNames || [])
+    .map(n => normWord(n)));
+  const imported = [], skipped = [];
+  (candidates || []).forEach(candidate => {
+    if(!selected.has(normWord(candidate.name))) return;
+    if((style.characters || []).some(c =>
+        normWord(c.name) === normWord(candidate.name))){
+      clearCharacterRemoved(style, candidate.name);
+      return;
+    }
+    if(style.characters.length >= 40){
+      skipped.push(candidate.name);
+      return;
+    }
+    const record = candidate.record
+      ? JSON.parse(JSON.stringify(candidate.record))
+      : { name: candidate.name, aliases: [], description: "",
+          referenceChapterKeys: [], mentions: candidate.references || 0,
+          chapterCounts: {}, userEdited: false, userAdded: true,
+          mainCharacterRecorded: false, autoDescriptor: false,
+          descriptionSource: "", autoDescFingerprint: "",
+          portrait: null, bookDescription: "", imageDescription: "",
+          descriptionBeforeUpload: "", autoPortraitTried: false,
+          globalId: "", variation: null, unlinkedGlobalIds: [],
+          linkPending: false, updatedAt: null };
+    record.updatedAt = new Date().toISOString();
+    clearCharacterRemoved(style, candidate.name);
+    (record.aliases || []).forEach(a =>
+      clearCharacterRemoved(style, a));
+    style.characters.push(record);
+    imported.push(candidate.name);
+  });
+  return { imported, skipped };
 }
 function cloneSceneStyle(style){
   return style ? normalizeSceneStyle(JSON.parse(JSON.stringify(style))) : null;
@@ -9287,15 +9632,49 @@ function mergeSceneStyles(existingRaw, incomingRaw){
     merged.manualDominant = incoming.manualDominant;
     merged.excludedGenerated = incoming.excludedGenerated;
   }
-  const removed = new Set(merged.removedCharacters.map(n => normWord(n)));
-  incoming.removedCharacters.forEach(n => {
-    if(!removed.has(normWord(n))){ merged.removedCharacters.push(n); removed.add(normWord(n)); }
+  /* Deleted-character state merges by latest event: a deletion
+     newer than the character record keeps them deleted, a record
+     re-imported after the deletion (newer updatedAt, and not
+     deleted in its own copy) brings them back. Scan state takes
+     whichever copy scanned most recently. */
+  if(String(incoming.characterScannedAt || "") >
+       String(merged.characterScannedAt || "") ||
+     (!merged.characterScanFingerprint &&
+      incoming.characterScanFingerprint)){
+    merged.characterScanFingerprint =
+      incoming.characterScanFingerprint ||
+      merged.characterScanFingerprint;
+    merged.characterScannedAt = incoming.characterScannedAt ||
+      merged.characterScannedAt;
+  }
+  const incomingRemoved = new Set(incoming.removedCharacters
+    .map(n => normWord(n)));
+  const existingRemoved = new Set(merged.removedCharacters
+    .map(n => normWord(n)));
+  incoming.removedCharacterRecords.forEach(r => {
+    const key = normWord(r.name);
+    const existingChar = merged.characters.find(c =>
+      normWord(c.name) === key);
+    if(existingChar && !existingRemoved.has(key) &&
+       existingChar.updatedAt &&
+       String(existingChar.updatedAt) > String(r.removedAt || ""))
+      return;   /* re-imported here after that deletion */
+    markCharacterRemoved(merged, r.name, r.removedAt || undefined);
   });
+  const removed = new Set(merged.removedCharacters
+    .map(n => normWord(n)));
   const byName = {};
   merged.characters.forEach(c => { byName[normWord(c.name)] = c; });
   incoming.characters.forEach(c => {
     const key = normWord(c.name);
-    if(removed.has(key)) return;
+    if(removed.has(key)){
+      const record = removedCharacterRecord(merged, c.name);
+      if(!incomingRemoved.has(key) && c.updatedAt &&
+         String(c.updatedAt) > String(record && record.removedAt || "")){
+        clearCharacterRemoved(merged, c.name);
+        removed.delete(key);
+      }else return;
+    }
     let cur = byName[key];
     if(!cur){ merged.characters.push(c); byName[key] = c; cur = c; }
     else if(c.userEdited && !cur.userEdited){
@@ -9350,8 +9729,11 @@ function mergeSceneStyles(existingRaw, incomingRaw){
         cur.unlinkedGlobalIds.push(id);
     });
     if(c.mentions > (cur.mentions || 0)) cur.mentions = c.mentions;
+    if(String(c.updatedAt || "") > String(cur.updatedAt || ""))
+      cur.updatedAt = c.updatedAt;
   });
   merged.characters = merged.characters.filter(c => !removed.has(normWord(c.name))).slice(0, 40);
+  syncRemovedCharacterNames(merged);
   return merged;
 }
 function sceneImageWeight(image){
@@ -10514,9 +10896,21 @@ function deriveCharacterDescriptors(candidate, chapter){
 function recordMainCharacter(candidate, chapter, refs){
   if(!candidate) return null;
   const style = getSceneStyle();
+  /* A character the user deleted from this book, or one a rescan
+     offered but they did not tick, is never silently put back by
+     scene generation. The candidate still describes them for this
+     prompt; only the registry entry waits for an explicit import
+     (or the automatic add when a never-scanned PDF first opens). */
+  if(removedCharacterRecord(style, candidate.name)) return null;
   let changed = false;
   let character = candidate.character ||
     style.characters.find(c => normWord(c.name) === normWord(candidate.name));
+  if(!character && characterBookAlreadyScanned(style)){
+    if(!hasCharacterDescription(candidate))
+      candidate.description =
+        deriveCharacterDescriptors(candidate, chapter);
+    return null;
+  }
   if(!character){
     character = { name: candidate.name,
       aliases: (candidate.aliases || []).slice(), description: "",
@@ -11368,8 +11762,21 @@ async function refreshSceneStyleProfile(force){
     const fingerprint = sceneStyleFingerprint();
     const textFingerprint = sceneTextFingerprint();
     const styleStale = force || style.fingerprint !== fingerprint || !style.autoStyle;
-    const textStale = force || style.textFingerprint !== textFingerprint;
+    const textStale = force || style.textFingerprint !== textFingerprint ||
+      /* a registry scanned from a different PDF (the PDF in this
+         entry was replaced) counts as unscanned for this text */
+      (state.sentences.length && style.characterScanFingerprint &&
+       !characterBookAlreadyScanned(style));
     if(!styleStale && !textStale){
+      /* A profile saved before scan tracking existed, whose text
+         fingerprint already matches this PDF, was scanned when it
+         was built: record that without adding anyone, so deleted
+         characters stay deleted and new names wait for a rescan. */
+      if(state.sentences.length && !style.characterScanFingerprint &&
+         style.textFingerprint === textFingerprint){
+        markCharacterBookScanned(style);
+        persistSceneStyle();
+      }
       /* profile is fresh, but existing images may still need
          auto-identification (e.g. a profile saved by an older
          version that asked the user to tag characters) */
@@ -11468,62 +11875,21 @@ async function refreshSceneStyleProfile(force){
       style.fingerprint = fingerprint;
       style.analyzedAt = new Date().toISOString();
     }
+    let autoAddedCharacters = [];
     if(textStale && state.sentences.length){
+      /* A PDF whose text has never been scanned for characters
+         (no matching scan fingerprint — a brand-new book, a new
+         PDF added to an existing entry, or a different edition)
+         has its characters added automatically, no prompting.
+         An already-scanned book only refreshes the characters
+         already in its list: new names arrive through the rescan
+         checklist, and deleted minor characters stay deleted. */
+      const firstScanForThisPdf = !characterBookAlreadyScanned(style);
       const detected = detectCharacters();
-      const removed = new Set(style.removedCharacters.map(n => normWord(n)));
-      const previous = {};
-      style.characters.forEach(c => { previous[normWord(c.name)] = c; });
-      const next = [];
-      detected.forEach(c => {
-        const key = normWord(c.name);
-        if(removed.has(key)) return;
-        const prev = previous[key];
-        if(prev){
-          c.referenceChapterKeys = (prev.referenceChapterKeys || []).slice();
-          /* portrait, age variation and shared-library link always
-             survive re-detection */
-          c.portrait = prev.portrait || null;
-          c.variation = prev.variation || null;
-          c.globalId = prev.globalId || "";
-          c.unlinkedGlobalIds = (prev.unlinkedGlobalIds || []).slice();
-          c.linkPending = !!prev.linkPending;
-          c.autoPortraitTried = !!prev.autoPortraitTried;
-          c.bookDescription = prev.bookDescription || c.bookDescription;
-          c.imageDescription = prev.imageDescription || "";
-          c.descriptionBeforeUpload = prev.descriptionBeforeUpload || "";
-          (prev.aliases || []).forEach(a => {
-            if(!c.aliases.includes(a)) c.aliases.push(a);
-          });
-          if(prev.userEdited || prev.userAdded ||
-             prev.mainCharacterRecorded || prev.autoDescriptor ||
-             prev.variation ||
-             prev.descriptionSource === "uploaded+book" ||
-             (prev.portrait && prev.portrait.source === "uploaded") ||
-             (c.referenceChapterKeys.length && hasCharacterDescription(prev))){
-            c.description = prev.description;
-            c.userEdited = prev.userEdited; c.userAdded = prev.userAdded;
-            c.mainCharacterRecorded = prev.mainCharacterRecorded;
-            c.autoDescriptor = prev.autoDescriptor;
-            c.descriptionSource = prev.descriptionSource || "";
-            c.autoDescFingerprint = prev.autoDescFingerprint || "";
-            c.updatedAt = prev.updatedAt;
-          }
-        }
-        next.push(c);
-        delete previous[key];
-      });
-      /* keep user-added / user-edited characters the detector
-         missed, and any character with a portrait, an uploaded
-         photo description, an age variation or a shared-library
-         link, so their image and description are never lost */
-      Object.values(previous).forEach(c => {
-        if((c.userAdded || c.userEdited || c.mainCharacterRecorded ||
-            c.portrait || c.variation || c.globalId ||
-            c.descriptionSource === "uploaded+book") &&
-           !removed.has(normWord(c.name)))
-          next.push(c);
-      });
-      style.characters = next.slice(0, 40);
+      const applied = applyDetectedCharacters(style, detected,
+        firstScanForThisPdf);
+      if(firstScanForThisPdf) autoAddedCharacters = applied.addedNames;
+      markCharacterBookScanned(style);
       style.textFingerprint = textFingerprint;
     }
     if(gen !== state.bookGen) return style;
@@ -11542,6 +11908,14 @@ async function refreshSceneStyleProfile(force){
     persistSceneStyle();
     renderScenes();
     renderCharacters(false);
+    if(autoAddedCharacters.length && gen === state.bookGen)
+      toast(autoAddedCharacters.length +
+        (autoAddedCharacters.length === 1 ? " character" : " characters") +
+        " added automatically from this book: " +
+        autoAddedCharacters.slice(0, 6).join(", ") +
+        (autoAddedCharacters.length > 6 ? ", and more" : "") +
+        ". See the Characters tab — delete minor characters " +
+        "there, or rescan to import more.");
     const pop = $("chapterImagePromptPopover");
     if(pop && !pop.hidden && typeof fillChapterImageText === "function")
       fillChapterImageText(false);
@@ -11625,7 +11999,7 @@ function renderSceneStylePanel(force){
       esc(hasCharacterDescription(c) ? c.description : "") + "</textarea>" +
       '<div class="sbtns">' +
       '<button class="btn" data-style-act="save-char" data-char-index="' + i + '">Save description</button>' +
-      '<button class="btn danger" data-style-act="remove-char" data-char-index="' + i + '">Remove character</button>' +
+      '<button class="btn danger" data-style-act="remove-char" data-char-index="' + i + '">Delete character</button>' +
       "</div></div>").join("")
     : '<p class="hint">No recurring named characters identified yet. ' +
       'They are detected from the book text when a book is loaded; ' +
@@ -11660,8 +12034,14 @@ function renderSceneStylePanel(force){
     '<button class="btn" data-style-act="save-style">Save style text</button>' +
     '<button class="btn" data-style-act="reset-style">Reset to auto style</button>' +
     '<button class="btn" data-style-act="rebuild">Rebuild from images &amp; text</button>' +
+    '<button class="btn" data-style-act="rescan-characters">Rescan for new characters</button>' +
     '<button class="btn danger" data-style-act="clear">Clear saved profile</button>' +
     "</div>" +
+    '<p class="hint">Deleting a character here removes them from this book only ' +
+    '(the shared character stays in the library for other books) and is ' +
+    'remembered, so they are not re-added automatically. Rescan lists names ' +
+    'found in the book that are not in the list — including deleted ones, ' +
+    'marked and unticked — for you to tick and import.</p>' +
     '<h4 class="side-head">Recurring characters</h4>' + charsHtml +
     '<div class="style-char">' +
     '<div class="style-char-head"><strong>Add a character</strong></div>' +
@@ -11696,7 +12076,7 @@ async function handleSceneStyleAction(act, btn){
     btn.disabled = true;
     await refreshSceneStyleProfile(true).catch(() => {});
     renderSceneStylePanel(true);
-    toast("Style profile and characters rebuilt from the existing images and book text. Your edits were kept.");
+    toast("Style profile and characters rebuilt from the existing images and book text. Your edits and deletions were kept — use Rescan for new characters to import names that are not in the list.");
   }else if(act === "clear"){
     if(btn.dataset.confirm !== "1"){
       btn.dataset.confirm = "1"; btn.textContent = "Confirm clear profile";
@@ -11709,12 +12089,18 @@ async function handleSceneStyleAction(act, btn){
       c.variation || c.globalId ||
       (c.portrait && c.portrait.source === "uploaded") ||
       c.descriptionSource === "uploaded+book");
-    state.sceneStyle = normalizeSceneStyle({ seed: style.seed });
+    /* deletions and scan state are the user's decisions too:
+       clearing the style profile must not resurrect a deleted
+       minor character or re-auto-add an already-scanned book */
+    state.sceneStyle = normalizeSceneStyle({ seed: style.seed,
+      removedCharacterRecords: style.removedCharacterRecords || [],
+      characterScanFingerprint: style.characterScanFingerprint || "",
+      characterScannedAt: style.characterScannedAt || null });
     state.sceneStyle.characters = keptCharacters;
     invalidateScenePrompts(); persistSceneStyle();
     await refreshSceneStyleProfile(true).catch(() => {});
     renderSceneStylePanel(true); renderScenes(); renderCharacters(true);
-    toast("Saved style profile cleared and rebuilt fresh from the existing images and text. Uploaded character photos, age variations and shared characters were kept.");
+    toast("Saved style profile cleared and rebuilt fresh from the existing images and text. Uploaded character photos, age variations, shared characters and deleted-character choices were kept.");
   }else if(act === "save-char"){
     const i = +btn.dataset.charIndex;
     const character = style.characters[i];
@@ -11735,21 +12121,24 @@ async function handleSceneStyleAction(act, btn){
         : character.globalId
         ? " — the shared character is updated, so chapters they appear in, in this and other books, will use it."
         : " — chapters they appear in will use it."));
+  }else if(act === "rescan-characters"){
+    openCharacterRescan();
   }else if(act === "remove-char"){
     const i = +btn.dataset.charIndex;
     const character = style.characters[i];
     if(!character) return;
     if(btn.dataset.confirm !== "1"){
-      btn.dataset.confirm = "1"; btn.textContent = "Confirm remove";
-      setTimeout(() => { btn.dataset.confirm = ""; btn.textContent = "Remove character"; }, 4000);
+      btn.dataset.confirm = "1";
+      btn.textContent = "Confirm delete from this book";
+      setTimeout(() => { btn.dataset.confirm = "";
+        btn.textContent = "Delete character"; }, 4000);
       return;
     }
-    style.characters.splice(i, 1);
-    if(!style.removedCharacters.some(n => normWord(n) === normWord(character.name)))
-      style.removedCharacters.push(character.name);
+    deleteBookCharacter(style, character.name,
+      character.aliases || []);
     invalidateScenePrompts(); persistSceneStyle();
     renderSceneStylePanel(true); renderScenes(); renderCharacters(true);
-    toast(character.name + " removed from this book’s character registry and won’t be re-added automatically." +
+    toast(character.name + " deleted from this book’s character list and won’t be re-added automatically. Rescan for new characters can bring them back." +
       (character.globalId
         ? " The shared character stays in the character library for other books."
         : ""));
@@ -11757,8 +12146,7 @@ async function handleSceneStyleAction(act, btn){
     const name = ($("newCharName").value || "").replace(/\s+/g, " ").trim().slice(0, 80);
     const description = ($("newCharDesc").value || "").replace(/\s+/g, " ").trim().slice(0, 600);
     if(!name){ toast("Give the character a name first."); return; }
-    style.removedCharacters = style.removedCharacters.filter(
-      n => normWord(n) !== normWord(name));
+    clearCharacterRemoved(style, name);
     const existing = style.characters.find(c => normWord(c.name) === normWord(name));
     if(existing){
       existing.description = description || existing.description;
@@ -13135,6 +13523,8 @@ $("sceneCancelBtn").addEventListener("click", () => {
    generated character image regenerates it; clicking an uploaded
    image enlarges it (80% lightbox) and never regenerates over it. */
 const GLOBAL_CHARACTERS_KEY = "bookReader.characters.v1";
+const DELETED_GLOBAL_CHARACTERS_KEY =
+  "bookReader.characters.deleted.v1";
 const characterUiState = {
   status: {}, error: {}, editOpen: new Set(), drafts: {},
   removeConfirm: new Set(), detailsOpen: new Set(),
@@ -13142,7 +13532,9 @@ const characterUiState = {
   cancelNames: new Set(), uploadName: null, uploadGlobalId: null,
   autoOpenedFor: null, countCache: {},
   globalStatus: {}, globalError: {}, globalEditOpen: new Set(),
-  globalDrafts: {}, globalRemoveConfirm: new Set()
+  globalDrafts: {}, globalRemoveConfirm: new Set(),
+  globalDeleteConfirm: new Set(), rescanCandidates: [],
+  rescanReturnFocus: null
 };
 function normalizeGlobalCharacter(raw){
   if(!raw || typeof raw !== "object") return null;
@@ -13190,6 +13582,61 @@ function saveGlobalCharacters(){
     toast("The shared character library can’t be saved permanently in this browser context (storage is blocked or full), so it is kept for this session only. Export a catalog backup — it includes the character library — before closing.");
   }
   return persisted;
+}
+/* Shared characters deleted from the main-page library, remembered
+   so an old backup, another book's stale link or a rescan of a
+   different book cannot silently resurrect them. Explicitly
+   re-importing or re-adding the character clears the record. */
+function normalizeDeletedGlobalCharacter(raw){
+  if(!raw || typeof raw !== "object") return null;
+  const name = String(raw.name || "").replace(/\s+/g, " ")
+    .trim().slice(0, 80);
+  if(!name) return null;
+  return { id: String(raw.id || "").slice(0, 80), name,
+    aliases: (Array.isArray(raw.aliases) ? raw.aliases : [])
+      .slice(0, 8).map(a => String(a || "").trim().slice(0, 80))
+      .filter(Boolean),
+    deletedAt: raw.deletedAt || null };
+}
+function loadDeletedGlobalCharacters(){
+  if(state.deletedGlobalCharactersLoaded)
+    return state.deletedGlobalCharacters;
+  const raw = readJsonStorage(DELETED_GLOBAL_CHARACTERS_KEY, []);
+  state.deletedGlobalCharacters = (Array.isArray(raw) ? raw : [])
+    .map(normalizeDeletedGlobalCharacter).filter(Boolean);
+  state.deletedGlobalCharactersLoaded = true;
+  return state.deletedGlobalCharacters;
+}
+function saveDeletedGlobalCharacters(){
+  loadDeletedGlobalCharacters();
+  return writeJsonStorage(DELETED_GLOBAL_CHARACTERS_KEY,
+    state.deletedGlobalCharacters);
+}
+function deletedGlobalCharacterFor(id, name){
+  return loadDeletedGlobalCharacters().find(d =>
+    (id && d.id === id) ||
+    (name && normWord(d.name) === normWord(name))) || null;
+}
+function markGlobalCharacterDeleted(global){
+  if(!global) return;
+  const list = loadDeletedGlobalCharacters();
+  const existing = deletedGlobalCharacterFor(global.id, global.name);
+  const record = { id: global.id, name: global.name,
+    aliases: (global.aliases || []).slice(),
+    deletedAt: new Date().toISOString() };
+  if(existing) Object.assign(existing, record);
+  else list.push(record);
+  state.deletedGlobalCharacters = list.slice(-200);
+  saveDeletedGlobalCharacters();
+}
+function clearGlobalCharacterDeleted(id, name){
+  const before = loadDeletedGlobalCharacters().length;
+  state.deletedGlobalCharacters =
+    loadDeletedGlobalCharacters().filter(d =>
+      !((id && d.id === id) ||
+        (name && normWord(d.name) === normWord(name))));
+  if(state.deletedGlobalCharacters.length !== before)
+    saveDeletedGlobalCharacters();
 }
 function globalCharacterById(id){
   if(!id) return null;
@@ -13266,6 +13713,17 @@ function syncBookCharactersFromGlobal(){
       changedBook = true;
     }
     if(!global && !record.linkPending){
+      /* deleted from the shared library and not explicitly
+         re-imported since: keep this book's local copy unlinked
+         rather than recreating the shared character */
+      const deleted = deletedGlobalCharacterFor(
+        record.globalId, record.name);
+      if(deleted && !(record.updatedAt &&
+          String(record.updatedAt) > String(deleted.deletedAt || ""))){
+        record.linkPending = true;
+        changedBook = true;
+        return;
+      }
       const match = findGlobalCharacterMatch(record);
       if(match.global){
         global = match.global;
@@ -13583,8 +14041,60 @@ function characterImageSourceLabel(entry){
 function entryOwnPortrait(entry){
   return entry.variation ? entry.variation.portrait : entry.portrait;
 }
+function updateCharacterScanNotes(){
+  const rescanBtn = $("rescanCharactersBtn");
+  const note = $("characterScanNote");
+  const hasBook = !!(state.bookOpen && state.sentences.length);
+  if(rescanBtn) rescanBtn.disabled = !hasBook;
+  if(note){
+    if(!hasBook)
+      note.textContent = "Open a book first — a PDF that has " +
+        "never been scanned before has its characters added " +
+        "automatically when it opens.";
+    else{
+      const style = state.sceneStyle;
+      const deleted = style ? (style.removedCharacters || []).length : 0;
+      note.textContent = (style &&
+          characterBookAlreadyScanned(style)
+        ? "This book has been scanned for characters. "
+        : "This book has not been scanned for characters yet — " +
+          "its characters are added automatically. ") +
+        "Rescan lists names not in the list for you to tick and " +
+        "import; nothing is added silently." +
+        (deleted
+          ? " " + deleted + " deleted character" +
+            (deleted === 1 ? " is" : "s are") +
+            " remembered for this book and will show in a rescan " +
+            "marked as previously deleted, unticked."
+          : "");
+    }
+  }
+  const homeBtn = $("rescanCharactersHomeBtn");
+  const homeNote = $("characterScanHomeNote");
+  /* main-page rescan stays clickable with no book open so it can
+     explain that rescanning reads the open book; with a book open
+     it rescans that book */
+  if(homeBtn) homeBtn.disabled = false;
+  if(homeNote && !hasBook)
+    homeNote.textContent = "Deleting a character here removes " +
+      "the shared character from the library and from every book " +
+      "it appears in — you will be asked to confirm. Deleting " +
+      "from a book’s own Characters tab only removes them from " +
+      "that book. Rescanning reads the open book’s text, so open " +
+      "a book first; a PDF that has never been scanned before " +
+      "has its characters added automatically when it opens.";
+  else if(homeNote && hasBook)
+    homeNote.textContent = "Deleting a character here removes " +
+      "the shared character from the library and from every book " +
+      "it appears in — you will be asked to confirm. Deleting " +
+      "from a book’s own Characters tab only removes them from " +
+      "that book. Rescan reads “" + (state.title || "the open book") +
+      "” and lists names not in its character list for you to " +
+      "tick and import.";
+}
 function renderCharacters(force){
   renderGlobalCharacterLibrary(force);
+  updateCharacterScanNotes();
   const list = $("characterList");
   if(!list) return;
   if(!force && list.contains(document.activeElement) &&
@@ -13599,9 +14109,12 @@ function renderCharacters(force){
   const entries = characterEntries();
   if(!entries.length){
     list.innerHTML = '<p class="hint">No recurring named characters ' +
-      'identified in this book yet. They are detected from the book ' +
-      'text automatically; you can also add one in Scenes → Style ' +
-      '&amp; character consistency.</p>' + sharedLibraryHtml(entries);
+      'in this book’s list. A PDF that has never been scanned ' +
+      'before has its characters added automatically when it ' +
+      'opens; use Rescan for new characters above to tick and ' +
+      'import names found in this book, or add one in Scenes → ' +
+      'Style &amp; character consistency.</p>' +
+      sharedLibraryHtml(entries);
     return;
   }
   list.innerHTML = entries.map(entry => characterCardHtml(entry)).join("") +
@@ -13867,7 +14380,20 @@ function characterCardHtml(entry){
     (!editOpen
       ? '<button class="btn" data-char-act="edit" data-char-name="' +
         esc(name) + '">Edit description</button>' : "") +
+    '<button class="btn danger" data-char-act="delete" data-char-name="' +
+    esc(name) + '" aria-label="' +
+    esc("Delete " + name + " from this book") + '">' +
+    (characterUiState.removeConfirm.has("delete:" + name)
+      ? "Confirm delete from this book" : "Delete") + "</button>" +
     "</div>" +
+    (characterUiState.removeConfirm.has("delete:" + name)
+      ? '<p class="character-delete-note">Delete ' + esc(name) +
+        " from this book’s character list? They will not be " +
+        "re-added automatically; a rescan can bring them back. " +
+        (entry.global
+          ? "The shared character stays in the library for other books."
+          : "") + "</p>"
+      : "") +
     '<details class="character-prompt" data-char-details="' +
     esc(name) + '"' +
     (characterUiState.detailsOpen.has(name) ? " open" : "") +
@@ -14098,7 +14624,23 @@ function globalCharacterCardHtml(global, opts){
       ? '<button class="btn" data-char-act="add-global" ' +
         'data-global-id="' + esc(global.id) +
         '">Add to this book</button>' : "") +
+    '<button class="btn danger" data-global-act="delete" ' +
+    'data-global-id="' + esc(global.id) + '" aria-label="' +
+    esc("Delete " + name + " from the shared character library") +
+    '">' + (characterUiState.globalDeleteConfirm.has(global.id)
+      ? "Confirm delete everywhere" : "Delete") + "</button>" +
     "</div>" +
+    (characterUiState.globalDeleteConfirm.has(global.id)
+      ? '<p class="character-delete-note">Delete the shared ' +
+        "character " + esc(name) + " from the library" +
+        (books.length
+          ? " and from " + books.map(t => "“" + esc(t) + "”")
+              .join(", ")
+          : "") +
+        "? Their shared image and description go too. A rescan " +
+        "in a book can import them again as a new shared " +
+        "character.</p>"
+      : "") +
     (status && portrait
       ? '<p class="character-status" role="status">' + esc(status) +
         "</p>" : "") +
@@ -14109,6 +14651,7 @@ function globalCharacterCardHtml(global, opts){
 }
 function renderGlobalCharacterLibrary(force){
   const globals = loadGlobalCharacters();
+  updateCharacterScanNotes();
   const summary = $("charactersHomeSummary");
   if(summary){
     const uploadedCount = globals.filter(g =>
@@ -14159,6 +14702,228 @@ function openCharactersTab(){
   const tab = document.querySelector(
     '.tabs button[data-tab="characters"]');
   if(tab) tab.click();
+}
+/* ---- rescan for new characters ----
+   Reads the open book's text again and lists every name found
+   that is not already in the book's character list — including
+   characters deleted from this book before, marked as previously
+   deleted. Nothing is imported until the user ticks names and
+   presses Import selected; every candidate starts unticked. */
+function characterRescanCandidates(){
+  const style = getSceneStyle();
+  const candidates = buildRescanCandidates(style,
+    detectCharacters());
+  candidates.forEach(candidate => {
+    /* live reference count, the same count the character card
+       will show once imported */
+    const entry = { name: candidate.name,
+      aliases: candidate.aliases,
+      candidate: { name: candidate.name,
+        aliases: candidate.aliases } };
+    const stats = characterReferenceStats(entry);
+    if(stats.references) candidate.references = stats.references;
+    candidate.chapterCount = stats.chapters;
+    const match = findGlobalCharacterMatch(
+      candidate.record || { name: candidate.name,
+        aliases: candidate.aliases, unlinkedGlobalIds: [] });
+    candidate.sharedCharacter = match.global || null;
+    candidate.sharedAmbiguous = !!(match.ambiguous &&
+      match.ambiguous.length);
+  });
+  candidates.sort((a, b) => b.references - a.references ||
+    a.name.localeCompare(b.name, undefined,
+      { sensitivity: "base" }));
+  return candidates;
+}
+function updateCharacterRescanCount(){
+  const boxes = Array.from(document.querySelectorAll(
+    "#characterRescanList input[type=\"checkbox\"]"));
+  const selected = boxes.filter(b => b.checked).length;
+  const count = $("characterRescanCount");
+  if(count) count.textContent = boxes.length
+    ? selected + " of " + boxes.length + " selected" : "";
+  const importBtn = $("characterRescanImport");
+  if(importBtn){
+    importBtn.disabled = !selected;
+    importBtn.textContent = selected
+      ? "Import selected (" + selected + ")" : "Import selected";
+  }
+  const allBtn = $("characterRescanSelectAll");
+  const noneBtn = $("characterRescanSelectNone");
+  if(allBtn) allBtn.disabled = !boxes.length ||
+    selected === boxes.length;
+  if(noneBtn) noneBtn.disabled = !selected;
+}
+function openCharacterRescan(returnEl){
+  if(!state.bookOpen || !state.sentences.length){
+    toast("Open a book first — rescanning reads the open book’s " +
+      "text. A PDF that has never been scanned before has its " +
+      "characters added automatically when it opens.");
+    return;
+  }
+  const style = getSceneStyle();
+  const candidates = characterRescanCandidates();
+  characterUiState.rescanCandidates = candidates;
+  characterUiState.rescanReturnFocus = returnEl ||
+    document.activeElement || null;
+  /* the rescan itself is the scan: from now on this PDF counts
+     as scanned, so unticked names are not auto-added later */
+  markCharacterBookScanned(style);
+  persistSceneStyle();
+  updateCharacterScanNotes();
+  const intro = $("characterRescanIntro");
+  if(intro) intro.textContent = candidates.length
+    ? "Found " + candidates.length + " name" +
+      (candidates.length === 1 ? "" : "s") + " in “" +
+      (state.title || "this book") + "” that " +
+      (candidates.length === 1 ? "is" : "are") +
+      " not in its character list, most references first. Tick " +
+      "the characters you want to import — only ticked " +
+      "characters are added. Characters you deleted before are " +
+      "marked and start unticked, like every other name here."
+    : "No new character names found in “" +
+      (state.title || "this book") +
+      "” — every recurring name the scan finds is already in " +
+      "the character list.";
+  const list = $("characterRescanList");
+  if(list) list.innerHTML = candidates.length
+    ? candidates.map(candidate => {
+        const badges = [];
+        if(candidate.previouslyRemoved)
+          badges.push("Previously deleted from this book");
+        if(candidate.sharedCharacter)
+          badges.push("Already in the shared library as “" +
+            candidate.sharedCharacter.name +
+            "” — importing links that image and description");
+        else if(candidate.sharedAmbiguous)
+          badges.push("More than one shared character could be " +
+            "this person — importing adds them unlinked for you " +
+            "to link by hand");
+        const sub = [
+          candidate.aliases.length
+            ? "Also: " + candidate.aliases.join(", ") : "",
+          candidate.chapterCount
+            ? "in " + candidate.chapterCount +
+              (candidate.chapterCount === 1
+                ? " chapter" : " chapters") : "",
+          candidate.description
+            ? cleanCharacterDescription(candidate.description) ||
+              candidate.description : "",
+          badges.join(" · ")
+        ].filter(Boolean).join(" · ");
+        return '<label class="rescan-item">' +
+          '<input type="checkbox" data-rescan-name="' +
+          esc(candidate.name) + '" aria-label="' +
+          esc("Import " + candidate.name) + '">' +
+          '<span class="rmeta"><span class="rname">' +
+          esc(candidate.name) + "</span>" +
+          (sub ? '<span class="rsub" style="display:block">' +
+            esc(sub) + "</span>" : "") + "</span>" +
+          '<span class="rrefs">' + candidate.references +
+          (candidate.references === 1
+            ? " reference" : " references") + "</span></label>";
+      }).join("")
+    : '<p class="catalog-empty">Nothing to import. Deleted ' +
+      "characters would appear here, marked as previously " +
+      "deleted, if the scan found their names again.</p>";
+  $("characterRescanBackdrop").classList.add("on");
+  updateCharacterRescanCount();
+  const first = document.querySelector(
+    "#characterRescanList input[type=\"checkbox\"]");
+  const close = $("characterRescanCloseTop");
+  if(first) first.focus();
+  else if(close) close.focus();
+}
+function closeCharacterRescan(){
+  $("characterRescanBackdrop").classList.remove("on");
+  characterUiState.rescanCandidates = [];
+  const back = characterUiState.rescanReturnFocus;
+  characterUiState.rescanReturnFocus = null;
+  if(back && document.contains(back)) back.focus();
+}
+function importSelectedRescanCharacters(){
+  const selected = Array.from(document.querySelectorAll(
+    "#characterRescanList input[type=\"checkbox\"]:checked"))
+    .map(b => b.dataset.rescanName);
+  if(!selected.length){
+    toast("Tick at least one character to import, or Cancel.");
+    return;
+  }
+  const style = getSceneStyle();
+  const { imported, skipped } = importRescanCharacters(style,
+    characterUiState.rescanCandidates, selected);
+  /* importing is explicit: a shared character deleted from the
+     library before may be created again by this import */
+  imported.forEach(name => clearGlobalCharacterDeleted(null, name));
+  markCharacterBookScanned(style);
+  syncBookCharactersFromGlobal();
+  invalidateScenePrompts();
+  persistSceneStyle();
+  closeCharacterRescan();
+  renderScenes();
+  renderCharacters(true);
+  renderSceneStylePanel(true);
+  toast(imported.length
+    ? "Imported " + imported.length + " character" +
+      (imported.length === 1 ? "" : "s") + " into this book: " +
+      imported.join(", ") + ". " +
+      (skipped.length
+        ? skipped.join(", ") + " could not be added — the list " +
+          "is full (40 characters). Delete a minor character " +
+          "first, then rescan again. "
+        : "") +
+      "They are in the Characters tab, photos first, most " +
+      "references first, and linked to the shared library where " +
+      "a match exists."
+    : "No characters imported" +
+      (skipped.length
+        ? " — the list is full (40 characters). Delete a minor " +
+          "character first, then rescan again."
+        : "."));
+}
+/* Delete a shared character from the main-page library: the
+   global record goes, every catalog book (and the open book)
+   loses that character from its list and remembers the deletion,
+   and a tombstone stops old backups or stale links resurrecting
+   them. A rescan in a book can import them again explicitly. */
+function deleteGlobalCharacterEverywhere(global){
+  if(!global) return { books: [] };
+  const affected = [];
+  const removeFromStyle = (style, title) => {
+    if(!style || !Array.isArray(style.characters)) return;
+    const records = style.characters.filter(c =>
+      c.globalId === global.id);
+    if(!records.length) return;
+    records.forEach(c => deleteBookCharacter(style, c.name,
+      c.aliases || []));
+    if(title && !affected.some(t =>
+        normWord(t) === normWord(title))) affected.push(title);
+  };
+  if(state.bookOpen && state.sceneStyle){
+    removeFromStyle(state.sceneStyle, state.title);
+    invalidateScenePrompts();
+    persistSceneStyle();
+  }
+  (state.catalog || []).forEach(book => {
+    if(book.id && book.id === state.currentBookId) return;
+    if(book.sceneStyle) removeFromStyle(book.sceneStyle, book.title);
+  });
+  state.globalCharacters = loadGlobalCharacters()
+    .filter(g => g.id !== global.id);
+  saveGlobalCharacters();
+  markGlobalCharacterDeleted(global);
+  characterUiState.globalDeleteConfirm.delete(global.id);
+  characterUiState.globalRemoveConfirm.delete(global.id);
+  characterUiState.globalEditOpen.delete(global.id);
+  delete characterUiState.globalDrafts[global.id];
+  delete characterUiState.globalStatus[global.id];
+  delete characterUiState.globalError[global.id];
+  saveCatalog();
+  renderCatalog();
+  renderScenes();
+  renderCharacters(true);
+  renderSceneStylePanel(true);
+  return { books: affected };
 }
 async function handleGlobalCharacterImageFile(global, file){
   if(!global || !file) return;
@@ -14311,6 +15076,23 @@ function handleGlobalCharacterAction(btn){
       : " — back to a generated image from the book description " +
         "when a book with " + name + " is open, or upload a new " +
         "photo here."));
+  }else if(act === "delete"){
+    if(!characterUiState.globalDeleteConfirm.has(global.id)){
+      characterUiState.globalDeleteConfirm.add(global.id);
+      renderCharacters(true);
+      setTimeout(() => {
+        if(characterUiState.globalDeleteConfirm.delete(global.id))
+          renderCharacters(false);
+      }, 6000);
+      return;
+    }
+    const { books } = deleteGlobalCharacterEverywhere(global);
+    toast(name + " deleted from the shared character library" +
+      (books.length
+        ? " and from " + books.map(t => "“" + t + "”").join(", ")
+        : "") +
+      ". They will not be re-added automatically; a rescan in a " +
+      "book can import them again as a new shared character.");
   }else if(act === "edit"){
     characterUiState.globalEditOpen.add(global.id);
     renderGlobalCharacterLibrary(true);
@@ -14362,6 +15144,36 @@ $("globalCharacterList").addEventListener("click", e => {
   const btn = e.target.closest("[data-global-act]");
   if(btn) handleGlobalCharacterAction(btn);
 });
+$("rescanCharactersBtn").addEventListener("click", e =>
+  openCharacterRescan(e.currentTarget));
+$("rescanCharactersHomeBtn").addEventListener("click", e =>
+  openCharacterRescan(e.currentTarget));
+$("rescanCharactersStripBtn").addEventListener("click", e =>
+  openCharacterRescan(e.currentTarget));
+$("characterRescanClose").addEventListener("click",
+  closeCharacterRescan);
+$("characterRescanCloseTop").addEventListener("click",
+  closeCharacterRescan);
+$("characterRescanBackdrop").addEventListener("click", e => {
+  if(e.target === $("characterRescanBackdrop"))
+    closeCharacterRescan();
+});
+$("characterRescanList").addEventListener("change",
+  updateCharacterRescanCount);
+$("characterRescanSelectAll").addEventListener("click", () => {
+  document.querySelectorAll(
+    "#characterRescanList input[type=\"checkbox\"]")
+    .forEach(b => { b.checked = true; });
+  updateCharacterRescanCount();
+});
+$("characterRescanSelectNone").addEventListener("click", () => {
+  document.querySelectorAll(
+    "#characterRescanList input[type=\"checkbox\"]")
+    .forEach(b => { b.checked = false; });
+  updateCharacterRescanCount();
+});
+$("characterRescanImport").addEventListener("click",
+  importSelectedRescanCharacters);
 $("globalCharacterList").addEventListener("input", e => {
   const ta = e.target.closest("[data-global-edit]");
   if(ta) characterUiState.globalDrafts[ta.dataset.globalEdit] =
@@ -14384,6 +15196,7 @@ function addGlobalCharacterFromForm(){
     renderGlobalCharacterLibrary(true);
     return;
   }
+  clearGlobalCharacterDeleted(null, name);
   const global = normalizeGlobalCharacter({ name });
   loadGlobalCharacters().push(global);
   saveGlobalCharacters();
@@ -14911,8 +15724,9 @@ $("characterList").addEventListener("click", e => {
       toast(global.name + " is already in this book.");
       return;
     }
-    style.removedCharacters = style.removedCharacters.filter(
-      n => normWord(n) !== normWord(global.name));
+    clearCharacterRemoved(style, global.name);
+    (global.aliases || []).forEach(a =>
+      clearCharacterRemoved(style, a));
     style.characters.push({
       name: global.name, aliases: (global.aliases || []).slice(),
       description: global.baseDescription || "",
@@ -15019,6 +15833,39 @@ $("characterList").addEventListener("click", e => {
     toast("Uploaded image removed for " + name +
       " — back to a generated image from the book description.");
     queueCharacterPortrait(name, {});
+  }else if(act === "delete"){
+    const key = "delete:" + name;
+    if(!characterUiState.removeConfirm.has(key)){
+      characterUiState.removeConfirm.add(key);
+      renderCharacters(true);
+      setTimeout(() => {
+        if(characterUiState.removeConfirm.delete(key))
+          renderCharacters(false);
+      }, 6000);
+      return;
+    }
+    characterUiState.removeConfirm.delete(key);
+    const style = getSceneStyle();
+    const hadGlobal = !!global;
+    deleteBookCharacter(style, name, entry.aliases);
+    characterUiState.queue = characterUiState.queue
+      .filter(j => normWord(j.name) !== normWord(name));
+    characterUiState.cancelNames.add(name);
+    delete characterUiState.status[name];
+    delete characterUiState.error[name];
+    characterUiState.editOpen.delete(name);
+    characterUiState.detailsOpen.delete(name);
+    delete characterUiState.drafts[name];
+    invalidateScenePrompts();
+    persistSceneStyle();
+    renderScenes(); renderCharacters(true);
+    renderSceneStylePanel(true);
+    toast(name + " deleted from this book’s character list. " +
+      "They will not be re-added automatically when this book is " +
+      "reopened — Rescan for new characters can bring them back." +
+      (hadGlobal
+        ? " The shared character stays in the library for other books."
+        : ""));
   }else if(act === "edit"){
     characterUiState.editOpen.add(name);
     renderCharacters(true);
@@ -15182,6 +16029,7 @@ $("characterList").addEventListener("click", e => {
       "as every other book. Add an age variation if this book " +
       "needs a younger or older version.");
   }else if(act === "create-global"){
+    clearGlobalCharacterDeleted(null, name);
     record.linkPending = false;
     record.updatedAt = new Date().toISOString();
     syncBookCharactersFromGlobal();
@@ -16844,6 +17692,16 @@ function exportBookBackup(book, extraCaptions){
       trackMaps: book.trackMaps || {},
       chapterSummaryKeys: Object.keys(book.chapterSummaries || {}),
       sceneStyleIncluded: !!book.sceneStyle,
+      /* delete/rescan state for this book: characters deleted
+         from its list (so they stay deleted after a restore and
+         show in a rescan as previously deleted) and which PDF
+         text was last scanned (so an already-scanned book does
+         not auto-add names again, while a new PDF does) */
+      deletedCharacters: styleCopy
+        ? (styleCopy.removedCharacterRecords || []) : [],
+      characterScan: styleCopy ? {
+        fingerprint: styleCopy.characterScanFingerprint || "",
+        scannedAt: styleCopy.characterScannedAt || null } : null,
       characters: characterFiles,
       characterCount: characterFiles.length,
       characterImageCount,
@@ -16867,6 +17725,7 @@ function buildCatalogExport(catalog, opts){
   opts = opts || {};
   const totals = { books: 0, captionTracks: 0, captionCues: 0, images: 0,
                    characters: 0, characterImages: 0, sharedCharacters: 0,
+                   deletedSharedCharacters: 0, deletedBookCharacters: 0,
                    bookmarks: 0, localFileBooks: 0, localFileReferences: 0,
                    embeddedBytes: 0 };
   const books = (catalog || []).map(book => {
@@ -16877,6 +17736,8 @@ function buildCatalogExport(catalog, opts){
     totals.captionCues += counts.captionCues;
     totals.images += counts.images;
     totals.characters += counts.characters || 0;
+    totals.deletedBookCharacters +=
+      (exported.backup.deletedCharacters || []).length;
     totals.characterImages += counts.characterImages || 0;
     totals.bookmarks += counts.bookmarks;
     totals.localFileReferences += counts.localFileReferences;
@@ -16912,6 +17773,11 @@ function buildCatalogExport(catalog, opts){
       updatedAt: g.updatedAt || null
     };
   });
+  const deletedCharacterLibrary =
+    loadDeletedGlobalCharacters().map(d => ({
+      id: d.id, name: d.name, aliases: d.aliases || [],
+      deletedAt: d.deletedAt || null }));
+  totals.deletedSharedCharacters = deletedCharacterLibrary.length;
   return {
     app: "book-reader", version: 5,
     exportedAt: opts.exportedAt || new Date().toISOString(),
@@ -16925,11 +17791,14 @@ function buildCatalogExport(catalog, opts){
                  "MP3 track/page ranges (trackMaps)",
                  "chapter summaries and style/character registry",
                  "shared character library with base descriptions, style notes and character image files (characterLibrary)",
-                 "per-book characters, shared-library links and age variations with variant image files (backup.characters)"],
+                 "per-book characters, shared-library links and age variations with variant image files (backup.characters)",
+                 "deleted-character and character-scan state per book (backup.deletedCharacters, backup.characterScan, also in sceneStyle) so deleted minor characters stay deleted and already-scanned books do not auto-add names again",
+                 "shared characters deleted from the library (deletedCharacterLibrary) so an older backup does not resurrect them"],
       localFiles: "Local PDF/MP3 files themselves are NOT included. They are referenced by name, size and type in localFileReferences; their captions, images, bookmarks and anchors ARE included. After importing, edit the book and re-add those files (same name and size) to re-link everything.",
       counts: totals
     },
     characterLibrary,
+    deletedCharacterLibrary,
     books
   };
 }
@@ -17051,6 +17920,26 @@ function restoreImportedBook(raw){
       }
     });
   }
+  /* delete/rescan state mirrored in backup.* (the sceneStyle copy
+     already carries it; this also restores backups whose registry
+     was trimmed) */
+  if((Array.isArray(backup.deletedCharacters) &&
+      backup.deletedCharacters.length) || backup.characterScan){
+    if(!book.sceneStyle || typeof book.sceneStyle !== "object")
+      book.sceneStyle = { characters: [] };
+    if(Array.isArray(backup.deletedCharacters) &&
+       backup.deletedCharacters.length &&
+       !book.sceneStyle.removedCharacterRecords)
+      book.sceneStyle.removedCharacterRecords =
+        backup.deletedCharacters;
+    if(backup.characterScan &&
+       !book.sceneStyle.characterScanFingerprint){
+      book.sceneStyle.characterScanFingerprint =
+        backup.characterScan.fingerprint || "";
+      book.sceneStyle.characterScannedAt =
+        backup.characterScan.scannedAt || null;
+    }
+  }
   const refs = Array.isArray(raw.localFileReferences) ? raw.localFileReferences
              : (Array.isArray(backup.localFileReferences)
                   ? backup.localFileReferences : []);
@@ -17087,7 +17976,11 @@ function parseCatalogImport(data){
         ? restorePortraitFile(entry.portrait) : null;
       return normalizeGlobalCharacter(restored);
     }).filter(Boolean);
-  return { books, characterLibrary,
+  const deletedCharacterLibrary = (data &&
+      Array.isArray(data.deletedCharacterLibrary)
+      ? data.deletedCharacterLibrary : [])
+    .map(normalizeDeletedGlobalCharacter).filter(Boolean);
+  return { books, characterLibrary, deletedCharacterLibrary,
            version: (data && data.version) || 1 };
 }
 /* Merge an imported shared character library into the current one:
@@ -17162,10 +18055,46 @@ function mergeGlobalCharacterLibrary(existingLibrary, incomingLibrary){
   });
   return { library, added, updated, images };
 }
+/* Merge deleted-shared-character records and apply them to the
+   merged library, latest event wins: a deletion newer than the
+   character removes them (an older backup cannot resurrect a
+   character deleted since), a character recreated or updated
+   after the deletion stays and the record is dropped. */
+function mergeDeletedGlobalCharacters(existingDeleted,
+    incomingDeleted, library){
+  const byKey = new Map();
+  const note = raw => {
+    const d = normalizeDeletedGlobalCharacter(raw);
+    if(!d) return;
+    const key = d.id || normWord(d.name);
+    const prev = byKey.get(key) ||
+      Array.from(byKey.values()).find(x =>
+        normWord(x.name) === normWord(d.name));
+    if(prev){
+      if(String(d.deletedAt || "") > String(prev.deletedAt || ""))
+        Object.assign(prev, d);
+    }else byKey.set(key, d);
+  };
+  (existingDeleted || []).forEach(note);
+  (incomingDeleted || []).forEach(note);
+  let deleted = Array.from(byKey.values());
+  const keptLibrary = (library || []).filter(g => {
+    const record = deleted.find(d => (d.id && d.id === g.id) ||
+      normWord(d.name) === normWord(g.name));
+    if(!record) return true;
+    if(g.updatedAt &&
+       String(g.updatedAt) > String(record.deletedAt || "")){
+      deleted = deleted.filter(d => d !== record);
+      return true;
+    }
+    return false;
+  });
+  return { library: keptLibrary, deleted: deleted.slice(-200) };
+}
 /* Merge imported books into a copy of the catalog. The existing
    catalog array is left untouched, so a failed save (quota) can roll
    back to it exactly. */
-function mergeCatalogImport(existingCatalog, incomingBooks, incomingLibrary){
+function mergeCatalogImport(existingCatalog, incomingBooks, incomingLibrary, incomingDeleted){
   const catalog = JSON.parse(JSON.stringify(existingCatalog || []))
     .map(normalizeBook).filter(Boolean);
   let added = 0, updated = 0, localReferenceBooks = 0;
@@ -17244,10 +18173,29 @@ function mergeCatalogImport(existingCatalog, incomingBooks, incomingLibrary){
   });
   const libraryMerge = mergeGlobalCharacterLibrary(
     loadGlobalCharacters(), incomingLibrary || []);
-  counts.sharedCharacters = libraryMerge.added + libraryMerge.updated;
+  const deletedMerge = mergeDeletedGlobalCharacters(
+    loadDeletedGlobalCharacters(), incomingDeleted || [],
+    libraryMerge.library);
+  /* books in the merged catalog lose characters deleted from
+     the shared library after their last update, exactly as a
+     delete on the main page would do */
+  catalog.forEach(book => {
+    const style = book.sceneStyle;
+    if(!style || !Array.isArray(style.characters)) return;
+    style.characters.slice().forEach(c => {
+      const record = deletedMerge.deleted.find(d =>
+        d.id && c.globalId && d.id === c.globalId);
+      if(record && !(c.updatedAt &&
+          String(c.updatedAt) > String(record.deletedAt || "")))
+        deleteBookCharacter(style, c.name, c.aliases || []);
+    });
+  });
+  counts.sharedCharacters = deletedMerge.library.length;
   counts.characterImages += libraryMerge.images;
+  counts.deletedSharedCharacters = deletedMerge.deleted.length;
   return { catalog, added, updated, updatedIds, localReferenceBooks,
-           counts, characterLibrary: libraryMerge.library };
+           counts, characterLibrary: deletedMerge.library,
+           deletedCharacterLibrary: deletedMerge.deleted };
 }
 /* Fold the open book's live captions/images/bookmarks/anchors into its
    catalog entry before exporting, so nothing created this session is
@@ -17271,6 +18219,7 @@ function flushOpenBookToCatalog(){
   book.bookmarks = cloneBookmarks(state.bookmarks);
   saveCatalog();
   saveGlobalCharacters();
+  saveDeletedGlobalCharacters();
   return book;
 }
 function standaloneCaptionsForCatalog(){
@@ -17344,13 +18293,15 @@ $("catalogImportInput").addEventListener("change", async () => {
     toast("Couldn’t import that file — it should be a book-catalog.json exported from this app.");
     return;
   }
-  const { books: incoming, characterLibrary: incomingLibrary } =
+  const { books: incoming, characterLibrary: incomingLibrary,
+          deletedCharacterLibrary: incomingDeleted } =
     parseCatalogImport(data);
   if(!incoming.length){ toast("No books found in that file."); return; }
   const snapshot = state.catalog;
   const librarySnapshot = loadGlobalCharacters();
+  const deletedSnapshot = loadDeletedGlobalCharacters();
   const merged = mergeCatalogImport(snapshot, incoming,
-    incomingLibrary);
+    incomingLibrary, incomingDeleted);
   /* Local references whose files are actually in this browser (same
      browser re-import) are not missing after all. */
   for(const book of merged.catalog){
@@ -17368,6 +18319,12 @@ $("catalogImportInput").addEventListener("change", async () => {
     state.globalCharactersLoaded = true;
     saveGlobalCharacters();
   }
+  if(merged.deletedCharacterLibrary){
+    state.deletedGlobalCharacters =
+      merged.deletedCharacterLibrary;
+    state.deletedGlobalCharactersLoaded = true;
+    saveDeletedGlobalCharacters();
+  }
   const warnedBefore = catalogSessionWarned;
   catalogSessionWarned = true; /* our own toast below explains storage */
   const persisted = saveCatalog();
@@ -17379,6 +18336,9 @@ $("catalogImportInput").addEventListener("change", async () => {
     writeJsonStorage(CATALOG_KEY, snapshot);
     state.globalCharacters = librarySnapshot;
     saveGlobalCharacters();
+    state.deletedGlobalCharacters = deletedSnapshot;
+    state.deletedGlobalCharactersLoaded = true;
+    saveDeletedGlobalCharacters();
     renderCatalog();
     const msg = "Import stopped: this browser doesn’t have room to store the restored " +
       "catalog (" + fmtBytes(file.size) + " backup, mostly embedded chapter images and captions). " +
@@ -17784,6 +18744,12 @@ function buildStandaloneHtml(){
   /* never bake the user's catalog, links or captions into the downloaded copy */
   q("#catalogBackdrop").classList.remove("on");
   q("#charactersBackdrop").classList.remove("on");
+  q("#characterRescanBackdrop").classList.remove("on");
+  q("#characterRescanList").innerHTML = "";
+  q("#characterRescanCount").textContent = "";
+  q("#characterRescanImport").disabled = true;
+  q("#rescanCharactersBtn").disabled = true;
+  q("#rescanCharactersHomeBtn").disabled = true;
   q("#globalCharacterList").innerHTML = "";
   q("#charactersHomeSummary").textContent = "";
   q("#catalogListHome").innerHTML = ""; q("#catalogListModal").innerHTML = "";
@@ -17944,6 +18910,9 @@ document.addEventListener("keydown", e => {
   if(e.key === "Escape"){
     backdrop.classList.remove("on");
     if($("catalogBackdrop").classList.contains("on")) closeCatalogModal();
+    if($("characterRescanBackdrop").classList.contains("on")){
+      closeCharacterRescan(); return;
+    }
     if($("charactersBackdrop").classList.contains("on")) closeCharactersLibrary();
     return;
   }
