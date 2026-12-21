@@ -39,14 +39,29 @@
   a.btn{ text-decoration:none; min-height:2.25rem; }
   .btn.live-link{ background:var(--teal); border-color:var(--teal); color:var(--paper); }
   .btn.live-link:hover{ border-color:var(--ink); }
-  /* The live-page (Netlify) link is only for jumping out of the Muse
-     space page, so it stays hidden by default — downloaded copies,
-     local files and hosted copies (including the Netlify site itself)
-     never show it. The script adds .muse-space-context to <body> only
-     when it detects the embedded Muse space (see isMuseSpaceContext). */
-  .netlify-live-only{ display:none !important; }
-  body.muse-space-context a.btn.netlify-live-only{ display:inline-flex !important; }
-  body.muse-space-context div.netlify-live-only{ display:block !important; }
+  /* The "Open live page" control is only for jumping out of the Muse
+     space page to a hosted copy, so it stays hidden by default —
+     downloaded copies, local files and hosted copies (including the
+     Netlify and GitHub Pages mirrors themselves) never show it. The
+     script adds .muse-space-context to <body> only when it detects
+     the embedded Muse space (see isMuseSpaceContext), and builds the
+     mirror menu from LIVE_PAGE_MIRRORS. */
+  .live-page-only{ display:none !important; }
+  body.muse-space-context .live-page.live-page-only{ display:inline-flex !important; }
+  body.muse-space-context div.live-page-only{ display:block !important; }
+  .live-page{ position:relative; }
+  .live-page-menu{ position:fixed; z-index:95; min-width:min(280px,calc(100vw - 16px));
+    max-width:calc(100vw - 16px); background:var(--card); color:var(--ink);
+    border:1px solid var(--line); border-radius:14px; box-shadow:var(--shadow);
+    padding:.4rem; }
+  .live-page-menu[hidden]{ display:none !important; }
+  .live-page-menu a{ display:flex; align-items:center; gap:.5rem; padding:.55rem .65rem;
+    border-radius:9px; color:var(--ink); text-decoration:none; font-size:.9rem;
+    font-weight:600; min-height:2.25rem; }
+  .live-page-menu a:hover,.live-page-menu a:focus-visible{ background:var(--accent-soft); }
+  .live-page-menu a svg{ width:16px; height:16px; flex:none; }
+  .live-page-menu .live-page-host{ display:block; font-size:.78rem; font-weight:500;
+    color:var(--muted); word-break:break-all; }
   .btn:disabled{ opacity:.45; cursor:default; }
   .icon-btn{ display:inline-flex; align-items:center; justify-content:center; width:40px; height:40px; min-height:40px; border-radius:50%;
              border:1px solid var(--line); background:var(--card); color:var(--ink); padding:0; }
@@ -303,7 +318,9 @@
     border:1px solid var(--line); display:inline-block; }
   .style-char{ border-top:1px solid var(--line); padding:.6rem 0 .2rem; margin-top:.6rem; }
   .style-char-head{ display:flex; gap:.6rem; flex-wrap:wrap; align-items:baseline; }
-  /* Characters tab: one card per character, most-referenced first */
+  /* Characters tab: one card per character — uploaded photos first,
+     then generated images, then no image; references descending
+     within each group (see compareCharactersForDisplay) */
   .character-item{ border:1px solid var(--line); border-radius:12px; padding:.7rem .8rem;
                    margin-bottom:.6rem; background:var(--paper); }
   .character-image-btn{ position:relative; display:block; width:100%; padding:0; margin:0 0 .55rem;
@@ -620,7 +637,7 @@
   body.split-panels #closeBookBtn,
   body.split-panels #openPdfBtn,
   body.split-panels #hostBtn,
-  body.split-panels #topbar .live-link{ display:none !important; }
+  body.split-panels #topbar .live-page{ display:none !important; }
   body.split-panels #readerToolbar{ position:static; margin:0;
                  padding:.3rem 3.6rem .55rem .9rem; background:transparent;
                  backdrop-filter:none; border-top:1px solid var(--line); }
@@ -869,7 +886,7 @@
       <button class="icon-btn" id="searchNext" aria-label="Next search result"><svg><use href="#i-next"/></svg></button>
     </div>
     <button class="btn" id="closeBookBtn" hidden><svg><use href="#i-arrow-left"/></svg>Close book</button>
-    <a class="btn live-link netlify-live-only" href="https://stunning-cocada-b41e22.netlify.app/" target="_blank" rel="noopener" aria-label="Open live page (Netlify) in a new tab"><svg><use href="#i-external"/></svg>Open live page (Netlify)</a>
+    <span class="live-page live-page-only" data-live-page-control></span>
     <button class="btn" id="catalogBtn"><svg><use href="#i-catalog"/></svg>Catalog</button>
     <button class="btn" id="charactersBtn" aria-label="Characters — shared character library and character photos"><svg><use href="#i-people"/></svg>Characters</button>
     <button class="btn" id="openPdfBtn"><svg><use href="#i-book"/></svg>Open PDF</button>
@@ -980,9 +997,9 @@
     </div>
     <div class="panel" id="panel-characters" hidden>
       <h3 class="characters-panel-head">Characters in this book</h3>
-      <p class="characters-panel-lede">Use the <strong>Upload photo</strong> button on any character card below to add your own image of that character. It is analysed on this device and combined with the book description for scene images, and shared with every book in the series.</p>
-      <p class="hint info-text" data-info-label="About characters"><strong>Characters.</strong> Every character detected in the book is listed here, sorted by number of references in the book text — most references first. Similar names stay separate people (for example Old Bob and Bob Freemark are never merged, and a lone shared first name such as “Bob” is counted for neither), while other names for the same person are merged as aliases. Upload a photo or image of a character and it is analysed on this device only — the likely face region and the colours of hair, beard, skin and clothing around it — and combined with the appearance description inferred from the book text; the photo itself is never sent anywhere. That combined description is the one used when creating chapter scene images, for the main character and for other characters in a scene. If no image is uploaded, a character image is created from the book description in the book’s established style (the scene itself, edge to edge — no frame, border or text): when you first open this tab, images for the three most-referenced characters without one are created automatically, one at a time so the free image service is not hammered, and every other character’s image is created on demand with its Generate button; clicking a character’s empty placeholder (or its Upload photo button) opens the photo picker instead. Clicking a <em>generated</em> character image regenerates it; clicking an <em>uploaded</em> image enlarges it to 80% of the screen instead and never regenerates over it. You can replace an uploaded image, or remove it to return to a generated image, and you can edit a description if you want — editing is optional. Characters live in a shared character library outside any single book, so a book series reuses the same character image and description in every book: a character first seen in one book appears in the next with the same image and description, matched by name and aliases (similar names are never guessed — if a match is wrong you can unlink it and link a different shared character instead). Each book can carry an age variation of a character — an age and appearance adjustment with its own variant description and variant image, generated from the shared description adjusted for that book’s age or uploaded as a variant photo — without changing the shared character or any other book; scene images in that book use the variation, other books use the shared base. Deleting a book does not delete shared characters. Characters, descriptions and images are saved with the book’s catalog entry, the shared library is saved separately in this browser, and both — image files and all, including per-book age variations — are included in the catalog export backup. Generated images use the same free Pollinations service as chapter scenes, so the character description and style text are sent to it; skip generation for private texts and upload your own image instead.</p>
-      <div id="characterList"><p class="hint">Load a book and its characters will appear here, most-referenced first.</p></div>
+      <p class="characters-panel-lede">Use the <strong>Upload photo</strong> button on any character card below to add your own image of that character. It is analysed on this device and combined with the book description for scene images, and shared with every book in the series. Characters with an uploaded photo are shown first, then those with a generated image, then those with no image yet — most references first within each group.</p>
+      <p class="hint info-text" data-info-label="About characters"><strong>Characters.</strong> Every character detected in the book is listed here: characters with an uploaded photo first, then characters with a generated image, then characters with no image yet, and within each group by number of references in the book text — most references first. The shared library on the main page uses the same order, with references totalled across your catalog books where known. Uploading, removing or generating an image re-sorts the list straight away. Similar names stay separate people (for example Old Bob and Bob Freemark are never merged, and a lone shared first name such as “Bob” is counted for neither), while other names for the same person are merged as aliases. Upload a photo or image of a character and it is analysed on this device only — the likely face region and the colours of hair, beard, skin and clothing around it — and combined with the appearance description inferred from the book text; the photo itself is never sent anywhere. That combined description is the one used when creating chapter scene images, for the main character and for other characters in a scene. If no image is uploaded, a character image is created from the book description in the book’s established style (the scene itself, edge to edge — no frame, border or text): when you first open this tab, images for the three most-referenced characters without one are created automatically, one at a time so the free image service is not hammered, and every other character’s image is created on demand with its Generate button; clicking a character’s empty placeholder (or its Upload photo button) opens the photo picker instead. Clicking a <em>generated</em> character image regenerates it; clicking an <em>uploaded</em> image enlarges it to 80% of the screen instead and never regenerates over it. You can replace an uploaded image, or remove it to return to a generated image, and you can edit a description if you want — editing is optional. Characters live in a shared character library outside any single book, so a book series reuses the same character image and description in every book: a character first seen in one book appears in the next with the same image and description, matched by name and aliases (similar names are never guessed — if a match is wrong you can unlink it and link a different shared character instead). Each book can carry an age variation of a character — an age and appearance adjustment with its own variant description and variant image, generated from the shared description adjusted for that book’s age or uploaded as a variant photo — without changing the shared character or any other book; scene images in that book use the variation, other books use the shared base. Deleting a book does not delete shared characters. Characters, descriptions and images are saved with the book’s catalog entry, the shared library is saved separately in this browser, and both — image files and all, including per-book age variations — are included in the catalog export backup. Generated images use the same free Pollinations service as chapter scenes, so the character description and style text are sent to it; skip generation for private texts and upload your own image instead.</p>
+      <div id="characterList"><p class="hint">Load a book and its characters will appear here — uploaded photos first, then generated images, most references first in each group.</p></div>
     </div>
     <div class="panel" id="panel-bookmarks" hidden>
       <p class="hint info-text" data-info-label="About bookmarks"><strong>Bookmarks.</strong> The main bookmark is first and follows your reading progress while the MP3 audio plays — track, audio time, page and sentence — and reopening the book resumes from it. Add your own bookmarks at the current position below or with the Bookmark button in the top controls; jump to one to seek the audio and scroll the text there, or delete it. Bookmarks are saved with the book’s catalog entry in this browser (or kept for this session only where storage is blocked, as labelled below).</p>
@@ -1074,7 +1091,7 @@
         <div class="catalog-head">
           <div>
             <h2>Characters</h2>
-            <p>Your shared character library, kept outside any single book so a series reuses the same character image and description in every book. Open it to upload, replace or remove a character photo, edit a description, and see which books each character appears in. While a book is open, the same characters are in the side panel’s <strong>Characters</strong> tab.</p>
+            <p>Your shared character library, kept outside any single book so a series reuses the same character image and description in every book. Open it to upload, replace or remove a character photo, edit a description, and see which books each character appears in. Characters with an uploaded photo are shown first, then those with a generated image, then those with no image yet — most references first within each group. While a book is open, the same characters are in the side panel’s <strong>Characters</strong> tab.</p>
             <span id="charactersHomeSummary" aria-live="polite"></span>
           </div>
           <button class="btn primary" id="charactersHomeBtn"><svg><use href="#i-people"/></svg>Open Characters</button>
@@ -1098,7 +1115,7 @@
           <h3>One file, free to host anywhere</h3>
           <p class="info-text" data-info-label="About hosting this reader">This whole app is a single static HTML file — no server, no database, no accounts. Download it and open it directly in Chrome or Edge, or put it on GitHub Pages, Netlify Drop or Cloudflare Pages for free. Google Drive links work in all of those, including the local file.</p>
         </div>
-        <a class="btn live-link netlify-live-only" href="https://stunning-cocada-b41e22.netlify.app/" target="_blank" rel="noopener" aria-label="Open live page (Netlify) in a new tab"><svg><use href="#i-external"/></svg>Open live page (Netlify)</a>
+        <span class="live-page live-page-only" data-live-page-control></span>
         <button class="btn" id="hostBtn2"><svg><use href="#i-download"/></svg>Download &amp; hosting steps</button>
       </div>
     </section>
@@ -1176,9 +1193,9 @@
 <div id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="hostTitle">
   <div class="modal">
     <h2 id="hostTitle">Host this reader for free</h2>
-    <div class="netlify-live-only">
-      <p>Your live hosted copy is already up at <a href="https://stunning-cocada-b41e22.netlify.app/" target="_blank" rel="noopener">stunning-cocada-b41e22.netlify.app</a>:</p>
-      <div class="mrow" style="margin-top:0"><a class="btn live-link netlify-live-only" href="https://stunning-cocada-b41e22.netlify.app/" target="_blank" rel="noopener" aria-label="Open live page (Netlify) in a new tab"><svg><use href="#i-external"/></svg>Open live page (Netlify)</a></div>
+    <div class="live-page-only">
+      <p>Your live hosted copies are already up — open one:</p>
+      <div class="mrow" style="margin-top:0"><span class="live-page live-page-only" data-live-page-control></span></div>
     </div>
     <div class="info-text" data-info-label="Hosting details">
     <p>The app is one self-contained HTML file. It needs no server code, database or build step — the PDF text extraction and audio playback all happen in the visitor's browser, so any free static host works. Google Drive links need one workaround wherever the file lives: Google refuses to let a web page fetch Drive files directly, so downloads go through a public CORS relay (allorigins.hexlet.app first) — that works from a downloaded local HTML file just as it does hosted, and downloaded PDFs/MP3s are then cached in the browser so reopening a book downloads nothing again. The optional Netlify package adds a small <code>_redirects</code> file that also proxies Drive downloads through your own site as a fallback route (useful for audio seeking, but it spends your site’s bandwidth, so it is no longer the first choice):</p>
@@ -1266,7 +1283,7 @@
       <h2 id="charactersTitle">Characters</h2>
       <button class="icon-btn" id="charactersCloseTop" aria-label="Close Characters and return to the main screen"><svg><use href="#i-close"/></svg></button>
     </div>
-    <p>Shared character library — kept outside any single book, so every book in a series reuses the same character image and description (each book can still carry its own age variation in its Characters tab). Use <strong>Upload photo</strong> on any card to add your own image: it is analysed on this device only and combined with the description inferred from the book, and that combined description is what chapter scene images use. The photo itself is never sent anywhere.</p>
+    <p>Shared character library — kept outside any single book, so every book in a series reuses the same character image and description (each book can still carry its own age variation in its Characters tab). Use <strong>Upload photo</strong> on any card to add your own image: it is analysed on this device only and combined with the description inferred from the book, and that combined description is what chapter scene images use. The photo itself is never sent anywhere. Characters with an uploaded photo are shown first, then those with a generated image, then those with no image yet; within each group they are ordered by total references across your catalog books where known, most references first.</p>
     <div class="global-character-add">
       <label for="newGlobalCharacterName">Add a character to the library</label>
       <input class="text-input" id="newGlobalCharacterName" type="text" placeholder="Character name, e.g. Old Bob" autocomplete="off">
@@ -1317,20 +1334,39 @@
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
-/* The "Open live page (Netlify)" link is only needed inside the Muse
-   space page, as a jump out to the hosted copy. It is hidden by
-   default (see .netlify-live-only) and shown only when this page is
+/* Hosted copies of this reader, offered by the generic
+   "Open live page" control inside the Muse space. To add a future
+   mirror, add one { label, url } entry here — every control's menu
+   is built from this list, and a copy served from a listed host
+   never shows the control itself. */
+const LIVE_PAGE_MIRRORS = [
+  { label: "Netlify", url: "https://stunning-cocada-b41e22.netlify.app/" },
+  { label: "GitHub Pages", url: "https://mybgiles.github.io/book-reader/" }
+];
+/* The "Open live page" control is only needed inside the Muse
+   space page, as a jump out to a hosted copy. It is hidden by
+   default (see .live-page-only) and shown only when this page is
    running in the Muse space: framed by a Muse/Meta ancestor origin
    (ancestorOrigins / referrer), or with the Muse shell's injected
    --bottom-padding variable present (the mobile/webview shell, where
    the page may not be an iframe at all). Top-level, local-file
    (file://, blob:) and ordinarily hosted copies — including the
-   Netlify site itself and a copy embedded in some other site's
-   iframe — therefore never show it. */
+   Netlify and GitHub Pages (github.io) mirrors themselves and a
+   copy embedded in some other site's iframe — therefore never
+   show it: a hosted copy is not framed by Muse and has no shell
+   padding, and a listed mirror host is excluded outright. */
 function isMuseSpaceContext(){
   try{
     if(location.protocol === "file:" || location.protocol === "blob:" ||
        location.protocol === "data:") return false;
+    /* A hosted mirror itself (Netlify, GitHub Pages, or any future
+       entry in LIVE_PAGE_MIRRORS) never shows the control, even if
+       it is framed or opened from inside the Muse app. */
+    const ownHost = (location.hostname || "").toLowerCase();
+    if(LIVE_PAGE_MIRRORS.some(m => {
+      try{ return new URL(m.url).hostname.toLowerCase() === ownHost; }
+      catch(e){ return false; }
+    })) return false;
     const museHost = host => !!host &&
       (host === "muse.ai" || host.endsWith(".muse.ai") ||
        host === "meta.com" || host.endsWith(".meta.com"));
@@ -1360,7 +1396,101 @@ function isMuseSpaceContext(){
     return !!shellPadding;
   }catch(e){ return false; }
 }
-if(isMuseSpaceContext()) document.body.classList.add("muse-space-context");
+if(isMuseSpaceContext()){
+  document.body.classList.add("muse-space-context");
+  initLivePageControls();
+}
+/* Build each "Open live page" button + mirror menu from
+   LIVE_PAGE_MIRRORS. Only called inside the Muse space, so local
+   and hosted copies keep empty, hidden placeholders. Clicking the
+   button shows a link to each hosted copy/repository; the menu is
+   fixed-position and clamped inside the viewport. */
+function initLivePageControls(){
+  const controls = Array.from(
+    document.querySelectorAll("[data-live-page-control]"));
+  const closeAll = except => controls.forEach(control => {
+    if(control === except) return;
+    const menu = control.querySelector(".live-page-menu");
+    const btn = control.querySelector("button");
+    if(menu) menu.hidden = true;
+    if(btn) btn.setAttribute("aria-expanded", "false");
+  });
+  controls.forEach(control => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "btn live-link";
+    btn.setAttribute("aria-haspopup", "menu");
+    btn.setAttribute("aria-expanded", "false");
+    btn.setAttribute("aria-label",
+      "Open live page — choose a hosted copy");
+    btn.innerHTML = '<svg aria-hidden="true"><use href="#i-external"/></svg>' +
+      "Open live page " +
+      '<span aria-hidden="true">\u25be</span>';
+    const menu = document.createElement("span");
+    menu.className = "live-page-menu";
+    menu.setAttribute("role", "menu");
+    menu.setAttribute("aria-label", "Hosted copies of Book Reader");
+    menu.hidden = true;
+    LIVE_PAGE_MIRRORS.forEach(mirror => {
+      const link = document.createElement("a");
+      link.href = mirror.url;
+      link.target = "_blank";
+      link.rel = "noopener";
+      link.setAttribute("role", "menuitem");
+      link.setAttribute("aria-label",
+        "Open live page on " + mirror.label + " in a new tab");
+      const text = document.createElement("span");
+      text.textContent = mirror.label;
+      const host = document.createElement("span");
+      host.className = "live-page-host";
+      host.textContent = mirror.url.replace(/^https:\/\//, "");
+      text.appendChild(host);
+      link.innerHTML =
+        '<svg aria-hidden="true"><use href="#i-external"/></svg>';
+      link.appendChild(text);
+      link.addEventListener("click", () => closeAll(null));
+      menu.appendChild(link);
+    });
+    control.appendChild(btn);
+    control.appendChild(menu);
+    const positionMenu = () => {
+      const rect = btn.getBoundingClientRect();
+      const width = menu.offsetWidth || 280;
+      const height = menu.offsetHeight || 0;
+      const left = Math.max(8,
+        Math.min(rect.left, window.innerWidth - width - 8));
+      let top = rect.bottom + 6;
+      if(top + height > window.innerHeight - 8)
+        top = Math.max(8, rect.top - height - 6);
+      menu.style.left = left + "px";
+      menu.style.top = top + "px";
+    };
+    btn.addEventListener("click", () => {
+      const opening = menu.hidden;
+      closeAll(control);
+      menu.hidden = !opening;
+      btn.setAttribute("aria-expanded", opening ? "true" : "false");
+      if(opening){
+        positionMenu();
+        const first = menu.querySelector("a");
+        if(first) first.focus();
+      }
+    });
+    control.addEventListener("keydown", e => {
+      if(e.key === "Escape" && !menu.hidden){
+        menu.hidden = true;
+        btn.setAttribute("aria-expanded", "false");
+        btn.focus();
+      }
+    });
+    window.addEventListener("resize", () => {
+      if(!menu.hidden) positionMenu();
+    });
+  });
+  document.addEventListener("click", e => {
+    if(!e.target.closest("[data-live-page-control]")) closeAll(null);
+  });
+}
 const state = {
   pages: [], sentences: [], totalChars: 0, title: "", author: "",
   tracks: [], currentTrack: -1, currentSentence: -1,
@@ -11456,7 +11586,12 @@ function renderSceneStylePanel(force){
     : "No chapter images yet — the default style below becomes the book’s " +
       "established style once images exist";
   const charsHtml = style.characters.length
-    ? style.characters.map((c, i) =>
+    ? style.characters.map((c, i) => ({ c, i,
+        portrait: (c.variation && c.variation.portrait) ||
+          c.portrait || null,
+        references: c.mentions || 0, name: c.name }))
+      .sort(compareCharactersForDisplay)
+      .map(({ c, i }) =>
       '<div class="style-char">' +
       '<div class="style-char-head"><strong>' + esc(c.name) + "</strong>" +
       '<span class="hint">' + (c.userAdded ? "added by you" :
@@ -12968,8 +13103,10 @@ $("sceneCancelBtn").addEventListener("click", () => {
    with similar names kept separate — Old Bob and Bob Freemark are
    never merged, and a lone shared first name belongs to neither —
    while aliases of the same person merge) and listed in the
-   Characters tab sorted by number of references in this book,
-   most first.
+   Characters tab with uploaded photos first, then generated
+   images, then no image — by number of references in this book,
+   most first, within each group. The main-page library uses the
+   same order with references totalled across catalog books.
 
    The character index lives OUTSIDE any single book: a global
    character library, stored independently of the catalog, holds
@@ -13236,9 +13373,113 @@ function characterStyleNotesSuffix(candidate){
     ? global.styleNotes.replace(/[.]+$/, "") : "";
   return notes ? "; " + notes : "";
 }
+/* Display order for characters everywhere — the in-book Characters
+   tab/sidebar, the shared-library section under it, the Scenes-tab
+   registry, and the main-page character library:
+     1. characters with an uploaded photo,
+     2. characters with a generated image,
+     3. characters with no image yet,
+   and within each group by number of references, descending
+   (name A–Z breaks ties). A "photo" is strictly an uploaded photo,
+   so uploaded photos always come first; a generated image counts
+   as having an image, so it sits ahead of empty placeholders but
+   never ahead of an uploaded photo. Every upload, removal and
+   generation re-renders these lists, so the order updates live. */
+function characterDisplayTier(portrait){
+  if(!portrait || !portrait.dataUrl) return 2;
+  return portrait.source === "uploaded" ? 0 : 1;
+}
+function compareCharactersForDisplay(a, b){
+  return characterDisplayTier(a.portrait) -
+      characterDisplayTier(b.portrait) ||
+    (b.references || 0) - (a.references || 0) ||
+    String(a.name || "").localeCompare(String(b.name || ""),
+      undefined, { sensitivity: "base" });
+}
+/* Live reference counts in the open book, by shared-character id,
+   so the main-page library can total references across books
+   without double-counting the open book's stored count. */
+let liveCharacterRefsCache = null;
+function liveCharacterReferencesByGlobalId(){
+  const map = new Map();
+  if(!state.bookOpen || !state.sentences.length) return map;
+  const key = [state.bookGen, state.sentences.length,
+    state.totalChars,
+    state.sceneStyle ? state.sceneStyle.characters.map(c =>
+      c.globalId + ":" + c.name + ":" +
+      (c.aliases || []).join(",")).join("|") : ""].join("|");
+  if(liveCharacterRefsCache && liveCharacterRefsCache.key === key)
+    return liveCharacterRefsCache.map;
+  characterEntries().forEach(entry => {
+    if(entry.global)
+      map.set(entry.global.id,
+        (map.get(entry.global.id) || 0) + entry.references);
+  });
+  liveCharacterRefsCache = { key, map };
+  return map;
+}
+/* Total references for a shared character across catalog books
+   where known: each catalog book's stored mention count for the
+   linked character (or an unlinked record of the same name), with
+   the open book counted live from its text instead of its stored
+   count. Books the character appears in are listed too. */
+function globalCharacterStats(global, liveRefs){
+  if(liveRefs === undefined)
+    liveRefs = liveCharacterReferencesByGlobalId();
+  const books = [];
+  const addBook = title => {
+    const t = String(title || "").trim();
+    if(t && !books.some(x => normWord(x) === normWord(t)))
+      books.push(t);
+  };
+  let references = 0, referencesKnown = false;
+  let openBookCounted = false;
+  const live = liveRefs.get(global.id);
+  (state.catalog || []).forEach(book => {
+    const chars = book.sceneStyle &&
+      Array.isArray(book.sceneStyle.characters)
+      ? book.sceneStyle.characters : [];
+    const matches = chars.filter(c => c.globalId === global.id ||
+      (!c.globalId && normWord(c.name) === normWord(global.name)));
+    if(!matches.length) return;
+    addBook(book.title);
+    if(state.bookOpen && book.id &&
+       book.id === state.currentBookId && live != null){
+      references += live;
+      referencesKnown = true;
+      openBookCounted = true;
+      return;
+    }
+    references += matches.reduce((sum, c) =>
+      sum + Math.max(0, Math.round(+c.mentions) || 0), 0);
+    referencesKnown = true;
+  });
+  if(state.bookOpen && !openBookCounted && live != null){
+    references += live;
+    referencesKnown = true;
+    addBook(state.title);
+  }else if(state.bookOpen &&
+           globalCharacterOpenBookRecord(global)){
+    addBook(state.title);
+  }
+  return { references, referencesKnown, books };
+}
+/* Shared characters in display order (see
+   compareCharactersForDisplay), each wrapped with its catalog-wide
+   reference total for the card and the sort. */
+function sortedGlobalCharacters(globals){
+  const liveRefs = liveCharacterReferencesByGlobalId();
+  return (globals || loadGlobalCharacters()).map(global => {
+    const stats = globalCharacterStats(global, liveRefs);
+    return { global, stats, portrait: global.portrait,
+      references: stats.references, name: global.name };
+  }).sort(compareCharactersForDisplay);
+}
 /* Entries for the Characters tab: consolidated registry characters
    (aliases merged, ambiguous lone names dropped) with live
-   reference counts for this book, most references first. */
+   reference counts for this book, in display order: uploaded
+   photos first, then generated images, then no image, most
+   references first within each group. */
 function characterEntries(){
   syncBookCharactersFromGlobal();
   const entries = consolidatedCharacterCandidates()
@@ -13259,8 +13500,7 @@ function characterEntries(){
       entry.chapterCount = stats.chapters;
       return entry;
     });
-  entries.sort((a, b) => b.references - a.references ||
-    a.name.localeCompare(b.name, undefined, { sensitivity: "base" }));
+  entries.sort(compareCharactersForDisplay);
   return entries;
 }
 function characterReferenceStats(entry){
@@ -13352,7 +13592,8 @@ function renderCharacters(force){
     return;
   if(!state.sentences.length){
     list.innerHTML = '<p class="hint">Load a book and its characters ' +
-      'will appear here, most-referenced first.</p>';
+      'will appear here — uploaded photos first, then generated ' +
+      'images, most references first in each group.</p>';
     return;
   }
   const entries = characterEntries();
@@ -13492,10 +13733,10 @@ function characterCardHtml(entry){
         "</button>"
       : "") +
     "</div>";
-  const globals = loadGlobalCharacters();
-  const linkOptions = globals
-    .filter(g => !entry.global || g.id !== entry.global.id)
-    .map(g => '<option value="' + esc(g.id) + '">' + esc(g.name) +
+  const linkOptions = sortedGlobalCharacters(loadGlobalCharacters()
+      .filter(g => !entry.global || g.id !== entry.global.id))
+    .map(({ global: g }) =>
+      '<option value="' + esc(g.id) + '">' + esc(g.name) +
       (g.sourceBookTitle ? " — from “" + esc(g.sourceBookTitle) + "”" : "") +
       (g.baseDescription
         ? " · " + esc(cleanCharacterDescription(g.baseDescription)
@@ -13658,7 +13899,8 @@ function sharedLibraryHtml(entries){
   if(!globals.length) return "";
   const inBook = new Set(entries.map(e =>
     e.global ? e.global.id : ""));
-  const others = globals.filter(g => !inBook.has(g.id));
+  const others = sortedGlobalCharacters(
+    globals.filter(g => !inBook.has(g.id)));
   return '<h3 class="side-head" style="margin-top:1rem">Shared ' +
     "character library</h3>" +
     '<p class="hint">' + globals.length + " shared character" +
@@ -13668,9 +13910,12 @@ function sharedLibraryHtml(entries){
     "The whole library is also on the main page, under Characters." +
     (others.length
       ? " These are not in this book yet — upload a photo for any " +
-        "of them here, or add them to this book:" : "") + "</p>" +
-    others.map(g => globalCharacterCardHtml(g,
-      { compact: true, addToBook: true })).join("");
+        "of them here, or add them to this book. They are shown in " +
+        "the same order as everywhere else: uploaded photos first, " +
+        "then generated images, then no image, most references " +
+        "first in each group:" : "") + "</p>" +
+    others.map(({ global: g, stats }) => globalCharacterCardHtml(g,
+      { compact: true, addToBook: true, stats })).join("");
 }
 /* ---- shared character library on the main page ----
    The same global characters the Characters tab links to, reachable
@@ -13785,7 +14030,9 @@ function globalCharacterCardHtml(global, opts){
       esc(global.imageDescription));
   if(global.styleNotes)
     sourceLines.push("Shared style notes: " + esc(global.styleNotes));
-  const books = booksForGlobalCharacter(global);
+  const stats = opts.stats || globalCharacterStats(global);
+  const books = stats.books && stats.books.length
+    ? stats.books : booksForGlobalCharacter(global);
   const editOpen = !opts.compact &&
     characterUiState.globalEditOpen.has(global.id);
   const draft = characterUiState.globalDrafts[global.id];
@@ -13806,7 +14053,15 @@ function globalCharacterCardHtml(global, opts){
     : "";
   return '<div class="character-item">' + imageHtml + uploadRowHtml +
     '<div class="character-head"><span class="cname">' + esc(name) +
-    "</span></div>" +
+    "</span>" +
+    (stats.referencesKnown
+      ? '<span class="character-refs" title="Total references ' +
+        'across your catalog books where known">' +
+        stats.references +
+        (stats.references === 1 ? " reference" : " references") +
+        "</span>"
+      : "") +
+    "</div>" +
     '<div class="character-meta">' +
     (global.aliases.length
       ? "Also: " + esc(global.aliases.join(", ")) + " · " : "") +
@@ -13881,12 +14136,12 @@ function renderGlobalCharacterLibrary(force){
       "then use its Upload photo button.</p>";
     return;
   }
-  const sorted = globals.slice().sort((a, b) =>
-    booksForGlobalCharacter(b).length -
-      booksForGlobalCharacter(a).length ||
-    a.name.localeCompare(b.name, undefined,
-      { sensitivity: "base" }));
-  list.innerHTML = sorted.map(g => globalCharacterCardHtml(g)).join("");
+  /* Uploaded photos first, then generated images, then no image;
+     within each group, total references across catalog books where
+     known, most first (see compareCharactersForDisplay). */
+  list.innerHTML = sortedGlobalCharacters(globals)
+    .map(({ global: g, stats }) =>
+      globalCharacterCardHtml(g, { stats })).join("");
 }
 function openCharactersLibrary(){
   loadGlobalCharacters();
@@ -14164,14 +14419,20 @@ async function onCharactersTabOpened(){
   if(changed) persistSceneStyle();
   renderCharacters(false);
   /* Create images for the three most-referenced characters with
-     no image, one at a time; the rest are on demand. */
+     no image, one at a time; the rest are on demand. Display order
+     puts uploaded photos first, so pick targets by references
+     alone, not by their place in the list. */
   if(characterUiState.autoOpenedFor === state.bookGen) return;
   characterUiState.autoOpenedFor = state.bookGen;
-  const targets = characterEntries().slice(0, 3).filter(entry =>
-    !entry.portrait &&
-    !(entry.variation ? entry.variation.autoPortraitTried
-                      : entry.global ? entry.global.autoPortraitTried
-                      : entry.record.autoPortraitTried));
+  const targets = characterEntries()
+    .filter(entry => !entry.portrait &&
+      !(entry.variation ? entry.variation.autoPortraitTried
+                        : entry.global ? entry.global.autoPortraitTried
+                        : entry.record.autoPortraitTried))
+    .sort((a, b) => b.references - a.references ||
+      a.name.localeCompare(b.name, undefined,
+        { sensitivity: "base" }))
+    .slice(0, 3);
   targets.forEach(entry => {
     if(entry.variation) entry.variation.autoPortraitTried = true;
     else if(entry.global) entry.global.autoPortraitTried = true;
@@ -17595,7 +17856,7 @@ function buildStandaloneHtml(){
   q("#panel-sync").hidden = true; q("#panel-scenes").hidden = true;
   q("#panel-pages").hidden = true; q("#panel-bookmarks").hidden = true;
   q("#panel-characters").hidden = true;
-  q("#characterList").innerHTML = '<p class="hint">Load a book and its characters will appear here, most-referenced first.</p>';
+  q("#characterList").innerHTML = '<p class="hint">Load a book and its characters will appear here — uploaded photos first, then generated images, most references first in each group.</p>';
   q("#panel-tracks").hidden = false;
   q("#sceneList").innerHTML = '<p class="hint">Load a book and its chapters will appear here.</p>';
   q("#sceneProgress").hidden = true;
