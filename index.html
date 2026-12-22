@@ -318,11 +318,51 @@
     border:1px solid var(--line); display:inline-block; }
   .style-char{ border-top:1px solid var(--line); padding:.6rem 0 .2rem; margin-top:.6rem; }
   .style-char-head{ display:flex; gap:.6rem; flex-wrap:wrap; align-items:baseline; }
-  /* Characters tab: one card per character — uploaded photos first,
-     then generated images, then no image; references descending
-     within each group (see compareCharactersForDisplay) */
-  .character-item{ border:1px solid var(--line); border-radius:12px; padding:.7rem .8rem;
+  /* Character cards everywhere (in-book tab, shared-library section,
+     main-page library, Scenes registry): collapsed, a card shows only
+     the picture and the name; clicking it expands the details in
+     place. Characters with images always come first — uploaded
+     photos, then generated images, then no image — and the Sort by
+     dropdown orders each of those groups by Frequency (references,
+     most first) or by Name (see compareCharactersForDisplay). */
+  .characters-sort-row{ display:flex; gap:.5rem; flex-wrap:wrap;
+                   align-items:center; margin:0 0 .7rem; }
+  .characters-sort-row label{ font-size:.85rem; font-weight:700;
+                   color:var(--muted); }
+  .characters-sort-row select{ width:auto; min-width:150px;
+                   flex:0 1 auto; }
+  .character-card-grid{ display:grid; gap:.7rem; align-items:start;
+                   grid-template-columns:repeat(auto-fill,
+                     minmax(min(100%,118px),1fr));
+                   margin-bottom:.8rem; }
+  .character-item{ border:1px solid var(--line); border-radius:12px; padding:.6rem .65rem;
                    margin-bottom:.6rem; background:var(--paper); }
+  .character-card-grid .character-item{ margin-bottom:0; min-width:0; }
+  .character-card.is-expanded{ grid-column:1/-1; }
+  .character-card.is-collapsed:hover{ border-color:var(--accent); }
+  .character-card-toggle{ display:block; width:100%; padding:0;
+                   margin:0; border:0; background:none; color:inherit;
+                   font:inherit; text-align:left; cursor:pointer;
+                   border-radius:10px; }
+  .character-card-toggle:focus-visible{ outline:2px solid var(--accent);
+                   outline-offset:2px; }
+  .character-card-picture{ display:block; aspect-ratio:4/3;
+                   border:1px solid var(--line); border-radius:10px;
+                   overflow:hidden; background:var(--paper2);
+                   color:var(--muted); margin:0 0 .45rem; }
+  .character-card-picture img{ width:100%; height:100%;
+                   object-fit:cover; display:block; }
+  .character-card-picture .character-placeholder{ padding:.5rem; }
+  .character-card-name{ display:block; font-family:var(--serif);
+                   font-weight:600; font-size:1.02rem; line-height:1.3;
+                   overflow-wrap:anywhere; }
+  .character-card.is-expanded .character-card-picture{ display:none; }
+  .character-card.is-expanded .character-card-toggle{
+                   padding-bottom:.5rem; margin-bottom:.6rem;
+                   border-bottom:1px solid var(--line);
+                   border-radius:0; }
+  .character-card.is-expanded .character-card-name{ font-size:1.12rem; }
+  .character-card-details[hidden]{ display:none; }
   .character-image-btn{ position:relative; display:block; width:100%; padding:0; margin:0 0 .55rem;
                    border:1px solid var(--line); border-radius:12px; overflow:hidden;
                    background:var(--paper2); color:var(--muted); cursor:pointer; aspect-ratio:4/3; }
@@ -409,9 +449,10 @@
   .characters-strip{ margin-top:1rem; }
   #charactersHomeSummary{ display:block; margin-top:.45rem; font-weight:600; color:var(--ink); }
   .modal.characters-modal{ max-width:880px; }
-  .global-character-list{ display:grid; gap:.8rem; margin-top:1rem;
-                   grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));
-                   align-items:start; }
+  .global-character-list{ margin-top:1rem; }
+  .global-character-list .character-card-grid{
+                   grid-template-columns:repeat(auto-fill,
+                     minmax(min(100%,140px),1fr)); }
   .global-character-list .character-item{ margin-bottom:0; }
   .global-character-add{ display:flex; gap:.5rem; flex-wrap:wrap; align-items:center; margin-top:.9rem; }
   .global-character-add label{ flex:1 1 100%; font-size:.85rem; font-weight:700; color:var(--muted); }
@@ -451,6 +492,7 @@
   .rescan-actions .spacer{ flex:1 1 auto; }
   @media (max-width:560px){
     .character-upload-row .character-upload-btn{ flex:1 1 auto; justify-content:center; }
+    .characters-sort-row select{ flex:1 1 auto; }
     .tabs button{ font-size:.76rem; padding:.55rem 0; }
   }
   /* Chapter-image lightbox: click/tap the chapter image (player or
@@ -1064,13 +1106,13 @@
     </div>
     <div class="panel" id="panel-characters" hidden>
       <h3 class="characters-panel-head">Characters in this book</h3>
-      <p class="characters-panel-lede info-text" data-info-label="About character cards in this book">Use the <strong>Upload photo</strong> button on any character card below to add your own image of that character. It is analysed on this device and combined with the book description for scene images, and shared with every book in the series. Characters with an uploaded photo are shown first, then those with a generated image, then those with no image yet — most references first within each group. Each card lists the character’s <strong>Aliases</strong> — add or remove other names for the same person there — an editable <strong>Character name</strong> (renaming keeps the same character, image, description and references, with the previous name kept as an alias; a name that already belongs to another character offers a merge instead of a duplicate), and a <strong>Merge into…</strong> control: merging a character into another already in this book makes the merged name (and its aliases) aliases of the target in this book, combines their references, and removes the merged card; the shared character stays in the library for other books, just like Delete. <strong>Delete</strong> on a card removes a minor character from this book (the shared character stays in the library for other books, and a rescan can bring them back). <strong>Rescan for new characters</strong> looks through this book again and lets you tick which names not already in the list to import. A PDF that has never been scanned before has its characters added automatically when it is opened.</p>
+      <p class="characters-panel-lede info-text" data-info-label="About character cards in this book">Each character below is a card showing only their name and picture — click or tap a card to open it (click again to close it), then use its <strong>Upload photo</strong> button to add your own image of that character. It is analysed on this device and combined with the book description for scene images, and shared with every book in the series. Characters with images are always shown first — uploaded photos, then generated images, then those with no image yet — and the <strong>Sort by</strong> dropdown at the top of the list orders each of those groups by <strong>Frequency</strong> (most references first, the default) or by <strong>Name</strong>. Each card lists the character’s <strong>Aliases</strong> — add or remove other names for the same person there — an editable <strong>Character name</strong> (renaming keeps the same character, image, description and references, with the previous name kept as an alias; a name that already belongs to another character offers a merge instead of a duplicate), and a <strong>Merge into…</strong> control: merging a character into another already in this book makes the merged name (and its aliases) aliases of the target in this book, combines their references, and removes the merged card; the shared character stays in the library for other books, just like Delete. <strong>Delete</strong> on a card removes a minor character from this book (the shared character stays in the library for other books, and a rescan can bring them back). <strong>Rescan for new characters</strong> looks through this book again and lets you tick which names not already in the list to import. A PDF that has never been scanned before has its characters added automatically when it is opened.</p>
       <div class="characters-toolbar">
         <button class="btn" id="rescanCharactersBtn" type="button"><svg aria-hidden="true"><use href="#i-search"/></svg>Rescan for new characters</button>
         <span class="characters-toolbar-note info-text" data-info-label="About this book’s character scan" id="characterScanNote">Names found by a rescan are never added silently — you tick the ones to import, including any you deleted before.</span>
       </div>
-      <p class="hint info-text" data-info-label="About characters"><strong>Characters.</strong> Every character detected in the book is listed here: characters with an uploaded photo first, then characters with a generated image, then characters with no image yet, and within each group by number of references in the book text — most references first. The shared library on the main page uses the same order, with references totalled across your catalog books where known. Uploading, removing or generating an image re-sorts the list straight away. Similar names stay separate people (for example Old Bob and Bob Freemark are never merged, and a lone shared first name such as “Bob” is counted for neither), while other names for the same person are merged as aliases. Every card, here and in the main-page library, shows its Aliases list with an add box and a remove × on each alias; aliases are other names for the same person, so references to any of them count for that character, scene prompts and character detection treat them as the same character, and a rescan never lists an alias as a new character. Adding an alias that is already another character is refused — use Merge into… instead. Merge into… on a card here merges this character into another character already in this book: the merged character’s name and its existing aliases become aliases of the target in this book, their reference counts combine, and the merged card is removed, while the shared character stays in the library for other books (merging in the main-page library instead merges the shared characters in every book, after a confirmation). The target keeps its own image and description; if the target has no image and the merged character does, that image carries over, an uploaded photo being preferred over a generated image. Removing a merge alias afterwards lets a rescan offer that name again as a separate character, unticked and marked previously deleted. Upload a photo or image of a character and it is analysed on this device only — the likely face region and the colours of hair, beard, skin and clothing around it — and combined with the appearance description inferred from the book text; the photo itself is never sent anywhere. That combined description is the one used when creating chapter scene images, for the main character and for other characters in a scene. If no image is uploaded, a character image is created from the book description in the book’s established style (the scene itself, edge to edge — no frame, border or text): when you first open this tab, images for the three most-referenced characters without one are created automatically, one at a time so the free image service is not hammered, and every other character’s image is created on demand with its Generate button; clicking a character’s empty placeholder (or its Upload photo button) opens the photo picker instead. Clicking a <em>generated</em> character image regenerates it; clicking an <em>uploaded</em> image enlarges it to 80% of the screen instead and never regenerates over it. You can replace an uploaded image, or remove it to return to a generated image, and you can edit a description if you want — editing is optional. Characters live in a shared character library outside any single book, so a book series reuses the same character image and description in every book: a character first seen in one book appears in the next with the same image and description, matched by name and aliases (similar names are never guessed — if a match is wrong you can unlink it and link a different shared character instead). Each book can carry an age variation of a character — an age and appearance adjustment with its own variant description and variant image, generated from the shared description adjusted for that book’s age or uploaded as a variant photo — without changing the shared character or any other book; scene images in that book use the variation, other books use the shared base. Deleting a book does not delete shared characters. Delete on a character card here removes that character from this book only — the shared character stays in the library for other books — and the deletion is remembered for this book, so reopening it, rebuilding the profile or generating scenes never re-adds them. Rescan for new characters reads the book again and lists every name found that is not already in the list, with reference counts, as a tick-box list (Select all / Select none included); only ticked characters are imported, and characters deleted before appear marked as previously deleted and start unticked, so ticking one is how you bring them back. When a new PDF that has never been scanned before is opened, its characters are added automatically and linked into the shared library without prompting; once a book has been scanned, new names only arrive through that rescan list. Deleting a character from the main-page library instead removes the shared character everywhere — library and every book it appears in — after a confirmation, and that deletion is remembered too. Characters, descriptions and images are saved with the book’s catalog entry, the shared library is saved separately in this browser, and both — image files and all, including per-book age variations — are included in the catalog export backup. Generated images use the same free Pollinations service as chapter scenes, so the character description and style text are sent to it; skip generation for private texts and upload your own image instead.</p>
-      <div id="characterList"><p class="hint">Load a book and its characters will appear here — uploaded photos first, then generated images, most references first in each group.</p></div>
+      <p class="hint info-text" data-info-label="About characters"><strong>Characters.</strong> Every character detected in the book is listed here as a card showing only name and picture until you click or tap it to open its details (click again to close it). Characters with images always show first — uploaded photos, then generated images, then characters with no image yet — whatever the sort, and the Sort by dropdown at the top of each list orders each of those groups by Frequency (number of references, most first; the default) or by Name (A–Z). The shared library on the main page and the shared-library section below each have their own Sort by dropdown, with references totalled across your catalog books where known, and each list remembers its own choice. Uploading, removing or generating an image re-sorts the list straight away, and an open card stays open. Similar names stay separate people (for example Old Bob and Bob Freemark are never merged, and a lone shared first name such as “Bob” is counted for neither), while other names for the same person are merged as aliases. Every card, here and in the main-page library, shows its Aliases list with an add box and a remove × on each alias; aliases are other names for the same person, so references to any of them count for that character, scene prompts and character detection treat them as the same character, and a rescan never lists an alias as a new character. Adding an alias that is already another character is refused — use Merge into… instead. Merge into… on a card here merges this character into another character already in this book: the merged character’s name and its existing aliases become aliases of the target in this book, their reference counts combine, and the merged card is removed, while the shared character stays in the library for other books (merging in the main-page library instead merges the shared characters in every book, after a confirmation). The target keeps its own image and description; if the target has no image and the merged character does, that image carries over, an uploaded photo being preferred over a generated image. Removing a merge alias afterwards lets a rescan offer that name again as a separate character, unticked and marked previously deleted. Upload a photo or image of a character and it is analysed on this device only — the likely face region and the colours of hair, beard, skin and clothing around it — and combined with the appearance description inferred from the book text; the photo itself is never sent anywhere. That combined description is the one used when creating chapter scene images, for the main character and for other characters in a scene. If no image is uploaded, a character image is created from the book description in the book’s established style (the scene itself, edge to edge — no frame, border or text): when you first open this tab, images for the three most-referenced characters without one are created automatically, one at a time so the free image service is not hammered, and every other character’s image is created on demand with its Generate button; clicking a character’s empty placeholder inside their open card (or its Upload photo button) opens the photo picker instead — clicking a closed card only opens it, and never regenerates, uploads or deletes anything. Clicking a <em>generated</em> character image inside an open card regenerates it; clicking an <em>uploaded</em> image enlarges it to 80% of the screen instead and never regenerates over it. You can replace an uploaded image, or remove it to return to a generated image, and you can edit a description if you want — editing is optional. Characters live in a shared character library outside any single book, so a book series reuses the same character image and description in every book: a character first seen in one book appears in the next with the same image and description, matched by name and aliases (similar names are never guessed — if a match is wrong you can unlink it and link a different shared character instead). Each book can carry an age variation of a character — an age and appearance adjustment with its own variant description and variant image, generated from the shared description adjusted for that book’s age or uploaded as a variant photo — without changing the shared character or any other book; scene images in that book use the variation, other books use the shared base. Deleting a book does not delete shared characters. Delete on a character card here removes that character from this book only — the shared character stays in the library for other books — and the deletion is remembered for this book, so reopening it, rebuilding the profile or generating scenes never re-adds them. Rescan for new characters reads the book again and lists every name found that is not already in the list, with reference counts, as a tick-box list (Select all / Select none included); only ticked characters are imported, and characters deleted before appear marked as previously deleted and start unticked, so ticking one is how you bring them back. When a new PDF that has never been scanned before is opened, its characters are added automatically and linked into the shared library without prompting; once a book has been scanned, new names only arrive through that rescan list. Deleting a character from the main-page library instead removes the shared character everywhere — library and every book it appears in — after a confirmation, and that deletion is remembered too. Characters, descriptions and images are saved with the book’s catalog entry, the shared library is saved separately in this browser, and both — image files and all, including per-book age variations — are included in the catalog export backup. Generated images use the same free Pollinations service as chapter scenes, so the character description and style text are sent to it; skip generation for private texts and upload your own image instead.</p>
+      <div id="characterList"><p class="hint">Load a book and its characters will appear here as cards showing name and picture — click a card for its details. Characters with images are shown first.</p></div>
     </div>
     <div class="panel" id="panel-bookmarks" hidden>
       <p class="hint info-text" data-info-label="About bookmarks"><strong>Bookmarks.</strong> The main bookmark is first and follows your reading progress while the MP3 audio plays — track, audio time, page and sentence — and reopening the book resumes from it. Add your own bookmarks at the current position below or with the Bookmark button in the top controls; jump to one to seek the audio and scroll the text there, or delete it. Bookmarks are saved with the book’s catalog entry in this browser (or kept for this session only where storage is blocked, as labelled below).</p>
@@ -1162,7 +1204,7 @@
         <div class="catalog-head">
           <div>
             <h2>Characters</h2>
-            <p>Your shared character library, kept outside any single book so a series reuses the same character image and description in every book. Open it to upload, replace or remove a character photo, edit a description and its Aliases, merge one character into another, and see which books each character appears in. Characters with an uploaded photo are shown first, then those with a generated image, then those with no image yet — most references first within each group. While a book is open, the same characters are in the side panel’s <strong>Characters</strong> tab.</p>
+            <p>Your shared character library, kept outside any single book so a series reuses the same character image and description in every book. Open it to upload, replace or remove a character photo, edit a description and its Aliases, merge one character into another, and see which books each character appears in. Each character is a card showing only name and picture until clicked; characters with images are always shown first, and a Sort by dropdown orders each group by frequency or name. While a book is open, the same characters are in the side panel’s <strong>Characters</strong> tab.</p>
             <span id="charactersHomeSummary" aria-live="polite"></span>
           </div>
           <button class="btn primary" id="charactersHomeBtn"><svg><use href="#i-people"/></svg>Open Characters</button>
@@ -1355,7 +1397,7 @@
       <h2 id="charactersTitle">Characters</h2>
       <button class="icon-btn" id="charactersCloseTop" aria-label="Close Characters and return to the main screen"><svg><use href="#i-close"/></svg></button>
     </div>
-    <p class="info-text" data-info-label="About the shared character library">Shared character library — kept outside any single book, so every book in a series reuses the same character image and description (each book can still carry its own age variation in its Characters tab). Use <strong>Upload photo</strong> on any card to add your own image: it is analysed on this device only and combined with the description inferred from the book, and that combined description is what chapter scene images use. The photo itself is never sent anywhere. Characters with an uploaded photo are shown first, then those with a generated image, then those with no image yet; within each group they are ordered by total references across your catalog books where known, most references first. Every card shows its Aliases list — add or remove other names for the same person with the add box and the × on each alias — and an editable Character name: renaming keeps the same character, image, description, references and book links, the previous name is kept as an alias so scans still recognise it, and a new name that already belongs to another character offers a merge into that character instead of a duplicate; references to an alias count for that character, and scans, rescans and scene prompts treat aliases as the same character, never as a new one. Merge into… on a card here merges this shared character into another character already in the library, after a confirmation: the merged character’s name and its existing aliases become aliases of the target, their references combine in every book, the merged character is removed from the library and from every book’s list (books that had only the merged character now show the target), and future scans recognise the alias as the target instead of re-adding it. The target keeps its own image and description; if it has no image and the merged character does, that image carries over, an uploaded photo being preferred over a generated image. Merging from a book’s own Characters tab instead merges only in that book, like deleting there. Delete on a card here removes the shared character from the library and from every book it appears in, after a confirmation; deleting from a book’s own Characters tab only removes them from that book and is remembered there. Rescan (here, for the open book, or in a book’s Characters tab) lists names found in the book that are not in its list as a tick-box list — previously deleted names marked and unticked — and imports only the ones you tick. A PDF that has never been scanned before has its characters added automatically when it is opened.</p>
+    <p class="info-text" data-info-label="About the shared character library">Shared character library — kept outside any single book, so every book in a series reuses the same character image and description (each book can still carry its own age variation in its Characters tab). Each character is a card showing only name and picture — click or tap a card to open it (click again to close it), then use <strong>Upload photo</strong> on the open card to add your own image: it is analysed on this device only and combined with the description inferred from the book, and that combined description is what chapter scene images use. The photo itself is never sent anywhere. Characters with images are always shown first — uploaded photos, then generated images, then those with no image yet — and the <strong>Sort by</strong> dropdown at the top of the list orders each group by <strong>Frequency</strong> (total references across your catalog books where known, most first; the default) or by <strong>Name</strong>. Every card shows its Aliases list — add or remove other names for the same person with the add box and the × on each alias — and an editable Character name: renaming keeps the same character, image, description, references and book links, the previous name is kept as an alias so scans still recognise it, and a new name that already belongs to another character offers a merge into that character instead of a duplicate; references to an alias count for that character, and scans, rescans and scene prompts treat aliases as the same character, never as a new one. Merge into… on a card here merges this shared character into another character already in the library, after a confirmation: the merged character’s name and its existing aliases become aliases of the target, their references combine in every book, the merged character is removed from the library and from every book’s list (books that had only the merged character now show the target), and future scans recognise the alias as the target instead of re-adding it. The target keeps its own image and description; if it has no image and the merged character does, that image carries over, an uploaded photo being preferred over a generated image. Merging from a book’s own Characters tab instead merges only in that book, like deleting there. Delete on a card here removes the shared character from the library and from every book it appears in, after a confirmation; deleting from a book’s own Characters tab only removes them from that book and is remembered there. Rescan (here, for the open book, or in a book’s Characters tab) lists names found in the book that are not in its list as a tick-box list — previously deleted names marked and unticked — and imports only the ones you tick. A PDF that has never been scanned before has its characters added automatically when it is opened.</p>
     <div class="global-character-add">
       <label for="newGlobalCharacterName">Add a character to the library</label>
       <input class="text-input" id="newGlobalCharacterName" type="text" placeholder="Character name, e.g. Old Bob" autocomplete="off">
@@ -12467,7 +12509,8 @@ function renderSceneStylePanel(force){
   const body = $("sceneStyleBody");
   if(!body) return;
   if(!force && body.contains(document.activeElement) &&
-     /TEXTAREA|INPUT/.test(document.activeElement.tagName)) return;
+     /TEXTAREA|INPUT|SELECT/.test(document.activeElement.tagName))
+    return;
   if(!state.chapters.length){
     body.innerHTML = '<p class="hint">Load a book and its style profile and ' +
       'recurring characters will appear here.</p>';
@@ -12489,14 +12532,25 @@ function renderSceneStylePanel(force){
     : "No chapter images yet — the default style below becomes the book’s " +
       "established style once images exist";
   const charsHtml = style.characters.length
-    ? style.characters.map((c, i) => ({ c, i,
+    ? '<div data-character-block="scenes">' +
+      characterSortSelectHtml("scenes",
+        "Sort recurring characters") +
+      '<div class="character-card-grid" ' +
+      'data-character-grid="scenes">' +
+      style.characters.map((c, i) => ({ c, i,
         portrait: (c.variation && c.variation.portrait) ||
           c.portrait || null,
         references: c.mentions || 0, name: c.name }))
-      .sort(compareCharactersForDisplay)
-      .map(({ c, i }) =>
-      '<div class="style-char">' +
-      '<div class="style-char-head"><strong>' + esc(c.name) + "</strong>" +
+      .sort((a, b) => compareCharactersForDisplay(a, b,
+        characterSortMode("scenes")))
+      .map(({ c, i, portrait, references }) =>
+      characterCardShellHtml({
+        context: "scenes",
+        key: c.globalId ? "g:" + c.globalId
+                        : "n:" + normWord(c.name),
+        name: c.name, portrait, references,
+        detailsHtml:
+      '<div class="style-char-head">' +
       (characterAliasNames(c).length > 1
         ? '<span class="hint">Aliases: ' +
           esc(characterAliasNames(c).slice(1).join(", ")) +
@@ -12533,7 +12587,8 @@ function renderSceneStylePanel(force){
       '<div class="sbtns">' +
       '<button class="btn" data-style-act="save-char" data-char-index="' + i + '">Save description</button>' +
       '<button class="btn danger" data-style-act="remove-char" data-char-index="' + i + '">Delete character</button>' +
-      "</div></div>").join("")
+      "</div>"
+      })).join("") + "</div></div>"
     : '<p class="hint">No recurring named characters identified yet. ' +
       'They are detected from the book text when a book is loaded; ' +
       'you can also add one below.</p>';
@@ -13670,8 +13725,13 @@ $("sceneImageInput").addEventListener("change", e => {
   if(file && chapter) handleSceneImageFile(chapter, file);
 });
 $("sceneStyleBody").addEventListener("click", e => {
+  if(handleCharacterCardClick(e)) return;
   const btn = e.target.closest("[data-style-act]");
   if(btn) handleSceneStyleAction(btn.dataset.styleAct, btn);
+});
+$("sceneStyleBody").addEventListener("change", e => {
+  const sort = e.target.closest("[data-character-sort]");
+  if(sort) handleCharacterSortChange(sort);
 });
 $("sceneList").addEventListener("click", e => {
   const btn = e.target.closest("[data-scene-act]");
@@ -14084,7 +14144,16 @@ const characterUiState = {
   globalMergeConfirm: new Set(), renameConfirm: new Set(),
   globalRenameConfirm: new Set(), renameDrafts: {},
   globalRenameDrafts: {}, rescanCandidates: [],
-  rescanReturnFocus: null
+  rescanReturnFocus: null,
+  /* Sort by dropdown per character list (book tab, shared-library
+     section, main-page library, Scenes registry): "frequency" is
+     the default everywhere; the choice is remembered per list for
+     the session. Expanded cards are remembered per list too, so a
+     re-render or a re-sort keeps an open card open. */
+  sortBy: { book: "frequency", shared: "frequency",
+            global: "frequency", scenes: "frequency" },
+  expanded: { book: new Set(), shared: new Set(),
+              global: new Set(), scenes: new Set() }
 };
 function normalizeGlobalCharacter(raw){
   if(!raw || typeof raw !== "object") return null;
@@ -14438,26 +14507,173 @@ function characterStyleNotesSuffix(candidate){
 }
 /* Display order for characters everywhere — the in-book Characters
    tab/sidebar, the shared-library section under it, the Scenes-tab
-   registry, and the main-page character library:
+   registry, and the main-page character library. Items with images
+   always show first, whatever the Sort by dropdown says:
      1. characters with an uploaded photo,
      2. characters with a generated image,
      3. characters with no image yet,
-   and within each group by number of references, descending
-   (name A–Z breaks ties). A "photo" is strictly an uploaded photo,
-   so uploaded photos always come first; a generated image counts
-   as having an image, so it sits ahead of empty placeholders but
-   never ahead of an uploaded photo. Every upload, removal and
-   generation re-renders these lists, so the order updates live. */
+   and within each image group by the chosen sort: Frequency
+   (the default) is number of references, descending, with name
+   A–Z breaking ties; Name is alphabetical A–Z, with references
+   descending breaking ties. A "photo" is strictly an uploaded
+   photo, so uploaded photos always come first; a generated image
+   counts as having an image, so it sits ahead of empty
+   placeholders but never ahead of an uploaded photo. Every
+   upload, removal and generation re-renders these lists, so the
+   order updates live. */
 function characterDisplayTier(portrait){
   if(!portrait || !portrait.dataUrl) return 2;
   return portrait.source === "uploaded" ? 0 : 1;
 }
-function compareCharactersForDisplay(a, b){
-  return characterDisplayTier(a.portrait) -
-      characterDisplayTier(b.portrait) ||
-    (b.references || 0) - (a.references || 0) ||
-    String(a.name || "").localeCompare(String(b.name || ""),
-      undefined, { sensitivity: "base" });
+function compareCharactersForDisplay(a, b, sortMode){
+  const tierA = a.tier != null ? a.tier
+    : characterDisplayTier(a.portrait);
+  const tierB = b.tier != null ? b.tier
+    : characterDisplayTier(b.portrait);
+  const byName = String(a.name || "").localeCompare(
+    String(b.name || ""), undefined, { sensitivity: "base" });
+  const byFrequency = (b.references || 0) - (a.references || 0);
+  return tierA - tierB ||
+    (sortMode === "name" ? byName || byFrequency
+                         : byFrequency || byName);
+}
+function characterSortMode(context){
+  return characterUiState.sortBy[context] === "name"
+    ? "name" : "frequency";
+}
+/* The Sort by dropdown at the top of every character list. The
+   choice is remembered per list/context (characterUiState.sortBy)
+   and changing it re-orders the cards already on screen, so an
+   expanded card — and anything typed into it — stays as it is. */
+function characterSortSelectHtml(context, label){
+  const mode = characterSortMode(context);
+  return '<div class="characters-sort-row">' +
+    '<label for="characterSort-' + context + '">Sort by:</label>' +
+    '<select class="text-input" id="characterSort-' + context +
+    '" data-character-sort="' + context + '" aria-label="' +
+    esc(label) + '">' +
+    '<option value="frequency"' +
+    (mode === "frequency" ? " selected" : "") +
+    ">Frequency</option>" +
+    '<option value="name"' +
+    (mode === "name" ? " selected" : "") +
+    ">Name</option></select></div>";
+}
+/* Collapsed character card: only the picture (or a placeholder
+   initial when there is no image yet) and the name, as one button.
+   Clicking/tapping it — or pressing Enter/Space on it — expands
+   the details in place; clicking again collapses. The expanded
+   details keep every existing control, including the image button
+   itself (generated image click regenerates, uploaded enlarges,
+   empty placeholder opens the photo picker), and clicks on those
+   controls never toggle the card (see handleCharacterCardClick).
+   Expanded state is kept per list/context in
+   characterUiState.expanded, keyed by shared-character id where
+   there is one, so it survives re-renders and re-sorts. */
+function characterCardDomId(context, key){
+  let hash = 0;
+  const text = context + ":" + key;
+  for(let i = 0; i < text.length; i++)
+    hash = ((hash << 5) - hash + text.charCodeAt(i)) | 0;
+  return "characterCard-" + context + "-" +
+    String(key).replace(/[^A-Za-z0-9_-]+/g, "-") + "-" +
+    (hash >>> 0).toString(36);
+}
+function characterCardShellHtml(config){
+  const context = config.context;
+  const key = String(config.key);
+  const expanded = characterUiState.expanded[context].has(key);
+  const detailsId = characterCardDomId(context, key) + "-details";
+  const portrait = config.portrait;
+  const pictureHtml = portrait &&
+      isSafeSceneDataUrl(portrait.dataUrl)
+    ? '<img alt="" src="' + esc(portrait.dataUrl) + '">'
+    : '<span class="character-placeholder">' +
+      '<span class="initial" aria-hidden="true">' +
+      esc(config.name.replace(/^(old|young)\s+/i, "")
+        .charAt(0) || "?") + "</span></span>";
+  return '<div class="character-item character-card ' +
+    (expanded ? "is-expanded" : "is-collapsed") +
+    '" data-character-card data-card-context="' + context +
+    '" data-card-key="' + esc(key) + '" data-card-name="' +
+    esc(config.name) + '" data-sort-tier="' +
+    characterDisplayTier(portrait) + '" data-sort-refs="' +
+    (Math.max(0, Math.round(+config.references) || 0)) +
+    '" data-sort-name="' + esc(config.name) + '">' +
+    '<button type="button" class="character-card-toggle" ' +
+    'data-character-toggle aria-expanded="' +
+    (expanded ? "true" : "false") + '" aria-controls="' +
+    detailsId + '" aria-label="' +
+    esc((expanded ? "Hide details for " : "Show details for ") +
+      config.name) + '" title="' +
+    esc((expanded ? "Hide details for " : "Show details for ") +
+      config.name) + '">' +
+    '<span class="character-card-picture" aria-hidden="true">' +
+    pictureHtml + "</span>" +
+    '<span class="character-card-name">' + esc(config.name) +
+    "</span></button>" +
+    '<div class="character-card-details" id="' + detailsId + '"' +
+    (expanded ? "" : " hidden") + ">" + config.detailsHtml +
+    "</div></div>";
+}
+function setCharacterCardExpanded(card, expanded){
+  const context = card.dataset.cardContext;
+  const key = card.dataset.cardKey;
+  if(expanded) characterUiState.expanded[context].add(key);
+  else characterUiState.expanded[context].delete(key);
+  card.classList.toggle("is-expanded", expanded);
+  card.classList.toggle("is-collapsed", !expanded);
+  const toggle = card.querySelector("[data-character-toggle]");
+  const details = card.querySelector(".character-card-details");
+  if(details) details.hidden = !expanded;
+  if(toggle){
+    toggle.setAttribute("aria-expanded", String(expanded));
+    const label = (expanded ? "Hide details for "
+                            : "Show details for ") +
+      (card.dataset.cardName || "");
+    toggle.setAttribute("aria-label", label);
+    toggle.title = label;
+  }
+}
+/* Card expand/collapse clicks, shared by every character list.
+   Returns true when the click toggled a card. Clicks on controls
+   inside an expanded card (buttons — including the image button,
+   so regenerate/enlarge/upload keep working — links, inputs,
+   selects, textareas, labels, summaries) are left alone; a click
+   anywhere else on the card toggles it. Toggling only touches the
+   card's own DOM, so drafts and focus inside it survive. */
+function handleCharacterCardClick(e){
+  const card = e.target.closest &&
+    e.target.closest("[data-character-card]");
+  if(!card) return false;
+  if(!e.target.closest("[data-character-toggle]") &&
+     e.target.closest("button, a, input, select, textarea, " +
+       "label, summary, [contenteditable]"))
+    return false;
+  setCharacterCardExpanded(card,
+    !card.classList.contains("is-expanded"));
+  return true;
+}
+/* Sort by dropdown change: remember the choice for this list and
+   re-order its cards in place (images first, then Frequency or
+   Name within each image group), keeping expanded cards expanded
+   and anything typed into them intact. */
+function handleCharacterSortChange(select){
+  const context = select.dataset.characterSort;
+  characterUiState.sortBy[context] =
+    select.value === "name" ? "name" : "frequency";
+  const block = select.closest("[data-character-block]");
+  const grid = block &&
+    block.querySelector("[data-character-grid]");
+  if(!grid) return;
+  Array.from(grid.querySelectorAll(":scope > [data-character-card]"))
+    .sort((a, b) => compareCharactersForDisplay(
+      { tier: +a.dataset.sortTier, references: +a.dataset.sortRefs,
+        name: a.dataset.sortName },
+      { tier: +b.dataset.sortTier, references: +b.dataset.sortRefs,
+        name: b.dataset.sortName },
+      characterSortMode(context)))
+    .forEach(card => grid.appendChild(card));
 }
 /* Live reference counts in the open book, by shared-character id,
    so the main-page library can total references across books
@@ -14531,20 +14747,20 @@ function globalCharacterStats(global, liveRefs){
 /* Shared characters in display order (see
    compareCharactersForDisplay), each wrapped with its catalog-wide
    reference total for the card and the sort. */
-function sortedGlobalCharacters(globals){
+function sortedGlobalCharacters(globals, sortMode){
   const liveRefs = liveCharacterReferencesByGlobalId();
   return (globals || loadGlobalCharacters()).map(global => {
     const stats = globalCharacterStats(global, liveRefs);
     return { global, stats, portrait: global.portrait,
       references: stats.references, name: global.name };
-  }).sort(compareCharactersForDisplay);
+  }).sort((a, b) => compareCharactersForDisplay(a, b, sortMode));
 }
 /* Entries for the Characters tab: consolidated registry characters
    (aliases merged, ambiguous lone names dropped) with live
    reference counts for this book, in display order: uploaded
    photos first, then generated images, then no image, most
    references first within each group. */
-function characterEntries(){
+function characterEntries(sortMode){
   syncBookCharactersFromGlobal();
   const entries = consolidatedCharacterCandidates()
     .filter(cand => cand.character)
@@ -14567,7 +14783,8 @@ function characterEntries(){
       entry.chapterCount = stats.chapters;
       return entry;
     });
-  entries.sort(compareCharactersForDisplay);
+  entries.sort((a, b) =>
+    compareCharactersForDisplay(a, b, sortMode));
   return entries;
 }
 function characterReferenceStats(entry){
@@ -14711,11 +14928,12 @@ function renderCharacters(force){
     return;
   if(!state.sentences.length){
     list.innerHTML = '<p class="hint">Load a book and its characters ' +
-      'will appear here — uploaded photos first, then generated ' +
-      'images, most references first in each group.</p>';
+      'will appear here as cards showing name and picture — click ' +
+      'a card for its details. Characters with images are shown ' +
+      'first.</p>';
     return;
   }
-  const entries = characterEntries();
+  const entries = characterEntries(characterSortMode("book"));
   if(!entries.length){
     list.innerHTML = '<p class="hint">No recurring named characters ' +
       'in this book’s list. A PDF that has never been scanned ' +
@@ -14726,8 +14944,14 @@ function renderCharacters(force){
       sharedLibraryHtml(entries);
     return;
   }
-  list.innerHTML = entries.map(entry =>
-    characterCardHtml(entry, entries)).join("") +
+  list.innerHTML =
+    '<div data-character-block="book">' +
+    characterSortSelectHtml("book",
+      "Sort characters in this book") +
+    '<div class="character-card-grid" data-character-grid="book">' +
+    entries.map(entry =>
+      characterCardHtml(entry, entries)).join("") +
+    "</div></div>" +
     sharedLibraryHtml(entries);
 }
 
@@ -14939,7 +15163,8 @@ function characterCardHtml(entry, allEntries){
       : "") +
     "</div>";
   const linkOptions = sortedGlobalCharacters(loadGlobalCharacters()
-      .filter(g => !entry.global || g.id !== entry.global.id))
+      .filter(g => !entry.global || g.id !== entry.global.id),
+      characterSortMode("book"))
     .map(({ global: g }) =>
       '<option value="' + esc(g.id) + '">' + esc(g.name) +
       ((g.aliases || []).length
@@ -15097,9 +15322,9 @@ function characterCardHtml(entry, allEntries){
       "stays in the library for other books — merge there to " +
       "merge everywhere. Press Confirm merge to do it."
   });
-  return '<div class="character-item">' + imageHtml + uploadRowHtml +
-    '<div class="character-head"><span class="cname">' + esc(name) +
-    '</span><span class="character-refs">' + entry.references +
+  const detailsHtml = imageHtml + uploadRowHtml +
+    '<div class="character-head"><span class="character-refs">' +
+    entry.references +
     (entry.references === 1 ? " reference" : " references") +
     "</span></div>" +
     '<div class="character-meta">' +
@@ -15185,8 +15410,13 @@ function characterCardHtml(entry, allEntries){
         "</p>" : "") +
     (error
       ? '<p class="character-status error" role="alert">' + esc(error) +
-        "</p>" : "") +
-    "</div>";
+        "</p>" : "");
+  return characterCardShellHtml({
+    context: "book",
+    key: entry.global ? "g:" + entry.global.id
+                      : "n:" + normWord(name),
+    name, portrait, references: entry.references, detailsHtml
+  });
 }
 function sharedLibraryHtml(entries){
   const globals = loadGlobalCharacters();
@@ -15194,8 +15424,10 @@ function sharedLibraryHtml(entries){
   const inBook = new Set(entries.map(e =>
     e.global ? e.global.id : ""));
   const others = sortedGlobalCharacters(
-    globals.filter(g => !inBook.has(g.id)));
-  const mergeTargets = sortedGlobalCharacters(globals)
+    globals.filter(g => !inBook.has(g.id)),
+    characterSortMode("shared"));
+  const mergeTargets = sortedGlobalCharacters(globals,
+    characterSortMode("shared"))
     .map(({ global: g, stats }) => ({ value: g.id,
       label: g.name + (stats.referencesKnown
         ? " — " + stats.references +
@@ -15209,14 +15441,24 @@ function sharedLibraryHtml(entries){
     "image and description. Deleting a book does not delete them. " +
     "The whole library is also on the main page, under Characters." +
     (others.length
-      ? " These are not in this book yet — upload a photo for any " +
-        "of them here, or add them to this book. They are shown in " +
-        "the same order as everywhere else: uploaded photos first, " +
-        "then generated images, then no image, most references " +
-        "first in each group:" : "") + "</p>" +
-    others.map(({ global: g, stats }) => globalCharacterCardHtml(g,
-      { compact: true, addToBook: true, stats, mergeTargets }))
-      .join("");
+      ? " These are not in this book yet — click a card to open " +
+        "it, then upload a photo for any of them here, or add " +
+        "them to this book. Cards show only name and picture " +
+        "until clicked; characters with images are shown first " +
+        "(uploaded photos, then generated images), and Sort by " +
+        "orders each group by frequency or name:" : "") + "</p>" +
+    (others.length
+      ? '<div data-character-block="shared">' +
+        characterSortSelectHtml("shared",
+          "Sort shared-library characters not in this book") +
+        '<div class="character-card-grid" ' +
+        'data-character-grid="shared">' +
+        others.map(({ global: g, stats }) =>
+          globalCharacterCardHtml(g,
+            { compact: true, addToBook: true, stats, mergeTargets,
+              context: "shared" })).join("") +
+        "</div></div>"
+      : "");
 }
 /* ---- shared character library on the main page ----
    The same global characters the Characters tab links to, reachable
@@ -15434,17 +15676,15 @@ function globalCharacterCardHtml(global, opts){
       "” as the target, not a new character. Press Confirm " +
       "merge to do it."
   });
-  return '<div class="character-item">' + imageHtml + uploadRowHtml +
-    '<div class="character-head"><span class="cname">' + esc(name) +
-    "</span>" +
+  const detailsHtml = imageHtml + uploadRowHtml +
     (stats.referencesKnown
-      ? '<span class="character-refs" title="Total references ' +
+      ? '<div class="character-head">' +
+        '<span class="character-refs" title="Total references ' +
         'across your catalog books where known">' +
         stats.references +
         (stats.references === 1 ? " reference" : " references") +
-        "</span>"
+        "</span></div>"
       : "") +
-    "</div>" +
     '<div class="character-meta">' +
     (global.sourceBookTitle
       ? "first seen in “" + esc(global.sourceBookTitle) + "” · " : "") +
@@ -15502,8 +15742,12 @@ function globalCharacterCardHtml(global, opts){
         "</p>" : "") +
     (error
       ? '<p class="character-status error" role="alert">' +
-        esc(error) + "</p>" : "") +
-    "</div>";
+        esc(error) + "</p>" : "");
+  return characterCardShellHtml({
+    context: opts.context === "shared" ? "shared" : "global",
+    key: global.id, name, portrait,
+    references: stats.references, detailsHtml
+  });
 }
 function renderGlobalCharacterLibrary(force){
   const globals = loadGlobalCharacters();
@@ -15535,19 +15779,27 @@ function renderGlobalCharacterLibrary(force){
       "then use its Upload photo button.</p>";
     return;
   }
-  /* Uploaded photos first, then generated images, then no image;
-     within each group, total references across catalog books where
-     known, most first (see compareCharactersForDisplay). */
-  const sorted = sortedGlobalCharacters(globals);
+  /* Characters with images first (uploaded photos, then generated
+     images, then no image); within each group, the Sort by choice
+     — Frequency (total references across catalog books where
+     known, most first) by default, or Name (see
+     compareCharactersForDisplay). */
+  const sorted = sortedGlobalCharacters(globals,
+    characterSortMode("global"));
   const mergeTargets = sorted.map(({ global: g, stats }) => ({
     value: g.id,
     label: g.name + (stats.referencesKnown
       ? " — " + stats.references +
         (stats.references === 1 ? " reference" : " references")
       : "") }));
-  list.innerHTML = sorted
-    .map(({ global: g, stats }) =>
-      globalCharacterCardHtml(g, { stats, mergeTargets })).join("");
+  list.innerHTML =
+    '<div data-character-block="global">' +
+    characterSortSelectHtml("global",
+      "Sort characters in the shared library") +
+    '<div class="character-card-grid" data-character-grid="global">' +
+    sorted.map(({ global: g, stats }) =>
+      globalCharacterCardHtml(g, { stats, mergeTargets })).join("") +
+    "</div></div>";
 }
 function openCharactersLibrary(){
   loadGlobalCharacters();
@@ -15781,6 +16033,10 @@ function deleteGlobalCharacterEverywhere(global){
   delete characterUiState.globalDrafts[global.id];
   delete characterUiState.globalStatus[global.id];
   delete characterUiState.globalError[global.id];
+  characterUiState.expanded.book.delete("g:" + global.id);
+  characterUiState.expanded.shared.delete(global.id);
+  characterUiState.expanded.global.delete(global.id);
+  characterUiState.expanded.scenes.delete("g:" + global.id);
   saveCatalog();
   renderCatalog();
   renderScenes();
@@ -15958,11 +16214,17 @@ function cleanupMergedCharacterUi(name, globalId){
   characterUiState.editOpen.delete(name);
   characterUiState.detailsOpen.delete(name);
   delete characterUiState.drafts[name];
+  characterUiState.expanded.book.delete("n:" + normWord(name));
+  characterUiState.expanded.scenes.delete("n:" + normWord(name));
   Array.from(characterUiState.mergeConfirm).forEach(k => {
     if(k.startsWith(name + "\u0000"))
       characterUiState.mergeConfirm.delete(k);
   });
   if(globalId){
+    characterUiState.expanded.book.delete("g:" + globalId);
+    characterUiState.expanded.shared.delete(globalId);
+    characterUiState.expanded.global.delete(globalId);
+    characterUiState.expanded.scenes.delete("g:" + globalId);
     characterUiState.globalDeleteConfirm.delete(globalId);
     characterUiState.globalRemoveConfirm.delete(globalId);
     characterUiState.globalEditOpen.delete(globalId);
@@ -16026,6 +16288,9 @@ function mergeBookCharactersInOpenBook(sourceEntry, targetEntry){
     saveGlobalCharacters();
   }
   cleanupMergedCharacterUi(sourceEntry.name, null);
+  characterUiState.expanded.book.add(targetEntry.global
+    ? "g:" + targetEntry.global.id
+    : "n:" + normWord(targetEntry.name));
   syncBookCharactersFromGlobal();
   invalidateScenePrompts();
   persistSceneStyle();
@@ -16144,6 +16409,10 @@ function mergeGlobalCharactersEverywhere(source, target){
   markGlobalCharacterMerged(source, target);
   clearGlobalCharacterDeleted(target.id, target.name);
   cleanupMergedCharacterUi(sourceName, source.id);
+  characterUiState.expanded.global.add(target.id);
+  characterUiState.expanded.shared.add(target.id);
+  characterUiState.expanded.book.add("g:" + target.id);
+  characterUiState.expanded.scenes.add("g:" + target.id);
   if(state.bookOpen){
     syncBookCharactersFromGlobal();
     invalidateScenePrompts();
@@ -16198,6 +16467,12 @@ function migrateCharacterUiName(oldName, newName){
   ["editOpen", "detailsOpen"].forEach(field => {
     if(characterUiState[field].delete(oldName))
       characterUiState[field].add(newName);
+  });
+  ["book", "scenes"].forEach(context => {
+    if(characterUiState.expanded[context]
+         .delete("n:" + normWord(oldName)))
+      characterUiState.expanded[context]
+        .add("n:" + normWord(newName));
   });
   characterUiState.queue.forEach(job => {
     if(normWord(job.name) === normWord(oldName)) job.name = newName;
@@ -16746,6 +17021,7 @@ $("charactersBackdrop").addEventListener("click", e => {
   if(e.target === $("charactersBackdrop")) closeCharactersLibrary();
 });
 $("globalCharacterList").addEventListener("click", e => {
+  if(handleCharacterCardClick(e)) return;
   const btn = e.target.closest("[data-global-act]");
   if(btn) handleGlobalCharacterAction(btn);
 });
@@ -16806,6 +17082,8 @@ $("globalCharacterList").addEventListener("keydown", e => {
   if(global) addSharedCharacterAlias(global, input.value);
 });
 $("globalCharacterList").addEventListener("change", e => {
+  const sort = e.target.closest("[data-character-sort]");
+  if(sort){ handleCharacterSortChange(sort); return; }
   const select = e.target.closest("[data-global-merge-select]");
   if(!select) return;
   const id = select.dataset.globalMergeSelect;
@@ -16831,9 +17109,14 @@ function addGlobalCharacterFromForm(){
     normWord(g.name) === normWord(name));
   if(existing){
     toast(existing.name + " is already in the character library — " +
-      "use the Upload photo button on their card.");
+      "their card is open below; use its Upload photo button.");
     input.value = "";
+    characterUiState.expanded.global.add(existing.id);
     renderGlobalCharacterLibrary(true);
+    const existingUpload = document.querySelector(
+      '#globalCharacterList [data-global-act="upload"]' +
+      '[data-global-id="' + CSS.escape(existing.id) + '"]');
+    if(existingUpload) existingUpload.focus();
     return;
   }
   const aliasOf = loadGlobalCharacters().find(g =>
@@ -16853,9 +17136,10 @@ function addGlobalCharacterFromForm(){
   loadGlobalCharacters().push(global);
   saveGlobalCharacters();
   input.value = "";
+  characterUiState.expanded.global.add(global.id);
   renderCharacters(true);
-  toast(name + " added to the shared character library — now use " +
-    "the Upload photo button on their card, or open a book with " +
+  toast(name + " added to the shared character library — their " +
+    "card is open below; use its Upload photo button, or open a book with " +
     name + " and the description will be built from its text.");
   const uploadBtn = document.querySelector(
     '#globalCharacterList [data-global-act="upload"]' +
@@ -17404,6 +17688,8 @@ $("characterList").addEventListener("keydown", e => {
   if(entry) addBookCharacterAlias(entry, input.value);
 });
 $("characterList").addEventListener("change", e => {
+  const sort = e.target.closest("[data-character-sort]");
+  if(sort){ handleCharacterSortChange(sort); return; }
   const globalSelect = e.target.closest(
     "[data-global-merge-select]");
   if(globalSelect){
@@ -17433,6 +17719,7 @@ $("characterList").addEventListener("change", e => {
   if(changed) renderCharacters(true);
 });
 $("characterList").addEventListener("click", e => {
+  if(handleCharacterCardClick(e)) return;
   const globalBtn = e.target.closest("[data-global-act]");
   if(globalBtn){ handleGlobalCharacterAction(globalBtn); return; }
   const btn = e.target.closest("[data-char-act]");
@@ -17463,6 +17750,7 @@ $("characterList").addEventListener("click", e => {
       globalId: global.id, variation: null, unlinkedGlobalIds: [],
       linkPending: false, updatedAt: new Date().toISOString()
     });
+    characterUiState.expanded.book.add("g:" + global.id);
     syncBookCharactersFromGlobal();
     invalidateScenePrompts();
     persistSceneStyle();
@@ -17578,6 +17866,10 @@ $("characterList").addEventListener("click", e => {
     characterUiState.editOpen.delete(name);
     characterUiState.detailsOpen.delete(name);
     delete characterUiState.drafts[name];
+    characterUiState.expanded.book.delete(global
+      ? "g:" + global.id : "n:" + normWord(name));
+    characterUiState.expanded.scenes.delete(global
+      ? "g:" + global.id : "n:" + normWord(name));
     invalidateScenePrompts();
     persistSceneStyle();
     renderScenes(); renderCharacters(true);
@@ -20715,7 +21007,7 @@ function buildStandaloneHtml(){
   q("#panel-sync").hidden = true; q("#panel-scenes").hidden = true;
   q("#panel-pages").hidden = true; q("#panel-bookmarks").hidden = true;
   q("#panel-characters").hidden = true;
-  q("#characterList").innerHTML = '<p class="hint">Load a book and its characters will appear here — uploaded photos first, then generated images, most references first in each group.</p>';
+  q("#characterList").innerHTML = '<p class="hint">Load a book and its characters will appear here as cards showing name and picture — click a card for its details. Characters with images are shown first.</p>';
   q("#panel-tracks").hidden = false;
   q("#sceneList").innerHTML = '<p class="hint">Load a book and its chapters will appear here.</p>';
   q("#sceneProgress").hidden = true;
