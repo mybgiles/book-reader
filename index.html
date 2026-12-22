@@ -320,6 +320,17 @@
     padding:.6rem .65rem; margin-top:.6rem; background:var(--card); }
   .scene-subitem.is-current{ border-color:var(--accent);
     box-shadow:inset 0 0 0 1px var(--accent); }
+  /* The current chapter/scene card is the Scenes tab's starting
+     point: switching to the tab scrolls it to the top of the list
+     and focuses it (see focusCurrentSceneCard). An unsplit chapter
+     is its own scene card, so it carries the same marking. */
+  .scene-item.is-current{ border-color:var(--accent);
+    box-shadow:inset 0 0 0 1px var(--accent); }
+  .scene-item,.scene-subitem{ scroll-margin-top:.6rem; }
+  .scene-item:focus-visible,.scene-subitem:focus-visible{
+    outline:2px solid var(--accent); outline-offset:2px; }
+  .scene-item>.stitle{ display:flex; align-items:center;
+    gap:.5rem; flex-wrap:wrap; }
   .scene-subitem .stitle{ display:flex; align-items:center; gap:.5rem;
     flex-wrap:wrap; }
   .scene-current-badge{ font-family:var(--sans); font-size:.7rem;
@@ -1319,7 +1330,7 @@
       <div id="anchorList" style="margin-top:.8rem"></div>
     </div>
     <div class="panel" id="panel-scenes" hidden>
-      <p class="hint info-text" data-info-label="About chapter scenes"><strong>Chapter scenes.</strong> For each chapter you can generate an image, or upload/select your own image from this device instead. Generation first identifies, on this device, the main character covered in the chapter — weighting opening/POV presence, name and pronoun frequency, dialogue and action across the whole chapter — assumes any existing image for a chapter — especially one you uploaded — includes that chapter’s main character, identifies that character automatically (you never have to tag or describe anyone, and generation never pauses to ask), builds their appearance description from that image analysed on this device together with details found in the book text, then finds the scene most of the chapter takes place in and mines that part of the chapter text for its concrete description — who is present, where each person is (at the table in the foreground, in the background, across the room), what each person is doing, and the furniture, props, activity and lighting around them, in the chapter’s own words as far as they can be carried concisely (for example, two people at a kitchen table playing dominoes while a third listens in the background). The prompt sent to the image service follows one fixed shape with only concrete visual description: a composition lead (medium shot, eye level, the main character large in the foreground), the main character with that appearance description as the unmistakable main subject actively participating in the scene, the majority scene with those mined descriptive sentences, the concrete key elements (props and lighting) in the scene plus a line for each secondary or background character actually in it giving their placement, what they are doing, and their fixed appearance description, and a full Style description derived from your existing images (medium and brushwork, palette with hex values, lighting, contrast, saturation, colour temperature, detail, vignette and composition). Instructions meant for this app — matching your reference images, keeping a character identical, scene-only framing — are never sent as prompt text, since the service cannot see your images. The image is created with a free no-API-key service (Pollinations; an Openverse photo fallback is used only when no main character is identified, since a stock photo cannot show your character); that scene description and the character descriptors are sent to the service, so skip generation for private texts and upload your own image instead (uploads are never sent anywhere, and stay unchanged). A comprehensive negative prompt accompanies every generation (empty room/interior/landscape/street, no people, main character absent, tiny distant figure, hidden face, framed or held paintings, picture within picture, easel, gallery or museum wall, foreground objects presenting the scene, book and book pages, border, white margin, text and typography, dolls and figurines, deformed hands, blur, and black-and-white/grayscale/sepia/desaturated unless this book’s established style really is monochrome). The scene-only rules are acceptance criteria checked on the created image, not prompt text: before an image is accepted it is checked on this device for a person (face detection where the browser provides it, otherwise a face/skin-region check) and for a frame, border or margin presenting the scene. A rejected image is retried automatically with a simplified character-focused prompt and a new seed, up to three attempts; if all fail, the previous image — especially one you uploaded — is kept unchanged and the failure is reported instead of saving an empty or framed scene. No title is added to the image itself; the chapter title stays in the player/reader overlay text instead. <strong>Show prompt</strong>, <strong>Copy prompt</strong> and hovering the chapter image all show the exact prompt and negative prompt. The current chapter’s image also shows at the bottom of the side panel while the side panel is open, on every tab (Audio, Pages, Sync, Scenes, Characters and Bookmarks), when it fits within a quarter of the side panel’s height — larger than that, it stays on the player controls instead, at the far left beside the three lines of playback controls, as it also does when the side panel is hidden. The player controls always span those three lines and set the player’s height; the image resizes to that height when it fits beside them and shrinks to the space left when it does not, never taking more than half the player width (half is a cap, not a target — it does not expand toward it) and never making the player taller. If it would take half or more of the width it falls back to the side panel while the side panel is open, and shrinks to fit in the player while the side panel is hidden so it stays visible. Hovering or focusing that image shows the prompt text used to create it, and clicking or tapping it opens it enlarged at 80% of the screen on a dimmed backdrop (close with the × button, a click on the backdrop, or Escape — playback keeps playing and its position does not change). If the image was uploaded, the AI-image icon on it offers to generate a replacement instead, showing the prompt that would be used, without opening the enlarged view. The notes icon in the player shows the chapter’s short auto summary; the placeholder for a chapter with no image yet follows the same rule. Images cached by an older version with the title baked into a bottom banner are cleaned automatically where that banner can be cropped off reliably; any that can’t be are marked in this tab for regeneration and are not used as the background, thumbnail or MP3 cover art until regenerated. Either way the image appears automatically as the background behind the reader text while that chapter is current — updating as you scroll or as playback moves between chapters, with a readability overlay so the text stays legible; adjust its opacity with the slider below or the Background slider in the top controls (the two stay in sync and your setting is remembered). A chapter with no image yet keeps the normal background. The image is also cached with the book’s catalog entry in this browser, and embedded as cover art when you download that track’s captioned MP3. <strong>Copy prompt</strong> copies that exact prompt and negative prompt so you can use them in another image tool. <strong>Style &amp; character consistency:</strong> new generated images follow the style of the images already created for the book, especially manually added ones. Existing images are analysed on this device only (dominant palette, brightness, contrast, saturation, colour temperature, detail, lighting and composition). When you have manually added images, they alone define the style — generated images are excluded from the profile so a bad generation cannot pull later images toward its look — and that style description is included in every new prompt. Recurring named characters are identified from the book text on this device, automatically. An existing image for a chapter is assumed to include that chapter’s main character and is automatically identified with them — no tagging or confirmation is ever asked. Their appearance description is created automatically by analysing the existing image on this device (the colours and regions of hair and beard, skin and clothing around the likely face) together with appearance details found in the book text (age, hair, beard, build, clothing, role) — for example “elderly man, full white beard, weathered face, blue work shirt” — and those concrete descriptors are what every prompt for chapters they appear in carries. If no image or description exists for a character yet, the description is built from the book text alone and recorded in the registry below so later images keep the same look. Your uploaded images are analysed only on this device and are never sent to any service for identification or description. Each chapter in the list below names its identified main character, whether a reference image exists for them, and the majority scene that will be staged. One per-book base seed anchors style and character consistency, while the actual seed varies by chapter, regeneration and retry attempt so a failed image is never simply reproduced. The free service used here takes a text prompt, a negative prompt and a seed only — it has no reference-image input this app can use without uploading your images, which this app never does, so your uploaded reference image itself is never sent; consistency comes from the concrete style and character descriptors in the prompt, not a guarantee of identical faces. The style profile and character descriptions are shown below if you want to view, edit or clear them — editing is optional and never required; your corrections are remembered with the book. <strong>Multiple scenes per chapter:</strong> right-click (or long-press on touch) a sentence in the reader text and choose <strong>Split scene here</strong> to start a new scene at that sentence — there is no limit on how many scenes a chapter can have. Each scene covers the text from its split point to the next split (or the chapter end), gets its own image (generate, upload, replace or remove it below), and its prompt is built from that scene's text segment only: the main character of that segment, the majority scene within it mined for who is present, foreground/background placement, what each person is doing and the props around them, the fixed character appearance descriptions, the book style and the negative prompt. During playback the reader background, the player thumbnail and the current scene marked below switch automatically (crossfading) as the highlight crosses a split, and scrolling switches them to the scene in view. Scenes are listed under their chapter in reading order with their start page and opening words; you can rename a scene, jump to its start, move its split point to another sentence (Move split, then right-click the new start), or merge it back into the previous scene. Splits, scene names, images and prompts are saved with the book's catalog entry and included in the catalog export backup; a chapter you never split stays a single scene exactly as before. A downloaded captioned MP3 uses the current scene's image as cover art when it belongs to that track's chapter, otherwise the chapter's first usable scene image.</p>
+      <p class="hint info-text" data-info-label="About chapter scenes"><strong>Chapter scenes.</strong> For each chapter you can generate an image, or upload/select your own image from this device instead. Generation first identifies, on this device, the main character covered in the chapter — weighting opening/POV presence, name and pronoun frequency, dialogue and action across the whole chapter — assumes any existing image for a chapter — especially one you uploaded — includes that chapter’s main character, identifies that character automatically (you never have to tag or describe anyone, and generation never pauses to ask), builds their appearance description from that image analysed on this device together with details found in the book text, then finds the scene most of the chapter takes place in and mines that part of the chapter text for its concrete description — who is present, where each person is (at the table in the foreground, in the background, across the room), what each person is doing, and the furniture, props, activity and lighting around them, in the chapter’s own words as far as they can be carried concisely (for example, two people at a kitchen table playing dominoes while a third listens in the background). The prompt sent to the image service follows one fixed shape with only concrete visual description: a composition lead (medium shot, eye level, the main character large in the foreground), the main character with that appearance description as the unmistakable main subject actively participating in the scene, the majority scene with those mined descriptive sentences, the concrete key elements (props and lighting) in the scene plus a line for each secondary or background character actually in it giving their placement, what they are doing, and their fixed appearance description, and a full Style description derived from your existing images (medium and brushwork, palette with hex values, lighting, contrast, saturation, colour temperature, detail, vignette and composition). Instructions meant for this app — matching your reference images, keeping a character identical, scene-only framing — are never sent as prompt text, since the service cannot see your images. The image is created with a free no-API-key service (Pollinations; an Openverse photo fallback is used only when no main character is identified, since a stock photo cannot show your character); that scene description and the character descriptors are sent to the service, so skip generation for private texts and upload your own image instead (uploads are never sent anywhere, and stay unchanged). A comprehensive negative prompt accompanies every generation (empty room/interior/landscape/street, no people, main character absent, tiny distant figure, hidden face, framed or held paintings, picture within picture, easel, gallery or museum wall, foreground objects presenting the scene, book and book pages, border, white margin, text and typography, dolls and figurines, deformed hands, blur, and black-and-white/grayscale/sepia/desaturated unless this book’s established style really is monochrome). The scene-only rules are acceptance criteria checked on the created image, not prompt text: before an image is accepted it is checked on this device for a person (face detection where the browser provides it, otherwise a face/skin-region check) and for a frame, border or margin presenting the scene. A rejected image is retried automatically with a simplified character-focused prompt and a new seed, up to three attempts; if all fail, the previous image — especially one you uploaded — is kept unchanged and the failure is reported instead of saving an empty or framed scene. No title is added to the image itself; the chapter title stays in the player/reader overlay text instead. <strong>Show prompt</strong>, <strong>Copy prompt</strong> and hovering the chapter image all show the exact prompt and negative prompt. The current chapter’s image also shows at the bottom of the side panel while the side panel is open, on every tab (Audio, Pages, Sync, Scenes, Characters and Bookmarks), when it fits within a quarter of the side panel’s height — larger than that, it stays on the player controls instead, at the far left beside the three lines of playback controls, as it also does when the side panel is hidden. The player controls always span those three lines and set the player’s height; the image resizes to that height when it fits beside them and shrinks to the space left when it does not, never taking more than half the player width (half is a cap, not a target — it does not expand toward it) and never making the player taller. If it would take half or more of the width it falls back to the side panel while the side panel is open, and shrinks to fit in the player while the side panel is hidden so it stays visible. Hovering or focusing that image shows the prompt text used to create it, and clicking or tapping it opens it enlarged at 80% of the screen on a dimmed backdrop (close with the × button, a click on the backdrop, or Escape — playback keeps playing and its position does not change). If the image was uploaded, the AI-image icon on it offers to generate a replacement instead, showing the prompt that would be used, without opening the enlarged view. The notes icon in the player shows the chapter’s short auto summary; the placeholder for a chapter with no image yet follows the same rule. Images cached by an older version with the title baked into a bottom banner are cleaned automatically where that banner can be cropped off reliably; any that can’t be are marked in this tab for regeneration and are not used as the background, thumbnail or MP3 cover art until regenerated. Either way the image appears automatically as the background behind the reader text while that chapter is current — updating as you scroll or as playback moves between chapters, with a readability overlay so the text stays legible; adjust its opacity with the slider below or the Background slider in the top controls (the two stay in sync and your setting is remembered). A chapter with no image yet keeps the normal background. The image is also cached with the book’s catalog entry in this browser, and embedded as cover art when you download that track’s captioned MP3. <strong>Copy prompt</strong> copies that exact prompt and negative prompt so you can use them in another image tool. <strong>Style &amp; character consistency:</strong> new generated images follow the style of the images already created for the book, especially manually added ones. Existing images are analysed on this device only (dominant palette, brightness, contrast, saturation, colour temperature, detail, lighting and composition). When you have manually added images, they alone define the style — generated images are excluded from the profile so a bad generation cannot pull later images toward its look — and that style description is included in every new prompt. Recurring named characters are identified from the book text on this device, automatically. An existing image for a chapter is assumed to include that chapter’s main character and is automatically identified with them — no tagging or confirmation is ever asked. Their appearance description is created automatically by analysing the existing image on this device (the colours and regions of hair and beard, skin and clothing around the likely face) together with appearance details found in the book text (age, hair, beard, build, clothing, role) — for example “elderly man, full white beard, weathered face, blue work shirt” — and those concrete descriptors are what every prompt for chapters they appear in carries. If no image or description exists for a character yet, the description is built from the book text alone and recorded in the registry below so later images keep the same look. Your uploaded images are analysed only on this device and are never sent to any service for identification or description. Each chapter in the list below names its identified main character, whether a reference image exists for them, and the majority scene that will be staged. One per-book base seed anchors style and character consistency, while the actual seed varies by chapter, regeneration and retry attempt so a failed image is never simply reproduced. The free service used here takes a text prompt, a negative prompt and a seed only — it has no reference-image input this app can use without uploading your images, which this app never does, so your uploaded reference image itself is never sent; consistency comes from the concrete style and character descriptors in the prompt, not a guarantee of identical faces. The style profile and character descriptions are shown below if you want to view, edit or clear them — editing is optional and never required; your corrections are remembered with the book. <strong>Multiple scenes per chapter:</strong> right-click (or long-press on touch) a sentence in the reader text and choose <strong>Split scene here</strong> to start a new scene at that sentence — there is no limit on how many scenes a chapter can have. Each scene covers the text from its split point to the next split (or the chapter end), gets its own image (generate, upload, replace or remove it below), and its prompt is built from that scene's text segment only: the main character of that segment, the majority scene within it mined for who is present, foreground/background placement, what each person is doing and the props around them, the fixed character appearance descriptions, the book style and the negative prompt. During playback the reader background, the player thumbnail and the current scene marked below switch automatically (crossfading) as the highlight crosses a split, and scrolling switches them to the scene in view. Scenes are listed under their chapter in reading order with their start page and opening words; you can rename a scene, jump to its start, move its split point to another sentence (Move split, then right-click the new start), or merge it back into the previous scene. Switching to the Scenes tab starts the list at the current chapter and scene — the current split scene within the chapter, marked Current and focused at the top of the list — so you don't have to scroll down to where you are. Splits, scene names, images and prompts are saved with the book's catalog entry and included in the catalog export backup; a chapter you never split stays a single scene exactly as before. A downloaded captioned MP3 uses the current scene's image as cover art when it belongs to that track's chapter, otherwise the chapter's first usable scene image.</p>
       <div class="scene-bg-row">
         <label for="sceneIntensityScenes">Reader background opacity</label>
         <input id="sceneIntensityScenes" type="range" min="0" max="100" value="50" aria-label="Chapter background opacity">
@@ -5068,6 +5079,7 @@ document.querySelectorAll(".tabs button[data-tab]").forEach(b => {
     document.querySelectorAll(".tabs button[data-tab]").forEach(x => x.setAttribute("aria-selected", String(x === b)));
     ["tracks","pages","sync","scenes","characters","bookmarks"].forEach(name => { $("panel-" + name).hidden = name !== b.dataset.tab; });
     if(b.dataset.tab === "characters") onCharactersTabOpened();
+    if(b.dataset.tab === "scenes") focusCurrentSceneCard();
     /* a shorter/taller tab changes the pane height, so the
        quarter-height placement is re-evaluated for the new tab */
     if(!chapterImageMoveTimer) placeCurrentChapterImage();
@@ -14395,8 +14407,10 @@ function refreshSceneSplitMarkers(){
   });
 }
 function updateSceneCurrentBadges(){
+  const current = currentScene();
+  const currentKey = current ? current.key : null;
   document.querySelectorAll("[data-scene-card]").forEach(card => {
-    const isCurrent = card.dataset.sceneCard === state.bgSceneKey;
+    const isCurrent = card.dataset.sceneCard === currentKey;
     card.classList.toggle("is-current", isCurrent);
     const badge = card.querySelector(".scene-current-badge");
     if(badge) badge.hidden = !isCurrent;
@@ -15239,18 +15253,26 @@ function renderScenes(){
     return;
   }
   list.innerHTML = "";
+  const current = currentScene();
+  const currentKey = current ? current.key : null;
   state.chapters.forEach(c => {
     const scenes = c.scenes && c.scenes.length ? c.scenes : [];
     const multi = scenes.length > 1;
     const div = document.createElement("div");
     div.className = "scene-item";
+    div.tabIndex = -1;
     if(!multi){
       const scene = scenes[0] || c;
+      const isCurrent = !!scenes[0] && scene.key === currentKey;
+      if(scenes[0]) div.dataset.sceneCard = scene.key;
+      if(isCurrent) div.classList.add("is-current");
       div.innerHTML =
         (scene.image && isSafeSceneDataUrl(scene.image.dataUrl)
           ? '<img class="scene-thumb" alt="Scene image for ' + esc(c.title) + '" src="' + esc(scene.image.dataUrl) + '">'
           : "") +
-        '<div class="stitle">' + esc(c.title) + "</div>" +
+        '<div class="stitle"><span>' + esc(c.title) + "</span>" +
+        '<span class="scene-current-badge"' +
+        (isCurrent ? "" : " hidden") + ">Current</span></div>" +
         '<div class="smeta">Pages ' + c.startPage + "–" + c.endPage +
         (scene.image ? " · " + esc(scene.image.source || "cached image") + (scene.image.credit ? " · " + esc(scene.image.credit) : "") +
           (isLegacyTitleSceneImage(scene.image) ? " · title baked in — needs regeneration" : "") : " · no scene image yet") +
@@ -15274,12 +15296,12 @@ function renderScenes(){
       const snippet = sentence
         ? sentence.text.replace(/\s+/g, " ").trim().slice(0, 110)
         : "";
-      const isCurrent = scene.key === state.bgSceneKey;
+      const isCurrent = scene.key === currentKey;
       const moving = sceneMoveTarget &&
         sceneMoveTarget.sceneKey === scene.key;
       html += '<div class="scene-subitem' +
         (isCurrent ? " is-current" : "") +
-        '" data-scene-card="' + esc(scene.key) + '">' +
+        '" tabindex="-1" data-scene-card="' + esc(scene.key) + '">' +
         (scene.image && isSafeSceneDataUrl(scene.image.dataUrl)
           ? '<img class="scene-thumb" alt="Scene image for ' + esc(scene.title) + '" src="' + esc(scene.image.dataUrl) + '">'
           : "") +
@@ -15569,10 +15591,73 @@ function switchSidebarTab(name){
   if(name === "characters") onCharactersTabOpened();
   if(!chapterImageMoveTimer) placeCurrentChapterImage();
 }
-function openScenesTab(){
+/* Switching to the Scenes tab starts at the scene the reader is
+   in — the current split scene within its chapter, not just the
+   chapter's first scene — scrolled to the top of the list and
+   marked Current. The card is focused (tabindex="-1") so keyboard
+   navigation starts there too, without scrolling the reader page.
+   A caller may name a specific scene instead (the context menu's
+   "Show this scene's prompt" starts at that scene). */
+function focusCurrentSceneCard(targetScene){
+  const panel = $("panel-scenes");
+  if(!panel || panel.hidden) return false;
+  const scene = (targetScene && typeof targetScene === "object")
+    ? targetScene
+    : targetScene ? findSceneByKey(targetScene) : currentScene();
+  if(!scene) return false;
+  updateSceneCurrentBadges();
+  const findCard = () => {
+    let found = null;
+    panel.querySelectorAll("[data-scene-card]").forEach(card => {
+      if(card.dataset.sceneCard === scene.key) found = card;
+    });
+    return found;
+  };
+  let card = findCard();
+  if(!card){ renderScenes(); card = findCard(); }
+  if(!card) return false;
+  /* A chapter's first split scene sits under its chapter heading,
+     so bring the heading with it; a later split scene (and an
+     unsplit chapter's card) goes to the top on its own. */
+  const chapterCard = card.classList.contains("scene-subitem")
+    ? card.closest(".scene-item") : null;
+  const target = (chapterCard && scene.sceneOrdinal === 0)
+    ? chapterCard : card;
+  const scroller = document.querySelector(".sidebar-panels");
+  let pinnedScrollTop = null;
+  const scrollToTarget = () => {
+    if(scroller){
+      const top = scroller.scrollTop +
+        target.getBoundingClientRect().top -
+        scroller.getBoundingClientRect().top - 10;
+      scroller.scrollTop = Math.max(0, top);
+      pinnedScrollTop = scroller.scrollTop;
+    }else{
+      target.scrollIntoView({ block: "start" });
+    }
+  };
+  scrollToTarget();
+  target.focus({ preventScroll: true });
+  /* The side panel may still be sliding open, which changes card
+     heights and the scroll range as it settles. Re-pin the card
+     to the top once it has — but only if the list is still where
+     this put it, so a reader who has already scrolled away (or
+     switched tabs) is never yanked back. */
+  const repin = () => {
+    if(panel.hidden || !target.isConnected) return;
+    if(scroller && pinnedScrollTop != null &&
+       Math.abs(scroller.scrollTop - pinnedScrollTop) > 2) return;
+    scrollToTarget();
+  };
+  if(window.requestAnimationFrame) requestAnimationFrame(repin);
+  setTimeout(repin, 400);
+  return true;
+}
+function openScenesTab(targetScene){
   switchSidebarTab("scenes");
   setSidebarVisible(true);
   renderScenes();
+  focusCurrentSceneCard(targetScene);
 }
 function showSceneContextMenu(idx, clientX, clientY){
   const sentence = state.sentences[idx];
@@ -15663,7 +15748,7 @@ function showSceneContextMenu(idx, clientX, clientY){
   if(scene)
     addItem("Show this scene's prompt", () => {
       scene.promptShown = true;
-      openScenesTab();
+      openScenesTab(scene);
     });
   addItem("Open Scenes tab", openScenesTab);
   menu.hidden = false;
