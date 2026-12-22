@@ -256,6 +256,11 @@
   .bg-opacity{ display:inline-flex; align-items:center; gap:.4rem; flex:none; }
   .bg-opacity label{ font-size:.82rem; color:var(--muted); font-weight:600; }
   #progressLabel{ font-size:.85rem; color:var(--muted); font-weight:600; }
+  /* Follow auto-scroll temporarily paused by manual scrolling: the
+     button keeps its pressed look (Follow is still on) but gains a
+     dashed border and a quiet "paused" label until it resumes. */
+  #followBtn.follow-paused{ border-style:dashed; }
+  #followBtn .follow-paused-label{ font-size:.78em; color:var(--muted); font-weight:600; }
   #book{ font-family:var(--serif); font-size:var(--book-size,19px); line-height:1.72; }
   .page-section{ margin-bottom:2.2rem; }
   /* Current chapter's scene image as the reader background: a fixed
@@ -1368,7 +1373,7 @@
       </div>
 
       <div class="how">
-        <article><h3>The highlight follows</h3><p class="info-text">Playback position is mapped onto the extracted text, so the sentence being read stays highlighted and in view — when it would leave the visible reading area, the page scrolls it to the top of that area, clear of the toolbar and player.</p></article>
+        <article><h3>The highlight follows</h3><p class="info-text">Playback position is mapped onto the extracted text, so the sentence being read stays highlighted and in view — when it would leave the visible reading area, the page scrolls it to the top of that area, clear of the toolbar and player. Scrolling the text yourself (mouse wheel, scrollbar, touch or keyboard) pauses that auto-scroll — the Follow button shows “paused” — so you can look ahead or back and tap a sentence to jump the audio there. Auto-scroll resumes, back at the highlighted sentence, after 5 seconds with no mouse, touch or scroll activity. Turning Follow off yourself keeps it off until you turn it back on.</p></article>
         <article><h3>Tap to jump</h3><p class="info-text">Tap any sentence and the audio seeks to roughly that spot. Search, page jumps, playback speed and ±15-second skips are all in reach.</p></article>
         <article><h3>Sync to the spoken words</h3><p class="info-text">Chapters are detected in the PDF; MP3s that don’t line up one-per-chapter are matched to the text by their start and end. Embedded captions are used when the audio has them, and full captions can be generated on your device. Manual sync anchors remain as a fallback for any drift.</p></article>
       </div>
@@ -1396,7 +1401,7 @@
         <button class="btn" id="themeBtn">Theme: Auto</button>
         <span class="spacer"></span>
         <span id="progressLabel"></span>
-        <button class="btn" id="followBtn" aria-pressed="true"><svg><use href="#i-follow"/></svg>Follow</button>
+        <button class="btn" id="followBtn" aria-pressed="true" title="Follow playback highlighting"><svg><use href="#i-follow"/></svg>Follow<span class="follow-paused-label" id="followPausedLabel" hidden>paused</span></button>
         <button class="btn" id="syncModeBtn2" aria-pressed="false"><svg><use href="#i-anchor"/></svg>Sync</button>
         <button class="btn" id="sceneToggleBtn" aria-pressed="true">Scene</button>
         <button class="btn" id="addBookmarkBtn" aria-label="Add bookmark at current position"><svg><use href="#i-bookmark"/></svg>Bookmark</button>
@@ -1823,7 +1828,8 @@ function initLivePageControls(){
 const state = {
   pages: [], sentences: [], totalChars: 0, title: "", author: "",
   tracks: [], currentTrack: -1, currentSentence: -1,
-  follow: true, syncMode: false, fontSize: 19, theme: "auto",
+  follow: true, followSuspended: false, followLastActivityAt: 0,
+  syncMode: false, fontSize: 19, theme: "auto",
   rangesEdited: false, anchors: {}, search: { hits: [], pos: -1 },
   catalog: [], editingBookId: null, pendingDeleteId: null, loadingPdf: false,
   folderScan: { link: "", tracks: [], folderName: "", ignored: 0, subfolders: 0, scanned: false },
@@ -3314,6 +3320,182 @@ function sentenceAtChar(ch){
   return ans;
 }
 
+/* ---- follow auto-scroll suspension ----
+   Manually scrolling the text during playback (mouse wheel,
+   scrollbar drag, touch scroll or keyboard scrolling) suspends
+   the follow auto-scroll at once, so the reader can look ahead
+   or back for a spot to jump to without playback yanking the
+   view back to the highlight. Follow itself stays on — the
+   button shows "paused" — playback and highlighting continue,
+   and tapping a sentence still jumps the audio there (which
+   ends the suspension). The suspension lasts while the mouse /
+   pointer is being moved, clicked, dragged or touched, or
+   scrolling continues: every such activity restarts a 5-second
+   idle timer, and only after 5 continuous seconds with none of
+   it does auto-scroll resume, scrolling back to the current
+   highlighted sentence. Turning Follow off manually (button or
+   F key, or a search jump) cancels the suspension and is never
+   undone by the timer. Scrolling while paused does not suspend
+   anything — there is no playback scroll to hold off, and the
+   view must not jump back while reading paused text. */
+const FOLLOW_RESUME_IDLE_MS = 5000;
+let followResumeTimer = null;
+let followPointerDownCount = 0;
+function followPlaybackActive(){
+  return !audio.paused || (state.tts.active && !state.tts.paused);
+}
+function updateFollowButton(){
+  const btn = $("followBtn");
+  if(!btn) return;
+  const paused = !!(state.follow && state.followSuspended);
+  btn.setAttribute("aria-pressed", String(state.follow));
+  btn.classList.toggle("follow-paused", paused);
+  const label = $("followPausedLabel");
+  if(label) label.hidden = !paused;
+  if(paused){
+    btn.title = "Follow paused — auto-scroll resumes after 5 seconds " +
+      "without mouse, touch or scroll activity. Click to turn Follow off.";
+    btn.setAttribute("aria-label", btn.title);
+  }else{
+    btn.title = "Follow playback highlighting";
+    btn.removeAttribute("aria-label");
+  }
+}
+function scheduleFollowResume(){
+  if(followResumeTimer) return;
+  const tick = () => {
+    followResumeTimer = null;
+    if(!state.followSuspended) return;
+    /* a pointer still held down (scrollbar drag, touch held on
+       the text) keeps the suspension however long it is held;
+       releasing it restarts the full 5 idle seconds */
+    if(followPointerDownCount > 0){
+      followResumeTimer = setTimeout(tick, 500);
+      return;
+    }
+    const idleFor = Date.now() - state.followLastActivityAt;
+    if(idleFor < FOLLOW_RESUME_IDLE_MS){
+      followResumeTimer = setTimeout(tick, FOLLOW_RESUME_IDLE_MS - idleFor);
+      return;
+    }
+    resumeFollowAutoScroll();
+  };
+  const delay = Math.max(0,
+    state.followLastActivityAt + FOLLOW_RESUME_IDLE_MS - Date.now());
+  followResumeTimer = setTimeout(tick, delay);
+}
+/* Any mouse/pointer/touch/scroll activity while suspended
+   restarts the 5-second idle countdown. */
+function noteFollowActivity(){
+  if(!state.followSuspended) return;
+  state.followLastActivityAt = Date.now();
+  scheduleFollowResume();
+}
+function suspendFollowAutoScroll(){
+  if(!state.follow || !state.bookOpen || $("readerWrap").hidden) return false;
+  if(!followPlaybackActive()) return false;
+  state.followSuspended = true;
+  state.followLastActivityAt = Date.now();
+  updateFollowButton();
+  scheduleFollowResume();
+  return true;
+}
+function clearFollowSuspension(){
+  if(followResumeTimer){ clearTimeout(followResumeTimer); followResumeTimer = null; }
+  state.followSuspended = false;
+  updateFollowButton();
+}
+function resumeFollowAutoScroll(){
+  const wasSuspended = state.followSuspended;
+  clearFollowSuspension();
+  if(!wasSuspended || !state.follow) return;
+  if(!state.bookOpen || $("readerWrap").hidden) return;
+  /* paused in the meantime: end the suspension quietly rather
+     than scrolling back under a reader who stopped playback */
+  if(!followPlaybackActive()) return;
+  if(state.currentSentence >= 0)
+    scrollSentenceIntoReadingArea($("sent-" + state.currentSentence), false);
+}
+/* A wheel/touch over the side panel, top bar, player or a dialog
+   scrolls that surface, not the text, so it never starts a
+   suspension (it still counts as activity while suspended).
+   Everything else — the text itself, the page margins, the
+   scrollbar — is the reader scrolling. */
+function followScrollTargetIsReader(e){
+  const t = e.target;
+  if(!t || t === window || t === document) return true;
+  if(t === document.documentElement || t === document.body) return true;
+  if(!(t instanceof Element)) return true;
+  return !t.closest("#sidebar, #topPanel, #player, #modalBackdrop, " +
+    "#catalogBackdrop, #modelBackdrop, #charactersBackdrop, " +
+    "#characterRescanBackdrop");
+}
+window.addEventListener("wheel", e => {
+  if(state.followSuspended) noteFollowActivity();
+  else if(followScrollTargetIsReader(e)) suspendFollowAutoScroll();
+}, { passive: true });
+window.addEventListener("touchmove", e => {
+  if(state.followSuspended) noteFollowActivity();
+  else if(followScrollTargetIsReader(e)) suspendFollowAutoScroll();
+}, { passive: true });
+window.addEventListener("touchstart", () => noteFollowActivity(),
+  { passive: true });
+window.addEventListener("touchend", () => noteFollowActivity(),
+  { passive: true });
+/* Mouse/pen movement, presses, drags and clicks anywhere keep
+   the suspension alive; movement alone never starts one. A
+   press on the window scrollbar is a manual scroll starting,
+   even before the first scroll event lands. */
+window.addEventListener("pointermove", () => noteFollowActivity(),
+  { passive: true });
+window.addEventListener("pointerdown", e => {
+  followPointerDownCount++;
+  if(state.followSuspended){ noteFollowActivity(); return; }
+  const docEl = document.documentElement;
+  if(e.clientX >= docEl.clientWidth || e.clientY >= docEl.clientHeight)
+    suspendFollowAutoScroll();
+}, { passive: true });
+const followPointerReleased = () => {
+  followPointerDownCount = Math.max(0, followPointerDownCount - 1);
+  noteFollowActivity();
+};
+window.addEventListener("pointerup", followPointerReleased, { passive: true });
+window.addEventListener("pointercancel", followPointerReleased,
+  { passive: true });
+window.addEventListener("click", () => noteFollowActivity(),
+  { passive: true });
+window.addEventListener("blur", () => { followPointerDownCount = 0; });
+/* Keyboard scrolling of the text suspends like any other manual
+   scroll; other keys only count as activity while suspended.
+   Keys in a field (search, sync text…) never scroll the text. */
+window.addEventListener("keydown", e => {
+  if(state.followSuspended){ noteFollowActivity(); return; }
+  const t = e.target;
+  const tag = t && t.tagName ? t.tagName.toLowerCase() : "";
+  if(tag === "input" || tag === "select" || tag === "textarea" ||
+     (t && t.isContentEditable)) return;
+  if(["ArrowDown", "ArrowUp", "PageDown", "PageUp", "Home", "End"]
+      .includes(e.key))
+    suspendFollowAutoScroll();
+}, { passive: true });
+/* Scroll events catch what the input listeners cannot name:
+   scrollbar drags, touch momentum after the finger lifts, and
+   keyboard scrolling. Programmatic scrolls (follow-along,
+   explicit jumps) are fenced off by their guard windows, so
+   they neither start nor prolong a suspension; every other
+   scroll during playback is the reader's own. */
+let followLastScrollY = window.scrollY;
+window.addEventListener("scroll", () => {
+  const y = window.scrollY;
+  const dy = y - followLastScrollY;
+  followLastScrollY = y;
+  if(!dy || !state.bookOpen || $("readerWrap").hidden) return;
+  if(Date.now() <= state.programmaticScrollUntil) return;
+  if(Date.now() < state.explicitJumpUntil) return;
+  if(state.followSuspended) noteFollowActivity();
+  else suspendFollowAutoScroll();
+}, { passive: true });
+
 /* Keep the playing highlight inside the visible reading area: the
    viewport minus the sticky top header/toolbar and the bottom
    player (and any shell tab bar), so it is never hidden under them.
@@ -3321,10 +3503,12 @@ function sentenceAtChar(ch){
    view does not move at all; when it would cross the bottom (or is
    already under the toolbar) the page scrolls so the sentence sits
    at the top of the reading area, like turning a page.
-   Manual scrolling turns Follow off; that is respected while the
-   highlight is anywhere in view, but during playback a highlight
-   that has run completely off-screen is still brought back to the
-   top of the reading area so it never disappears. */
+   While follow is suspended by manual scrolling (above) playback
+   never scrolls the view at all, however far the highlight runs.
+   With Follow turned off manually, that choice is respected while
+   the highlight is anywhere in view, but during playback a
+   highlight that has run completely off-screen is still brought
+   back to the top of the reading area so it never disappears. */
 /* Top of the visible reading area: below the top bar while it is
    shown (follow-scroll offsets account for its height), below
    the side-panel overlay on narrow screens while that is open,
@@ -3350,6 +3534,9 @@ function readingVisibleTop(){
 }
 function scrollSentenceIntoReadingArea(el, fromPlayback){
   if(!el) return;
+  /* suspended by manual scrolling: playback highlighting must
+     not yank the view back, even once it runs off-screen */
+  if(fromPlayback && state.followSuspended) return;
   const vh = window.innerHeight;
   const visibleTop = readingVisibleTop();
   let visibleBottom = vh - 12;
@@ -3370,13 +3557,15 @@ function scrollSentenceIntoReadingArea(el, fromPlayback){
     (r.bottom <= visibleBottom + 2 || (r.height > visibleHeight && r.top < visibleBottom));
   if(comfortablyVisible) return;
   if(fromPlayback && !state.follow){
-    /* manual scroll is respected until the highlight is fully gone */
+    /* Follow off manually is respected until the highlight is fully gone */
     const completelyOut = r.bottom < visibleTop || r.top > visibleBottom;
     if(!completelyOut) return;
   }
   const delta = r.top - visibleTop;
   if(Math.abs(delta) < 4) return;
-  state.programmaticScrollUntil = Date.now() + 900;
+  /* fence the whole smooth scroll off from the manual-scroll
+     detection above, so it cannot suspend itself */
+  state.programmaticScrollUntil = Date.now() + 1500;
   window.scrollBy({ top: delta, behavior: Math.abs(delta) > vh ? "auto" : "smooth" });
 }
 function setCurrentSentence(idx, scroll = true, fromPlayback = false){
@@ -3394,8 +3583,11 @@ function setCurrentSentence(idx, scroll = true, fromPlayback = false){
   $("progressLabel").textContent = "Page " + s.page + " of " + state.pages.length + " · " + pct + "%" +
     (curTrack && curTrack.alignment ? " · caption sync" : "");
   /* playback moving into another chapter swaps the reader background
-     (manual scrolling swaps it too, via the scroll listener) */
-  if(state.follow || !audio.paused || state.tts.active){
+     (manual scrolling swaps it too, via the scroll listener) — but
+     not while follow is suspended: the reader is looking somewhere
+     else, and the scroll listener keeps the background matched to
+     the chapter actually in view */
+  if(!state.followSuspended && (state.follow || !audio.paused || state.tts.active)){
     const chapter = chapterForPage(s.page);
     if(chapter && chapter.key !== state.bgChapterKey)
       setReaderBackground(chapter);
@@ -3551,7 +3743,11 @@ function jumpToSentence(idx, opts){
     ? (!audio.paused && !!audio.src)
     : (state.tts.active && !state.tts.paused);
   const autoplay = opts.autoplay != null ? opts.autoplay : wasPlaying;
-  setFollow(true);
+  /* an explicit jump ends any manual-scroll suspension and
+     follows from the new place; the jump positions the view
+     itself, so setFollow must not first scroll to the old
+     highlighted sentence */
+  setFollow(true, { scroll: false });
   setCurrentSentence(idx, false);
   state.explicitJumpUntil = Date.now() + 1500;
   const el = $("sent-" + idx);
@@ -4268,13 +4464,16 @@ function jumpToBookmark(bm, opts){
   opts = opts || {};
   if(!bm || !state.bookOpen) return;
   const token = ++state.bookmarkSeekToken;
-  setFollow(true);
+  /* explicit jump: end any manual-scroll suspension, follow
+     from the bookmark; the scrollIntoView below positions
+     the view, not a scroll back to the old highlight */
+  setFollow(true, { scroll: false });
   const idx = resolveBookmarkSentence(bm);
   if(idx >= 0){
     setCurrentSentence(idx, false);
     const el = $("sent-" + idx);
     if(el){
-      state.programmaticScrollUntil = Date.now() + 900;
+      state.programmaticScrollUntil = Date.now() + 1500;
       el.scrollIntoView({ behavior: opts.autoplay ? "smooth" : "auto", block: "center" });
     }
   }
@@ -4466,10 +4665,17 @@ function disassembleSplitPanels(){
 })();
 
 /* ================= controls ================= */
-function setFollow(on){
+/* Turning Follow on or off by hand (or via an explicit jump /
+   search) always cancels a manual-scroll suspension: off stays
+   off — the 5-second idle timer never re-enables it — and on
+   scrolls back to the highlighted sentence at once, unless the
+   caller is an explicit jump positioning the view itself
+   (opts.scroll === false). */
+function setFollow(on, opts){
+  opts = opts || {};
   state.follow = on;
-  $("followBtn").setAttribute("aria-pressed", String(on));
-  if(on && state.currentSentence >= 0)
+  clearFollowSuspension();
+  if(on && opts.scroll !== false && state.currentSentence >= 0)
     scrollSentenceIntoReadingArea($("sent-" + state.currentSentence), false);
 }
 /* The side panel (Audio/Pages/Sync/Scenes/Characters/Bookmarks tabs first,
@@ -4803,12 +5009,9 @@ function initInfoToggles(){
   });
 }
 initInfoToggles();
-window.addEventListener("wheel", () => {
-  if(state.follow && Date.now() > state.programmaticScrollUntil && (!audio.paused || state.tts.active)) setFollow(false);
-}, { passive: true });
-window.addEventListener("touchmove", () => {
-  if(state.follow && Date.now() > state.programmaticScrollUntil && (!audio.paused || state.tts.active)) setFollow(false);
-}, { passive: true });
+/* Manual scrolling during playback suspends follow auto-scroll
+   until 5 idle seconds pass — see the follow-suspension block
+   above scrollSentenceIntoReadingArea. */
 
 /* ---- auto-hiding reader chrome ----
    While a book is open, the TOP BAR — title/search/Catalog/Add
@@ -21535,6 +21738,7 @@ function unloadBook(){
   state.mappingLabel = ""; state.mappingMode = ""; state.modelPaused = null;
   stopTTS();
   setSyncMode(false);
+  clearFollowSuspension();
   state.bookOpen = false;
   state.summaryGenToken++;
   state.seekGuard = null;
@@ -21803,6 +22007,16 @@ function buildStandaloneHtml(){
     cloneStyleBody.innerHTML = '<p class="hint">Load a book and its style profile and recurring characters will appear here.</p>';
   const cloneStylePanel = q("#sceneStylePanel");
   if(cloneStylePanel) cloneStylePanel.removeAttribute("open");
+  /* never bake a paused/off Follow button into the downloaded copy */
+  const cloneFollowBtn = q("#followBtn");
+  if(cloneFollowBtn){
+    cloneFollowBtn.setAttribute("aria-pressed", "true");
+    cloneFollowBtn.classList.remove("follow-paused");
+    cloneFollowBtn.removeAttribute("aria-label");
+    cloneFollowBtn.title = "Follow playback highlighting";
+    const clonePausedLabel = q("#followPausedLabel");
+    if(clonePausedLabel) clonePausedLabel.hidden = true;
+  }
   q("#progressLabel").textContent = ""; q("#nowPlayingTitle").textContent = "Ready";
   q("#nowPlayingChapter").textContent = "";
   q("#nowPlayingSub").textContent = ""; q("#nowPlayingSub").dataset.detail = ""; q("#searchCount").textContent = "";
