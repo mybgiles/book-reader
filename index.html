@@ -967,10 +967,11 @@
      selected tab's content, with the chapter image at its bottom
      per the placement rules. Each panel has its own single
      show/hide indicator (above) and its own auto-hide: the top
-     bar auto-hides after 10 quiet seconds and returns on scroll
-     or its indicator; the side panel auto-hides after 10 quiet
-     seconds and returns only via its indicator, so reaching for
-     one panel's indicator never opens the other. The reading
+     bar auto-hides after 10 quiet seconds; the side panel
+     auto-hides after 10 quiet seconds. A hidden panel returns
+     only via its indicator — scrolling never shows or hides any
+     panel — so reaching for one panel's indicator never opens
+     the other. The reading
      text fills the space beside/below them; the side panel
      expands downward when the player controls hide. On the home
      screen the title bar is just the page header again. */
@@ -1032,12 +1033,12 @@
 
   /* ---------- auto-hiding reader chrome ----------
      While reading, the top header/toolbar (Close book, font size,
-     Background opacity and the rest of that row) appears whenever the
-     reader scrolls — scrollbar, wheel, touch or keys — or the mouse
-     reaches the top edge, then slides away after 10 seconds with no
-     interaction with it. The bottom player keeps its own behaviour:
-     scrolling down slides it away, scrolling up or reaching the
-     bottom edge brings it back. Transforms only — sticky/fixed
+     Background opacity and the rest of that row) slides away after
+     10 seconds with no interaction with it. Scrolling — scrollbar,
+     wheel, touch, keys or the follow-along auto-scroll, in either
+     direction — never shows or hides it, the bottom player or the
+     side panel: a hidden panel stays hidden until its indicator
+     (ghost handle) is clicked/tapped. Transforms only — sticky/fixed
      layout never shifts — and the global prefers-reduced-motion rule
      above removes these transitions. Hidden chrome keeps visibility
      so keyboard tabbing can still reach it; focus-visible (below)
@@ -4659,9 +4660,11 @@ function remapBookmarkTrackKeys(fileToKey, keyRemap){
      Catalog, Add MP3s, and the reader-controls row (Close book,
      A-/A+, Background, Theme, progress, Follow, Sync, Scene,
      Bookmark) — nothing else. It auto-hides after 10 quiet
-     seconds (see the chrome auto-hide below) and returns on
-     user scroll or via its single indicator, which stays behind
-     as a ghost handle at Background opacity while it is hidden.
+     seconds (see the chrome auto-hide below) and returns only
+     via its single indicator, which stays behind as a ghost
+     handle at Background opacity while it is hidden. Scrolling
+     never shows or hides it (or any other panel): hidden stays
+     hidden until the indicator is clicked/tapped.
    - SIDE PANEL (#sidebar): starts with the
      Audio/Pages/Sync/Scenes/Characters/Bookmarks tab row, then the selected
      tab's content and the chapter image per the placement rules.
@@ -5141,20 +5144,26 @@ initInfoToggles();
 /* ---- auto-hiding reader chrome ----
    While a book is open, the TOP BAR — title/search/Catalog/Add
    MP3s plus Close book, font size, Background opacity and the
-   rest of that row — appears whenever the reader scrolls
-   (scrollbar drag, wheel, touch or keys, either direction) and
-   auto-hides after 10 seconds with no interaction with it.
-   Every scroll and every interaction with it restarts the 10
-   seconds, and hovering over it or keyboard-focusing a control
-   in it pauses the timer outright, so it never disappears
-   mid-use. The follow-along auto-scroll during playback is not
-   the reader scrolling, so it neither reveals the top bar nor
-   restarts its timer. Its single indicator hides/shows it
-   deliberately and remains as a ghost while it is hidden.
-   The bottom PLAYER keeps its previous behaviour: scrolling
-   down slides it away so the text has the full view, scrolling
-   up brings it back, and its single indicator does the same
-   deliberately. The SIDE PANEL has its own 10-second auto-hide
+   rest of that row — auto-hides after 10 seconds with no
+   interaction with it. Scrolling never shows or hides any
+   controls: scrollbar drag, wheel, touch, keys and the
+   follow-along auto-scroll, in either direction, leave the top
+   bar, the bottom player and the side panel exactly as they
+   are, so a panel hidden via its indicator (or by auto-hide)
+   stays hidden until its indicator — the ghost handle left
+   behind — is clicked/tapped. The one scroll effect left: a
+   reader scroll while the top bar is already visible restarts
+   its 10 quiet seconds, so it cannot slide away mid-scroll;
+   scrolling while it is hidden does not even do that, and the
+   follow-along auto-scroll during playback neither reveals it
+   nor restarts its timer. Hovering over it or
+   keyboard-focusing a control in it pauses the timer outright,
+   so it never disappears mid-use. Its single indicator
+   hides/shows it deliberately.
+   The bottom PLAYER has no scroll behaviour and no auto-hide
+   timer: its single indicator hides/shows it deliberately (the
+   ghost play/pause beside it still pauses/resumes while it is
+   hidden). The SIDE PANEL has its own 10-second auto-hide
    (above) and returns only via its indicator. The three are
    independent: interacting with one never reveals or pins
    another, and there is no screen-edge hover/tap reveal, so
@@ -5265,41 +5274,34 @@ initInfoToggles();
     showEdge(edges.bottom, grace, fromEdge);
   };
 
-  /* Scrolling — scrollbar, wheel, touch or keys, either direction —
-     reveals the top bar (Close book / font size / Background …)
-     and restarts its 10-second auto-hide, so it stays while the
-     reader keeps scrolling and slides away 10s after the last
-     scroll or interaction with it. The follow-along auto-scroll
-     during playback is programmatic, not the reader scrolling: it
-     neither reveals the top bar nor restarts its timer.
-     The bottom player keeps its old rule on the same scrolls:
-     down slides it away (after its reveal grace, so a just-revealed
-     player isn't snatched away by the next sentence scroll), up
-     brings it back. */
-  let lastY = window.scrollY, accum = 0;
+  /* Scrolling never shows or hides controls. Scrollbar drag,
+     wheel, touch, keys, an explicit jump and the follow-along
+     auto-scroll — either direction, any distance — leave the top
+     bar, the player and the side panel exactly as they are: a
+     hidden panel stays hidden until its indicator is
+     clicked/tapped, and a visible player/side panel is never
+     slid away by scrolling. The only scroll effect is on a top
+     bar that is already visible: a reader scroll (not the
+     programmatic follow/jump scrolls, fenced off by their guard
+     windows) restarts its 10-second auto-hide countdown, so it
+     cannot disappear mid-scroll and slides away 10 quiet seconds
+     after the last scroll or interaction with it. While the top
+     bar is hidden a scroll does not even restart that countdown
+     — nothing about it changes until its indicator is used. */
+  let lastScrollY = window.scrollY;
   window.addEventListener("scroll", () => {
-    const y = window.scrollY, dy = y - lastY;
-    lastY = y;
-    if(!readerOpen()){ showBoth(0); accum = 0; return; }
-    if(dy !== 0 && Date.now() > state.programmaticScrollUntil)
-      showEdge(edges.top, 0, false, TOP_HIDE_DELAY);
-    if(Date.now() < state.explicitJumpUntil){
-      /* an explicit page/chapter/nav jump: keep the player showing
-         the place it just moved to */
-      showEdge(edges.bottom, 2500); accum = 0;
-    }else if(dy > 0){
-      accum = accum > 0 ? accum + dy : dy;
-      if(accum > 70){ hideEdge(edges.bottom); accum = 0; }
-    }else if(dy < 0){
-      accum = accum < 0 ? accum + dy : dy;
-      if(accum < -40){ showEdge(edges.bottom, 2500); accum = 0; }
-    }
+    const y = window.scrollY, dy = y - lastScrollY;
+    lastScrollY = y;
+    if(!dy || !readerOpen()) return;
+    if(document.body.classList.contains(edges.top.cls)) return;
+    if(Date.now() <= state.programmaticScrollUntil) return;
+    if(Date.now() < state.explicitJumpUntil) return;
+    scheduleHide(edges.top, TOP_HIDE_DELAY);
   }, { passive: true });
 
   /* No screen-edge hover reveal: reaching for a panel's indicator
-     must never open another panel over it. The top bar returns on
-     user scroll or via its indicator; the player on scroll up or
-     via its indicator; the side panel only via its indicator. */
+     must never open another panel over it. Every panel returns
+     only via its own indicator — never on scroll. */
 
   Object.values(edges).forEach(edge => {
     edge.els.forEach(el => {
@@ -5389,7 +5391,7 @@ initInfoToggles();
         showEdge(edges.bottom, 2500); /* player just appeared */
       Object.values(edges).forEach(releasePin);
     }
-    lastY = window.scrollY; accum = 0;
+    lastScrollY = window.scrollY;
   });
   ["modalBackdrop", "catalogBackdrop", "modelBackdrop", "charactersBackdrop"].forEach(id =>
     observer.observe($(id), { attributes: true, attributeFilter: ["class"] }));
