@@ -911,6 +911,33 @@
                  opacity:max(.15, var(--scene-opacity, .5)); }
   body.chrome-bottom-hidden #playerIndicator svg{
                  transform:rotate(180deg); }            /* chevron up: show */
+  /* Ghost play/pause: while the player controls are hidden (auto-hide
+     or the indicator), a semi-transparent play/pause button stays in
+     the bottom-right corner, just left of the player's ghost
+     indicator, at the same Background opacity level (with the same
+     faint floor) so playback can be paused/resumed without restoring
+     the player. Hovering or keyboard-focusing it brings it to full
+     opacity. It never shows while the player is visible — no
+     duplicate play button — including when keyboard focus inside the
+     hidden player has temporarily revealed it. */
+  #ghostPlayBtn{ position:fixed; z-index:75; right:58px;
+                 bottom:calc(3px + max(env(safe-area-inset-bottom, 0px),
+                   var(--bottom-padding, 0px)));
+                 width:48px; height:48px; min-height:48px; border-radius:50%;
+                 border:1px solid var(--accent); background:var(--accent);
+                 color:var(--accent-ink); display:none;
+                 align-items:center; justify-content:center; padding:0;
+                 box-shadow:var(--shadow);
+                 opacity:max(.15, var(--scene-opacity, .5));
+                 transition:opacity .25s ease; }
+  #ghostPlayBtn svg{ width:22px; height:22px; }
+  body.split-panels.player-on.chrome-bottom-hidden #ghostPlayBtn{
+                 display:inline-flex; }
+  body.chrome-bottom-hidden:has(#player :focus-visible) #ghostPlayBtn{
+                 display:none; }
+  #ghostPlayBtn:hover{ opacity:1; }
+  #ghostPlayBtn:focus-visible{ opacity:1;
+                 outline:2px solid var(--accent); outline-offset:2px; }
   @media (max-width:900px){
     body.side-open #sidePanelIndicator{ left:auto; right:14px;
                  top:calc(var(--top-panel-height, 110px) + .6rem + 3px); }
@@ -1429,7 +1456,7 @@
 
       <div class="how">
         <article><h3>The highlight follows</h3><p class="info-text">Playback position is mapped onto the extracted text, so the sentence being read stays highlighted and in view — when it would leave the visible reading area, the page scrolls it to the top of that area, clear of the toolbar and player. Scrolling the text yourself (mouse wheel, scrollbar, touch or keyboard) pauses that auto-scroll — the Follow button shows “paused” — so you can look ahead or back and tap a sentence to jump the audio there. Auto-scroll resumes, back at the highlighted sentence, after 5 seconds with no mouse, touch or scroll activity. Turning Follow off yourself keeps it off until you turn it back on.</p></article>
-        <article><h3>Tap to jump</h3><p class="info-text">Tap any sentence and the audio seeks to roughly that spot. Search, page jumps, playback speed and ±15-second skips are all in reach.</p></article>
+        <article><h3>Tap to jump</h3><p class="info-text">Tap any sentence and the audio seeks to roughly that spot. Search, page jumps, playback speed and ±15-second skips are all in reach. When the player controls hide, a semi-transparent play/pause button stays in the bottom-right corner, so you can pause or resume without bringing the player back.</p></article>
         <article><h3>Sync to the spoken words</h3><p class="info-text">Chapters are detected in the PDF; MP3s that don’t line up one-per-chapter are matched to the text by their start and end. Embedded captions are used when the audio has them, and full captions can be generated on your device. Manual sync anchors remain as a fallback for any drift.</p></article>
       </div>
 
@@ -1512,6 +1539,7 @@
     </div>
   </div>
 </footer>
+<button type="button" id="ghostPlayBtn" aria-label="Play" title="Play"><svg aria-hidden="true"><use id="ghostPlayIcon" href="#i-play"/></svg></button>
 
 <div id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="hostTitle">
   <div class="modal">
@@ -3664,6 +3692,15 @@ function setCurrentSentence(idx, scroll = true, fromPlayback = false){
 function updatePlayIcon(playing){
   $("playIcon").setAttribute("href", playing ? "#i-pause" : "#i-play");
   $("playBtn").setAttribute("aria-label", playing ? "Pause" : "Play");
+  /* the ghost play/pause left behind while the player is hidden
+     mirrors the same state (MP3 and device-voice/TTS alike, since
+     every play/pause path funnels through here) */
+  const ghost = $("ghostPlayBtn"), ghostIcon = $("ghostPlayIcon");
+  if(ghost && ghostIcon){
+    ghostIcon.setAttribute("href", playing ? "#i-pause" : "#i-play");
+    ghost.setAttribute("aria-label", playing ? "Pause" : "Play");
+    ghost.title = playing ? "Pause" : "Play";
+  }
 }
 /* The player always names the current chapter (second line, before the
    track/pages detail) and the chapter prev/next buttons hint their
@@ -4621,7 +4658,9 @@ function remapBookmarkTrackKeys(fileToKey, keyRemap){
      its single indicator (ghost on the left edge while closed),
      so reaching for one panel's indicator never opens the other.
    - PLAYER: likewise one indicator in its bottom-right corner,
-     ghost while the player is hidden.
+     ghost while the player is hidden — plus a ghost play/pause
+     button beside it while hidden, so playback can be paused or
+     resumed without restoring the player (see #ghostPlayBtn).
    No duplicate Hide buttons, edge handles or collapse icons:
    manual hide, auto-hide and collapse are the same hidden state
    per panel, served by the same single indicator. */
@@ -5360,7 +5399,11 @@ $("themeBtn").addEventListener("click", () => {
   $("themeBtn").textContent = "Theme: " + state.theme[0].toUpperCase() + state.theme.slice(1);
 });
 
-$("playBtn").addEventListener("click", () => {
+/* Shared by the player's play button and the ghost play/pause that
+   remains while the player is hidden. The ghost calls this directly
+   (never playBtn.click()), so toggling from it neither focuses a
+   control inside the player nor restores the player bar. */
+function togglePlayback(){
   if(state.tracks.length){
     if(state.currentTrack < 0){
       const main = state.bookmarks.main;
@@ -5377,7 +5420,9 @@ $("playBtn").addEventListener("click", () => {
       state.tts.paused = false; speechSynthesis.resume(); updatePlayIcon(true);
     }else startTTS(Math.max(0, state.currentSentence));
   }
-});
+}
+$("playBtn").addEventListener("click", togglePlayback);
+$("ghostPlayBtn").addEventListener("click", togglePlayback);
 function skip(seconds){
   if(state.tracks.length && state.currentTrack >= 0){
     audio.currentTime = Math.min(audio.duration || 0, Math.max(0, audio.currentTime + seconds));
@@ -23451,6 +23496,9 @@ function buildStandaloneHtml(){
     thumbEl.setAttribute("title", "Chapter image — click to enlarge");
   }
   clone.querySelectorAll(".player-nav .nav-btn").forEach(b => { b.disabled = true; });
+  const cloneGhost = q("#ghostPlayBtn"), cloneGhostIcon = q("#ghostPlayIcon");
+  if(cloneGhost){ cloneGhost.setAttribute("aria-label", "Play"); cloneGhost.title = "Play"; }
+  if(cloneGhostIcon) cloneGhostIcon.setAttribute("href", "#i-play");
   /* downloaded copy starts on the home screen: reader-controls
      row back in the reader, no split panels, and never the open
      book's style profile or character descriptions */
