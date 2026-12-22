@@ -588,6 +588,53 @@
     outline:2px solid var(--accent); outline-offset:2px; }
   .character-frame-stage img{ width:100%; height:100%;
     object-fit:cover; display:block; pointer-events:none; }
+  /* Portrait/landscape crop guidelines over the 4:3 preview: the
+     centred 9:16 portrait HD crop, the centred 16:9 landscape HD
+     crop, and their intersection — the safe zone that survives
+     both crops. The guides stay centred on the frame while the
+     image pans and zooms beneath them, so the subject's position
+     inside each crop updates live. Geometry on a 4:3 stage:
+     portrait is full height and 42.1875% wide (9:16), landscape
+     is full width and 75% tall (16:9), and the intersection is
+     the overlap of the two. Pointer events pass through, so
+     dragging still pans the image. */
+  .character-frame-guides{ position:absolute; inset:0;
+    pointer-events:none; }
+  .frame-guide{ position:absolute; box-sizing:border-box; }
+  .frame-guide[hidden]{ display:none; }
+  .frame-guide-landscape{ left:0; top:12.5%; width:100%;
+    height:75%; border:2px dashed rgba(245,158,11,.95);
+    background:rgba(245,158,11,.07); }
+  .frame-guide-portrait{ left:28.90625%; top:0; width:42.1875%;
+    height:100%; border:2px dashed rgba(56,189,248,.95);
+    background:rgba(56,189,248,.07); }
+  .frame-guide-safe{ left:28.90625%; top:12.5%; width:42.1875%;
+    height:75%; border:2.5px solid rgba(74,222,128,.98);
+    background:rgba(74,222,128,.10);
+    box-shadow:inset 0 0 0 1px rgba(6,40,18,.55); }
+  .frame-guide-label{ position:absolute; padding:.12rem .45rem;
+    border-radius:999px; background:rgba(10,10,10,.78);
+    color:#fff; font-size:.68rem; font-weight:700;
+    line-height:1.35; letter-spacing:.01em; white-space:nowrap; }
+  .frame-guide-landscape .frame-guide-label{ left:.4rem;
+    top:.4rem; box-shadow:inset 0 0 0 1.5px rgba(245,158,11,.95); }
+  .frame-guide-portrait .frame-guide-label{ left:50%; top:.4rem;
+    transform:translateX(-50%);
+    box-shadow:inset 0 0 0 1.5px rgba(56,189,248,.95); }
+  .frame-guide-safe .frame-guide-label{ left:50%; bottom:.4rem;
+    transform:translateX(-50%);
+    box-shadow:inset 0 0 0 1.5px rgba(74,222,128,.98); }
+  .character-frame-guide-toggles{ display:flex; flex-wrap:wrap;
+    align-items:center; gap:.45rem .9rem; margin:.7rem 0 0;
+    font-size:.85rem; }
+  .character-frame-guide-toggles .guide-toggles-title{
+    font-weight:700; color:var(--muted); }
+  .character-frame-guide-toggles label{ display:inline-flex;
+    align-items:center; gap:.35rem; cursor:pointer;
+    font-weight:600; color:var(--ink); min-height:2rem; }
+  .character-frame-guide-toggles input[type="checkbox"]{
+    width:1.1rem; height:1.1rem; margin:0; flex:none;
+    accent-color:var(--accent); }
   .character-frame-controls{ display:grid; gap:.55rem;
     margin:.85rem 0 .2rem; }
   .character-frame-controls label{ display:grid;
@@ -1199,7 +1246,7 @@
         <button class="btn" id="rescanCharactersBtn" type="button"><svg aria-hidden="true"><use href="#i-search"/></svg>Rescan for new characters</button>
         <span class="characters-toolbar-note info-text" data-info-label="About this book’s character scan" id="characterScanNote">Names found by a rescan are never added silently — you tick the ones to import, including any you deleted before.</span>
       </div>
-      <p class="hint info-text" data-info-label="About characters"><strong>Characters.</strong> Every character detected in the book is listed here as a card showing only name and picture: clicking or tapping the picture shows it full screen, and clicking the name or anywhere else on the card opens its details (click again to close it). Characters with images always show first — uploaded photos, then generated images, then characters with no image yet — whatever the sort, and the Sort by dropdown at the top of each list orders each of those groups by Frequency (number of references, most first; the default) or by Name (A–Z). The shared library on the main page and the shared-library section below each have their own Sort by dropdown, with references totalled across your catalog books where known, and each list remembers its own choice. Uploading, removing or generating an image re-sorts the list straight away, and an open card stays open. Similar names stay separate people (for example Old Bob and Bob Freemark are never merged, and a lone shared first name such as “Bob” is counted for neither), while other names for the same person are merged as aliases. Every card, here and in the main-page library, shows its Aliases list with an add box and a remove × on each alias; aliases are other names for the same person, so references to any of them count for that character, scene prompts and character detection treat them as the same character, and a rescan never lists an alias as a new character. Adding an alias that is already another character is refused — use Merge into… instead. Merge into… on a card here merges this character into another character already in this book: the merged character’s name and its existing aliases become aliases of the target in this book, their reference counts combine, and the merged card is removed, while the shared character stays in the library for other books (merging in the main-page library instead merges the shared characters in every book, after a confirmation). The target keeps its own image and description; if the target has no image and the merged character does, that image carries over, an uploaded photo being preferred over a generated image. Removing a merge alias afterwards lets a rescan offer that name again as a separate character, unticked and marked previously deleted. Upload a photo or image of a character and it is analysed on this device only — the likely face region and the colours of hair, beard, skin and clothing around it — and combined with the appearance description inferred from the book text; the photo itself is never sent anywhere. That combined description is the one used when creating chapter scene images, for the main character and for other characters in a scene. If no image is uploaded, a character image is created from the book description in the book’s established style (the scene itself, edge to edge — no frame, border or text): when you first open this tab, images for the three most-referenced characters without one are created automatically, one at a time so the free image service is not hammered, and every other character’s image is created on demand with its Generate button; clicking a character’s empty placeholder inside their open card (or its Upload photo button) opens the photo picker instead. Clicking the picture on a closed card shows it full screen and never expands the card, regenerates, uploads or deletes anything. Clicking the image inside an open card opens the framing editor, where you can pan and zoom the source image within its frame and save the framing — kept per character, or per age variation in this book, used wherever the card image is shown, and included in the catalog export — and it never regenerates over the image; Regenerate and Enlarge are their own buttons on the open card. You can replace an uploaded image, or remove it to return to a generated image, and you can edit a description if you want — editing is optional. Characters live in a shared character library outside any single book, so a book series reuses the same character image and description in every book: a character first seen in one book appears in the next with the same image and description, matched by name and aliases (similar names are never guessed — if a match is wrong you can unlink it and link a different shared character instead). Each book can carry an age variation of a character — an age and appearance adjustment with its own variant description and variant image, generated from the shared description adjusted for that book’s age or uploaded as a variant photo — without changing the shared character or any other book; scene images in that book use the variation, other books use the shared base. Deleting a book does not delete shared characters. Delete on a character card here removes that character from this book only — the shared character stays in the library for other books — and the deletion is remembered for this book, so reopening it, rebuilding the profile or generating scenes never re-adds them. Rescan for new characters reads the book again and lists every name found that is not already in the list, with reference counts, as a tick-box list (Select all / Select none included); only ticked characters are imported, and characters deleted before appear marked as previously deleted and start unticked, so ticking one is how you bring them back. When a new PDF that has never been scanned before is opened, its characters are added automatically and linked into the shared library without prompting; once a book has been scanned, new names only arrive through that rescan list. Deleting a character from the main-page library instead removes the shared character everywhere — library and every book it appears in — after a confirmation, and that deletion is remembered too. Characters, descriptions and images are saved with the book’s catalog entry, the shared library is saved separately in this browser, and both — image files and all, including per-book age variations — are included in the catalog export backup. Generated images use the same free Pollinations service as chapter scenes, so the character description and style text are sent to it; skip generation for private texts and upload your own image instead.</p>
+      <p class="hint info-text" data-info-label="About characters"><strong>Characters.</strong> Every character detected in the book is listed here as a card showing only name and picture: clicking or tapping the picture shows it full screen, and clicking the name or anywhere else on the card opens its details (click again to close it). Characters with images always show first — uploaded photos, then generated images, then characters with no image yet — whatever the sort, and the Sort by dropdown at the top of each list orders each of those groups by Frequency (number of references, most first; the default) or by Name (A–Z). The shared library on the main page and the shared-library section below each have their own Sort by dropdown, with references totalled across your catalog books where known, and each list remembers its own choice. Uploading, removing or generating an image re-sorts the list straight away, and an open card stays open. Similar names stay separate people (for example Old Bob and Bob Freemark are never merged, and a lone shared first name such as “Bob” is counted for neither), while other names for the same person are merged as aliases. Every card, here and in the main-page library, shows its Aliases list with an add box and a remove × on each alias; aliases are other names for the same person, so references to any of them count for that character, scene prompts and character detection treat them as the same character, and a rescan never lists an alias as a new character. Adding an alias that is already another character is refused — use Merge into… instead. Merge into… on a card here merges this character into another character already in this book: the merged character’s name and its existing aliases become aliases of the target in this book, their reference counts combine, and the merged card is removed, while the shared character stays in the library for other books (merging in the main-page library instead merges the shared characters in every book, after a confirmation). The target keeps its own image and description; if the target has no image and the merged character does, that image carries over, an uploaded photo being preferred over a generated image. Removing a merge alias afterwards lets a rescan offer that name again as a separate character, unticked and marked previously deleted. Upload a photo or image of a character and it is analysed on this device only — the likely face region and the colours of hair, beard, skin and clothing around it — and combined with the appearance description inferred from the book text; the photo itself is never sent anywhere. That combined description is the one used when creating chapter scene images, for the main character and for other characters in a scene. If no image is uploaded, a character image is created from the book description in the book’s established style (the scene itself, edge to edge — no frame, border or text): when you first open this tab, images for the three most-referenced characters without one are created automatically, one at a time so the free image service is not hammered, and every other character’s image is created on demand with its Generate button; clicking a character’s empty placeholder inside their open card (or its Upload photo button) opens the photo picker instead. Clicking the picture on a closed card shows it full screen and never expands the card, regenerates, uploads or deletes anything. Clicking the image inside an open card opens the framing editor, where you can pan and zoom the source image within its frame and save the framing — kept per character, or per age variation in this book, used wherever the card image is shown, and included in the catalog export. The editor overlays the centred portrait (9:16) and landscape (16:9) crop guidelines and the safe zone that survives both (each can be toggled, all shown by default), updating live as you pan and zoom so the face and main subject can be kept inside the safe zone with scenery filling the rest — and it never regenerates over the image; Regenerate and Enlarge are their own buttons on the open card. You can replace an uploaded image, or remove it to return to a generated image, and you can edit a description if you want — editing is optional. Characters live in a shared character library outside any single book, so a book series reuses the same character image and description in every book: a character first seen in one book appears in the next with the same image and description, matched by name and aliases (similar names are never guessed — if a match is wrong you can unlink it and link a different shared character instead). Each book can carry an age variation of a character — an age and appearance adjustment with its own variant description and variant image, generated from the shared description adjusted for that book’s age or uploaded as a variant photo — without changing the shared character or any other book; scene images in that book use the variation, other books use the shared base. Deleting a book does not delete shared characters. Delete on a character card here removes that character from this book only — the shared character stays in the library for other books — and the deletion is remembered for this book, so reopening it, rebuilding the profile or generating scenes never re-adds them. Rescan for new characters reads the book again and lists every name found that is not already in the list, with reference counts, as a tick-box list (Select all / Select none included); only ticked characters are imported, and characters deleted before appear marked as previously deleted and start unticked, so ticking one is how you bring them back. When a new PDF that has never been scanned before is opened, its characters are added automatically and linked into the shared library without prompting; once a book has been scanned, new names only arrive through that rescan list. Deleting a character from the main-page library instead removes the shared character everywhere — library and every book it appears in — after a confirmation, and that deletion is remembered too. Characters, descriptions and images are saved with the book’s catalog entry, the shared library is saved separately in this browser, and both — image files and all, including per-book age variations — are included in the catalog export backup. Generated images use the same free Pollinations service as chapter scenes, so the character description and style text are sent to it; skip generation for private texts and upload your own image instead.</p>
       <div id="characterList"><p class="hint">Load a book and its characters will appear here as cards showing name and picture — click a card for its details. Characters with images are shown first.</p></div>
     </div>
     <div class="panel" id="panel-bookmarks" hidden>
@@ -1485,7 +1532,7 @@
       <h2 id="charactersTitle">Characters</h2>
       <button class="icon-btn" id="charactersCloseTop" aria-label="Close Characters and return to the main screen"><svg><use href="#i-close"/></svg></button>
     </div>
-    <p class="info-text" data-info-label="About the shared character library">Shared character library — kept outside any single book, so every book in a series reuses the same character image and description (each book can still carry its own age variation in its Characters tab). Each character is a card showing only name and picture — clicking or tapping the picture shows it full screen, and clicking the name or anywhere else on the card opens it (click again to close it). On the open card, clicking the image opens the framing editor to pan and zoom it within its frame (the saved framing is shared with every book), and <strong>Upload photo</strong> adds your own image: it is analysed on this device only and combined with the description inferred from the book, and that combined description is what chapter scene images use. The photo itself is never sent anywhere. Characters with images are always shown first — uploaded photos, then generated images, then those with no image yet — and the <strong>Sort by</strong> dropdown at the top of the list orders each group by <strong>Frequency</strong> (total references across your catalog books where known, most first; the default) or by <strong>Name</strong>. Every card shows its Aliases list — add or remove other names for the same person with the add box and the × on each alias — and an editable Character name: renaming keeps the same character, image, description, references and book links, the previous name is kept as an alias so scans still recognise it, and a new name that already belongs to another character offers a merge into that character instead of a duplicate; references to an alias count for that character, and scans, rescans and scene prompts treat aliases as the same character, never as a new one. Merge into… on a card here merges this shared character into another character already in the library, after a confirmation: the merged character’s name and its existing aliases become aliases of the target, their references combine in every book, the merged character is removed from the library and from every book’s list (books that had only the merged character now show the target), and future scans recognise the alias as the target instead of re-adding it. The target keeps its own image and description; if it has no image and the merged character does, that image carries over, an uploaded photo being preferred over a generated image. Merging from a book’s own Characters tab instead merges only in that book, like deleting there. Delete on a card here removes the shared character from the library and from every book it appears in, after a confirmation; deleting from a book’s own Characters tab only removes them from that book and is remembered there. Rescan (here, for the open book, or in a book’s Characters tab) lists names found in the book that are not in its list as a tick-box list — previously deleted names marked and unticked — and imports only the ones you tick. A PDF that has never been scanned before has its characters added automatically when it is opened.</p>
+    <p class="info-text" data-info-label="About the shared character library">Shared character library — kept outside any single book, so every book in a series reuses the same character image and description (each book can still carry its own age variation in its Characters tab). Each character is a card showing only name and picture — clicking or tapping the picture shows it full screen, and clicking the name or anywhere else on the card opens it (click again to close it). On the open card, clicking the image opens the framing editor to pan and zoom it within its frame, with the centred portrait (9:16) and landscape (16:9) crop guidelines and the safe zone that survives both overlaid (toggleable, shown by default) so the face stays in view in either orientation (the saved framing is shared with every book), and <strong>Upload photo</strong> adds your own image: it is analysed on this device only and combined with the description inferred from the book, and that combined description is what chapter scene images use. The photo itself is never sent anywhere. Characters with images are always shown first — uploaded photos, then generated images, then those with no image yet — and the <strong>Sort by</strong> dropdown at the top of the list orders each group by <strong>Frequency</strong> (total references across your catalog books where known, most first; the default) or by <strong>Name</strong>. Every card shows its Aliases list — add or remove other names for the same person with the add box and the × on each alias — and an editable Character name: renaming keeps the same character, image, description, references and book links, the previous name is kept as an alias so scans still recognise it, and a new name that already belongs to another character offers a merge into that character instead of a duplicate; references to an alias count for that character, and scans, rescans and scene prompts treat aliases as the same character, never as a new one. Merge into… on a card here merges this shared character into another character already in the library, after a confirmation: the merged character’s name and its existing aliases become aliases of the target, their references combine in every book, the merged character is removed from the library and from every book’s list (books that had only the merged character now show the target), and future scans recognise the alias as the target instead of re-adding it. The target keeps its own image and description; if it has no image and the merged character does, that image carries over, an uploaded photo being preferred over a generated image. Merging from a book’s own Characters tab instead merges only in that book, like deleting there. Delete on a card here removes the shared character from the library and from every book it appears in, after a confirmation; deleting from a book’s own Characters tab only removes them from that book and is remembered there. Rescan (here, for the open book, or in a book’s Characters tab) lists names found in the book that are not in its list as a tick-box list — previously deleted names marked and unticked — and imports only the ones you tick. A PDF that has never been scanned before has its characters added automatically when it is opened.</p>
     <div class="global-character-add">
       <label for="newGlobalCharacterName">Add a character to the library</label>
       <input class="text-input" id="newGlobalCharacterName" type="text" placeholder="Character name, e.g. Old Bob" autocomplete="off">
@@ -1554,8 +1601,19 @@
       <button type="button" class="icon-btn" id="characterFrameClose" aria-label="Close framing editor without saving" title="Close (Escape)"><svg aria-hidden="true"><use href="#i-close"/></svg></button>
     </div>
     <p class="character-frame-scope" id="characterFrameScope"></p>
-    <div class="character-frame-stage" id="characterFrameStage" tabindex="0" role="application" aria-label="Image framing preview. Drag to pan the image, pinch or scroll to zoom. Arrow keys pan, plus and minus zoom, 0 resets.">
+    <div class="character-frame-stage" id="characterFrameStage" tabindex="0" role="application" aria-label="Image framing preview with portrait 9:16 and landscape 16:9 crop guidelines and the safe zone that survives both crops. Drag to pan the image, pinch or scroll to zoom. Arrow keys pan, plus and minus zoom, 0 resets.">
       <img id="characterFrameImg" alt="" draggable="false">
+      <div class="character-frame-guides" id="characterFrameGuides" aria-hidden="true">
+        <div class="frame-guide frame-guide-landscape" data-frame-guide="landscape"><span class="frame-guide-label">Landscape 16:9</span></div>
+        <div class="frame-guide frame-guide-portrait" data-frame-guide="portrait"><span class="frame-guide-label">Portrait 9:16</span></div>
+        <div class="frame-guide frame-guide-safe" data-frame-guide="safe"><span class="frame-guide-label">Safe in both</span></div>
+      </div>
+    </div>
+    <div class="character-frame-guide-toggles" role="group" aria-label="Crop guidelines">
+      <span class="guide-toggles-title">Crop guides</span>
+      <label><input type="checkbox" id="characterFrameGuidePortrait" checked> Portrait 9:16</label>
+      <label><input type="checkbox" id="characterFrameGuideLandscape" checked> Landscape 16:9</label>
+      <label><input type="checkbox" id="characterFrameGuideSafe" checked> Safe in both</label>
     </div>
     <div class="character-frame-controls">
       <label for="characterFrameZoom">Zoom
@@ -1568,7 +1626,7 @@
         <input type="range" id="characterFrameY" min="0" max="100" step="1" value="50">
         <output id="characterFrameYOut" for="characterFrameY">50%</output></label>
     </div>
-    <p class="character-frame-hint">Drag the image to pan it within the frame; pinch or scroll to zoom. The preview is the same 4:3 frame the character cards use, and the saved framing is used wherever this character&rsquo;s image is shown in a card.</p>
+    <p class="character-frame-hint">Drag the image to pan it within the frame; pinch or scroll to zoom. The guides show the centred portrait (9:16) and landscape (16:9) HD crops and, in green, the safe zone that survives both — keep the character&rsquo;s face and main subject inside that green zone so they stay in view in either orientation, with scenery filling the rest of the frame. The preview is the same 4:3 frame the character cards use, and the saved framing is used wherever this character&rsquo;s image is shown in a card.</p>
     <div class="character-frame-actions">
       <button type="button" class="btn" id="characterFrameReset">Reset framing</button>
       <span class="spacer"></span>
@@ -17921,7 +17979,12 @@ function openCharacterLightbox(entry, returnEl, opts){
    main-page library, or the Scenes registry — opens this editor
    to move/pan and zoom the source image within its 4:3 frame.
    Drag pans, pinch/scroll zooms, sliders and arrow keys give
-   fine control. Save writes the framing onto the portrait that
+   fine control. Centred portrait (9:16) and landscape (16:9)
+   crop guidelines and their intersection — the safe zone that
+   survives both crops — overlay the preview (each toggleable,
+   shown by default), so the face/main subject can be kept
+   inside the safe zone with scenery filling the rest. Save
+   writes the framing onto the portrait that
    owns the displayed image: this book's age-variation portrait
    where one exists, otherwise the shared character's portrait
    (used in every book), otherwise this book's own record. It
@@ -17983,8 +18046,27 @@ function openCharacterFrameEditor(config, returnEl){
   img.src = config.portrait.dataUrl;
   img.alt = "Image of " + config.name;
   editor.hidden = false;
+  applyCharacterFrameGuides();
   applyCharacterFrameEditor();
   $("characterFrameStage").focus();
+}
+/* Portrait/landscape crop guidelines: the centred 9:16 and 16:9
+   HD crop areas and their intersection (the safe zone that
+   survives both), overlaid on the preview. The guides are fixed
+   to the centre of the frame and the image pans/zooms beneath
+   them, so where the subject falls in each crop updates live
+   as the framing changes. Each guide can be hidden with its
+   toggle; all three are shown by default. */
+function applyCharacterFrameGuides(){
+  const show = (guideId, toggleId) => {
+    const guide = document.querySelector(
+      '[data-frame-guide="' + guideId + '"]');
+    const toggle = $(toggleId);
+    if(guide) guide.hidden = !(toggle && toggle.checked);
+  };
+  show("portrait", "characterFrameGuidePortrait");
+  show("landscape", "characterFrameGuideLandscape");
+  show("safe", "characterFrameGuideSafe");
 }
 function applyCharacterFrameEditor(){
   const state = characterFrameEditorState;
@@ -18105,6 +18187,11 @@ function saveCharacterFrameEditor(){
     saveCharacterFrameEditor);
   $("characterFrameReset").addEventListener("click", () =>
     setCharacterFrame({ scale: 1, x: 50, y: 50 }));
+  ["characterFrameGuidePortrait",
+   "characterFrameGuideLandscape",
+   "characterFrameGuideSafe"].forEach(id =>
+    $(id).addEventListener("change",
+      applyCharacterFrameGuides));
   editor.addEventListener("click", e => {
     if(e.target === editor) closeCharacterFrameEditor();
   });
