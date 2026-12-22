@@ -304,6 +304,60 @@
   .scene-item .sbtns{ display:flex; gap:.4rem; flex-wrap:wrap; }
   .scene-item .sbtns .btn{ padding:.3rem .7rem; font-size:.82rem; }
   .scene-prompt{ margin-top:.6rem; }
+  /* Split scenes: a chapter may hold any number of scenes, each
+     starting at a sentence the reader picked (right-click /
+     long-press -> Split scene here). The split point is marked in
+     the text, and the Scenes tab lists the scenes in reading order
+     under their chapter. */
+  .scene-split-marker{ display:flex; align-items:center; gap:.6rem;
+    font-family:var(--sans); font-size:.72rem; font-weight:700;
+    letter-spacing:.08em; text-transform:uppercase; color:var(--accent);
+    margin:1.1em 0 .55em; cursor:pointer; user-select:none;
+    -webkit-user-select:none; }
+  .scene-split-marker::before,.scene-split-marker::after{ content:"";
+    height:1px; background:var(--accent); opacity:.45; flex:1; }
+  .scene-subitem{ border:1px solid var(--line); border-radius:10px;
+    padding:.6rem .65rem; margin-top:.6rem; background:var(--card); }
+  .scene-subitem.is-current{ border-color:var(--accent);
+    box-shadow:inset 0 0 0 1px var(--accent); }
+  .scene-subitem .stitle{ display:flex; align-items:center; gap:.5rem;
+    flex-wrap:wrap; }
+  .scene-current-badge{ font-family:var(--sans); font-size:.7rem;
+    font-weight:700; letter-spacing:.06em; text-transform:uppercase;
+    color:var(--accent-ink); background:var(--accent);
+    border-radius:999px; padding:.12rem .5rem; }
+  .scene-rename-row{ display:flex; gap:.4rem; flex-wrap:wrap;
+    margin:.45rem 0; }
+  .scene-rename-row input[type="text"]{ flex:1 1 140px; min-width:0;
+    border:1px solid var(--line); border-radius:8px;
+    background:var(--paper); color:var(--ink); padding:.35rem .5rem;
+    font-family:var(--sans); font-size:.85rem; min-height:36px; }
+  .scene-rename-row .btn{ padding:.3rem .7rem; font-size:.82rem; }
+  .scene-start-snippet{ font-family:var(--serif); font-style:italic; }
+  /* Right-click / long-press menu on reader text */
+  #sceneContextMenu{ position:fixed; z-index:120; min-width:230px;
+    max-width:min(320px,92vw); background:var(--card); color:var(--ink);
+    border:1px solid var(--line); border-radius:14px;
+    box-shadow:var(--shadow); padding:.45rem; }
+  #sceneContextMenu[hidden]{ display:none; }
+  #sceneContextMenu .scm-head{ padding:.35rem .55rem .5rem;
+    border-bottom:1px solid var(--line); margin-bottom:.35rem; }
+  #sceneContextMenu .scm-title{ font-family:var(--serif);
+    font-weight:600; font-size:.95rem; line-height:1.3; }
+  #sceneContextMenu .scm-snippet{ font-size:.8rem; color:var(--muted);
+    line-height:1.4; margin-top:.15rem; display:-webkit-box;
+    -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+  #sceneContextMenu button{ display:flex; width:100%; text-align:left;
+    align-items:center; gap:.5rem; background:none; border:none;
+    border-radius:9px; color:var(--ink); padding:.55rem .55rem;
+    font-family:var(--sans); font-size:.9rem; min-height:42px;
+    cursor:pointer; }
+  #sceneContextMenu button:hover,#sceneContextMenu button:focus-visible{
+    background:var(--accent-soft); outline:none; }
+  #sceneContextMenu button:disabled{ color:var(--muted);
+    cursor:default; background:none; }
+  #sceneContextMenu button.scm-primary{ font-weight:700;
+    color:var(--accent); }
   .scene-prompt textarea{ width:100%; min-height:6.5rem; resize:vertical; border:1px solid var(--line);
     border-radius:10px; background:var(--card); color:var(--ink); padding:.55rem .65rem;
     font-family:var(--sans); font-size:.82rem; line-height:1.45; }
@@ -1238,7 +1292,7 @@
       <div id="anchorList" style="margin-top:.8rem"></div>
     </div>
     <div class="panel" id="panel-scenes" hidden>
-      <p class="hint info-text" data-info-label="About chapter scenes"><strong>Chapter scenes.</strong> For each chapter you can generate an image, or upload/select your own image from this device instead. Generation first identifies, on this device, the main character covered in the chapter — weighting opening/POV presence, name and pronoun frequency, dialogue and action across the whole chapter — assumes any existing image for a chapter — especially one you uploaded — includes that chapter’s main character, identifies that character automatically (you never have to tag or describe anyone, and generation never pauses to ask), builds their appearance description from that image analysed on this device together with details found in the book text, then finds the scene most of the chapter takes place in and mines that part of the chapter text for its concrete description — who is present, where each person is (at the table in the foreground, in the background, across the room), what each person is doing, and the furniture, props, activity and lighting around them, in the chapter’s own words as far as they can be carried concisely (for example, two people at a kitchen table playing dominoes while a third listens in the background). The prompt sent to the image service follows one fixed shape with only concrete visual description: a composition lead (medium shot, eye level, the main character large in the foreground), the main character with that appearance description as the unmistakable main subject actively participating in the scene, the majority scene with those mined descriptive sentences, the concrete key elements (props and lighting) in the scene plus a line for each secondary or background character actually in it giving their placement, what they are doing, and their fixed appearance description, and a full Style description derived from your existing images (medium and brushwork, palette with hex values, lighting, contrast, saturation, colour temperature, detail, vignette and composition). Instructions meant for this app — matching your reference images, keeping a character identical, scene-only framing — are never sent as prompt text, since the service cannot see your images. The image is created with a free no-API-key service (Pollinations; an Openverse photo fallback is used only when no main character is identified, since a stock photo cannot show your character); that scene description and the character descriptors are sent to the service, so skip generation for private texts and upload your own image instead (uploads are never sent anywhere, and stay unchanged). A comprehensive negative prompt accompanies every generation (empty room/interior/landscape/street, no people, main character absent, tiny distant figure, hidden face, framed or held paintings, picture within picture, easel, gallery or museum wall, foreground objects presenting the scene, book and book pages, border, white margin, text and typography, dolls and figurines, deformed hands, blur, and black-and-white/grayscale/sepia/desaturated unless this book’s established style really is monochrome). The scene-only rules are acceptance criteria checked on the created image, not prompt text: before an image is accepted it is checked on this device for a person (face detection where the browser provides it, otherwise a face/skin-region check) and for a frame, border or margin presenting the scene. A rejected image is retried automatically with a simplified character-focused prompt and a new seed, up to three attempts; if all fail, the previous image — especially one you uploaded — is kept unchanged and the failure is reported instead of saving an empty or framed scene. No title is added to the image itself; the chapter title stays in the player/reader overlay text instead. <strong>Show prompt</strong>, <strong>Copy prompt</strong> and hovering the chapter image all show the exact prompt and negative prompt. The current chapter’s image also shows at the bottom of the side panel while the side panel is open, on every tab (Audio, Pages, Sync, Scenes, Characters and Bookmarks), when it fits within a quarter of the side panel’s height — larger than that, it stays on the player controls instead, at the far left beside the three lines of playback controls, as it also does when the side panel is hidden. The player controls always span those three lines and set the player’s height; the image resizes to that height when it fits beside them and shrinks to the space left when it does not, never taking more than half the player width (half is a cap, not a target — it does not expand toward it) and never making the player taller. If it would take half or more of the width it falls back to the side panel while the side panel is open, and shrinks to fit in the player while the side panel is hidden so it stays visible. Hovering or focusing that image shows the prompt text used to create it, and clicking or tapping it opens it enlarged at 80% of the screen on a dimmed backdrop (close with the × button, a click on the backdrop, or Escape — playback keeps playing and its position does not change). If the image was uploaded, the AI-image icon on it offers to generate a replacement instead, showing the prompt that would be used, without opening the enlarged view. The notes icon in the player shows the chapter’s short auto summary; the placeholder for a chapter with no image yet follows the same rule. Images cached by an older version with the title baked into a bottom banner are cleaned automatically where that banner can be cropped off reliably; any that can’t be are marked in this tab for regeneration and are not used as the background, thumbnail or MP3 cover art until regenerated. Either way the image appears automatically as the background behind the reader text while that chapter is current — updating as you scroll or as playback moves between chapters, with a readability overlay so the text stays legible; adjust its opacity with the slider below or the Background slider in the top controls (the two stay in sync and your setting is remembered). A chapter with no image yet keeps the normal background. The image is also cached with the book’s catalog entry in this browser, and embedded as cover art when you download that track’s captioned MP3. <strong>Copy prompt</strong> copies that exact prompt and negative prompt so you can use them in another image tool. <strong>Style &amp; character consistency:</strong> new generated images follow the style of the images already created for the book, especially manually added ones. Existing images are analysed on this device only (dominant palette, brightness, contrast, saturation, colour temperature, detail, lighting and composition). When you have manually added images, they alone define the style — generated images are excluded from the profile so a bad generation cannot pull later images toward its look — and that style description is included in every new prompt. Recurring named characters are identified from the book text on this device, automatically. An existing image for a chapter is assumed to include that chapter’s main character and is automatically identified with them — no tagging or confirmation is ever asked. Their appearance description is created automatically by analysing the existing image on this device (the colours and regions of hair and beard, skin and clothing around the likely face) together with appearance details found in the book text (age, hair, beard, build, clothing, role) — for example “elderly man, full white beard, weathered face, blue work shirt” — and those concrete descriptors are what every prompt for chapters they appear in carries. If no image or description exists for a character yet, the description is built from the book text alone and recorded in the registry below so later images keep the same look. Your uploaded images are analysed only on this device and are never sent to any service for identification or description. Each chapter in the list below names its identified main character, whether a reference image exists for them, and the majority scene that will be staged. One per-book base seed anchors style and character consistency, while the actual seed varies by chapter, regeneration and retry attempt so a failed image is never simply reproduced. The free service used here takes a text prompt, a negative prompt and a seed only — it has no reference-image input this app can use without uploading your images, which this app never does, so your uploaded reference image itself is never sent; consistency comes from the concrete style and character descriptors in the prompt, not a guarantee of identical faces. The style profile and character descriptions are shown below if you want to view, edit or clear them — editing is optional and never required; your corrections are remembered with the book.</p>
+      <p class="hint info-text" data-info-label="About chapter scenes"><strong>Chapter scenes.</strong> For each chapter you can generate an image, or upload/select your own image from this device instead. Generation first identifies, on this device, the main character covered in the chapter — weighting opening/POV presence, name and pronoun frequency, dialogue and action across the whole chapter — assumes any existing image for a chapter — especially one you uploaded — includes that chapter’s main character, identifies that character automatically (you never have to tag or describe anyone, and generation never pauses to ask), builds their appearance description from that image analysed on this device together with details found in the book text, then finds the scene most of the chapter takes place in and mines that part of the chapter text for its concrete description — who is present, where each person is (at the table in the foreground, in the background, across the room), what each person is doing, and the furniture, props, activity and lighting around them, in the chapter’s own words as far as they can be carried concisely (for example, two people at a kitchen table playing dominoes while a third listens in the background). The prompt sent to the image service follows one fixed shape with only concrete visual description: a composition lead (medium shot, eye level, the main character large in the foreground), the main character with that appearance description as the unmistakable main subject actively participating in the scene, the majority scene with those mined descriptive sentences, the concrete key elements (props and lighting) in the scene plus a line for each secondary or background character actually in it giving their placement, what they are doing, and their fixed appearance description, and a full Style description derived from your existing images (medium and brushwork, palette with hex values, lighting, contrast, saturation, colour temperature, detail, vignette and composition). Instructions meant for this app — matching your reference images, keeping a character identical, scene-only framing — are never sent as prompt text, since the service cannot see your images. The image is created with a free no-API-key service (Pollinations; an Openverse photo fallback is used only when no main character is identified, since a stock photo cannot show your character); that scene description and the character descriptors are sent to the service, so skip generation for private texts and upload your own image instead (uploads are never sent anywhere, and stay unchanged). A comprehensive negative prompt accompanies every generation (empty room/interior/landscape/street, no people, main character absent, tiny distant figure, hidden face, framed or held paintings, picture within picture, easel, gallery or museum wall, foreground objects presenting the scene, book and book pages, border, white margin, text and typography, dolls and figurines, deformed hands, blur, and black-and-white/grayscale/sepia/desaturated unless this book’s established style really is monochrome). The scene-only rules are acceptance criteria checked on the created image, not prompt text: before an image is accepted it is checked on this device for a person (face detection where the browser provides it, otherwise a face/skin-region check) and for a frame, border or margin presenting the scene. A rejected image is retried automatically with a simplified character-focused prompt and a new seed, up to three attempts; if all fail, the previous image — especially one you uploaded — is kept unchanged and the failure is reported instead of saving an empty or framed scene. No title is added to the image itself; the chapter title stays in the player/reader overlay text instead. <strong>Show prompt</strong>, <strong>Copy prompt</strong> and hovering the chapter image all show the exact prompt and negative prompt. The current chapter’s image also shows at the bottom of the side panel while the side panel is open, on every tab (Audio, Pages, Sync, Scenes, Characters and Bookmarks), when it fits within a quarter of the side panel’s height — larger than that, it stays on the player controls instead, at the far left beside the three lines of playback controls, as it also does when the side panel is hidden. The player controls always span those three lines and set the player’s height; the image resizes to that height when it fits beside them and shrinks to the space left when it does not, never taking more than half the player width (half is a cap, not a target — it does not expand toward it) and never making the player taller. If it would take half or more of the width it falls back to the side panel while the side panel is open, and shrinks to fit in the player while the side panel is hidden so it stays visible. Hovering or focusing that image shows the prompt text used to create it, and clicking or tapping it opens it enlarged at 80% of the screen on a dimmed backdrop (close with the × button, a click on the backdrop, or Escape — playback keeps playing and its position does not change). If the image was uploaded, the AI-image icon on it offers to generate a replacement instead, showing the prompt that would be used, without opening the enlarged view. The notes icon in the player shows the chapter’s short auto summary; the placeholder for a chapter with no image yet follows the same rule. Images cached by an older version with the title baked into a bottom banner are cleaned automatically where that banner can be cropped off reliably; any that can’t be are marked in this tab for regeneration and are not used as the background, thumbnail or MP3 cover art until regenerated. Either way the image appears automatically as the background behind the reader text while that chapter is current — updating as you scroll or as playback moves between chapters, with a readability overlay so the text stays legible; adjust its opacity with the slider below or the Background slider in the top controls (the two stay in sync and your setting is remembered). A chapter with no image yet keeps the normal background. The image is also cached with the book’s catalog entry in this browser, and embedded as cover art when you download that track’s captioned MP3. <strong>Copy prompt</strong> copies that exact prompt and negative prompt so you can use them in another image tool. <strong>Style &amp; character consistency:</strong> new generated images follow the style of the images already created for the book, especially manually added ones. Existing images are analysed on this device only (dominant palette, brightness, contrast, saturation, colour temperature, detail, lighting and composition). When you have manually added images, they alone define the style — generated images are excluded from the profile so a bad generation cannot pull later images toward its look — and that style description is included in every new prompt. Recurring named characters are identified from the book text on this device, automatically. An existing image for a chapter is assumed to include that chapter’s main character and is automatically identified with them — no tagging or confirmation is ever asked. Their appearance description is created automatically by analysing the existing image on this device (the colours and regions of hair and beard, skin and clothing around the likely face) together with appearance details found in the book text (age, hair, beard, build, clothing, role) — for example “elderly man, full white beard, weathered face, blue work shirt” — and those concrete descriptors are what every prompt for chapters they appear in carries. If no image or description exists for a character yet, the description is built from the book text alone and recorded in the registry below so later images keep the same look. Your uploaded images are analysed only on this device and are never sent to any service for identification or description. Each chapter in the list below names its identified main character, whether a reference image exists for them, and the majority scene that will be staged. One per-book base seed anchors style and character consistency, while the actual seed varies by chapter, regeneration and retry attempt so a failed image is never simply reproduced. The free service used here takes a text prompt, a negative prompt and a seed only — it has no reference-image input this app can use without uploading your images, which this app never does, so your uploaded reference image itself is never sent; consistency comes from the concrete style and character descriptors in the prompt, not a guarantee of identical faces. The style profile and character descriptions are shown below if you want to view, edit or clear them — editing is optional and never required; your corrections are remembered with the book. <strong>Multiple scenes per chapter:</strong> right-click (or long-press on touch) a sentence in the reader text and choose <strong>Split scene here</strong> to start a new scene at that sentence — there is no limit on how many scenes a chapter can have. Each scene covers the text from its split point to the next split (or the chapter end), gets its own image (generate, upload, replace or remove it below), and its prompt is built from that scene's text segment only: the main character of that segment, the majority scene within it mined for who is present, foreground/background placement, what each person is doing and the props around them, the fixed character appearance descriptions, the book style and the negative prompt. During playback the reader background, the player thumbnail and the current scene marked below switch automatically (crossfading) as the highlight crosses a split, and scrolling switches them to the scene in view. Scenes are listed under their chapter in reading order with their start page and opening words; you can rename a scene, jump to its start, move its split point to another sentence (Move split, then right-click the new start), or merge it back into the previous scene. Splits, scene names, images and prompts are saved with the book's catalog entry and included in the catalog export backup; a chapter you never split stays a single scene exactly as before. A downloaded captioned MP3 uses the current scene's image as cover art when it belongs to that track's chapter, otherwise the chapter's first usable scene image.</p>
       <div class="scene-bg-row">
         <label for="sceneIntensityScenes">Reader background opacity</label>
         <input id="sceneIntensityScenes" type="range" min="0" max="100" value="50" aria-label="Chapter background opacity">
@@ -1248,7 +1302,8 @@
         <summary>Style &amp; character consistency</summary>
         <div id="sceneStyleBody"><p class="hint">Load a book and its style profile and recurring characters will appear here.</p></div>
       </details>
-      <button class="btn primary" id="generateAllScenesBtn">Generate all chapter scenes</button>
+      <p class="hint"><strong>Split a chapter into scenes:</strong> right-click (or long-press on touch) the sentence where a new scene starts in the reader text and choose <strong>Split scene here</strong>. A chapter can have as many scenes as you like — each scene gets its own image and prompt built from its part of the chapter only, and playback switches images as it crosses each split. Rename, move or merge splits below.</p>
+      <button class="btn primary" id="generateAllScenesBtn">Generate all missing scene images</button>
       <div id="sceneProgress" hidden style="margin-top:.8rem">
         <div style="height:10px;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--paper)">
           <div id="sceneProgressBar" style="height:100%;width:0%;background:var(--accent);transition:width .3s"></div>
@@ -1604,6 +1659,7 @@
 </div>
 
 <div class="hover-popover" id="chapterImagePromptPopover" hidden role="region" aria-label="Chapter image prompt"></div>
+<div id="sceneContextMenu" hidden role="menu" aria-label="Scene options"></div>
 <div class="hover-popover" id="cliffNotesPopover" hidden role="region" aria-label="Chapter summary"></div>
 <div class="hover-popover" id="chapterNavHint" hidden role="tooltip"></div>
 <div class="chapter-image-lightbox" id="chapterImageLightbox" hidden role="dialog" aria-modal="true" aria-label="Enlarged chapter image">
@@ -1835,13 +1891,14 @@ const state = {
   folderScan: { link: "", tracks: [], folderName: "", ignored: 0, subfolders: 0, scanned: false },
   currentBookId: null, captionJob: null, voskModel: null, voskModelLang: null, voskModelSource: "",
   installedModels: {}, modelDeclined: {}, modelPaused: null, modelRemoveConfirm: null,
-  chapters: [], pendingSceneImages: null, pendingChapterSummaries: null,
+  chapters: [], pendingSceneImages: null, pendingSceneSplits: null,
+  pendingChapterSummaries: null,
   pendingAnchorsByAudio: null,
   sceneStyle: null, globalCharacters: [], globalCharactersLoaded: false,
   deletedGlobalCharacters: [], deletedGlobalCharactersLoaded: false,
   openSummaries: {}, summaryGenToken: 0, seekGuard: null,
   sceneJob: null, sceneOn: true, sceneIntensity: 50,
-  bgChapterKey: null, bgImageKey: null, bgLayer: 0,
+  bgChapterKey: null, bgSceneKey: null, bgImageKey: null, bgLayer: 0,
   sections: [], sectionSource: "", tocEntryCount: 0, outline: [],
   bookWords: null, bookWordIndex: null, bookWordFreq: null,
   probeJob: null, mappingPending: false, mappingPendingForce: null, mappingPendingExplicit: false,
@@ -1898,6 +1955,8 @@ function buildBook(pagesData, title, author, outline){
   state.bookOpen = true;
   state.outline = outline || [];
   state.pages = []; state.sentences = []; state.anchors = {}; state.currentSentence = -1;
+  state.bgChapterKey = null; state.bgSceneKey = null; state.bgImageKey = null;
+  sceneMoveTarget = null; hideSceneContextMenu();
   state.bookWords = null; state.bookWordIndex = null; state.bookWordFreq = null;
   state.rangesEdited = false;
   /* Page ranges from a previous book mean nothing for this one; cached
@@ -3588,9 +3647,13 @@ function setCurrentSentence(idx, scroll = true, fromPlayback = false){
      else, and the scroll listener keeps the background matched to
      the chapter actually in view */
   if(!state.followSuspended && (state.follow || !audio.paused || state.tts.active)){
-    const chapter = chapterForPage(s.page);
-    if(chapter && chapter.key !== state.bgChapterKey)
-      setReaderBackground(chapter);
+    const chapter = chapterContainingChar(s.startChar) ||
+      chapterForPage(s.page);
+    const scene = chapter
+      ? sceneForChar(chapter, s.startChar) : null;
+    if(chapter && (chapter.key !== state.bgChapterKey ||
+       (scene && scene.key !== state.bgSceneKey)))
+      setReaderBackground(chapter, scene);
   }
   if(scroll && (state.follow || fromPlayback))
     scrollSentenceIntoReadingArea($("sent-" + idx), fromPlayback);
@@ -3690,7 +3753,8 @@ function playTrack(i, seekTime){
   renderTracks(); updateNowPlaying();
   const chapter = chapterForTrack(t);
   if(chapter && chapter.key !== state.bgChapterKey)
-    setReaderBackground(chapter);
+    setReaderBackground(chapter, sceneForChar(chapter,
+      isFinite(t.mapStartChar) ? t.mapStartChar : chapter.startChar));
 }
 /* Load a track and seek without playing, so a paused reader who
    jumps by page/chapter/nav lands paused at the new place and
@@ -3725,7 +3789,9 @@ function loadTrackPaused(i, seekTime){
   });
   renderTracks(); updateNowPlaying();
   const chapter = chapterForTrack(t);
-  if(chapter && chapter.key !== state.bgChapterKey) setReaderBackground(chapter);
+  if(chapter && chapter.key !== state.bgChapterKey)
+    setReaderBackground(chapter, sceneForChar(chapter,
+      isFinite(t.mapStartChar) ? t.mapStartChar : chapter.startChar));
 }
 /* One jump path for sentence taps, page/chapter list clicks and the
    Previous/Next buttons: text, highlight, chapter image/summary,
@@ -3765,9 +3831,13 @@ function jumpToSentence(idx, opts){
           ? "auto" : "smooth" });
     }
   }
-  const chapter = chapterForPage(s.page);
-  if(chapter && chapter.key !== state.bgChapterKey) setReaderBackground(chapter);
-  else if(chapter) updatePlayerThumbnail(chapter);
+  const chapter = chapterContainingChar(s.startChar) ||
+    chapterForPage(s.page);
+  const scene = chapter ? sceneForChar(chapter, s.startChar) : null;
+  if(chapter && (chapter.key !== state.bgChapterKey ||
+     (scene && scene.key !== state.bgSceneKey)))
+    setReaderBackground(chapter, scene);
+  else if(chapter) updatePlayerThumbnail(chapter, scene);
   if(state.tracks.length){
     let trackIndex = opts.trackIndex, seekTime = opts.time;
     if(trackIndex == null || seekTime == null){
@@ -4505,7 +4575,10 @@ function jumpToBookmark(bm, opts){
       });
       renderTracks(); updateNowPlaying();
       const chapter = chapterForTrack(t);
-      if(chapter && chapter.key !== state.bgChapterKey) setReaderBackground(chapter);
+      if(chapter && chapter.key !== state.bgChapterKey)
+        setReaderBackground(chapter,
+          sceneForChar(chapter, state.sentences[idx]
+            ? state.sentences[idx].startChar : chapter.startChar));
     }
   }else if(opts.autoplay && idx >= 0 && !state.tracks.length){
     startTTS(idx);
@@ -4942,7 +5015,8 @@ function toggleSidebar(force){
 }
 
 $("book").addEventListener("click", e => {
-  const span = e.target.closest(".sentence");
+  if(Date.now() < sceneMenuSuppressClickUntil) return;
+  const span = e.target.closest(".sentence, .scene-split-marker");
   if(!span) return;
   const idx = parseInt(span.dataset.idx, 10);
   if(state.syncMode) addAnchor(idx); else seekToSentence(idx);
@@ -9370,16 +9444,28 @@ async function downloadCaptionedMp3(track){
        images are the user's own and embed unchanged. */
     let cover = null, coverNote = "";
     const chapter = chapterForTrack(track);
-    if(chapter && chapter.image && isLegacyTitleSceneImage(chapter.image) &&
-       !(await ensureTextFreeSceneImage(chapter))){
-      coverNote = " The cached chapter scene still has the chapter title baked into it and couldn’t be cleaned automatically, so it was left out of the cover art — regenerate that chapter’s image in the Scenes tab for a text-free cover.";
-    }else if(chapter && chapter.image && isSafeSceneDataUrl(chapter.image.dataUrl)){
+    const coverCandidates = chapter && chapter.scenes
+      ? [currentScene()].concat(chapter.scenes)
+          .filter((scene, i, arr) => scene &&
+            chapterOfScene(scene) === chapter &&
+            arr.indexOf(scene) === i)
+      : [];
+    const coverScene = coverCandidates
+        .find(scene => isUsableSceneImage(scene)) ||
+      coverCandidates.find(scene => scene.image &&
+        isLegacyTitleSceneImage(scene.image)) || null;
+    if(coverScene && coverScene.image &&
+       isLegacyTitleSceneImage(coverScene.image) &&
+       !(await ensureTextFreeSceneImage(coverScene))){
+      coverNote = " The cached scene still has the chapter title baked into it and couldn’t be cleaned automatically, so it was left out of the cover art — regenerate that scene’s image in the Scenes tab for a text-free cover.";
+    }else if(coverScene && coverScene.image &&
+             isSafeSceneDataUrl(coverScene.image.dataUrl)){
       try{
-        cover = dataUrlToBytes(chapter.image.dataUrl);
+        cover = dataUrlToBytes(coverScene.image.dataUrl);
       }catch(err){
-        coverNote = " The chapter scene image couldn’t be read for embedding as cover art (" +
+        coverNote = " The scene image couldn’t be read for embedding as cover art (" +
           (err && err.message ? err.message : err) + "), so the download has captions only. " +
-          "Replacing the chapter image in the Scenes tab should fix it.";
+          "Replacing the scene image in the Scenes tab should fix it.";
       }
     }
     const out = buildCaptionedMp3(bytes, track.captions, cover);
@@ -9390,8 +9476,8 @@ async function downloadCaptionedMp3(track){
     setTimeout(() => URL.revokeObjectURL(url), 6000);
     setStatus(coverNote ? coverNote.trim() : "");
     toast("Downloaded “" + base + " (captioned).mp3” with timed captions (SYLT) and plain lyrics (USLT)" +
-      (cover ? " and the chapter scene as cover art (APIC)" : "") + " embedded." +
-      (!cover && !coverNote ? " Generate or upload a chapter scene first if you want cover art embedded too." : ""));
+      (cover ? " and the scene image as cover art (APIC)" : "") + " embedded." +
+      (!cover && !coverNote ? " Generate or upload a scene image first if you want cover art embedded too." : ""));
   }catch(err){
     setStatus("Couldn’t build the captioned MP3: " + (err && err.message ? err.message : err));
   }
@@ -9435,6 +9521,47 @@ function normalizeChapterSummaries(raw){
     });
   }
   return out;
+}
+/* Split scenes per chapter, as stored with the catalog entry:
+   { chapterKey: [{ id, name, startOffset, startPage, anchorText,
+   updatedAt }] } in reading order. startOffset is the split
+   sentence's character offset from the chapter start; anchorText
+   (the split sentence's opening words) relocates the split if a
+   re-extracted PDF shifts offsets slightly. An entry with
+   startOffset 0 only carries a name for the chapter's first scene.
+   There is no limit on how many splits a chapter may have. */
+function normalizeSceneSplits(raw){
+  const out = {};
+  if(!raw || typeof raw !== "object") return out;
+  Object.keys(raw).slice(0, 2000).forEach(chapterKey => {
+    const list = Array.isArray(raw[chapterKey]) ? raw[chapterKey] : [];
+    const seenIds = new Set(), seenOffsets = new Set(), defs = [];
+    list.forEach((entry, i) => {
+      if(!entry || typeof entry !== "object") return;
+      const startOffset = Math.round(+entry.startOffset);
+      if(!isFinite(startOffset) || startOffset < 0) return;
+      let id = String(entry.id || "").replace(/[^A-Za-z0-9_-]/g, "")
+        .slice(0, 64);
+      if(!id) id = "split" + (i + 1) + "-" + startOffset;
+      if(seenIds.has(id) || seenOffsets.has(startOffset)) return;
+      seenIds.add(id); seenOffsets.add(startOffset);
+      defs.push({ id,
+        name: String(entry.name || "").replace(/\s+/g, " ")
+          .trim().slice(0, 120),
+        startOffset,
+        startPage: Math.max(0, Math.round(+entry.startPage) || 0),
+        anchorText: String(entry.anchorText || "")
+          .replace(/\s+/g, " ").trim().slice(0, 240),
+        updatedAt: entry.updatedAt || null });
+    });
+    defs.sort((a, b) => a.startOffset - b.startOffset);
+    if(defs.length) out[String(chapterKey).slice(0, 300)] = defs;
+  });
+  return out;
+}
+function cloneSceneSplits(raw){
+  return normalizeSceneSplits(
+    raw ? JSON.parse(JSON.stringify(raw)) : null);
 }
 function collectChapterSummaries(){
   const out = {};
@@ -9529,6 +9656,15 @@ function buildExtractiveSummary(title, startChar, endChar){
 function ensureChapterSummary(chapter){
   if(!chapter) return "";
   if(chapter.summary) return chapter.summary;
+  if(chapter.isScene){
+    /* a split scene's summary covers its text segment only and is
+       kept on the scene, never in the chapter-summary cache */
+    chapter.summary = buildExtractiveSummary(
+      chapter.chapterTitle || chapter.title,
+      chapter.startChar, chapter.endChar);
+    chapter.summaryUpdatedAt = new Date().toISOString();
+    return chapter.summary;
+  }
   const cached = (state.pendingChapterSummaries || {})[chapter.key];
   if(cached && cached.text){
     chapter.summary = cached.text;
@@ -10708,8 +10844,9 @@ function styleIsMonochrome(){
   return !!(style && style.monochrome);
 }
 function usableSceneImages(){
-  return state.chapters.filter(c => isUsableSceneImage(c))
-    .map(c => ({ chapter: c, image: c.image, weight: sceneImageWeight(c.image) }));
+  return allScenes().filter(scene => isUsableSceneImage(scene))
+    .map(scene => ({ chapter: scene, image: scene.image,
+                     weight: sceneImageWeight(scene.image) }));
 }
 function sceneStyleFingerprint(){
   const parts = usableSceneImages().map(({ chapter, image }) =>
@@ -11826,7 +11963,7 @@ function characterReferenceImages(candidate){
   if(!candidate) return [];
   const re = characterNameRegex(candidate);
   const refs = [];
-  state.chapters.forEach(ch => {
+  allScenes().forEach(ch => {
     if(!isUsableSceneImage(ch)) return;
     const img = ch.image;
     const manual = /^Uploaded/.test(img.source || "");
@@ -11857,7 +11994,8 @@ function characterReferenceImages(candidate){
     if(kind) refs.push({ chapter: ch, image: img, kind, rank, manual });
   });
   return refs.sort((a, b) => a.rank - b.rank ||
-    a.chapter.index - b.chapter.index);
+    a.chapter.index - b.chapter.index ||
+    (a.chapter.sceneOrdinal || 0) - (b.chapter.sceneOrdinal || 0));
 }
 function mainCharacterReferenceInfo(chapter){
   const main = mainCharacterForChapter(chapter);
@@ -11898,7 +12036,9 @@ function deriveCharacterDescriptors(candidate, chapter){
     she += (text.match(/\b(she|her|hers)\b/gi) || []).length;
     he += (text.match(/\b(he|him|his)\b/gi) || []).length;
   });
-  const roleMatch = windows.join(" ").match(
+  const roleMatch = windows.join(" ")
+    .replace(/\b(?:her|his|their|my|your)\s+(?:grandmother|grandfather|mother|father|brother|sister|daughter|son|wife|husband)\b/gi, " ")
+    .match(
     /\b(girl|boy|woman|man|lady|gentleman|child|teenager|grandmother|grandfather|wizard|witch|knight|soldier|priest|teacher|doctor|farmer|hunter|warrior|queen|king|prince|princess)\b/i);
   const oldNamed = /^old\s+/i.test(candidate.name || "");
   const lead = oldNamed ? (she > he ? "an elderly woman" : "an elderly man")
@@ -12126,12 +12266,12 @@ async function autoIdentifyExistingImages(){
     const gen = state.bookGen;
     const style = getSceneStyle();
     let changed = false;
-    state.chapters.forEach(chapter => {
-      if(!isUsableSceneImage(chapter)) return;
-      if(/^Photo/.test(chapter.image.source || "")) return;
-      const main = mainCharacterForChapter(chapter);
+    allScenes().forEach(scene => {
+      if(!isUsableSceneImage(scene)) return;
+      if(/^Photo/.test(scene.image.source || "")) return;
+      const main = mainCharacterForChapter(scene);
       if(main)
-        recordMainCharacter(main.candidate, chapter,
+        recordMainCharacter(main.candidate, scene,
                             characterReferenceImages(main.candidate));
     });
     syncBookCharactersFromGlobal();
@@ -13253,7 +13393,9 @@ function simplifiedSceneText(chapter){
 function sceneSeedFor(baseSeed, chapter, regen, attempt, salt){
   const index = chapter && isFinite(chapter.index) ? chapter.index : 0;
   const seed = (Math.abs(Math.round(baseSeed) || 0) +
-    index * 104729 + (regen || 0) * 7919 + (attempt || 0) * 15485863 +
+    index * 104729 +
+    ((chapter && chapter.sceneOrdinal) || 0) * 1299709 +
+    (regen || 0) * 7919 + (attempt || 0) * 15485863 +
     (salt || 0)) % 1000000;
   return seed || 1;
 }
@@ -13411,9 +13553,9 @@ async function refreshSceneStyleProfile(force){
     if(gen !== state.bookGen) return style;
     /* prompts not yet used for a generated image must pick up the
        refreshed style/character text */
-    state.chapters.forEach(c => {
-      if(!c.image || /^Uploaded/.test(c.image.source || "")){
-        c.prompt = ""; c.negativePrompt = "";
+    allScenes().forEach(scene => {
+      if(!scene.image || /^Uploaded/.test(scene.image.source || "")){
+        scene.prompt = ""; scene.negativePrompt = "";
       }
     });
     syncBookCharactersFromGlobal();
@@ -13608,9 +13750,9 @@ function renderSceneStylePanel(force){
     "</div>";
 }
 function invalidateScenePrompts(){
-  state.chapters.forEach(c => {
-    if(!c.image || /^Uploaded/.test(c.image.source || "")){
-      c.prompt = ""; c.negativePrompt = "";
+  allScenes().forEach(scene => {
+    if(!scene.image || /^Uploaded/.test(scene.image.source || "")){
+      scene.prompt = ""; scene.negativePrompt = "";
     }
   });
 }
@@ -13960,20 +14102,426 @@ async function ensureTextFreeSceneImage(chapter){
   }
 }
 function cleanLegacySceneImages(){
-  state.chapters.forEach(chapter => {
-    if(chapter.image && isLegacyTitleSceneImage(chapter.image))
-      ensureTextFreeSceneImage(chapter);
+  allScenes().forEach(scene => {
+    if(scene.image && isLegacyTitleSceneImage(scene.image))
+      ensureTextFreeSceneImage(scene);
   });
 }
-function computeChapters(){
-  const previous = {}, previousSummaries = {};
+/* ================= split scenes =================
+   A chapter holds an ordered list of scenes (chapter.scenes), each
+   covering the text from its split sentence to the next split or
+   the chapter end. There is no limit on the number of scenes.
+   A chapter never split has exactly one scene covering the whole
+   chapter, keyed by the chapter key itself, so existing single
+   scene images/prompts migrate unchanged. Later scenes are keyed
+   chapterKey + "::scene::" + id, which is also their image-storage
+   key. A scene carries the same fields the prompt/generation code
+   reads on a chapter (title, startChar/endChar, image, prompt,
+   keywords, sceneStatus...), so main-character analysis, majority
+   scene mining, prompt building, generation, upload and caching
+   all work per scene segment with no other changes: every one of
+   them reads only the sentences inside startChar..endChar.
+   chapter.image mirrors the first scene's image for the places
+   that still ask a chapter for its image. */
+function sceneDisplayTitle(chapter, scene){
+  const total = chapter && chapter.scenes ? chapter.scenes.length : 1;
+  if(total <= 1 && !(scene && scene.name)) return chapter.title;
+  return chapter.title + " — Scene " + (scene.sceneOrdinal + 1) +
+    (scene.name ? ": " + scene.name : "");
+}
+function makeScene(chapter, id, name, startChar){
+  return { isScene: true, id: id || "main", name: name || "",
+    chapterKey: chapter.key, chapterTitle: chapter.title,
+    chapterIndex: chapter.index, index: chapter.index,
+    sceneOrdinal: 0, title: chapter.title,
+    startChar, endChar: chapter.endChar,
+    startPage: chapter.startPage, endPage: chapter.endPage,
+    startSentence: -1, endSentence: -1,
+    key: chapter.key, image: null, prompt: "", negativePrompt: "",
+    keywords: [], summary: "", summaryUpdatedAt: null,
+    mainCharacterName: "", majoritySceneSetting: "",
+    sceneStatus: "", sceneError: "", promptShown: false,
+    promptCopied: false, removeConfirm: false, mergeConfirm: false,
+    renameDraft: null };
+}
+/* Recompute ordinals, ranges, pages, sentence bounds, titles and
+   storage keys for a chapter's scenes after any split change.
+   Scenes keep their objects (and images) across the refresh. */
+function refreshChapterSceneRanges(chapter){
+  const scenes = (chapter.scenes || []).slice()
+    .sort((a, b) => a.startChar - b.startChar);
+  chapter.scenes = scenes;
+  const sentences = chapterSentences(chapter);
+  let si = 0;
+  scenes.forEach((scene, i) => {
+    scene.sceneOrdinal = i;
+    scene.chapterKey = chapter.key;
+    scene.chapterTitle = chapter.title;
+    scene.chapterIndex = chapter.index;
+    scene.index = chapter.index;
+    scene.endChar = i + 1 < scenes.length
+      ? scenes[i + 1].startChar : chapter.endChar;
+    scene.key = i === 0 ? chapter.key
+      : chapter.key + "::scene::" + scene.id;
+    while(si < sentences.length &&
+          sentences[si].startChar < scene.startChar) si++;
+    scene.startSentence = si < sentences.length
+      ? sentences[si].idx : -1;
+    let ei = si;
+    while(ei < sentences.length &&
+          sentences[ei].startChar < scene.endChar) ei++;
+    scene.endSentence = ei > si ? sentences[ei - 1].idx
+      : scene.startSentence;
+    scene.startPage = si < sentences.length
+      ? sentences[si].page : chapter.endPage;
+    scene.endPage = ei > si ? sentences[ei - 1].page
+      : scene.startPage;
+    scene.title = sceneDisplayTitle(chapter, scene);
+  });
+  syncChapterSceneMirror(chapter);
+  return scenes;
+}
+function syncChapterSceneMirror(chapter){
+  if(!chapter) return;
+  chapter.image = chapter.scenes && chapter.scenes.length
+    ? chapter.scenes[0].image : chapter.image || null;
+}
+function allScenes(){
+  const out = [];
   state.chapters.forEach(c => {
-    if(c.image) previous[c.key] = c.image;
+    if(c.scenes && c.scenes.length) out.push.apply(out, c.scenes);
+  });
+  return out;
+}
+function findSceneByKey(key){
+  for(const chapter of state.chapters){
+    const scene = (chapter.scenes || []).find(x => x.key === key);
+    if(scene) return scene;
+  }
+  return null;
+}
+function chapterOfScene(scene){
+  if(!scene) return null;
+  return state.chapters.find(c => c.key === scene.chapterKey) || null;
+}
+function sceneForChar(chapter, charPos){
+  if(!chapter || !chapter.scenes || !chapter.scenes.length) return null;
+  let found = chapter.scenes[0];
+  chapter.scenes.forEach(scene => {
+    if(scene.startChar <= charPos) found = scene;
+  });
+  return found;
+}
+function chapterContainingChar(charPos){
+  return state.chapters.find(c =>
+    charPos >= c.startChar && charPos < c.endChar) || null;
+}
+function sceneForSentenceIdx(idx){
+  const sentence = state.sentences[idx];
+  if(!sentence) return null;
+  const chapter = chapterContainingChar(sentence.startChar) ||
+    chapterForPage(sentence.page);
+  return chapter ? sceneForChar(chapter, sentence.startChar) : null;
+}
+function currentScene(){
+  const byKey = state.bgSceneKey
+    ? findSceneByKey(state.bgSceneKey) : null;
+  if(byKey) return byKey;
+  const bySentence = sceneForSentenceIdx(state.currentSentence);
+  if(bySentence) return bySentence;
+  const chapter = currentChapter();
+  return chapter && chapter.scenes && chapter.scenes.length
+    ? chapter.scenes[0] : null;
+}
+/* Build a chapter's scenes from stored split definitions and the
+   cached image map. A split is relocated by its anchor sentence
+   text when that still matches inside the chapter (closest match
+   to the stored offset wins), otherwise by offset. Splits that no
+   longer land inside the chapter, or duplicate another split, are
+   dropped rather than guessed. */
+function buildChapterScenes(chapter, cachedImages, splitDefs){
+  const sentences = chapterSentences(chapter);
+  const defs = normalizeSceneSplits(
+    { [chapter.key]: splitDefs || [] })[chapter.key] || [];
+  const firstDef = defs.find(d => d.startOffset === 0) || null;
+  const scenes = [makeScene(chapter,
+    firstDef ? firstDef.id : "main",
+    firstDef ? firstDef.name : "", chapter.startChar)];
+  const usedStarts = new Set([chapter.startChar]);
+  defs.filter(d => d.startOffset > 0).forEach(def => {
+    const expected = chapter.startChar + def.startOffset;
+    let sentence = null;
+    if(def.anchorText){
+      const anchor = def.anchorText.toLowerCase();
+      let bestDist = Infinity;
+      sentences.forEach(candidate => {
+        const text = candidate.text.replace(/\s+/g, " ").trim()
+          .toLowerCase();
+        if(text.startsWith(anchor.slice(0, 80)) ||
+           anchor.startsWith(text.slice(0, 80))){
+          const dist = Math.abs(candidate.startChar - expected);
+          if(dist < bestDist){ bestDist = dist; sentence = candidate; }
+        }
+      });
+    }
+    if(!sentence)
+      sentence = sentences.find(candidate =>
+        candidate.startChar >= expected) ||
+        sentences[sentences.length - 1] || null;
+    if(!sentence) return;
+    if(sentence.startChar <= chapter.startChar ||
+       sentence.startChar >= chapter.endChar ||
+       usedStarts.has(sentence.startChar)) return;
+    usedStarts.add(sentence.startChar);
+    scenes.push(makeScene(chapter, def.id, def.name,
+                          sentence.startChar));
+  });
+  chapter.scenes = scenes;
+  refreshChapterSceneRanges(chapter);
+  scenes.forEach(scene => {
+    if(cachedImages && cachedImages[scene.key])
+      scene.image = cachedImages[scene.key];
+  });
+  syncChapterSceneMirror(chapter);
+  return scenes;
+}
+function collectSceneSplits(){
+  const out = {};
+  state.chapters.forEach(chapter => {
+    const defs = [];
+    (chapter.scenes || []).forEach(scene => {
+      if(scene.sceneOrdinal === 0 && !scene.name) return;
+      const sentence = state.sentences[scene.startSentence];
+      defs.push({ id: scene.id, name: scene.name || "",
+        startOffset: Math.max(0, scene.startChar - chapter.startChar),
+        startPage: scene.startPage,
+        anchorText: sentence
+          ? sentence.text.replace(/\s+/g, " ").trim().slice(0, 240)
+          : "",
+        updatedAt: scene.updatedAt || null });
+    });
+    if(defs.length) out[chapter.key] = defs;
+  });
+  return out;
+}
+/* Persist splits with the catalog entry. Returns true when saved
+   permanently, false when storage is blocked/full, null when this
+   book has no catalog entry yet (splits are kept with the open
+   book and collected if it is saved to the catalog). */
+function persistSceneSplits(){
+  const splits = collectSceneSplits();
+  state.pendingSceneSplits = splits;
+  const book = state.catalog.find(b => b.id === state.currentBookId);
+  if(!book) return null;
+  book.sceneSplits = splits;
+  const saved = saveCatalog();
+  renderCatalog();
+  return saved;
+}
+function clearSceneDerivedText(scene){
+  if(!scene) return;
+  scene.prompt = ""; scene.negativePrompt = "";
+  scene.summary = ""; scene.summaryUpdatedAt = null;
+  scene.keywords = []; scene.mainCharacterName = "";
+  scene.majoritySceneSetting = "";
+  scene._mainCharCache = null; scene._majoritySceneCache = null;
+  scene.scenePromptInfo = null;
+}
+/* Split-point markers in the reader text, one before the first
+   sentence of every scene after the first. */
+function refreshSceneSplitMarkers(){
+  document.querySelectorAll(".scene-split-marker")
+    .forEach(el => el.remove());
+  state.chapters.forEach(chapter => {
+    (chapter.scenes || []).forEach(scene => {
+      if(scene.sceneOrdinal === 0 || scene.startSentence < 0) return;
+      const span = $("sent-" + scene.startSentence);
+      if(!span || !span.parentNode) return;
+      const marker = document.createElement("span");
+      marker.className = "scene-split-marker";
+      marker.dataset.idx = scene.startSentence;
+      marker.dataset.sceneKey = scene.key;
+      marker.title = "Scene " + (scene.sceneOrdinal + 1) +
+        " starts here — right-click or long-press for scene options";
+      marker.textContent = "Scene " + (scene.sceneOrdinal + 1) +
+        (scene.name ? " · " + scene.name : "");
+      span.parentNode.insertBefore(marker, span);
+    });
+  });
+}
+function updateSceneCurrentBadges(){
+  document.querySelectorAll("[data-scene-card]").forEach(card => {
+    const isCurrent = card.dataset.sceneCard === state.bgSceneKey;
+    card.classList.toggle("is-current", isCurrent);
+    const badge = card.querySelector(".scene-current-badge");
+    if(badge) badge.hidden = !isCurrent;
+  });
+}
+/* After a split change, point the background/thumbnail at the
+   scene the reader is actually in (playback sentence when it is in
+   this chapter, else the scene already showing if it survives). */
+function refreshCurrentSceneAfterSplitChange(chapter){
+  const sentence = state.sentences[state.currentSentence];
+  if(sentence && chapter &&
+     sentence.startChar >= chapter.startChar &&
+     sentence.startChar < chapter.endChar){
+    setReaderBackground(chapter,
+      sceneForChar(chapter, sentence.startChar));
+    return;
+  }
+  const showing = state.bgSceneKey
+    ? findSceneByKey(state.bgSceneKey) : null;
+  if(showing && chapterOfScene(showing))
+    setReaderBackground(chapterOfScene(showing), showing);
+  else applySceneBackgrounds();
+}
+function splitSceneAtSentence(idx){
+  const sentence = state.sentences[idx];
+  if(!sentence) return null;
+  const chapter = chapterContainingChar(sentence.startChar);
+  if(!chapter){
+    toast("That sentence is outside the chapters found in this book, so a scene can't start there.");
+    return null;
+  }
+  if(sentence.startChar <= chapter.startChar){
+    toast("“" + chapter.title + "” already starts there — right-click a later sentence to split the scene.");
+    return null;
+  }
+  const existing = (chapter.scenes || [])
+    .find(scene => scene.startChar === sentence.startChar);
+  if(existing){
+    toast("Scene " + (existing.sceneOrdinal + 1) + " of “" +
+      chapter.title + "” already starts at that sentence.");
+    return existing;
+  }
+  const previous = sceneForChar(chapter, sentence.startChar - 1);
+  const scene = makeScene(chapter,
+    "s" + Date.now().toString(36) +
+      Math.random().toString(36).slice(2, 8),
+    "", sentence.startChar);
+  scene.updatedAt = new Date().toISOString();
+  chapter.scenes.push(scene);
+  refreshChapterSceneRanges(chapter);
+  /* the previous scene now covers less text: its prompt must be
+     rebuilt from its segment only (its image is kept) */
+  clearSceneDerivedText(previous);
+  const saved = persistSceneSplits();
+  refreshSceneSplitMarkers();
+  renderScenes();
+  refreshCurrentSceneAfterSplitChange(chapter);
+  toast("Scene " + (scene.sceneOrdinal + 1) + " created in “" +
+    chapter.title + "” (" + chapter.scenes.length +
+    " scenes in this chapter). Generate or upload its image in " +
+    "the Scenes tab — its prompt uses only this scene's text." +
+    (saved === null
+      ? " Save this book to your catalog to keep the split."
+      : saved === false
+        ? " It is kept for this session only (browser storage is blocked or full)."
+        : ""));
+  return scene;
+}
+function mergeSceneIntoPrevious(scene){
+  const chapter = chapterOfScene(scene);
+  if(!chapter || !scene || scene.sceneOrdinal === 0) return false;
+  const previous = chapter.scenes[scene.sceneOrdinal - 1];
+  const hadImage = !!scene.image;
+  chapter.scenes = chapter.scenes.filter(x => x !== scene);
+  refreshChapterSceneRanges(chapter);
+  clearSceneDerivedText(previous);
+  if(hadImage){
+    const book = state.catalog.find(b => b.id === state.currentBookId);
+    if(state.pendingSceneImages)
+      delete state.pendingSceneImages[scene.key];
+    if(book && book.sceneImages) delete book.sceneImages[scene.key];
+  }
+  if(sceneMoveTarget && sceneMoveTarget.sceneKey === scene.key)
+    sceneMoveTarget = null;
+  const saved = persistSceneSplits();
+  refreshSceneSplitMarkers();
+  renderScenes();
+  refreshCurrentSceneAfterSplitChange(chapter);
+  toast("Scene merged back into the previous scene of “" +
+    chapter.title + "” (" + chapter.scenes.length +
+    (chapter.scenes.length === 1 ? " scene" : " scenes") +
+    " now)" + (hadImage ? "; the merged scene's image was removed." : ".") +
+    (saved === null
+      ? " Save this book to your catalog to keep the change." : ""));
+  return true;
+}
+let sceneMoveTarget = null;   /* { chapterKey, sceneKey } */
+function moveSceneSplit(scene, idx){
+  const chapter = chapterOfScene(scene);
+  const sentence = state.sentences[idx];
+  if(!chapter || !scene || !sentence) return false;
+  if(scene.sceneOrdinal === 0){
+    toast("The first scene starts with the chapter and can't be moved.");
+    return false;
+  }
+  const prev = chapter.scenes[scene.sceneOrdinal - 1];
+  const next = chapter.scenes[scene.sceneOrdinal + 1] || null;
+  if(sentence.startChar <= prev.startChar ||
+     sentence.startChar >= (next ? next.startChar : chapter.endChar)){
+    toast("That sentence is outside the range this split can move to — pick a sentence after Scene " +
+      (prev.sceneOrdinal + 1) + " starts" +
+      (next ? " and before Scene " + (next.sceneOrdinal + 1) +
+        " starts." : " and inside the chapter."));
+    return false;
+  }
+  if(sentence.startChar === scene.startChar){
+    toast("Scene " + (scene.sceneOrdinal + 1) +
+      " already starts at that sentence.");
+    sceneMoveTarget = null;
+    return true;
+  }
+  scene.startChar = sentence.startChar;
+  scene.updatedAt = new Date().toISOString();
+  refreshChapterSceneRanges(chapter);
+  clearSceneDerivedText(prev);
+  clearSceneDerivedText(scene);
+  sceneMoveTarget = null;
+  persistSceneSplits();
+  refreshSceneSplitMarkers();
+  renderScenes();
+  refreshCurrentSceneAfterSplitChange(chapter);
+  toast("Scene " + (scene.sceneOrdinal + 1) + " of “" +
+    chapter.title + "” now starts at page " + scene.startPage +
+    ". Its prompt will be rebuilt from the new segment.");
+  return true;
+}
+function renameScene(scene, rawName){
+  const chapter = chapterOfScene(scene);
+  if(!chapter || !scene) return;
+  scene.name = String(rawName || "").replace(/\s+/g, " ")
+    .trim().slice(0, 120);
+  scene.renameDraft = null;
+  scene.updatedAt = new Date().toISOString();
+  refreshChapterSceneRanges(chapter);
+  persistSceneSplits();
+  refreshSceneSplitMarkers();
+  renderScenes();
+  if(state.bgSceneKey === scene.key)
+    updatePlayerThumbnail(chapter, scene);
+  toast(scene.name
+    ? "Scene " + (scene.sceneOrdinal + 1) + " of “" + chapter.title +
+      "” renamed to “" + scene.name + "”."
+    : "Scene name cleared.");
+}
+function computeChapters(){
+  const previous = {}, previousSummaries = {}, previousSplits = {};
+  state.chapters.forEach(c => {
+    (c.scenes || []).forEach(scene => {
+      if(scene.image) previous[scene.key] = scene.image;
+    });
+    if(c.image && !previous[c.key]) previous[c.key] = c.image;
     if(c.summary) previousSummaries[c.key] =
       { text: c.summary, updatedAt: c.summaryUpdatedAt || null };
   });
+  Object.assign(previousSplits, collectSceneSplits());
   const book = state.catalog.find(b => b.id === state.currentBookId);
   const cached = Object.assign({}, state.pendingSceneImages || {}, (book && book.sceneImages) || {}, previous);
+  const cachedSplits = Object.assign({},
+    state.pendingSceneSplits || {}, (book && book.sceneSplits) || {},
+    previousSplits);
   state.pendingChapterSummaries = Object.assign({},
     state.pendingChapterSummaries || {}, (book && book.chapterSummaries) || {},
     previousSummaries);
@@ -13992,14 +14540,15 @@ function computeChapters(){
     state.chapters = detectChapters();
   }
   state.chapters.forEach(c => {
-    if(cached[c.key]) c.image = cached[c.key];
     const sum = state.pendingChapterSummaries[c.key];
     if(sum && sum.text){ c.summary = sum.text; c.summaryUpdatedAt = sum.updatedAt || null; }
     /* prompt stays lazy: deriving it generates the summary, which
        happens in the background below or on first demand */
     c.prompt = "";
     c.keywords = chapterKeywords(c.title + " " + (c.summary || ""), 8);
+    buildChapterScenes(c, cached, cachedSplits[c.key]);
   });
+  refreshSceneSplitMarkers();
   renderScenes();
   renderSectionList();
   applySceneBackgrounds();
@@ -14010,7 +14559,9 @@ function computeChapters(){
 }
 function collectSceneImages(){
   const out = {};
-  state.chapters.forEach(c => { if(c.image) out[c.key] = c.image; });
+  allScenes().forEach(scene => {
+    if(scene.image) out[scene.key] = scene.image;
+  });
   return out;
 }
 function currentChapter(){
@@ -14049,19 +14600,25 @@ function chapterForTrack(track){
    also re-evaluates the quarter-height pane placement (unless a pane
    slide-out move is already pending, which re-evaluates when it runs,
    so the image never jumps out of the pane mid-slide). */
-function updatePlayerThumbnail(chapter){
+function updatePlayerThumbnail(chapter, scene){
   const img = $("playerThumbImg"), placeholder = $("playerThumbPlaceholder");
   if(!img || !placeholder) return;
+  if(chapter && !scene)
+    scene = (chapter.scenes || [])
+      .find(x => x.key === state.bgSceneKey) ||
+      (chapter.scenes && chapter.scenes[0]) || null;
+  const shown = scene || chapter;
+  const shownTitle = shown ? shown.title : "";
   const caption = $("playerThumbCaption");
-  if(caption) caption.textContent = chapter ? chapter.title : "";
-  img.alt = chapter ? "Scene image for " + chapter.title : "";
+  if(caption) caption.textContent = shownTitle;
+  img.alt = shown ? "Scene image for " + shownTitle : "";
   const thumb = $("playerThumb"), aiBtn = $("chapterImageAiBtn");
-  const uploaded = chapterImageIsUploaded(chapter);
+  const uploaded = chapterImageIsUploaded(shown);
   if(aiBtn) aiBtn.hidden = !uploaded;
   if(thumb){
-    thumb.setAttribute("aria-label", chapter
-      ? "Chapter image for " + chapter.title +
-        (isUsableSceneImage(chapter)
+    thumb.setAttribute("aria-label", shown
+      ? "Chapter image for " + shownTitle +
+        (isUsableSceneImage(shown)
           ? " — click to enlarge it; hover or focus shows the prompt " +
             (uploaded ? "that would be used to generate an AI image"
                       : "used to create it")
@@ -14069,13 +14626,13 @@ function updatePlayerThumbnail(chapter){
       : "Chapter image prompt");
     thumb.title = uploaded
       ? "Uploaded chapter image — click to enlarge, hover for the AI prompt, or use the AI icon to generate one"
-      : isUsableSceneImage(chapter)
+      : isUsableSceneImage(shown)
         ? "Chapter image — click to enlarge, hover to see its prompt"
         : "Chapter image — hover to see its prompt";
   }
-  if(aiBtn && chapter){
+  if(aiBtn && shown){
     aiBtn.setAttribute("aria-label",
-      "Generate an AI image for " + chapter.title +
+      "Generate an AI image for " + shownTitle +
       " instead of the uploaded image");
     aiBtn.title = "Generate AI chapter image (hover to see the prompt)";
   }
@@ -14083,12 +14640,12 @@ function updatePlayerThumbnail(chapter){
   if(promptPop && !promptPop.hidden) fillChapterImageText(false);
   const cliff = $("cliffNotesPopover");
   if(cliff && !cliff.hidden) fillCliffNotes();
-  if(isUsableSceneImage(chapter)){
-    const key = chapter.key + "|" + (chapter.image.updatedAt || "") +
-                "|" + chapter.image.dataUrl.length;
+  if(isUsableSceneImage(shown)){
+    const key = shown.key + "|" + (shown.image.updatedAt || "") +
+                "|" + shown.image.dataUrl.length;
     if(img.dataset.key !== key){
       img.dataset.key = key;
-      img.src = chapter.image.dataUrl;
+      img.src = shown.image.dataUrl;
     }
     img.hidden = false;
     placeholder.hidden = true;
@@ -14099,27 +14656,39 @@ function updatePlayerThumbnail(chapter){
   }
   if(!chapterImageMoveTimer) placeCurrentChapterImage();
 }
-function setReaderBackground(chapter){
+function setReaderBackground(chapter, scene){
+  if(chapter && !scene){
+    const sentence = state.sentences[state.currentSentence];
+    scene = (chapter.scenes || [])
+        .find(x => x.key === state.bgSceneKey) ||
+      (sentence && sentence.startChar >= chapter.startChar &&
+       sentence.startChar < chapter.endChar
+        ? sceneForChar(chapter, sentence.startChar) : null) ||
+      (chapter.scenes && chapter.scenes[0]) || null;
+  }
+  const sceneChanged = (scene ? scene.key : null) !== state.bgSceneKey;
   state.bgChapterKey = chapter ? chapter.key : null;
-  updatePlayerThumbnail(chapter);
+  state.bgSceneKey = scene ? scene.key : null;
+  updatePlayerThumbnail(chapter, scene);
   updatePlayerChapter();
+  if(sceneChanged) updateSceneCurrentBadges();
   const layers = document.querySelectorAll(".reader-bg-layer");
-  const show = !!(chapter && state.sceneOn && !$("readerWrap").hidden &&
-                  isUsableSceneImage(chapter));
+  const show = !!(scene && state.sceneOn && !$("readerWrap").hidden &&
+                  isUsableSceneImage(scene));
   if(!show){
     state.bgImageKey = null;
     document.body.classList.remove("reader-bg-on");
     layers.forEach(l => l.classList.add("off"));
     return;
   }
-  const imageKey = chapter.key + "|" + (chapter.image.updatedAt || "") +
-                   "|" + chapter.image.dataUrl.length;
+  const imageKey = scene.key + "|" + (scene.image.updatedAt || "") +
+                   "|" + scene.image.dataUrl.length;
   document.body.classList.add("reader-bg-on");
   if(imageKey === state.bgImageKey) return;
   state.bgImageKey = imageKey;
   const next = layers[state.bgLayer ^ 1];
   const prev = layers[state.bgLayer];
-  next.style.backgroundImage = 'url("' + chapter.image.dataUrl + '")';
+  next.style.backgroundImage = 'url("' + scene.image.dataUrl + '")';
   /* force a reflow so the crossfade transitions from transparent */
   void next.offsetWidth;
   next.classList.remove("off");
@@ -14135,6 +14704,24 @@ function chapterAtViewport(){
   for(const chapter of state.chapters){
     const el = $("page-" + chapter.startPage);
     if(el && el.getBoundingClientRect().top <= threshold) found = chapter;
+    else if(el) break;
+  }
+  return found;
+}
+/* Which scene is on screen now: within the chapter at the
+   viewport, the last scene whose first sentence has scrolled to
+   the upper half. Scene start sentences are in reading order, so
+   the scan stops at the first one still below the threshold. */
+function sceneAtViewport(chapter){
+  if(!chapter || !chapter.scenes || !chapter.scenes.length)
+    return null;
+  const threshold = window.innerHeight * 0.5;
+  let found = chapter.scenes[0];
+  for(const scene of chapter.scenes){
+    if(scene.startSentence < 0) continue;
+    const el = $("sent-" + scene.startSentence);
+    if(el && el.getBoundingClientRect().top <= threshold)
+      found = scene;
     else if(el) break;
   }
   return found;
@@ -14156,9 +14743,15 @@ function applySceneBackgrounds(){
      tracked chapter if it still exists (its image may have just been
      generated/uploaded/removed), else the chapter on screen */
   let chapter = state.chapters.find(c => c.key === state.bgChapterKey) || null;
-  if(!chapter && state.chapters.length)
+  let scene = state.bgSceneKey ? findSceneByKey(state.bgSceneKey) : null;
+  if(scene && chapterOfScene(scene) !== chapter) scene = null;
+  if(!chapter && state.chapters.length){
     chapter = ($("readerWrap").hidden ? state.chapters[0] : chapterAtViewport());
-  setReaderBackground(chapter);
+    scene = chapter && !$("readerWrap").hidden
+      ? sceneAtViewport(chapter)
+      : (chapter && chapter.scenes && chapter.scenes[0]) || null;
+  }
+  setReaderBackground(chapter, scene);
 }
 /* ---- image-prompt + cliff-notes popovers, chapter-image lightbox ----
    Hovering or keyboard-focusing the chapter image (in the pane or
@@ -14211,46 +14804,53 @@ function scheduleHidePopover(pop){
 function fillChapterImageText(confirmMode){
   const pop = $("chapterImagePromptPopover");
   const chapter = currentChapter();
-  if(!pop || !chapter || !state.bookOpen){ if(pop) pop.hidden = true; return; }
-  const uploaded = chapterImageIsUploaded(chapter);
+  const scene = currentScene() ||
+    (chapter && chapter.scenes && chapter.scenes[0]) || chapter;
+  if(!pop || !chapter || !scene || !state.bookOpen){ if(pop) pop.hidden = true; return; }
+  const multi = chapter.scenes && chapter.scenes.length > 1;
+  const uploaded = chapterImageIsUploaded(scene);
   const label = uploaded
-    ? "AI prompt that would be used for this chapter"
-    : chapter.image
+    ? "AI prompt that would be used for this " +
+      (multi ? "scene" : "chapter")
+    : scene.image
       ? "Prompt used to create this image"
       : "Prompt that will be used to generate this image";
   pop.innerHTML = "";
   const lab = document.createElement("span");
   lab.className = "pop-label"; lab.textContent = label;
-  const h = document.createElement("h3"); h.textContent = chapter.title;
-  const mainInfo = mainCharacterReferenceInfo(chapter);
-  const majority = majoritySceneForChapter(chapter, mainInfo.main);
+  const h = document.createElement("h3"); h.textContent = scene.title;
+  const mainInfo = mainCharacterReferenceInfo(scene);
+  const majority = majoritySceneForChapter(scene, mainInfo.main);
   const mainLine = document.createElement("p");
   mainLine.textContent = mainInfo.main
     ? "Main character: " + mainInfo.main.name + " · " + mainInfo.label +
       (majority && majority.setting
         ? " · majority scene: " + majority.setting +
-          " (~" + Math.round(majority.share * 100) + "% of chapter)"
+          " (~" + Math.round(majority.share * 100) + "% of " +
+          (multi ? "this scene" : "chapter") + ")"
         : "")
-    : "Main character: none identified in this chapter";
+    : "Main character: none identified in this " +
+      (multi ? "scene" : "chapter");
   const body = document.createElement("p");
-  body.textContent = scenePromptFor(chapter);
+  body.textContent = scenePromptFor(scene);
   pop.appendChild(lab); pop.appendChild(h);
   pop.appendChild(mainLine); pop.appendChild(body);
   if(uploaded){
     const actions = document.createElement("div");
     actions.className = "pop-actions";
-    if(confirmMode || aiConfirmChapterKey === chapter.key){
+    if(confirmMode || aiConfirmChapterKey === scene.key){
       const note = document.createElement("p");
       note.style.marginTop = ".6rem";
-      note.textContent = "Replace your uploaded image for this chapter " +
-        "with an AI-generated one from the prompt above?";
+      note.textContent = "Replace your uploaded image for this " +
+        (multi ? "scene" : "chapter") +
+        " with an AI-generated one from the prompt above?";
       pop.appendChild(note);
       const go = document.createElement("button");
       go.type = "button"; go.className = "btn primary";
       go.textContent = "Replace with AI image";
       go.addEventListener("click", () => {
         hidePopover(pop, true);
-        generateScenes([chapter], true);
+        generateScenes([scene], true);
       });
       const keep = document.createElement("button");
       keep.type = "button"; keep.className = "btn";
@@ -14266,7 +14866,7 @@ function fillChapterImageText(confirmMode){
       go.type = "button"; go.className = "btn";
       go.innerHTML = '<svg aria-hidden="true" style="width:16px;height:16px"><use href="#i-sparkles"/></svg>Generate AI image instead';
       go.addEventListener("click", () => {
-        aiConfirmChapterKey = chapter.key;
+        aiConfirmChapterKey = scene.key;
         fillChapterImageText(true);
         positionPopover(pop, $("playerThumb"));
       });
@@ -14317,15 +14917,17 @@ function fillCliffNotes(){
   const openLightbox = () => {
     lightboxReturnFocus = thumb;
     const chapter = currentChapter();
-    if(!lightbox || !chapter || !isUsableSceneImage(chapter)) return false;
+    const scene = currentScene() ||
+      (chapter && chapter.scenes && chapter.scenes[0]) || chapter;
+    if(!lightbox || !scene || !isUsableSceneImage(scene)) return false;
     hidePopover(promptPop, true);
     hidePopover(cliffPop, true);
     lightbox.classList.remove("is-fullscreen");
-    lightboxImg.src = chapter.image.dataUrl;
-    lightboxImg.alt = "Scene image for " + chapter.title;
-    lightboxCaption.textContent = chapter.title;
+    lightboxImg.src = scene.image.dataUrl;
+    lightboxImg.alt = "Scene image for " + scene.title;
+    lightboxCaption.textContent = scene.title;
     lightbox.setAttribute("aria-label",
-      "Enlarged chapter image for " + chapter.title);
+      "Enlarged chapter image for " + scene.title);
     if(lightboxClose) lightboxClose.setAttribute("aria-label",
       "Close enlarged chapter image");
     lightbox.hidden = false;
@@ -14396,9 +14998,9 @@ function fillCliffNotes(){
   });
   if(aiBtn) aiBtn.addEventListener("click", e => {
     e.stopPropagation();
-    const chapter = currentChapter();
-    if(!chapter) return;
-    aiConfirmChapterKey = chapter.key;
+    const scene = currentScene();
+    if(!scene) return;
+    aiConfirmChapterKey = scene.key;
     openImageText(true, true);
   });
   cliffBtn.addEventListener("click", () => {
@@ -14463,8 +15065,11 @@ window.addEventListener("scroll", () => {
     bgScrollRaf = false;
     if($("readerWrap").hidden) return;
     const chapter = chapterAtViewport();
-    if(chapter && chapter.key !== state.bgChapterKey)
-      setReaderBackground(chapter);
+    if(!chapter) return;
+    const scene = sceneAtViewport(chapter);
+    if(chapter.key !== state.bgChapterKey ||
+       (scene && scene.key !== state.bgSceneKey))
+      setReaderBackground(chapter, scene);
   });
 }, { passive: true });
 /* Background transparency + scene on/off are remembered in this
@@ -14533,6 +15138,52 @@ function chapterImageIsUploaded(chapter){
    on this device plus the book text. There is no tagging editor
    and generation never pauses to ask who a character is or how
    they look; the Scenes style panel remains as optional editing. */
+function sceneCardButtonsHtml(scene){
+  return '<div class="sbtns">' +
+    '<button class="btn" data-scene-act="generate" data-scene-key="' + esc(scene.key) + '">' +
+    (scene.image && isLegacyTitleSceneImage(scene.image) ? "Regenerate text-free image"
+      : scene.image ? "Regenerate image" : "Generate image") + "</button>" +
+    '<button class="btn" data-scene-act="upload" data-scene-key="' + esc(scene.key) + '">' +
+    (scene.image ? "Replace with upload" : "Upload image") + "</button>" +
+    '<button class="btn" data-scene-act="prompt" data-scene-key="' + esc(scene.key) +
+    '" aria-expanded="' + (scene.promptShown ? "true" : "false") + '">' +
+    (scene.promptShown ? "Hide prompt" : "Show prompt") + "</button>" +
+    '<button class="btn" data-scene-act="copy-prompt" data-scene-key="' + esc(scene.key) + '">' +
+    (scene.promptCopied ? "Copied!" : "Copy prompt") + "</button>" +
+    (scene.image
+      ? '<button class="btn danger" data-scene-act="remove" data-scene-key="' + esc(scene.key) + '">' +
+        (scene.removeConfirm ? "Confirm remove" : "Remove image") + "</button>"
+      : "") +
+    "</div>";
+}
+function scenePromptHtml(scene, multi){
+  if(!scene.promptShown) return "";
+  const scope = multi ? "this scene" : "this chapter";
+  return '<div class="scene-prompt">' +
+    '<label class="hint" style="display:block;margin-bottom:.3rem">' +
+    (scene.image && /^Uploaded/.test(scene.image.source || "")
+      ? "Prompt and negative prompt for " + scope + "’s main character in its majority scene (your uploaded image was not generated from them):"
+      : scene.image
+      ? "Exact prompt and negative prompt used to create this image:"
+      : "Exact prompt and negative prompt that will be used to generate this image:") +
+    "</label>" +
+    '<textarea readonly aria-label="Scene prompt for ' + esc(scene.title) + '">' +
+    esc(scenePromptFor(scene)) + "</textarea></div>";
+}
+function sceneMainLineHtml(scene, multi){
+  const mainInfo = mainCharacterReferenceInfo(scene);
+  const majority = majoritySceneForChapter(scene, mainInfo.main);
+  return mainInfo.main
+    ? "<br>Main character: <strong>" + esc(mainInfo.main.name) +
+      "</strong> · " + esc(mainInfo.label) +
+      (majority && majority.setting
+        ? " · majority scene: " + esc(majority.setting) +
+          " (~" + Math.round(majority.share * 100) + "% of " +
+          (multi ? "this scene" : "chapter") + ")"
+        : "")
+    : "<br>Main character: none identified in " +
+      (multi ? "this scene" : "this chapter");
+}
 function renderScenes(){
   renderSceneStylePanel(false);
   renderCharacters(false);
@@ -14544,57 +15195,91 @@ function renderScenes(){
   }
   list.innerHTML = "";
   state.chapters.forEach(c => {
+    const scenes = c.scenes && c.scenes.length ? c.scenes : [];
+    const multi = scenes.length > 1;
     const div = document.createElement("div");
     div.className = "scene-item";
-    const mainInfo = mainCharacterReferenceInfo(c);
-    const majority = majoritySceneForChapter(c, mainInfo.main);
-    const mainLine = mainInfo.main
-      ? "<br>Main character: <strong>" + esc(mainInfo.main.name) +
-        "</strong> · " + esc(mainInfo.label) +
-        (majority && majority.setting
-          ? " · majority scene: " + esc(majority.setting) +
-            " (~" + Math.round(majority.share * 100) + "% of chapter)"
-          : "")
-      : "<br>Main character: none identified in this chapter";
-    const promptHtml = c.promptShown
-      ? '<div class="scene-prompt">' +
-        '<label class="hint" style="display:block;margin-bottom:.3rem">' +
-        (c.image && /^Uploaded/.test(c.image.source || "")
-          ? "Prompt and negative prompt for this chapter’s main character in its majority scene (your uploaded image was not generated from them):"
-          : c.image
-          ? "Exact prompt and negative prompt used to create this chapter’s image:"
-          : "Exact prompt and negative prompt that will be used to generate this chapter’s image:") +
-        "</label>" +
-        '<textarea readonly aria-label="Scene prompt for ' + esc(c.title) + '">' +
-        esc(scenePromptFor(c)) + "</textarea></div>"
-      : "";
-    div.innerHTML =
-      (c.image && isSafeSceneDataUrl(c.image.dataUrl)
-        ? '<img class="scene-thumb" alt="Scene image for ' + esc(c.title) + '" src="' + esc(c.image.dataUrl) + '">'
-        : "") +
-      '<div class="stitle">' + esc(c.title) + "</div>" +
+    if(!multi){
+      const scene = scenes[0] || c;
+      div.innerHTML =
+        (scene.image && isSafeSceneDataUrl(scene.image.dataUrl)
+          ? '<img class="scene-thumb" alt="Scene image for ' + esc(c.title) + '" src="' + esc(scene.image.dataUrl) + '">'
+          : "") +
+        '<div class="stitle">' + esc(c.title) + "</div>" +
+        '<div class="smeta">Pages ' + c.startPage + "–" + c.endPage +
+        (scene.image ? " · " + esc(scene.image.source || "cached image") + (scene.image.credit ? " · " + esc(scene.image.credit) : "") +
+          (isLegacyTitleSceneImage(scene.image) ? " · title baked in — needs regeneration" : "") : " · no scene image yet") +
+        sceneMainLineHtml(scene, false) +
+        (scene.sceneStatus ? "<br>" + esc(scene.sceneStatus) : "") +
+        (scene.sceneError ? "<br>" + esc(scene.sceneError) : "") + "</div>" +
+        sceneCardButtonsHtml(scene) + scenePromptHtml(scene, false);
+      list.appendChild(div);
+      return;
+    }
+    let html = '<div class="stitle">' + esc(c.title) + "</div>" +
       '<div class="smeta">Pages ' + c.startPage + "–" + c.endPage +
-      (c.image ? " · " + esc(c.image.source || "cached image") + (c.image.credit ? " · " + esc(c.image.credit) : "") +
-        (isLegacyTitleSceneImage(c.image) ? " · title baked in — needs regeneration" : "") : " · no scene image yet") +
-      mainLine +
-      (c.sceneStatus ? "<br>" + esc(c.sceneStatus) : "") +
-      (c.sceneError ? "<br>" + esc(c.sceneError) : "") + "</div>" +
-      '<div class="sbtns">' +
-      '<button class="btn" data-scene-act="generate" data-scene-key="' + esc(c.key) + '">' +
-      (c.image && isLegacyTitleSceneImage(c.image) ? "Regenerate text-free image"
-        : c.image ? "Regenerate image" : "Generate image") + "</button>" +
-      '<button class="btn" data-scene-act="upload" data-scene-key="' + esc(c.key) + '">' +
-      (c.image ? "Replace with upload" : "Upload image") + "</button>" +
-      '<button class="btn" data-scene-act="prompt" data-scene-key="' + esc(c.key) +
-      '" aria-expanded="' + (c.promptShown ? "true" : "false") + '">' +
-      (c.promptShown ? "Hide prompt" : "Show prompt") + "</button>" +
-      '<button class="btn" data-scene-act="copy-prompt" data-scene-key="' + esc(c.key) + '">' +
-      (c.promptCopied ? "Copied!" : "Copy prompt") + "</button>" +
-      (c.image
-        ? '<button class="btn danger" data-scene-act="remove" data-scene-key="' + esc(c.key) + '">' +
-          (c.removeConfirm ? "Confirm remove" : "Remove image") + "</button>"
-        : "") +
-      "</div>" + promptHtml;
+      " · " + scenes.length + " scenes — playback switches images " +
+      "at each split. Right-click (or long-press) reader text to " +
+      "add another split anywhere in the chapter.</div>";
+    scenes.forEach(scene => {
+      let sentence = state.sentences[scene.startSentence];
+      if(sentence && normWord(sentence.text) === normWord(c.title) &&
+         scene.endSentence > scene.startSentence)
+        sentence = state.sentences[scene.startSentence + 1];
+      const snippet = sentence
+        ? sentence.text.replace(/\s+/g, " ").trim().slice(0, 110)
+        : "";
+      const isCurrent = scene.key === state.bgSceneKey;
+      const moving = sceneMoveTarget &&
+        sceneMoveTarget.sceneKey === scene.key;
+      html += '<div class="scene-subitem' +
+        (isCurrent ? " is-current" : "") +
+        '" data-scene-card="' + esc(scene.key) + '">' +
+        (scene.image && isSafeSceneDataUrl(scene.image.dataUrl)
+          ? '<img class="scene-thumb" alt="Scene image for ' + esc(scene.title) + '" src="' + esc(scene.image.dataUrl) + '">'
+          : "") +
+        '<div class="stitle"><span>Scene ' + (scene.sceneOrdinal + 1) +
+        (scene.name ? ": " + esc(scene.name) : "") + "</span>" +
+        '<span class="scene-current-badge"' +
+        (isCurrent ? "" : " hidden") + ">Current</span></div>" +
+        '<div class="smeta">Starts page ' + scene.startPage +
+        " · pages " + scene.startPage + "–" + scene.endPage +
+        (snippet ? '<br><span class="scene-start-snippet">“' +
+          esc(snippet) + (snippet.length >= 110 ? "…" : "") +
+          "”</span>" : "") +
+        (scene.image ? "<br>" + esc(scene.image.source || "cached image") + (scene.image.credit ? " · " + esc(scene.image.credit) : "") +
+          (isLegacyTitleSceneImage(scene.image) ? " · title baked in — needs regeneration" : "") : "<br>no scene image yet") +
+        sceneMainLineHtml(scene, true) +
+        (moving ? "<br><strong>Moving this split:</strong> right-click (or long-press) the sentence where this scene should start, then choose “Move split here”." : "") +
+        (scene.sceneStatus ? "<br>" + esc(scene.sceneStatus) : "") +
+        (scene.sceneError ? "<br>" + esc(scene.sceneError) : "") +
+        "</div>" +
+        '<div class="scene-rename-row">' +
+        '<input type="text" data-scene-rename="' + esc(scene.key) +
+        '" value="' + esc(scene.renameDraft != null
+          ? scene.renameDraft : scene.name || "") +
+        '" placeholder="Scene name (optional)" aria-label="Name for Scene ' +
+        (scene.sceneOrdinal + 1) + ' of ' + esc(c.title) + '">' +
+        '<button class="btn" data-scene-act="rename" data-scene-key="' +
+        esc(scene.key) + '">Save name</button></div>' +
+        sceneCardButtonsHtml(scene) +
+        '<div class="sbtns" style="margin-top:.4rem">' +
+        '<button class="btn" data-scene-act="jump" data-scene-key="' +
+        esc(scene.key) + '">Jump to scene start</button>' +
+        (scene.sceneOrdinal > 0
+          ? '<button class="btn" data-scene-act="move" data-scene-key="' +
+            esc(scene.key) + '">' +
+            (moving ? "Cancel move" : "Move split…") + "</button>" +
+            '<button class="btn danger" data-scene-act="merge" data-scene-key="' +
+            esc(scene.key) + '">' +
+            (scene.mergeConfirm
+              ? "Confirm merge" +
+                (scene.image ? " (image removed)" : "")
+              : "Merge into previous scene") + "</button>"
+          : "") +
+        "</div>" + scenePromptHtml(scene, true) + "</div>";
+    });
+    div.innerHTML = html;
     list.appendChild(div);
   });
 }
@@ -14613,32 +15298,34 @@ async function copyTextToClipboard(text){
   ta.remove();
   return ok;
 }
-async function copySceneText(chapter){
-  const prompt = scenePromptFor(chapter);
+async function copySceneText(scene){
+  const prompt = scenePromptFor(scene);
   if(await copyTextToClipboard(prompt)){
-    chapter.promptCopied = true;
+    scene.promptCopied = true;
     renderScenes();
-    toast("Prompt and negative prompt for “" + chapter.title + "” copied to the clipboard.");
+    toast("Prompt and negative prompt for “" + scene.title + "” copied to the clipboard.");
     setTimeout(() => {
-      if(chapter.promptCopied){ chapter.promptCopied = false; renderScenes(); }
+      if(scene.promptCopied){ scene.promptCopied = false; renderScenes(); }
     }, 2500);
   }else{
-    chapter.promptShown = true;
+    scene.promptShown = true;
     renderScenes();
-    toast("Couldn’t copy automatically — the prompt is shown below the chapter; select it and copy it manually.");
+    toast("Couldn’t copy automatically — the prompt is shown in the Scenes tab; select it and copy it manually.");
   }
 }
-function removeSceneImage(chapter){
-  chapter.image = null;
-  chapter.sceneStatus = ""; chapter.sceneError = "";
-  chapter.removeConfirm = false;
+function removeSceneImage(scene){
+  const chapter = chapterOfScene(scene) || scene;
+  scene.image = null;
+  scene.sceneStatus = ""; scene.sceneError = "";
+  scene.removeConfirm = false;
+  syncChapterSceneMirror(chapter);
   const book = state.catalog.find(b => b.id === state.currentBookId);
   /* pendingSceneImages may be the very same object as the catalog
      entry’s sceneImages, so check for a cached copy before deleting
      from either — otherwise the removal would never be saved. */
-  const hadCached = !!(book && book.sceneImages && book.sceneImages[chapter.key]);
-  if(state.pendingSceneImages) delete state.pendingSceneImages[chapter.key];
-  if(book && book.sceneImages) delete book.sceneImages[chapter.key];
+  const hadCached = !!(book && book.sceneImages && book.sceneImages[scene.key]);
+  if(state.pendingSceneImages) delete state.pendingSceneImages[scene.key];
+  if(book && book.sceneImages) delete book.sceneImages[scene.key];
   let saved = true;
   if(hadCached){
     saved = saveCatalog();
@@ -14647,8 +15334,8 @@ function removeSceneImage(chapter){
   renderScenes(); applySceneBackgrounds();
   scheduleSceneStyleRefresh();
   toast(saved
-    ? "Scene image removed from “" + chapter.title + "”."
-    : "Scene image removed from “" + chapter.title +
+    ? "Scene image removed from “" + scene.title + "”."
+    : "Scene image removed from “" + scene.title +
       "” for this session, but the catalog couldn’t be saved permanently here (browser storage is blocked or full).");
 }
 /* Uploading/selecting your own image for a chapter: it is downscaled
@@ -14656,31 +15343,33 @@ function removeSceneImage(chapter){
    session-only labelling when storage is blocked, same cover-art
    embedding), and it is never sent anywhere. */
 let sceneUploadChapterKey = null;
-async function handleSceneImageFile(chapter, file){
-  if(!file || !chapter) return;
+async function handleSceneImageFile(scene, file){
+  const chapter = chapterOfScene(scene) || scene;
+  if(!file || !scene) return;
   if(!/^image\//.test(file.type || "") &&
      !/\.(png|jpe?g|gif|webp|bmp|avif|heic|heif)$/i.test(file.name || "")){
-    chapter.sceneError = "That file isn’t an image. Choose a PNG, JPEG, WebP or similar image file.";
+    scene.sceneError = "That file isn’t an image. Choose a PNG, JPEG, WebP or similar image file.";
     renderScenes();
     toast("Couldn’t use that file as a scene image — see the Scenes tab.");
     return;
   }
   if(file.size > 40 * 1048576){
-    chapter.sceneError = "That image is " + fmtBytes(file.size) +
+    scene.sceneError = "That image is " + fmtBytes(file.size) +
       ", too large to use here. Choose a smaller image (under 40 MB).";
     renderScenes();
     toast("That image is too large — see the Scenes tab.");
     return;
   }
-  chapter.sceneStatus = "Reading your image…"; chapter.sceneError = "";
+  scene.sceneStatus = "Reading your image…"; scene.sceneError = "";
   renderScenes();
   try{
     const dataUrl = await blobToSceneDataUrl(file);
-    chapter.image = { dataUrl, prompt: "",
+    scene.image = { dataUrl, prompt: "",
                       seed: null, source: "Uploaded from this device",
                       credit: file.name, fileName: file.name,
                       updatedAt: new Date().toISOString() };
-    chapter.sceneStatus = "";
+    scene.sceneStatus = "";
+    syncChapterSceneMirror(chapter);
     /* the manually added image now anchors the book's style profile
        (weighted most) before any new image is generated from it, and
        is assumed to show this chapter's main character: they are
@@ -14690,41 +15379,42 @@ async function handleSceneImageFile(chapter, file){
        or confirmation is asked */
     await refreshSceneStyleProfile(false).catch(() => {});
     await autoIdentifyExistingImages().catch(() => {});
-    chapter.image.prompt = deriveSceneText(chapter);
-    chapter.image.negativePrompt = chapter.negativePrompt || deriveNegativeText();
-    const cached = cacheSceneImage(chapter);
+    scene.image.prompt = deriveSceneText(scene);
+    scene.image.negativePrompt = scene.negativePrompt || deriveNegativeText();
+    syncChapterSceneMirror(chapter);
+    const cached = cacheSceneImage(scene);
     renderScenes(); applySceneBackgrounds();
-    const mainInfo = mainCharacterReferenceInfo(chapter);
+    const mainInfo = mainCharacterReferenceInfo(scene);
     const identified = mainInfo.main
       ? " " + mainInfo.main.name + " was identified automatically as " +
-        "this chapter’s main character, with their description built " +
+        "this scene’s main character, with their description built " +
         "from your image and the book text, so regenerating keeps " +
         "them looking the same in the established style."
       : "";
     if(cached === null)
-      toast("Your image is now behind “" + chapter.title + "”." +
+      toast("Your image is now behind “" + scene.title + "”." +
         identified +
         " Save this book to your catalog to keep it with the book.");
     else if(cached)
-      toast("Your image is now behind “" + chapter.title +
+      toast("Your image is now behind “" + scene.title +
         "” and cached with the book’s catalog entry." + identified);
     /* cached === false: cacheSceneImage already explained the
        session-only storage situation. */
   }catch(err){
-    chapter.sceneStatus = "";
-    chapter.sceneError = "Couldn’t read that image (" +
+    scene.sceneStatus = "";
+    scene.sceneError = "Couldn’t read that image (" +
       (err && err.message ? err.message : err) +
       "). Try a PNG or JPEG image instead.";
     renderScenes();
-    toast("Couldn’t use that image for “" + chapter.title + "” — see the Scenes tab.");
+    toast("Couldn’t use that image for “" + scene.title + "” — see the Scenes tab.");
   }
 }
 $("sceneImageInput").addEventListener("change", e => {
   const file = e.target.files && e.target.files[0];
   e.target.value = "";
-  const chapter = state.chapters.find(c => c.key === sceneUploadChapterKey);
+  const scene = findSceneByKey(sceneUploadChapterKey);
   sceneUploadChapterKey = null;
-  if(file && chapter) handleSceneImageFile(chapter, file);
+  if(file && scene) handleSceneImageFile(scene, file);
 });
 $("sceneStyleBody").addEventListener("click", e => {
   if(handleCharacterCardClick(e)) return;
@@ -14738,31 +15428,273 @@ $("sceneStyleBody").addEventListener("change", e => {
 $("sceneList").addEventListener("click", e => {
   const btn = e.target.closest("[data-scene-act]");
   if(!btn) return;
-  const chapter = state.chapters.find(c => c.key === btn.dataset.sceneKey);
-  if(!chapter) return;
+  const scene = findSceneByKey(btn.dataset.sceneKey);
+  if(!scene) return;
+  const chapter = chapterOfScene(scene);
   const act = btn.dataset.sceneAct;
   if(act === "generate"){
-    generateScenes([chapter], !!chapter.image);
+    generateScenes([scene], !!scene.image);
   }else if(act === "upload"){
-    sceneUploadChapterKey = chapter.key;
+    sceneUploadChapterKey = scene.key;
     $("sceneImageInput").click();
   }else if(act === "prompt"){
-    chapter.promptShown = !chapter.promptShown;
+    scene.promptShown = !scene.promptShown;
     renderScenes();
   }else if(act === "copy-prompt"){
-    copySceneText(chapter);
+    copySceneText(scene);
   }else if(act === "remove"){
-    if(chapter.removeConfirm){
-      removeSceneImage(chapter);
+    if(scene.removeConfirm){
+      removeSceneImage(scene);
     }else{
-      chapter.removeConfirm = true;
+      scene.removeConfirm = true;
       renderScenes();
       setTimeout(() => {
-        if(chapter.removeConfirm){ chapter.removeConfirm = false; renderScenes(); }
+        if(scene.removeConfirm){ scene.removeConfirm = false; renderScenes(); }
       }, 4000);
+    }
+  }else if(act === "rename"){
+    const input = document.querySelector(
+      '[data-scene-rename="' + CSS.escape(scene.key) + '"]');
+    renameScene(scene, input ? input.value : scene.renameDraft);
+  }else if(act === "jump"){
+    if(scene.startSentence >= 0){
+      jumpToSentence(scene.startSentence, { autoplay: false });
+      if(window.innerWidth <= 900) toggleSidebar(false);
+      toast(scene.title + " — starts on page " + scene.startPage + ".");
+    }
+  }else if(act === "move"){
+    if(sceneMoveTarget && sceneMoveTarget.sceneKey === scene.key){
+      sceneMoveTarget = null;
+      renderScenes();
+      toast("Move cancelled — the split stays where it is.");
+    }else{
+      sceneMoveTarget = { chapterKey: chapter ? chapter.key : "",
+                          sceneKey: scene.key };
+      renderScenes();
+      toast("Moving the split for " + scene.title +
+        ": right-click (or long-press) the sentence where this " +
+        "scene should start, then choose “Move split here”.");
+      if(window.innerWidth <= 900) toggleSidebar(false);
+    }
+  }else if(act === "merge"){
+    if(scene.mergeConfirm){
+      scene.mergeConfirm = false;
+      mergeSceneIntoPrevious(scene);
+    }else{
+      scene.mergeConfirm = true;
+      renderScenes();
+      setTimeout(() => {
+        if(scene.mergeConfirm){ scene.mergeConfirm = false; renderScenes(); }
+      }, 5000);
     }
   }
 });
+/* Rename drafts survive the frequent Scenes re-renders. */
+$("sceneList").addEventListener("input", e => {
+  const input = e.target.closest("[data-scene-rename]");
+  if(!input) return;
+  const scene = findSceneByKey(input.dataset.sceneRename);
+  if(scene) scene.renameDraft = input.value;
+});
+$("sceneList").addEventListener("keydown", e => {
+  const input = e.target.closest("[data-scene-rename]");
+  if(!input || e.key !== "Enter") return;
+  e.preventDefault();
+  const scene = findSceneByKey(input.dataset.sceneRename);
+  if(scene) renameScene(scene, input.value);
+});
+
+/* ---- reader-text context menu: split / move / merge scenes ----
+   Right-click (or long-press on touch) a sentence to split the
+   scene there. Normal click/tap still jumps playback to the
+   sentence, exactly as before. */
+let sceneMenuSentenceIdx = -1;
+let sceneMenuSuppressClickUntil = 0;
+let sceneMenuShownAt = 0;
+function hideSceneContextMenu(){
+  const menu = $("sceneContextMenu");
+  if(menu){ menu.hidden = true; menu.innerHTML = ""; }
+  sceneMenuSentenceIdx = -1;
+}
+function switchSidebarTab(name){
+  document.querySelectorAll(".tabs button[data-tab]").forEach(x =>
+    x.setAttribute("aria-selected", String(x.dataset.tab === name)));
+  ["tracks","pages","sync","scenes","characters","bookmarks"]
+    .forEach(n => { $("panel-" + n).hidden = n !== name; });
+  if(name === "characters") onCharactersTabOpened();
+  if(!chapterImageMoveTimer) placeCurrentChapterImage();
+}
+function openScenesTab(){
+  switchSidebarTab("scenes");
+  setSidebarVisible(true);
+  renderScenes();
+}
+function showSceneContextMenu(idx, clientX, clientY){
+  const sentence = state.sentences[idx];
+  const menu = $("sceneContextMenu");
+  if(!sentence || !menu) return;
+  sceneMenuSentenceIdx = idx;
+  sceneMenuShownAt = Date.now();
+  const chapter = chapterContainingChar(sentence.startChar);
+  const scene = chapter
+    ? sceneForChar(chapter, sentence.startChar) : null;
+  const atSceneStart = scene && scene.sceneOrdinal > 0 &&
+    scene.startChar === sentence.startChar;
+  const moveScene = sceneMoveTarget
+    ? findSceneByKey(sceneMoveTarget.sceneKey) : null;
+  menu.innerHTML = "";
+  const head = document.createElement("div");
+  head.className = "scm-head";
+  const title = document.createElement("div");
+  title.className = "scm-title";
+  title.textContent = chapter
+    ? chapter.title + (chapter.scenes.length > 1
+        ? " · Scene " + (scene.sceneOrdinal + 1) +
+          (scene.name ? ": " + scene.name : "")
+        : "")
+    : "Reader text";
+  const snippet = document.createElement("div");
+  snippet.className = "scm-snippet";
+  snippet.textContent = "Page " + sentence.page + " · " +
+    sentence.text.replace(/\s+/g, " ").trim();
+  head.appendChild(title); head.appendChild(snippet);
+  menu.appendChild(head);
+  const addItem = (label, action, opts) => {
+    opts = opts || {};
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.setAttribute("role", "menuitem");
+    btn.textContent = label;
+    if(opts.primary) btn.className = "scm-primary";
+    if(opts.disabled) btn.disabled = true;
+    btn.addEventListener("click", () => {
+      if(opts.confirm && btn.dataset.confirm !== "1"){
+        btn.dataset.confirm = "1";
+        btn.textContent = opts.confirm;
+        return;
+      }
+      hideSceneContextMenu();
+      action();
+    });
+    menu.appendChild(btn);
+    return btn;
+  };
+  if(moveScene && chapter &&
+     sceneMoveTarget.chapterKey === chapter.key){
+    addItem("Move split here — Scene " +
+      (moveScene.sceneOrdinal + 1) + " starts at this sentence",
+      () => moveSceneSplit(moveScene, idx), { primary: true });
+    addItem("Cancel moving split", () => {
+      sceneMoveTarget = null;
+      renderScenes();
+      toast("Move cancelled — the split stays where it is.");
+    });
+  }else if(atSceneStart){
+    addItem("Scene " + (scene.sceneOrdinal + 1) +
+      " starts here", () => {}, { disabled: true });
+    addItem("Move this split…", () => {
+      sceneMoveTarget = { chapterKey: chapter.key,
+                          sceneKey: scene.key };
+      renderScenes();
+      toast("Moving the split for " + scene.title +
+        ": right-click (or long-press) the sentence where this " +
+        "scene should start, then choose “Move split here”.");
+    });
+    addItem("Merge into previous scene",
+      () => mergeSceneIntoPrevious(scene),
+      { confirm: scene.image
+          ? "Confirm merge — this scene's image will be removed"
+          : "Confirm merge into previous scene" });
+  }else if(chapter && sentence.startChar > chapter.startChar){
+    addItem("Split scene here", () => splitSceneAtSentence(idx),
+            { primary: true });
+  }else{
+    addItem(chapter
+      ? "Split scene here (pick a later sentence in the chapter)"
+      : "Split scene here (outside the chapters found)",
+      () => {}, { disabled: true });
+  }
+  addItem("Listen from here", () => seekToSentence(idx));
+  if(scene)
+    addItem("Show this scene's prompt", () => {
+      scene.promptShown = true;
+      openScenesTab();
+    });
+  addItem("Open Scenes tab", openScenesTab);
+  menu.hidden = false;
+  const shellPad = parseFloat(getComputedStyle(document.body)
+    .getPropertyValue("--bottom-padding")) || 0;
+  const w = menu.offsetWidth, h = menu.offsetHeight;
+  menu.style.left = Math.max(8,
+    Math.min(clientX, window.innerWidth - w - 8)) + "px";
+  menu.style.top = Math.max(8, Math.min(clientY,
+    window.innerHeight - h - 8 - shellPad)) + "px";
+  const first = menu.querySelector("button:not(:disabled)");
+  if(first) first.focus({ preventScroll: true });
+}
+(function initSceneContextMenu(){
+  const book = $("book");
+  if(!book) return;
+  const sentenceIdxFromEvent = e => {
+    const el = e.target && e.target.closest
+      ? e.target.closest(".sentence, .scene-split-marker") : null;
+    return el ? parseInt(el.dataset.idx, 10) : -1;
+  };
+  book.addEventListener("contextmenu", e => {
+    const idx = sentenceIdxFromEvent(e);
+    if(idx < 0 || !state.bookOpen) return;
+    e.preventDefault();
+    /* a long-press may also fire contextmenu: don't reopen */
+    if(idx === sceneMenuSentenceIdx &&
+       Date.now() - sceneMenuShownAt < 900) return;
+    showSceneContextMenu(idx, e.clientX, e.clientY);
+  });
+  /* long-press on touch/pen */
+  let press = null;
+  const cancelPress = () => {
+    if(press && press.timer) clearTimeout(press.timer);
+    press = null;
+  };
+  book.addEventListener("pointerdown", e => {
+    if(e.pointerType !== "touch" && e.pointerType !== "pen") return;
+    const idx = sentenceIdxFromEvent(e);
+    if(idx < 0 || !state.bookOpen) return;
+    cancelPress();
+    const startX = e.clientX, startY = e.clientY;
+    press = { idx, x: startX, y: startY, pointerId: e.pointerId,
+      timer: setTimeout(() => {
+        press = null;
+        sceneMenuSuppressClickUntil = Date.now() + 900;
+        if(navigator.vibrate) navigator.vibrate(10);
+        showSceneContextMenu(idx, startX, startY);
+      }, 550) };
+  }, { passive: true });
+  book.addEventListener("pointermove", e => {
+    if(press && e.pointerId === press.pointerId &&
+       Math.hypot(e.clientX - press.x, e.clientY - press.y) > 12)
+      cancelPress();
+  }, { passive: true });
+  ["pointerup", "pointercancel"].forEach(name =>
+    book.addEventListener(name, cancelPress, { passive: true }));
+  document.addEventListener("pointerdown", e => {
+    const menu = $("sceneContextMenu");
+    if(!menu || menu.hidden || menu.contains(e.target)) return;
+    if(e.target.closest &&
+       e.target.closest(".sentence, .scene-split-marker"))
+      sceneMenuSuppressClickUntil = Date.now() + 600;
+    hideSceneContextMenu();
+  });
+  document.addEventListener("keydown", e => {
+    const menu = $("sceneContextMenu");
+    if(e.key === "Escape" && menu && !menu.hidden)
+      hideSceneContextMenu();
+  });
+  window.addEventListener("resize", hideSceneContextMenu);
+  window.addEventListener("wheel", () => {
+    const menu = $("sceneContextMenu");
+    if(menu && !menu.hidden) hideSceneContextMenu();
+  }, { passive: true });
+})();
 
 /* Downscale an image blob to a cached JPEG data URL. The image is
    stored exactly as generated/fetched/uploaded — no title or any
@@ -14882,11 +15814,16 @@ async function fetchSceneImage(chapter, seed, job, progress, promptOverride){
    when kept for this session only (storage blocked/full), and null
    when this book has no catalog entry yet (the image is still kept
    with the open book and collected if it is saved to the catalog). */
-function cacheSceneImage(chapter, quiet){
+function cacheSceneImage(scene, quiet){
+  if(scene && scene.isScene) syncChapterSceneMirror(chapterOfScene(scene));
+  if(scene && scene.image){
+    state.pendingSceneImages = state.pendingSceneImages || {};
+    state.pendingSceneImages[scene.key] = scene.image;
+  }
   const book = state.catalog.find(b => b.id === state.currentBookId);
-  if(!book || !chapter.image) return null;
+  if(!book || !scene.image) return null;
   book.sceneImages = book.sceneImages || {};
-  book.sceneImages[chapter.key] = chapter.image;
+  book.sceneImages[scene.key] = scene.image;
   const saved = saveCatalog();
   if(!saved && !quiet)
     toast("Scene image is shown and kept for this session only, but couldn’t be saved permanently here (browser storage is blocked or full). Exporting the catalog also backs up scene images.");
@@ -15027,6 +15964,7 @@ async function generateScenes(chapters, regenerate){
         }
         if(!accepted){
           chapter.image = previousImage;
+          syncChapterSceneMirror(chapterOfScene(chapter));
           chapter.sceneStatus = "";
           chapter.sceneError = "Generation failed: after " + maxAttempts +
             " attempts the image service kept returning an image " +
@@ -15057,6 +15995,7 @@ async function generateScenes(chapters, regenerate){
                             textFree: true,
                             updatedAt: new Date().toISOString() };
           chapter.sceneStatus = "";
+          syncChapterSceneMirror(chapterOfScene(chapter));
           cacheSceneImage(chapter);
           done++;
         }
@@ -15078,14 +16017,14 @@ async function generateScenes(chapters, regenerate){
     $("sceneProgress").hidden = true;
     renderScenes(); applySceneBackgrounds();
   }
-  if(done) toast(done + (done === 1 ? " chapter scene" : " chapter scenes") + " ready behind the text.");
+  if(done) toast(done + (done === 1 ? " scene image" : " scene images") + " ready behind the text.");
   return done;
 }
 $("generateAllScenesBtn").addEventListener("click", () => {
-  if(!state.chapters.length){ toast("Load a book first, then generate chapter scenes."); return; }
-  const targets = state.chapters.filter(c =>
-    !c.image || isLegacyTitleSceneImage(c.image));
-  if(!targets.length){ toast("Every chapter already has a text-free scene image. Use Regenerate image on a chapter to redo one."); return; }
+  if(!state.chapters.length){ toast("Load a book first, then generate scene images."); return; }
+  const targets = allScenes().filter(scene =>
+    !scene.image || isLegacyTitleSceneImage(scene.image));
+  if(!targets.length){ toast("Every scene already has a text-free image. Use Regenerate image on a scene to redo one."); return; }
   generateScenes(targets, false);
 });
 $("sceneCancelBtn").addEventListener("click", () => {
@@ -17564,6 +18503,11 @@ function migrateCharacterUiName(oldName, newName){
     if(chapter.mainCharacterName &&
        normWord(chapter.mainCharacterName) === normWord(oldName))
       chapter.mainCharacterName = newName;
+    (chapter.scenes || []).forEach(scene => {
+      if(scene.mainCharacterName &&
+         normWord(scene.mainCharacterName) === normWord(oldName))
+        scene.mainCharacterName = newName;
+    });
   });
 }
 function renameGlobalCharacter(global, rawName, alsoOldName){
@@ -19597,8 +20541,8 @@ $("sceneToggleBtn").addEventListener("click", () => {
   $("sceneToggleBtn").setAttribute("aria-pressed", String(state.sceneOn));
   applySceneBackgrounds();
   saveScenePrefs();
-  if(state.sceneOn && state.chapters.length && !state.chapters.some(c => c.image))
-    toast("No chapter scenes yet — generate or upload them in Tracks & pages → Scenes.");
+  if(state.sceneOn && state.chapters.length && !allScenes().some(scene => scene.image))
+    toast("No scene images yet — generate or upload them in Tracks & pages → Scenes.");
 });
 /* reader-toolbar and Scenes-tab transparency sliders, kept in sync */
 $("sceneIntensity").addEventListener("input", e => setSceneIntensity(+e.target.value));
@@ -20083,7 +21027,9 @@ function normalizeBook(raw){
            audioFolderLink, audioFolderTracks, localPdf, localAudio, audioOrder,
            localFilesSessionOnly: !!raw.localFilesSessionOnly,
            localFilesMissing: !!raw.localFilesMissing,
-           captionsByAudio, sceneImages, trackMaps,
+           captionsByAudio, sceneImages,
+           sceneSplits: normalizeSceneSplits(raw.sceneSplits),
+           trackMaps,
            anchorsByAudio: normalizeAnchorsByAudio(raw.anchorsByAudio),
            chapterSummaries: normalizeChapterSummaries(raw.chapterSummaries),
            sceneStyle: normalizeSceneStyle(raw.sceneStyle),
@@ -20133,7 +21079,10 @@ function catalogItemHtml(book){
     (captionCount ? " · captions cached for " + captionCount : "") +
     (Object.keys(book.trackMaps || {}).length
       ? " · MP3 positions matched for " + Object.keys(book.trackMaps).length : "") +
-    (Object.keys(book.sceneImages || {}).length ? " · " + Object.keys(book.sceneImages).length + " chapter scenes cached" : "") +
+    (Object.keys(book.sceneImages || {}).length ? " · " + Object.keys(book.sceneImages).length + " scene images cached" : "") +
+    (Object.values(book.sceneSplits || {}).reduce((n, d) => n + d.filter(x => x.startOffset > 0).length, 0)
+      ? " · " + Object.values(book.sceneSplits || {}).reduce((n, d) => n + d.filter(x => x.startOffset > 0).length, 0) + " scene splits"
+      : "") +
     (Object.keys(book.chapterSummaries || {}).length ? " · chapter summaries cached" : "") +
     (book.sceneStyle && (book.sceneStyle.autoStyle ||
       (book.sceneStyle.characters || []).length)
@@ -20390,6 +21339,7 @@ async function openBook(book){
   state.bookmarks = cloneBookmarks(book.bookmarks);
   renderBookmarks();
   state.pendingSceneImages = book.sceneImages || {};
+  state.pendingSceneSplits = book.sceneSplits || {};
   state.pendingChapterSummaries = book.chapterSummaries || {};
   state.pendingAnchorsByAudio = book.anchorsByAudio || {};
   state.sceneStyle = cloneSceneStyle(book.sceneStyle);
@@ -20823,6 +21773,7 @@ $("catalogForm").addEventListener("submit", async e => {
     const fromAnchors = collectAnchorsByAudio(audioLinks, fileToKey, keyRemap,
                                               localAudio.map(m => m.key));
     const fromScenes = collectSceneImages();
+    const fromSplits = collectSceneSplits();
     const fromSummaries = Object.assign({}, state.pendingChapterSummaries || {}, collectChapterSummaries());
     const fromStyle = cloneSceneStyleForStorage(state.sceneStyle);
     remapBookmarkTrackKeys(fileToKey, keyRemap);
@@ -20854,6 +21805,9 @@ $("catalogForm").addEventListener("submit", async e => {
       });
       book.anchorsByAudio = Object.assign(keptAnchors, fromAnchors);
       book.sceneImages = Object.assign({}, book.sceneImages, fromScenes);
+      book.sceneSplits = editing.id === state.currentBookId
+        ? Object.assign({}, state.pendingSceneSplits || {}, fromSplits)
+        : Object.assign({}, book.sceneSplits, fromSplits);
       book.chapterSummaries = Object.assign({}, book.chapterSummaries, fromSummaries);
       book.sceneStyle = editing.id === state.currentBookId
         ? (fromStyle || book.sceneStyle || null)
@@ -20867,6 +21821,7 @@ $("catalogForm").addEventListener("submit", async e => {
       book = { id: bookId, title, pdfLink, audioLinks, audioFolderLink, audioFolderTracks,
                localPdf, localAudio, audioOrder, localFilesSessionOnly: false,
                captionsByAudio: fromTracks, sceneImages: fromScenes,
+               sceneSplits: fromSplits,
                chapterSummaries: fromSummaries, sceneStyle: fromStyle,
                trackMaps: fromTrackMaps, anchorsByAudio: fromAnchors,
                bookmarks: cloneBookmarks(state.bookmarks),
@@ -21222,6 +22177,7 @@ function exportBookBackup(book, extraCaptions){
     localFileReferences,
     captionsByAudio,
     sceneImages: sceneImageInfo,
+    sceneSplits: normalizeSceneSplits(book.sceneSplits),
     trackMaps: book.trackMaps || {},
     anchorsByAudio: normalizeAnchorsByAudio(book.anchorsByAudio),
     chapterSummaries: book.chapterSummaries || {},
@@ -21237,6 +22193,7 @@ function exportBookBackup(book, extraCaptions){
       anchorsByAudio: normalizeAnchorsByAudio(book.anchorsByAudio),
       trackMaps: book.trackMaps || {},
       chapterSummaryKeys: Object.keys(book.chapterSummaries || {}),
+      sceneSplits: normalizeSceneSplits(book.sceneSplits),
       sceneStyleIncluded: !!book.sceneStyle,
       /* delete/rescan state for this book: characters deleted
          from its list (so they stay deleted after a restore and
@@ -21258,6 +22215,8 @@ function exportBookBackup(book, extraCaptions){
     captionTracks: captionFiles.length,
     captionCues: captionFiles.reduce((a, c) => a + c.cueCount, 0),
     images: imageFiles.length,
+    sceneSplits: Object.values(normalizeSceneSplits(book.sceneSplits))
+      .reduce((n, d) => n + d.filter(x => x.startOffset > 0).length, 0),
     characters: characterFiles.length,
     characterImages: characterImageCount,
     bookmarks: (bookmarks.main ? 1 : 0) + bookmarks.manual.length,
@@ -21270,6 +22229,7 @@ function exportBookBackup(book, extraCaptions){
 function buildCatalogExport(catalog, opts){
   opts = opts || {};
   const totals = { books: 0, captionTracks: 0, captionCues: 0, images: 0,
+                   sceneSplits: 0,
                    characters: 0, characterImages: 0, sharedCharacters: 0,
                    deletedSharedCharacters: 0, deletedBookCharacters: 0,
                    bookmarks: 0, localFileBooks: 0, localFileReferences: 0,
@@ -21281,6 +22241,7 @@ function buildCatalogExport(catalog, opts){
     totals.captionTracks += counts.captionTracks;
     totals.captionCues += counts.captionCues;
     totals.images += counts.images;
+    totals.sceneSplits += counts.sceneSplits || 0;
     totals.characters += counts.characters || 0;
     totals.deletedBookCharacters +=
       (exported.backup.deletedCharacters || []).length;
@@ -21334,7 +22295,7 @@ function buildCatalogExport(catalog, opts){
       description: "Complete Book Reader catalog backup. For every book it includes info about all captions, chapter images, characters and bookmarks, the caption files (WebVTT) and chapter/character image files themselves embedded as base64 (with filename, MIME type and byte size), and the related reading state (sync anchors, MP3 track/page ranges, chapter summaries, style/character registry). The shared character library (characterLibrary) is included at the top level with each character’s base description, style notes and image file, and each book’s age variations travel with that book in backup.characters. Importing this file restores captions, images, characters and bookmarks ready to use — nothing has to be recreated if the browser cache or storage is cleared.",
       includes: ["book catalog entries and links",
                  "caption info and caption files (backup.captions, plus timed cues in captionsByAudio)",
-                 "chapter image info and image files (backup.images)",
+                 "chapter/scene image info and image files (backup.images), plus split-scene definitions (sceneSplits: split points, scene names and anchor sentences, with no limit per chapter) so every scene's image and prompt restore to its part of the chapter",
                  "main/resume and manual bookmarks (bookmarks, mirrored in backup.bookmarks)",
                  "sync anchors (anchorsByAudio)",
                  "MP3 track/page ranges (trackMaps)",
@@ -21394,6 +22355,8 @@ function restoreImportedBook(raw){
     restoredImages++;
   });
   book.sceneImages = sceneImages;
+  book.sceneSplits = normalizeSceneSplits(
+    raw.sceneSplits || backup.sceneSplits);
   const captionsByAudio = Object.assign({}, raw.captionsByAudio || {});
   (Array.isArray(backup.captions) ? backup.captions : []).forEach(entry => {
     if(!entry || !entry.key || captionsByAudio[entry.key]) return;
@@ -21780,6 +22743,8 @@ function mergeCatalogImport(existingCatalog, incomingBooks, incomingLibrary, inc
                                              incoming.captionsByAudio);
     existing.sceneImages = Object.assign({}, existing.sceneImages,
                                          incoming.sceneImages);
+    existing.sceneSplits = Object.assign({}, existing.sceneSplits,
+                                         incoming.sceneSplits);
     existing.chapterSummaries = Object.assign({}, existing.chapterSummaries,
                                               incoming.chapterSummaries);
     existing.sceneStyle = mergeSceneStyles(existing.sceneStyle,
@@ -21881,6 +22846,8 @@ function flushOpenBookToCatalog(){
                           (book.localAudio || []).map(m => m.key)));
   book.sceneImages = Object.assign({}, state.pendingSceneImages || {},
                                    book.sceneImages, collectSceneImages());
+  book.sceneSplits = Object.assign({}, state.pendingSceneSplits || {},
+                                   collectSceneSplits());
   book.chapterSummaries = Object.assign({}, book.chapterSummaries,
     state.pendingChapterSummaries || {}, collectChapterSummaries());
   syncBookCharactersFromGlobal();
@@ -21926,7 +22893,7 @@ $("catalogExportBtn").addEventListener("click", () => {
   const sizeNote = "Exported " + fmtBytes(blob.size) + " — " + c.books +
     (c.books === 1 ? " book, " : " books, ") + c.captionTracks +
     " caption track" + (c.captionTracks === 1 ? "" : "s") + " (" +
-    c.captionCues + " cues), " + c.images + " chapter image" +
+    c.captionCues + " cues), " + c.images + " scene image" +
     (c.images === 1 ? "" : "s") + ", " + (c.characterImages || 0) +
     " character image" + (c.characterImages === 1 ? "" : "s") +
     " (" + (c.sharedCharacters || 0) + " shared character" +
@@ -22052,15 +23019,21 @@ $("catalogImportInput").addEventListener("change", async () => {
     if(book){
       state.bookmarks = cloneBookmarks(book.bookmarks);
       state.pendingSceneImages = book.sceneImages || {};
+      state.pendingSceneSplits = book.sceneSplits || {};
       state.pendingChapterSummaries = book.chapterSummaries || {};
       state.pendingAnchorsByAudio = book.anchorsByAudio || {};
       renderBookmarks();
+      if(state.bookOpen){
+        /* imported splits/images win over the in-memory copies */
+        state.chapters.forEach(c => { c.scenes = []; c.image = null; });
+        computeChapters();
+      }
     }
   }
   const c = merged.counts;
   const msg = "Catalog import done: " + merged.added + " added, " + merged.updated +
     " updated — restored " + c.captionTracks + " caption track" +
-    (c.captionTracks === 1 ? "" : "s") + ", " + c.images + " chapter image" +
+    (c.captionTracks === 1 ? "" : "s") + ", " + c.images + " scene image" +
     (c.images === 1 ? "" : "s") + ", " + (c.characterImages || 0) +
     " character image" + (c.characterImages === 1 ? "" : "s") +
     (c.sharedCharacters
@@ -22150,7 +23123,7 @@ function stagePdfFile(file){
   state.draftPdfFile = file;
   state.draftPdfName = file.name;
   state.draftPdfLocalKey = null;
-  state.currentBookId = null; state.pendingSceneImages = null; state.pendingChapterSummaries = null; state.pendingAnchorsByAudio = null; state.sceneStyle = null; state.openSummaries = {}; resetBookmarks();
+  state.currentBookId = null; state.pendingSceneImages = null; state.pendingSceneSplits = null; state.pendingChapterSummaries = null; state.pendingAnchorsByAudio = null; state.sceneStyle = null; state.openSummaries = {}; resetBookmarks();
   $("pdfLinkInput").value = "";
   if(!$("bookTitleInput").value.trim())
     $("bookTitleInput").value = file.name.replace(/\.pdf$/i, "").replace(/[_-]+/g, " ").trim();
@@ -22170,7 +23143,7 @@ function stagePdfLink(){
     return;
   }
   state.draftPdfFile = null; state.draftPdfName = ""; state.draftPdfLocalKey = null;
-  state.currentBookId = null; state.pendingSceneImages = null; state.pendingChapterSummaries = null; state.pendingAnchorsByAudio = null; state.sceneStyle = null; state.openSummaries = {}; resetBookmarks();
+  state.currentBookId = null; state.pendingSceneImages = null; state.pendingSceneSplits = null; state.pendingChapterSummaries = null; state.pendingAnchorsByAudio = null; state.sceneStyle = null; state.openSummaries = {}; resetBookmarks();
   setStatus("");
   updateSetupUI(); scrollSetupIntoView();
   toast(state.tracks.length
@@ -22195,7 +23168,7 @@ function clearSetupInputs(){
 function cancelSetup(){
   if(state.openingBook) return;
   clearTracks();
-  state.currentBookId = null; state.pendingSceneImages = null; state.pendingChapterSummaries = null; state.pendingAnchorsByAudio = null; state.sceneStyle = null; state.openSummaries = {}; resetBookmarks();
+  state.currentBookId = null; state.pendingSceneImages = null; state.pendingSceneSplits = null; state.pendingChapterSummaries = null; state.pendingAnchorsByAudio = null; state.sceneStyle = null; state.openSummaries = {}; resetBookmarks();
   clearSetupInputs();
   setStatus("");
   renderCatalog();
@@ -22223,11 +23196,12 @@ function unloadBook(){
   state.seekGuard = null;
   hidePopover($("chapterImagePromptPopover"), true);
   hidePopover($("cliffNotesPopover"), true);
+  hideSceneContextMenu(); sceneMoveTarget = null;
   state.pages = []; state.sentences = []; state.totalChars = 0;
   state.title = ""; state.author = ""; state.chapters = [];
-  state.bgChapterKey = null; state.bgImageKey = null;
+  state.bgChapterKey = null; state.bgSceneKey = null; state.bgImageKey = null;
   state.currentSentence = -1; state.currentBookId = null;
-  state.pendingSceneImages = null; state.pendingChapterSummaries = null; state.pendingAnchorsByAudio = null; state.sceneStyle = null; state.openSummaries = {};
+  state.pendingSceneImages = null; state.pendingSceneSplits = null; state.pendingChapterSummaries = null; state.pendingAnchorsByAudio = null; state.sceneStyle = null; state.openSummaries = {};
   resetBookmarks();
   state.search = { hits: [], pos: -1 };
   clearTracks();
@@ -22306,7 +23280,7 @@ $("pdfLinkInput").addEventListener("input", () => {
      staged PDF file, since the link is the latest choice. */
   if(state.draftPdfFile){
     state.draftPdfFile = null; state.draftPdfName = ""; state.draftPdfLocalKey = null;
-    state.currentBookId = null; state.pendingSceneImages = null; state.pendingChapterSummaries = null; state.pendingAnchorsByAudio = null; state.sceneStyle = null; state.openSummaries = {};
+    state.currentBookId = null; state.pendingSceneImages = null; state.pendingSceneSplits = null; state.pendingChapterSummaries = null; state.pendingAnchorsByAudio = null; state.sceneStyle = null; state.openSummaries = {};
   }
   updateSetupUI();
 });
@@ -22348,7 +23322,7 @@ window.addEventListener("drop", e => {
 
 /* ================= sample chapter ================= */
 $("sampleBtn").addEventListener("click", () => {
-  state.currentBookId = null; state.pendingSceneImages = null; state.pendingChapterSummaries = null; state.pendingAnchorsByAudio = null; state.sceneStyle = null; state.openSummaries = {}; resetBookmarks();
+  state.currentBookId = null; state.pendingSceneImages = null; state.pendingSceneSplits = null; state.pendingChapterSummaries = null; state.pendingAnchorsByAudio = null; state.sceneStyle = null; state.openSummaries = {}; resetBookmarks();
   const paras = [
     { text: "Chapter I — Down the Rabbit-Hole", heading: true },
     { text: "Alice was beginning to get very tired of sitting by her sister on the bank, and of having nothing to do: once or twice she had peeped into the book her sister was reading, but it had no pictures or conversations in it, “and what is the use of a book,” thought Alice, “without pictures or conversations?”" },
@@ -22452,6 +23426,8 @@ function buildStandaloneHtml(){
   if(thumbEl) thumbEl.setAttribute("aria-hidden", "true");
   const thumbCaption = q("#playerThumbCaption");
   if(thumbCaption) thumbCaption.textContent = "";
+  const cloneSceneMenu = q("#sceneContextMenu");
+  if(cloneSceneMenu){ cloneSceneMenu.hidden = true; cloneSceneMenu.innerHTML = ""; }
   ["#chapterImagePromptPopover", "#cliffNotesPopover"].forEach(sel => {
     const pop = q(sel);
     if(pop){ pop.hidden = true; pop.innerHTML = ""; pop.removeAttribute("style"); }
