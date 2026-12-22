@@ -3729,6 +3729,10 @@ function setCurrentSentence(idx, scroll = true, fromPlayback = false){
        (scene && scene.key !== state.bgSceneKey)))
       setReaderBackground(chapter, scene);
   }
+  /* the Scenes tab's Current badge follows the highlighted
+     sentence even while follow is suspended and the background
+     stays with the chapter in view (no-op unless it changed) */
+  updateSceneCurrentBadges();
   if(scroll && (state.follow || fromPlayback))
     scrollSentenceIntoReadingArea($("sent-" + idx), fromPlayback);
   updateNavButtons();
@@ -5098,7 +5102,15 @@ function setSidebarVisible(show, opts){
   }
 }
 function toggleSidebar(force){
-  setSidebarVisible(force != null ? force : !isSidebarOpen(), { focus: true });
+  const show = force != null ? force : !isSidebarOpen();
+  setSidebarVisible(show, { focus: true });
+  /* Restoring the panel with the Scenes tab already selected
+     starts at the current chapter/scene too, exactly like
+     switching to the tab — the panel auto-hides, so reopening
+     it must not leave the list wherever it was last browsed.
+     The pin waits out the slide-open transition. */
+  if(show && state.bookOpen && !$("panel-scenes").hidden)
+    focusCurrentSceneCard();
 }
 
 $("book").addEventListener("click", e => {
@@ -14316,12 +14328,19 @@ function sceneForSentenceIdx(idx){
     chapterForPage(sentence.page);
   return chapter ? sceneForChar(chapter, sentence.startChar) : null;
 }
+/* The current scene is the one the highlighted/playback sentence
+   is in. The reader background (bgSceneKey) deliberately follows
+   the chapter in view while browsing, so it must not win here:
+   selecting the Scenes tab starts at the scene being read, even
+   if the view (and background) had wandered to another chapter.
+   The background scene is only a fallback before any sentence is
+   current. */
 function currentScene(){
+  const bySentence = sceneForSentenceIdx(state.currentSentence);
+  if(bySentence) return bySentence;
   const byKey = state.bgSceneKey
     ? findSceneByKey(state.bgSceneKey) : null;
   if(byKey) return byKey;
-  const bySentence = sceneForSentenceIdx(state.currentSentence);
-  if(bySentence) return bySentence;
   const chapter = currentChapter();
   return chapter && chapter.scenes && chapter.scenes.length
     ? chapter.scenes[0] : null;
@@ -14442,9 +14461,12 @@ function refreshSceneSplitMarkers(){
     });
   });
 }
+let sceneBadgeKey;   /* last key the badges were painted for */
 function updateSceneCurrentBadges(){
   const current = currentScene();
   const currentKey = current ? current.key : null;
+  if(currentKey === sceneBadgeKey) return;
+  sceneBadgeKey = currentKey;
   document.querySelectorAll("[data-scene-card]").forEach(card => {
     const isCurrent = card.dataset.sceneCard === currentKey;
     card.classList.toggle("is-current", isCurrent);
@@ -15810,59 +15832,94 @@ function switchSidebarTab(name){
    navigation starts there too, without scrolling the reader page.
    A caller may name a specific scene instead (the context menu's
    "Show this scene's prompt" starts at that scene). */
+let sceneCardPinToken = 0;
 function focusCurrentSceneCard(targetScene){
   const panel = $("panel-scenes");
   if(!panel || panel.hidden) return false;
-  const scene = (targetScene && typeof targetScene === "object")
+  let scene = (targetScene && typeof targetScene === "object")
     ? targetScene
     : targetScene ? findSceneByKey(targetScene) : currentScene();
+  if(scene && targetScene && typeof targetScene === "object")
+    scene = findSceneByKey(scene.key) || scene;
   if(!scene) return false;
   updateSceneCurrentBadges();
-  const findCard = () => {
-    let found = null;
-    panel.querySelectorAll("[data-scene-card]").forEach(card => {
-      if(card.dataset.sceneCard === scene.key) found = card;
-    });
-    return found;
-  };
-  let card = findCard();
-  if(!card){ renderScenes(); card = findCard(); }
-  if(!card) return false;
+  const scroller = document.querySelector(".sidebar-panels");
   /* A chapter's first split scene sits under its chapter heading,
      so bring the heading with it; a later split scene (and an
-     unsplit chapter's card) goes to the top on its own. */
-  const chapterCard = card.classList.contains("scene-subitem")
-    ? card.closest(".scene-item") : null;
-  const target = (chapterCard && scene.sceneOrdinal === 0)
-    ? chapterCard : card;
-  const scroller = document.querySelector(".sidebar-panels");
-  let pinnedScrollTop = null;
-  const scrollToTarget = () => {
+     unsplit chapter's card) goes to the top on its own. The card
+     is looked up fresh on every pin: a re-render (generation
+     progress, a split change) may have replaced it meanwhile. */
+  const findTarget = () => {
+    let card = null;
+    panel.querySelectorAll("[data-scene-card]").forEach(el => {
+      if(el.dataset.sceneCard === scene.key) card = el;
+    });
+    if(!card) return null;
+    const chapterCard = card.classList.contains("scene-subitem")
+      ? card.closest(".scene-item") : null;
+    return (chapterCard && scene.sceneOrdinal === 0)
+      ? chapterCard : card;
+  };
+  let target = findTarget();
+  if(!target){ renderScenes(); target = findTarget(); }
+  if(!target) return false;
+  /* Pin the card to the top repeatedly while the side panel
+     settles. Selecting Scenes right after restoring the panel
+     (or opening it from the text menu) measures the list while
+     the panel is still sliding open from width 0: cards wrap
+     enormously tall, the scroll clamps to the bottom of the
+     list, and a single measurement lands on a late chapter
+     instead of the current scene. Layout settling also moves
+     scrollTop by itself (clamping, scroll anchoring), so the
+     pins must not treat that as the reader scrolling away —
+     only a real wheel/touch/press/key in the list cancels
+     them, as does switching tabs or a newer pin. */
+  const token = ++sceneCardPinToken;
+  let cancelled = false;
+  const timers = [];
+  const cancel = () => {
+    cancelled = true;
+    timers.forEach(clearTimeout);
+    if(scroller) ["wheel", "touchstart"]
+      .forEach(type => scroller.removeEventListener(type, cancel));
+    ["pointerdown", "keydown"]
+      .forEach(type => document.removeEventListener(type, cancel));
+  };
+  /* a press or key anywhere after this means the reader has
+     moved on (the press that selected the tab already happened);
+     wheel/touch only count inside the list itself */
+  if(scroller) ["wheel", "touchstart"]
+    .forEach(type => scroller.addEventListener(type, cancel,
+      { passive: true }));
+  ["pointerdown", "keydown"]
+    .forEach(type => document.addEventListener(type, cancel,
+      { passive: true }));
+  const pin = () => {
+    if(cancelled || token !== sceneCardPinToken) return;
+    if(panel.hidden || !isSidebarOpen()){ cancel(); return; }
+    const el = findTarget();
+    if(!el) return;
+    /* still sliding open: measurements are meaningless until
+       the panel is near its full width; a later pin lands it */
+    const sb = $("sidebar");
+    if(sb && sb.getBoundingClientRect().width < 120) return;
     if(scroller){
       const top = scroller.scrollTop +
-        target.getBoundingClientRect().top -
+        el.getBoundingClientRect().top -
         scroller.getBoundingClientRect().top - 10;
       scroller.scrollTop = Math.max(0, top);
-      pinnedScrollTop = scroller.scrollTop;
     }else{
-      target.scrollIntoView({ block: "start" });
+      el.scrollIntoView({ block: "start" });
     }
+    if(document.activeElement !== el)
+      el.focus({ preventScroll: true });
   };
-  scrollToTarget();
-  target.focus({ preventScroll: true });
-  /* The side panel may still be sliding open, which changes card
-     heights and the scroll range as it settles. Re-pin the card
-     to the top once it has — but only if the list is still where
-     this put it, so a reader who has already scrolled away (or
-     switched tabs) is never yanked back. */
-  const repin = () => {
-    if(panel.hidden || !target.isConnected) return;
-    if(scroller && pinnedScrollTop != null &&
-       Math.abs(scroller.scrollTop - pinnedScrollTop) > 2) return;
-    scrollToTarget();
-  };
-  if(window.requestAnimationFrame) requestAnimationFrame(repin);
-  setTimeout(repin, 400);
+  pin();
+  if(window.requestAnimationFrame)
+    requestAnimationFrame(pin);
+  [80, 180, 320, 500, 750].forEach(ms =>
+    timers.push(setTimeout(pin, ms)));
+  timers.push(setTimeout(cancel, 900));
   return true;
 }
 function openScenesTab(targetScene){
