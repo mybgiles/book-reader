@@ -298,6 +298,12 @@
   .scene-bg-row input[type="range"]{ flex:1 1 140px; accent-color:var(--accent); }
   .scene-bg-row output{ font-variant-numeric:tabular-nums; min-width:3em; text-align:right; }
   .scene-thumb{ width:100%; aspect-ratio:16/9; object-fit:cover; border-radius:10px; display:block; margin-bottom:.55rem; }
+  .scene-thumb-btn{ display:block; width:100%; padding:0; margin:0 0 .55rem;
+                   border:0; background:none; cursor:zoom-in;
+                   border-radius:10px; }
+  .scene-thumb-btn .scene-thumb{ margin:0; }
+  .scene-thumb-btn:focus-visible{ outline:2px solid var(--accent);
+                   outline-offset:2px; }
   .scene-item{ border:1px solid var(--line); border-radius:12px; padding:.7rem .8rem; margin-bottom:.6rem; background:var(--paper); }
   .scene-item .stitle{ font-family:var(--serif); font-weight:600; font-size:1rem; line-height:1.3; }
   .scene-item .smeta{ font-size:.8rem; color:var(--muted); margin:.2rem 0 .5rem; line-height:1.45; }
@@ -739,6 +745,29 @@
   .character-frame-actions{ display:flex; flex-wrap:wrap;
     gap:.55rem; margin-top:1rem; }
   .character-frame-actions .spacer{ flex:1 1 auto; }
+  /* Scene square-crop mode of the same editor: the stage is the
+     square frame the new image is created from, and the guides
+     are the centred portrait/landscape crops inside that square
+     (9:16 is full height and 56.25% wide, 16:9 is full width and
+     56.25% tall, safe zone is their intersection). */
+  .character-frame-panel.is-square{ width:min(94vw,520px); }
+  .character-frame-stage.is-square{ aspect-ratio:1/1; }
+  .character-frame-stage.is-square .frame-guide-landscape{
+    left:0; top:21.875%; width:100%; height:56.25%; }
+  .character-frame-stage.is-square .frame-guide-portrait{
+    left:21.875%; top:0; width:56.25%; height:100%; }
+  .character-frame-stage.is-square .frame-guide-safe{
+    left:21.875%; top:21.875%; width:56.25%; height:56.25%; }
+  .chapter-image-lightbox-crop{ position:absolute; right:.55rem;
+    bottom:.55rem; z-index:2; border-radius:999px;
+    border:1px solid rgba(255,255,255,.45); cursor:pointer;
+    background:rgba(12,9,5,.62); color:#fff; font:inherit;
+    font-size:.82rem; font-weight:600; padding:.45rem .85rem;
+    min-height:40px; }
+  .chapter-image-lightbox-crop:hover,
+  .chapter-image-lightbox-crop:focus-visible{
+    background:rgba(12,9,5,.88); border-color:#fff; outline:none; }
+  .chapter-image-lightbox-crop[hidden]{ display:none; }
   @media (max-width:480px){
     .character-frame-controls label{
       grid-template-columns:5.4rem 1fr 2.9rem; }
@@ -1335,7 +1364,7 @@
       <div id="anchorList" style="margin-top:.8rem"></div>
     </div>
     <div class="panel" id="panel-scenes" hidden>
-      <p class="hint info-text" data-info-label="About chapter scenes"><strong>Chapter scenes.</strong> For each chapter you can generate an image, or upload/select your own image from this device instead. Generation first identifies, on this device, the main character covered in the chapter — weighting opening/POV presence, name and pronoun frequency, dialogue and action across the whole chapter — assumes any existing image for a chapter — especially one you uploaded — includes that chapter’s main character, identifies that character automatically (you never have to tag or describe anyone, and generation never pauses to ask), builds their appearance description from that image analysed on this device together with details found in the book text, then finds the scene most of the chapter takes place in and mines that part of the chapter text for its concrete description — who is present, where each person is (at the table in the foreground, in the background, across the room), what each person is doing, and the furniture, props, activity and lighting around them, in the chapter’s own words as far as they can be carried concisely (for example, two people at a kitchen table playing dominoes while a third listens in the background). The prompt sent to the image service follows one fixed shape with only concrete visual description: a composition lead (medium shot, eye level, the main character large in the foreground), the main character with that appearance description as the unmistakable main subject actively participating in the scene, the majority scene with those mined descriptive sentences, the concrete key elements (props and lighting) in the scene plus a line for each secondary or background character actually in it giving their placement, what they are doing, and their fixed appearance description, and a full Style description derived from your existing images (medium and brushwork, palette with hex values, lighting, contrast, saturation, colour temperature, detail, vignette and composition). Instructions meant for this app — matching your reference images, keeping a character identical, scene-only framing — are never sent as prompt text, since the service cannot see your images. The image is created with a free no-API-key service (Pollinations; an Openverse photo fallback is used only when no main character is identified, since a stock photo cannot show your character); that scene description and the character descriptors are sent to the service, so skip generation for private texts and upload your own image instead (uploads are never sent anywhere, and stay unchanged). A comprehensive negative prompt accompanies every generation (empty room/interior/landscape/street, no people, main character absent, tiny distant figure, hidden face, framed or held paintings, picture within picture, easel, gallery or museum wall, foreground objects presenting the scene, book and book pages, border, white margin, text and typography, dolls and figurines, deformed hands, blur, and black-and-white/grayscale/sepia/desaturated unless this book’s established style really is monochrome). The scene-only rules are acceptance criteria checked on the created image, not prompt text: before an image is accepted it is checked on this device for a person (face detection where the browser provides it, otherwise a face/skin-region check) and for a frame, border or margin presenting the scene. A rejected image is retried automatically with a simplified character-focused prompt and a new seed, up to three attempts; if all fail, the previous image — especially one you uploaded — is kept unchanged and the failure is reported instead of saving an empty or framed scene. No title is added to the image itself; the chapter title stays in the player/reader overlay text instead. <strong>Show prompt</strong>, <strong>Copy prompt</strong> and hovering the chapter image all show the exact prompt and negative prompt. The current chapter’s image also shows at the bottom of the side panel while the side panel is open, on every tab (Audio, Pages, Sync, Scenes, Characters and Bookmarks), when it fits within a quarter of the side panel’s height — larger than that, it stays on the player controls instead, at the far left beside the three lines of playback controls, as it also does when the side panel is hidden. The player controls always span those three lines and set the player’s height; the image resizes to that height when it fits beside them and shrinks to the space left when it does not, never taking more than half the player width (half is a cap, not a target — it does not expand toward it) and never making the player taller. If it would take half or more of the width it falls back to the side panel while the side panel is open, and shrinks to fit in the player while the side panel is hidden so it stays visible. Hovering or focusing that image shows the prompt text used to create it, and clicking or tapping it opens it enlarged at 80% of the screen on a dimmed backdrop (close with the × button, a click on the backdrop, or Escape — playback keeps playing and its position does not change). If the image was uploaded, the AI-image icon on it offers to generate a replacement instead, showing the prompt that would be used, without opening the enlarged view. The notes icon in the player shows the chapter’s short auto summary; the placeholder for a chapter with no image yet follows the same rule. Images cached by an older version with the title baked into a bottom banner are cleaned automatically where that banner can be cropped off reliably; any that can’t be are marked in this tab for regeneration and are not used as the background, thumbnail or MP3 cover art until regenerated. Either way the image appears automatically as the background behind the reader text while that chapter is current — updating as you scroll or as playback moves between chapters, with a readability overlay so the text stays legible; adjust its opacity with the slider below or the Background slider in the top controls (the two stay in sync and your setting is remembered). A chapter with no image yet keeps the normal background. The image is also cached with the book’s catalog entry in this browser, and embedded as cover art when you download that track’s captioned MP3. <strong>Copy prompt</strong> copies that exact prompt and negative prompt so you can use them in another image tool. <strong>Style &amp; character consistency:</strong> new generated images follow the style of the images already created for the book, especially manually added ones. Existing images are analysed on this device only (dominant palette, brightness, contrast, saturation, colour temperature, detail, lighting and composition). When you have manually added images, they alone define the style — generated images are excluded from the profile so a bad generation cannot pull later images toward its look — and that style description is included in every new prompt. Recurring named characters are identified from the book text on this device, automatically. An existing image for a chapter is assumed to include that chapter’s main character and is automatically identified with them — no tagging or confirmation is ever asked. Their appearance description is created automatically by analysing the existing image on this device (the colours and regions of hair and beard, skin and clothing around the likely face) together with appearance details found in the book text (age, hair, beard, build, clothing, role) — for example “elderly man, full white beard, weathered face, blue work shirt” — and those concrete descriptors are what every prompt for chapters they appear in carries. If no image or description exists for a character yet, the description is built from the book text alone and recorded in the registry below so later images keep the same look. Your uploaded images are analysed only on this device and are never sent to any service for identification or description. Each chapter in the list below names its identified main character, whether a reference image exists for them, and the majority scene that will be staged. One per-book base seed anchors style and character consistency, while the actual seed varies by chapter, regeneration and retry attempt so a failed image is never simply reproduced. The free service used here takes a text prompt, a negative prompt and a seed only — it has no reference-image input this app can use without uploading your images, which this app never does, so your uploaded reference image itself is never sent; consistency comes from the concrete style and character descriptors in the prompt, not a guarantee of identical faces. The style profile and character descriptions are shown below if you want to view, edit or clear them — editing is optional and never required; your corrections are remembered with the book. <strong>Multiple scenes per chapter:</strong> right-click (or long-press on touch) a sentence in the reader text and choose <strong>Split scene here</strong> to start a new scene at that sentence — there is no limit on how many scenes a chapter can have. Each scene covers the text from its split point to the next split (or the chapter end), gets its own image (generate, upload, replace or remove it below), and its prompt is built from that scene's text segment only: the main character of that segment, the majority scene within it mined for who is present, foreground/background placement, what each person is doing and the props around them, the fixed character appearance descriptions, the book style and the negative prompt. During playback the reader background, the player thumbnail and the current scene marked below switch automatically (crossfading) as the highlight crosses a split, and scrolling switches them to the scene in view. Scenes are listed under their chapter in reading order with their start page and opening words; you can rename a scene, jump to its start, move its split point, or merge it back into the previous scene. To move a split, right-click (or long-press) the text it should sit beside in the reader and choose <strong>Move split before this text</strong> (the scene starts at that sentence) or <strong>Move split after this text</strong> (it starts at the next sentence) — the nearest split in the chapter moves, and the menu names the scene it belongs to; or use Move split below to pick a specific scene first, then right-click its new position. A move that would leave a scene empty or cross a neighbouring split is disabled in the menu with the reason. Moving a split keeps the existing scene images; the prompts for the two scenes it separates are rebuilt from their new text segments when next shown or regenerated. Switching to the Scenes tab starts the list at the current chapter and scene — the current split scene within the chapter, marked Current and focused at the top of the list — so you don't have to scroll down to where you are. Splits, scene names, images and prompts are saved with the book's catalog entry and included in the catalog export backup; a chapter you never split stays a single scene exactly as before. A downloaded captioned MP3 uses the current scene's image as cover art when it belongs to that track's chapter, otherwise the chapter's first usable scene image.</p>
+      <p class="hint info-text" data-info-label="About chapter scenes"><strong>Chapter scenes.</strong> For each chapter you can generate an image, or upload/select your own image from this device instead. Generation first identifies, on this device, the main character covered in the chapter — weighting opening/POV presence, name and pronoun frequency, dialogue and action across the whole chapter — assumes any existing image for a chapter — especially one you uploaded — includes that chapter’s main character, identifies that character automatically (you never have to tag or describe anyone, and generation never pauses to ask), builds their appearance description from that image analysed on this device together with details found in the book text, then finds the scene most of the chapter takes place in and mines that part of the chapter text for its concrete description — who is present, where each person is (at the table in the foreground, in the background, across the room), what each person is doing, and the furniture, props, activity and lighting around them, in the chapter’s own words as far as they can be carried concisely (for example, two people at a kitchen table playing dominoes while a third listens in the background). The prompt sent to the image service follows one fixed shape with only concrete visual description: a composition lead (medium shot, eye level, the main character large in the foreground), the main character with that appearance description as the unmistakable main subject actively participating in the scene, the majority scene with those mined descriptive sentences, the concrete key elements (props and lighting) in the scene plus a line for each secondary or background character actually in it giving their placement, what they are doing, and their fixed appearance description, and a full Style description derived from your existing images (medium and brushwork, palette with hex values, lighting, contrast, saturation, colour temperature, detail, vignette and composition). Instructions meant for this app — matching your reference images, keeping a character identical, scene-only framing — are never sent as prompt text, since the service cannot see your images. The image is created with a free no-API-key service (Pollinations; an Openverse photo fallback is used only when no main character is identified, since a stock photo cannot show your character); that scene description and the character descriptors are sent to the service, so skip generation for private texts and upload your own image instead (uploads are never sent anywhere, and stay unchanged). A comprehensive negative prompt accompanies every generation (empty room/interior/landscape/street, no people, main character absent, tiny distant figure, hidden face, framed or held paintings, picture within picture, easel, gallery or museum wall, foreground objects presenting the scene, book and book pages, border, white margin, text and typography, dolls and figurines, deformed hands, blur, and black-and-white/grayscale/sepia/desaturated unless this book’s established style really is monochrome). The scene-only rules are acceptance criteria checked on the created image, not prompt text: before an image is accepted it is checked on this device for a person (face detection where the browser provides it, otherwise a face/skin-region check) and for a frame, border or margin presenting the scene. A rejected image is retried automatically with a simplified character-focused prompt and a new seed, up to three attempts; if all fail, the previous image — especially one you uploaded — is kept unchanged and the failure is reported instead of saving an empty or framed scene. No title is added to the image itself; the chapter title stays in the player/reader overlay text instead. <strong>Show prompt</strong>, <strong>Copy prompt</strong> and hovering the chapter image all show the exact prompt and negative prompt. The current chapter’s image also shows at the bottom of the side panel while the side panel is open, on every tab (Audio, Pages, Sync, Scenes, Characters and Bookmarks), when it fits within a quarter of the side panel’s height — larger than that, it stays on the player controls instead, at the far left beside the three lines of playback controls, as it also does when the side panel is hidden. The player controls always span those three lines and set the player’s height; the image resizes to that height when it fits beside them and shrinks to the space left when it does not, never taking more than half the player width (half is a cap, not a target — it does not expand toward it) and never making the player taller. If it would take half or more of the width it falls back to the side panel while the side panel is open, and shrinks to fit in the player while the side panel is hidden so it stays visible. Hovering or focusing that image shows the prompt text used to create it, and clicking or tapping it opens it enlarged at 80% of the screen on a dimmed backdrop (close with the × button, a click on the backdrop, or Escape — playback keeps playing and its position does not change). If the image was uploaded, the AI-image icon on it offers to generate a replacement instead, showing the prompt that would be used, without opening the enlarged view. The notes icon in the player shows the chapter’s short auto summary; the placeholder for a chapter with no image yet follows the same rule. Images cached by an older version with the title baked into a bottom banner are cleaned automatically where that banner can be cropped off reliably; any that can’t be are marked in this tab for regeneration and are not used as the background, thumbnail or MP3 cover art until regenerated. Either way the image appears automatically as the background behind the reader text while that chapter is current — updating as you scroll or as playback moves between chapters, with a readability overlay so the text stays legible; adjust its opacity with the slider below or the Background slider in the top controls (the two stay in sync and your setting is remembered). A chapter with no image yet keeps the normal background. The image is also cached with the book’s catalog entry in this browser, and embedded as cover art when you download that track’s captioned MP3. <strong>Copy prompt</strong> copies that exact prompt and negative prompt so you can use them in another image tool. <strong>Style &amp; character consistency:</strong> new generated images follow the style of the images already created for the book, especially manually added ones. Existing images are analysed on this device only (dominant palette, brightness, contrast, saturation, colour temperature, detail, lighting and composition). When you have manually added images, they alone define the style — generated images are excluded from the profile so a bad generation cannot pull later images toward its look — and that style description is included in every new prompt. Recurring named characters are identified from the book text on this device, automatically. An existing image for a chapter is assumed to include that chapter’s main character and is automatically identified with them — no tagging or confirmation is ever asked. Their appearance description is created automatically by analysing the existing image on this device (the colours and regions of hair and beard, skin and clothing around the likely face) together with appearance details found in the book text (age, hair, beard, build, clothing, role) — for example “elderly man, full white beard, weathered face, blue work shirt” — and those concrete descriptors are what every prompt for chapters they appear in carries. If no image or description exists for a character yet, the description is built from the book text alone and recorded in the registry below so later images keep the same look. Your uploaded images are analysed only on this device and are never sent to any service for identification or description. Each chapter in the list below names its identified main character, whether a reference image exists for them, and the majority scene that will be staged. One per-book base seed anchors style and character consistency, while the actual seed varies by chapter, regeneration and retry attempt so a failed image is never simply reproduced. The free service used here takes a text prompt, a negative prompt and a seed only — it has no reference-image input this app can use without uploading your images, which this app never does, so your uploaded reference image itself is never sent; consistency comes from the concrete style and character descriptors in the prompt, not a guarantee of identical faces. The style profile and character descriptions are shown below if you want to view, edit or clear them — editing is optional and never required; your corrections are remembered with the book. <strong>Multiple scenes per chapter:</strong> right-click (or long-press on touch) a sentence in the reader text and choose <strong>Split scene here</strong> to start a new scene at that sentence — there is no limit on how many scenes a chapter can have. Each scene covers the text from its split point to the next split (or the chapter end), gets its own image (generate, upload, replace or remove it below), and its prompt is built from that scene's text segment only: the main character of that segment, the majority scene within it mined for who is present, foreground/background placement, what each person is doing and the props around them, the fixed character appearance descriptions, the book style and the negative prompt. During playback the reader background, the player thumbnail and the current scene marked below switch automatically (crossfading) as the highlight crosses a split, and scrolling switches them to the scene in view. Scenes are listed under their chapter in reading order with their start page and opening words; you can rename a scene, jump to its start, move its split point, or merge it back into the previous scene. To move a split, right-click (or long-press) the text it should sit beside in the reader and choose <strong>Move split before this text</strong> (the scene starts at that sentence) or <strong>Move split after this text</strong> (it starts at the next sentence) — the nearest split in the chapter moves, and the menu names the scene it belongs to; or use Move split below to pick a specific scene first, then right-click its new position. A move that would leave a scene empty or cross a neighbouring split is disabled in the menu with the reason. Moving a split keeps the existing scene images; the prompts for the two scenes it separates are rebuilt from their new text segments when next shown or regenerated. Switching to the Scenes tab starts the list at the current chapter and scene — the current split scene within the chapter, marked Current and focused at the top of the list — so you don't have to scroll down to where you are. Splits, scene names, images and prompts are saved with the book's catalog entry and included in the catalog export backup; a chapter you never split stays a single scene exactly as before. A downloaded captioned MP3 uses the current scene's image as cover art when it belongs to that track's chapter, otherwise the chapter's first usable scene image. <strong>Adjust framing / Crop to square</strong> on any scene with an image (or from the enlarged image view — click a scene image to enlarge it) opens the framing editor on the original image: pan and zoom it inside a square frame — panning can go past the image's own edge, with the portrait (9:16), landscape (16:9) and safe-zone guidelines inside the square — then <strong>Create square image</strong> renders that framed region as a new square image (up to 1024&times;1024) used as the scene's background, player thumbnail and MP3 cover art. The original image is kept with the scene: adjusting the framing again re-crops from the original, <strong>Restore original</strong> brings it back, and both the square image and its original are included in the catalog export backup.</p>
       <div class="scene-bg-row">
         <label for="sceneIntensityScenes">Reader background opacity</label>
         <input id="sceneIntensityScenes" type="range" min="0" max="100" value="50" aria-label="Chapter background opacity">
@@ -1711,6 +1740,7 @@
     <img id="chapterImageLightboxImg" alt="">
     <figcaption id="chapterImageLightboxCaption"></figcaption>
     <button type="button" class="chapter-image-lightbox-close" id="chapterImageLightboxClose" aria-label="Close enlarged chapter image" title="Close (Escape)">&times;</button>
+    <button type="button" class="chapter-image-lightbox-crop" id="chapterImageLightboxCrop" hidden>Adjust framing / Crop to square</button>
   </figure>
 </div>
 <div class="character-frame-editor" id="characterFrameEditor" hidden role="dialog" aria-modal="true" aria-labelledby="characterFrameTitle">
@@ -1745,7 +1775,7 @@
         <input type="range" id="characterFrameY" min="-50" max="150" step="1" value="50">
         <output id="characterFrameYOut" for="characterFrameY">50%</output></label>
     </div>
-    <p class="character-frame-hint">Drag the image to pan it; pinch or scroll to zoom. Panning can go past the image&rsquo;s own edge — the Horizontal and Vertical sliders run from &minus;50% to 150%, and the chequered area is empty frame, not stretched image — so a subject right at the edge of the original can still be moved into the centre. The guides show the centred portrait (9:16) and landscape (16:9) HD crops and, in green, the safe zone that survives both — keep the character&rsquo;s face and main subject inside that green zone so they stay in view in either orientation. The preview is the same 4:3 frame the character cards use, and the saved framing is used wherever this character&rsquo;s image is shown in a card.</p>
+    <p class="character-frame-hint" id="characterFrameHint">Drag the image to pan it; pinch or scroll to zoom. Panning can go past the image&rsquo;s own edge — the Horizontal and Vertical sliders run from &minus;50% to 150%, and the chequered area is empty frame, not stretched image — so a subject right at the edge of the original can still be moved into the centre. The guides show the centred portrait (9:16) and landscape (16:9) HD crops and, in green, the safe zone that survives both — keep the character&rsquo;s face and main subject inside that green zone so they stay in view in either orientation. The preview is the same 4:3 frame the character cards use, and the saved framing is used wherever this character&rsquo;s image is shown in a card.</p>
     <div class="character-frame-actions">
       <button type="button" class="btn" id="characterFrameReset">Reset framing</button>
       <span class="spacer"></span>
@@ -15098,6 +15128,11 @@ function fillCliffNotes(){
       "Enlarged chapter image for " + scene.title);
     if(lightboxClose) lightboxClose.setAttribute("aria-label",
       "Close enlarged chapter image");
+    const cropBtn = $("chapterImageLightboxCrop");
+    if(cropBtn){
+      cropBtn.hidden = !(scene.isScene && scene.image);
+      cropBtn.dataset.sceneKey = scene.key || "";
+    }
     lightbox.hidden = false;
     if(lightboxClose) lightboxClose.focus();
     return true;
@@ -15272,6 +15307,43 @@ function isSafeSceneDataUrl(value){
   return typeof value === "string" && value.length <= 4000000 &&
     /^data:image\/(jpeg|png|gif|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(value);
 }
+/* Sanitize a stored scene image record (catalog load / import).
+   A square-cropped scene image carries squareCrop { frame,
+   createdAt } — the pan/zoom framing it was created with — and
+   original: the full pre-crop image record, kept so the framing
+   editor can re-crop from the original and Restore original can
+   bring it back. The original is sanitized one level deep (it
+   never carries its own original/squareCrop). Returns null when
+   there is no usable image data. */
+function sanitizeSceneImageRecord(img, keepOriginal){
+  if(!img || !isSafeSceneDataUrl(img.dataUrl)) return null;
+  const record = {
+    dataUrl: img.dataUrl, prompt: String(img.prompt || ""),
+    negativePrompt: String(img.negativePrompt || ""),
+    mainCharacter: String(img.mainCharacter || ""),
+    majorityScene: String(img.majorityScene || ""),
+    seed: img.seed || null, source: String(img.source || ""),
+    credit: String(img.credit || ""),
+    fileName: String(img.fileName || ""),
+    textFree: !!img.textFree,
+    titleBearing: !!img.titleBearing,
+    titleText: String(img.titleText || ""),
+    needsRegeneration: !!img.needsRegeneration,
+    regen: Math.max(0, Math.round(+img.regen) || 0),
+    updatedAt: img.updatedAt || null };
+  if(keepOriginal){
+    const crop = img.squareCrop;
+    if(crop && typeof crop === "object"){
+      const frame = normalizePortraitFrame(crop.frame) ||
+        { scale: 1, x: 50, y: 50 };
+      record.squareCrop = { frame,
+        createdAt: crop.createdAt || null };
+    }
+    const original = sanitizeSceneImageRecord(img.original, false);
+    if(original) record.original = original;
+  }
+  return record;
+}
 /* The exact prompt and negative prompt for a chapter: its main
    character, matching previous images, staged in the majority
    scene as a full-bleed scene with no empty-setting/book/frame/
@@ -15318,6 +15390,15 @@ function sceneCardButtonsHtml(scene){
     (scene.promptShown ? "Hide prompt" : "Show prompt") + "</button>" +
     '<button class="btn" data-scene-act="copy-prompt" data-scene-key="' + esc(scene.key) + '">' +
     (scene.promptCopied ? "Copied!" : "Copy prompt") + "</button>" +
+    (scene.image && isSafeSceneDataUrl(scene.image.dataUrl)
+      ? '<button class="btn" data-scene-act="crop" data-scene-key="' + esc(scene.key) +
+        '">Adjust framing / Crop to square</button>' +
+        (scene.image.original &&
+         isSafeSceneDataUrl(scene.image.original.dataUrl)
+          ? '<button class="btn" data-scene-act="restore-original" data-scene-key="' +
+            esc(scene.key) + '">Restore original</button>'
+          : "")
+      : "") +
     (scene.image
       ? '<button class="btn danger" data-scene-act="remove" data-scene-key="' + esc(scene.key) + '">' +
         (scene.removeConfirm ? "Confirm remove" : "Remove image") + "</button>"
@@ -15352,6 +15433,22 @@ function sceneMainLineHtml(scene, multi){
     : "<br>Main character: none identified in " +
       (multi ? "this scene" : "this chapter");
 }
+/* Scene image thumbnail: clicking it enlarges the image (the
+   enlarged view also offers Adjust framing / Crop to square). */
+function sceneThumbHtml(scene, title){
+  if(!scene.image || !isSafeSceneDataUrl(scene.image.dataUrl)) return "";
+  return '<button type="button" class="scene-thumb-btn" ' +
+    'data-scene-act="enlarge" data-scene-key="' + esc(scene.key) +
+    '" aria-label="Enlarge scene image for ' + esc(title) +
+    '" title="Click to enlarge — framing / square crop is in the enlarged view">' +
+    '<img class="scene-thumb" alt="Scene image for ' + esc(title) +
+    '" src="' + esc(scene.image.dataUrl) + '"></button>';
+}
+function sceneSquareCropNote(scene){
+  return scene.image && scene.image.squareCrop &&
+    scene.image.original
+    ? " · square crop (original kept)" : "";
+}
 function renderScenes(){
   renderSceneStylePanel(false);
   renderCharacters(false);
@@ -15376,14 +15473,13 @@ function renderScenes(){
       if(scenes[0]) div.dataset.sceneCard = scene.key;
       if(isCurrent) div.classList.add("is-current");
       div.innerHTML =
-        (scene.image && isSafeSceneDataUrl(scene.image.dataUrl)
-          ? '<img class="scene-thumb" alt="Scene image for ' + esc(c.title) + '" src="' + esc(scene.image.dataUrl) + '">'
-          : "") +
+        sceneThumbHtml(scene, c.title) +
         '<div class="stitle"><span>' + esc(c.title) + "</span>" +
         '<span class="scene-current-badge"' +
         (isCurrent ? "" : " hidden") + ">Current</span></div>" +
         '<div class="smeta">Pages ' + c.startPage + "–" + c.endPage +
         (scene.image ? " · " + esc(scene.image.source || "cached image") + (scene.image.credit ? " · " + esc(scene.image.credit) : "") +
+          sceneSquareCropNote(scene) +
           (isLegacyTitleSceneImage(scene.image) ? " · title baked in — needs regeneration" : "") : " · no scene image yet") +
         sceneMainLineHtml(scene, false) +
         (scene.sceneStatus ? "<br>" + esc(scene.sceneStatus) : "") +
@@ -15412,9 +15508,7 @@ function renderScenes(){
       html += '<div class="scene-subitem' +
         (isCurrent ? " is-current" : "") +
         '" tabindex="-1" data-scene-card="' + esc(scene.key) + '">' +
-        (scene.image && isSafeSceneDataUrl(scene.image.dataUrl)
-          ? '<img class="scene-thumb" alt="Scene image for ' + esc(scene.title) + '" src="' + esc(scene.image.dataUrl) + '">'
-          : "") +
+        sceneThumbHtml(scene, scene.title) +
         '<div class="stitle"><span>Scene ' + (scene.sceneOrdinal + 1) +
         (scene.name ? ": " + esc(scene.name) : "") + "</span>" +
         '<span class="scene-current-badge"' +
@@ -15425,6 +15519,7 @@ function renderScenes(){
           esc(snippet) + (snippet.length >= 110 ? "…" : "") +
           "”</span>" : "") +
         (scene.image ? "<br>" + esc(scene.image.source || "cached image") + (scene.image.credit ? " · " + esc(scene.image.credit) : "") +
+          sceneSquareCropNote(scene) +
           (isLegacyTitleSceneImage(scene.image) ? " · title baked in — needs regeneration" : "") : "<br>no scene image yet") +
         sceneMainLineHtml(scene, true) +
         (moving ? "<br><strong>Moving this split:</strong> right-click (or long-press) the text the split should sit beside, then choose “Move split before this text” (this scene starts at that sentence) or “Move split after this text” (it starts at the next sentence)." : "") +
@@ -15614,6 +15709,12 @@ $("sceneList").addEventListener("click", e => {
   }else if(act === "upload"){
     sceneUploadChapterKey = scene.key;
     $("sceneImageInput").click();
+  }else if(act === "crop"){
+    openSceneSquareEditor(scene, btn);
+  }else if(act === "enlarge"){
+    openSceneLightbox(scene, btn);
+  }else if(act === "restore-original"){
+    restoreSceneOriginalImage(scene);
   }else if(act === "prompt"){
     scene.promptShown = !scene.promptShown;
     renderScenes();
@@ -19924,6 +20025,8 @@ function openCharacterLightbox(entry, returnEl, opts){
   lightbox.setAttribute("aria-label",
     (fullscreen ? "Full-screen image of " : "Enlarged image of ") +
     entry.name);
+  const cropBtn = $("chapterImageLightboxCrop");
+  if(cropBtn) cropBtn.hidden = true;
   lightboxReturnFocus = returnEl || null;
   lightbox.hidden = false;
   const close = $("chapterImageLightboxClose");
@@ -19994,15 +20097,46 @@ function openCharacterFrameEditorForEntry(entry, btn, context){
       target, scope: target.scope, context }, btn);
 }
 let characterFrameEditorState = null;
+const CHARACTER_FRAME_HINT =
+  "Drag the image to pan it; pinch or scroll to zoom. Panning " +
+  "can go past the image’s own edge — the Horizontal and " +
+  "Vertical sliders run from −50% to 150%, and the chequered " +
+  "area is empty frame, not stretched image — so a subject " +
+  "right at the edge of the original can still be moved into " +
+  "the centre. The guides show the centred portrait (9:16) and " +
+  "landscape (16:9) HD crops and, in green, the safe zone that " +
+  "survives both — keep the character’s face and main subject " +
+  "inside that green zone so they stay in view in either " +
+  "orientation. The preview is the same 4:3 frame the character " +
+  "cards use, and the saved framing is used wherever this " +
+  "character’s image is shown in a card.";
+const SCENE_SQUARE_HINT =
+  "Drag the image to pan it inside the square frame; pinch or " +
+  "scroll to zoom. Panning can go past the image’s own edge — " +
+  "the Horizontal and Vertical sliders run from −50% to 150%, " +
+  "and the chequered area is empty frame (the created square " +
+  "image extends the image’s edge colours into it, never " +
+  "stretched picture) — so a subject right at the edge of the " +
+  "original can still be moved into the centre. The guides " +
+  "inside the square show the centred portrait (9:16) and " +
+  "landscape (16:9) crops and, in green, the safe zone that " +
+  "survives both. Create square image renders exactly the " +
+  "framed region as a new square image, up to 1024×1024.";
 function openCharacterFrameEditor(config, returnEl){
   const editor = $("characterFrameEditor");
   if(!editor || !config.portrait) return;
   characterFrameEditorState = {
+    mode: "character",
     name: config.name, portrait: config.portrait,
     target: config.target, context: config.context || "",
     frame: portraitFrame(config.portrait),
     returnFocus: returnEl || document.activeElement || null
   };
+  $("characterFrameStage").classList.remove("is-square");
+  editor.querySelector(".character-frame-panel")
+    .classList.remove("is-square");
+  $("characterFrameSave").textContent = "Save framing";
+  $("characterFrameHint").textContent = CHARACTER_FRAME_HINT;
   $("characterFrameTitle").textContent =
     "Adjust framing — " + config.name;
   $("characterFrameScope").textContent = config.scope || "";
@@ -20146,7 +20280,15 @@ function closeCharacterFrameEditor(){
   if(state){
     const back = state.returnFocus;
     if(back && back.isConnected) back.focus();
-    else{
+    else if(state.mode === "scene"){
+      /* the Scenes list re-rendered on save: focus the scene
+         card's framing button */
+      const card = document.querySelector(
+        '[data-scene-card="' + CSS.escape(state.sceneKey) + '"]');
+      const btn = card && card.querySelector(
+        '[data-scene-act="crop"]');
+      if(btn) btn.focus();
+    }else{
       /* the card re-rendered on save: focus its toggle */
       const card = Array.from(
         document.querySelectorAll("[data-character-card]"))
@@ -20161,6 +20303,7 @@ function closeCharacterFrameEditor(){
 function saveCharacterFrameEditor(){
   const ed = characterFrameEditorState;
   if(!ed) return;
+  if(ed.mode === "scene"){ saveSceneSquareEditor(); return; }
   const target = ed.target || {};
   let portrait = null, global = null, record = null;
   if(target.kind === "global"){
@@ -20213,6 +20356,235 @@ function saveCharacterFrameEditor(){
   if(toggle) toggle.focus();
   toast("Framing saved for " + name + ".");
 }
+/* ---- scene square-crop editor (Adjust framing / Crop to
+   square) ----
+   Every scene image — each split scene and each unsplit chapter
+   scene, generated or uploaded — can be panned/zoomed inside a
+   square frame (same editor, drag/pinch/scroll/sliders/arrow
+   keys and past-edge panning as character framing, with the
+   portrait/landscape/safe-zone guides inside the square) and
+   saved as a NEW square image rendered from the source. The
+   editor always opens on the retained original (image.original
+   once a square crop exists, otherwise the current image) with
+   the last-used framing, so re-cropping never degrades from an
+   already-cropped copy. Creating the square image replaces the
+   scene image — background, player thumbnail and MP3 cover art
+   all use it — and keeps the original on the record for
+   re-cropping and Restore original; both travel through
+   catalog save and export/import. Cancel/×/backdrop/Escape
+   close without changing anything. */
+function sceneSquareSourceImage(scene){
+  if(!scene || !scene.image) return null;
+  if(scene.image.original &&
+     isSafeSceneDataUrl(scene.image.original.dataUrl))
+    return scene.image.original;
+  return isSafeSceneDataUrl(scene.image.dataUrl)
+    ? scene.image : null;
+}
+function openSceneSquareEditor(scene, returnEl){
+  const editor = $("characterFrameEditor");
+  const source = sceneSquareSourceImage(scene);
+  if(!editor || !source) return;
+  const savedFrame = scene.image.squareCrop &&
+    normalizePortraitFrame(scene.image.squareCrop.frame);
+  characterFrameEditorState = {
+    mode: "scene", name: scene.title, sceneKey: scene.key,
+    sourceImage: source,
+    frame: savedFrame || { scale: 1, x: 50, y: 50 },
+    returnFocus: returnEl || document.activeElement || null
+  };
+  $("characterFrameStage").classList.add("is-square");
+  editor.querySelector(".character-frame-panel")
+    .classList.add("is-square");
+  $("characterFrameSave").textContent = "Create square image";
+  $("characterFrameHint").textContent = SCENE_SQUARE_HINT;
+  $("characterFrameTitle").textContent =
+    "Crop to square — " + scene.title;
+  $("characterFrameScope").textContent =
+    "Pan and zoom the original image inside the square frame. " +
+    "Create square image replaces this scene’s image with the " +
+    "framed square (used as the reader background, player " +
+    "thumbnail and MP3 cover art); the original is kept, so " +
+    "you can re-crop from it any time or use Restore original " +
+    "in the Scenes tab to bring it back.";
+  const img = $("characterFrameImg");
+  img.src = source.dataUrl;
+  img.alt = "Scene image for " + scene.title;
+  editor.hidden = false;
+  applyCharacterFrameGuides();
+  applyCharacterFrameEditor();
+  $("characterFrameStage").focus();
+}
+/* Geometry of the square crop, in output pixels: the source is
+   cover-fitted into the square frame and zoomed/panned exactly
+   as the editor preview shows it (same axis geometry as
+   character framing, past-edge included). Output side is the
+   framed region's source resolution, capped at 1024 and never
+   upscaled past what the source holds. */
+function squareCropGeometry(natW, natH, frame){
+  const size = Math.max(1, Math.min(1024,
+    Math.round(Math.min(natW, natH) / frame.scale)));
+  const cover = Math.max(size / natW, size / natH);
+  const contentW = natW * cover, contentH = natH * cover;
+  return { size,
+    edgeX: characterFrameAxisEdge(frame.x, size, contentW,
+      frame.scale),
+    edgeY: characterFrameAxisEdge(frame.y, size, contentH,
+      frame.scale),
+    drawW: contentW * frame.scale,
+    drawH: contentH * frame.scale };
+}
+/* Render the framed square region of the source image to a new
+   square JPEG data URL. Where past-edge panning leaves part of
+   the square empty, the image's own edge colours are extended
+   into it (the checkerboard is preview-only, never baked in). */
+function renderSquareCropDataUrl(img, frame){
+  const natW = img.naturalWidth || img.width;
+  const natH = img.naturalHeight || img.height;
+  if(!natW || !natH) return null;
+  const g = squareCropGeometry(natW, natH, frame);
+  const canvas = document.createElement("canvas");
+  canvas.width = g.size; canvas.height = g.size;
+  const ctx = canvas.getContext("2d");
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(img, g.edgeX, g.edgeY, g.drawW, g.drawH);
+  /* extend edge colours into any past-edge empty area */
+  if(g.edgeX > 0)
+    ctx.drawImage(img, 0, 0, 1, natH,
+      0, g.edgeY, g.edgeX, g.drawH);
+  if(g.edgeX + g.drawW < g.size)
+    ctx.drawImage(img, natW - 1, 0, 1, natH,
+      g.edgeX + g.drawW, g.edgeY,
+      g.size - (g.edgeX + g.drawW), g.drawH);
+  if(g.edgeY > 0)
+    ctx.drawImage(canvas, 0, Math.max(0, Math.round(g.edgeY)),
+      g.size, 1, 0, 0, g.size, g.edgeY);
+  if(g.edgeY + g.drawH < g.size)
+    ctx.drawImage(canvas, 0,
+      Math.min(g.size - 1, Math.round(g.edgeY + g.drawH) - 1),
+      g.size, 1, 0, g.edgeY + g.drawH,
+      g.size, g.size - (g.edgeY + g.drawH));
+  return { dataUrl: canvas.toDataURL("image/jpeg", 0.85),
+           size: g.size };
+}
+function saveSceneSquareEditor(){
+  const ed = characterFrameEditorState;
+  if(!ed || ed.mode !== "scene") return;
+  const scene = findSceneByKey(ed.sceneKey);
+  const img = $("characterFrameImg");
+  if(!scene || !scene.image || !img.naturalWidth){
+    toast("That scene’s image is no longer there, so no square " +
+      "image was created.");
+    closeCharacterFrameEditor();
+    return;
+  }
+  const rendered = renderSquareCropDataUrl(img, ed.frame);
+  if(!rendered || !isSafeSceneDataUrl(rendered.dataUrl)){
+    toast("The square image couldn’t be created from that " +
+      "source — the scene image was left unchanged.");
+    return;
+  }
+  const previous = scene.image;
+  const original = sanitizeSceneImageRecord(
+    sceneSquareSourceImage(scene), false) ||
+    sanitizeSceneImageRecord(previous, false);
+  const now = new Date().toISOString();
+  const round = v => Math.round(v * 100) / 100;
+  const base = Object.assign({}, original || previous);
+  delete base.original; delete base.squareCrop;
+  scene.image = Object.assign(base, {
+    dataUrl: rendered.dataUrl,
+    source: /cropped to square/.test(base.source || "")
+      ? base.source
+      : (base.source || "Scene image") + " · cropped to square",
+    squareCrop: {
+      frame: { scale: round(ed.frame.scale),
+               x: round(ed.frame.x), y: round(ed.frame.y) },
+      createdAt: now },
+    original: original || undefined,
+    updatedAt: now
+  });
+  scene.sceneStatus = ""; scene.sceneError = "";
+  syncChapterSceneMirror(chapterOfScene(scene));
+  const cached = cacheSceneImage(scene);
+  closeCharacterFrameEditor();
+  renderScenes(); applySceneBackgrounds();
+  scheduleSceneStyleRefresh();
+  toast("Square image created for “" + scene.title + "” (" +
+    rendered.size + "×" + rendered.size + "). The original is " +
+    "kept — Adjust framing re-crops from it, and Restore " +
+    "original brings it back." +
+    (cached === null
+      ? " Save this book to your catalog to keep it with the book."
+      : ""));
+}
+/* Bring back the retained pre-crop original as the scene image. */
+function restoreSceneOriginalImage(scene){
+  if(!scene || !scene.image || !scene.image.original) return;
+  const original = sanitizeSceneImageRecord(
+    scene.image.original, false);
+  if(!original) return;
+  scene.image = original;
+  scene.sceneStatus = ""; scene.sceneError = "";
+  syncChapterSceneMirror(chapterOfScene(scene));
+  cacheSceneImage(scene);
+  renderScenes(); applySceneBackgrounds();
+  scheduleSceneStyleRefresh();
+  toast("Original image restored for “" + scene.title + "”.");
+}
+/* Enlarged scene image from the Scenes tab (clicking the scene
+   thumbnail): the same 80% lightbox as the player image, with
+   Adjust framing / Crop to square offered in the enlarged view.
+   Playback is untouched. */
+function openSceneLightbox(scene, returnEl){
+  const lightbox = $("chapterImageLightbox");
+  const img = $("chapterImageLightboxImg");
+  const caption = $("chapterImageLightboxCaption");
+  if(!lightbox || !scene || !scene.image ||
+     !isSafeSceneDataUrl(scene.image.dataUrl)) return;
+  lightbox.classList.remove("is-fullscreen");
+  img.src = scene.image.dataUrl;
+  img.alt = "Scene image for " + scene.title;
+  caption.textContent = scene.title;
+  lightbox.setAttribute("aria-label",
+    "Enlarged scene image for " + scene.title);
+  const cropBtn = $("chapterImageLightboxCrop");
+  if(cropBtn){
+    cropBtn.hidden = false;
+    cropBtn.dataset.sceneKey = scene.key;
+  }
+  lightboxReturnFocus = returnEl || null;
+  lightbox.hidden = false;
+  const close = $("chapterImageLightboxClose");
+  if(close){
+    close.setAttribute("aria-label",
+      "Close enlarged scene image");
+    close.focus();
+  }
+}
+(function initSceneLightboxCrop(){
+  const cropBtn = $("chapterImageLightboxCrop");
+  if(!cropBtn) return;
+  cropBtn.addEventListener("click", e => {
+    e.stopPropagation();
+    const scene = findSceneByKey(cropBtn.dataset.sceneKey);
+    const lightbox = $("chapterImageLightbox");
+    if(lightbox) lightbox.hidden = true;
+    $("chapterImageLightboxImg").removeAttribute("src");
+    cropBtn.hidden = true;
+    if(scene){
+      /* return focus to the scene card's framing button once
+         the editor closes, when it is in the list */
+      const card = document.querySelector(
+        '[data-scene-card="' + CSS.escape(scene.key) + '"]');
+      const back = card && card.querySelector(
+        '[data-scene-act="crop"]');
+      openSceneSquareEditor(scene, back || lightboxReturnFocus);
+    }
+    lightboxReturnFocus = null;
+  });
+})();
 (function initCharacterFrameEditor(){
   const editor = $("characterFrameEditor");
   const stage = $("characterFrameStage");
@@ -21285,21 +21657,8 @@ function normalizeBook(raw){
   const sceneImages = {};
   if(raw.sceneImages && typeof raw.sceneImages === "object"){
     Object.keys(raw.sceneImages).forEach(k => {
-      const img = raw.sceneImages[k];
-      if(img && isSafeSceneDataUrl(img.dataUrl))
-        sceneImages[k] = { dataUrl: img.dataUrl, prompt: String(img.prompt || ""),
-                           negativePrompt: String(img.negativePrompt || ""),
-                           mainCharacter: String(img.mainCharacter || ""),
-                           majorityScene: String(img.majorityScene || ""),
-                           seed: img.seed || null, source: String(img.source || ""),
-                           credit: String(img.credit || ""),
-                           fileName: String(img.fileName || ""),
-                           textFree: !!img.textFree,
-                           titleBearing: !!img.titleBearing,
-                           titleText: String(img.titleText || ""),
-                           needsRegeneration: !!img.needsRegeneration,
-                           regen: Math.max(0, Math.round(+img.regen) || 0),
-                           updatedAt: img.updatedAt || null };
+      const record = sanitizeSceneImageRecord(raw.sceneImages[k], true);
+      if(record) sceneImages[k] = record;
     });
   }
   const trackMaps = {};
@@ -22382,6 +22741,42 @@ function exportBookBackup(book, extraCaptions){
       needsRegeneration: !!img.needsRegeneration,
       updatedAt: img.updatedAt || null
     };
+    /* A square-cropped image also carries its framing and the
+       retained original image (embedded as its own file), so an
+       imported backup can re-crop from the original and Restore
+       original exactly as before the export. */
+    if(img.squareCrop && typeof img.squareCrop === "object")
+      info.squareCrop = {
+        frame: normalizePortraitFrame(img.squareCrop.frame) ||
+          { scale: 1, x: 50, y: 50 },
+        createdAt: img.squareCrop.createdAt || null };
+    if(img.original && isSafeSceneDataUrl(img.original.dataUrl)){
+      const orig = img.original;
+      const oComma = orig.dataUrl.indexOf(",");
+      const oMime = orig.dataUrl.slice(5, orig.dataUrl.indexOf(";"));
+      const oData = orig.dataUrl.slice(oComma + 1);
+      const oExt = oMime === "image/png" ? "png" : oMime === "image/gif" ? "gif"
+                 : oMime === "image/webp" ? "webp" : "jpg";
+      info.original = {
+        source: orig.source || "", credit: orig.credit || "",
+        originalFileName: orig.fileName || "",
+        prompt: orig.prompt || "",
+        negativePrompt: orig.negativePrompt || "",
+        seed: orig.seed || null, regen: orig.regen || 0,
+        mainCharacter: orig.mainCharacter || "",
+        majorityScene: orig.majorityScene || "",
+        textFree: !!orig.textFree,
+        titleBearing: !!orig.titleBearing,
+        titleText: orig.titleText || "",
+        needsRegeneration: !!orig.needsRegeneration,
+        updatedAt: orig.updatedAt || null,
+        file: { fileName: safeFileStem(orig.fileName,
+                  safeFileStem(chapterKey, "chapter-image")) +
+                  "-original." + oExt,
+                mimeType: oMime, size: base64ByteLength(oData),
+                encoding: "base64", data: oData }
+      };
+    }
     imageFiles.push(Object.assign({}, info, {
       file: { fileName, mimeType, size: base64ByteLength(data),
               encoding: "base64", data }
@@ -22611,8 +23006,8 @@ function restoreImportedBook(raw){
   const sceneImages = {};
   if(raw.sceneImages && typeof raw.sceneImages === "object")
     Object.keys(raw.sceneImages).forEach(k => {
-      const img = raw.sceneImages[k];
-      if(img && isSafeSceneDataUrl(img.dataUrl)) sceneImages[k] = img;
+      const record = sanitizeSceneImageRecord(raw.sceneImages[k], true);
+      if(record) sceneImages[k] = record;
     });
   (Array.isArray(backup.images) ? backup.images : []).forEach(entry => {
     if(!entry || !entry.chapterKey || !entry.file) return;
@@ -22625,7 +23020,7 @@ function restoreImportedBook(raw){
     }
     const dataUrl = "data:" + mime + ";base64," + file.data;
     if(!isSafeSceneDataUrl(dataUrl)){ skippedImages++; return; }
-    sceneImages[entry.chapterKey] = {
+    const restored = {
       dataUrl, prompt: entry.prompt || "",
       negativePrompt: entry.negativePrompt || "",
       mainCharacter: entry.mainCharacter || "",
@@ -22638,6 +23033,39 @@ function restoreImportedBook(raw){
       needsRegeneration: !!entry.needsRegeneration,
       regen: entry.regen || 0, updatedAt: entry.updatedAt || null
     };
+    if(entry.squareCrop && typeof entry.squareCrop === "object")
+      restored.squareCrop = {
+        frame: normalizePortraitFrame(entry.squareCrop.frame) ||
+          { scale: 1, x: 50, y: 50 },
+        createdAt: entry.squareCrop.createdAt || null };
+    const origEntry = entry.original;
+    if(origEntry && origEntry.file &&
+       /^image\/(jpeg|png|gif|webp)$/.test(
+         String(origEntry.file.mimeType || "")) &&
+       isBase64Data(origEntry.file.data) &&
+       (origEntry.file.size == null ||
+        +origEntry.file.size ===
+          base64ByteLength(origEntry.file.data))){
+      const origUrl = "data:" + origEntry.file.mimeType +
+        ";base64," + origEntry.file.data;
+      if(isSafeSceneDataUrl(origUrl))
+        restored.original = {
+          dataUrl: origUrl, prompt: origEntry.prompt || "",
+          negativePrompt: origEntry.negativePrompt || "",
+          mainCharacter: origEntry.mainCharacter || "",
+          majorityScene: origEntry.majorityScene || "",
+          seed: origEntry.seed || null,
+          source: origEntry.source || "",
+          credit: origEntry.credit || "",
+          fileName: origEntry.originalFileName || "",
+          textFree: !!origEntry.textFree,
+          titleBearing: !!origEntry.titleBearing,
+          titleText: origEntry.titleText || "",
+          needsRegeneration: !!origEntry.needsRegeneration,
+          regen: origEntry.regen || 0,
+          updatedAt: origEntry.updatedAt || null };
+    }
+    sceneImages[entry.chapterKey] = restored;
     restoredImages++;
   });
   book.sceneImages = sceneImages;
