@@ -1094,9 +1094,16 @@
   }
 
   /* ---------- modal / toast / status ---------- */
-  #modalBackdrop,#catalogBackdrop,#modelBackdrop,#charactersBackdrop{ position:fixed; inset:0; background:rgba(20,16,8,.55); z-index:80; display:none; align-items:center; justify-content:center; padding:1rem; }
+  #modalBackdrop,#catalogBackdrop,#modelBackdrop,#charactersBackdrop,#mergeBackdrop{ position:fixed; inset:0; background:rgba(20,16,8,.55); z-index:80; display:none; align-items:center; justify-content:center; padding:1rem; }
   #modelBackdrop{ z-index:85; }
-  #modalBackdrop.on,#catalogBackdrop.on,#modelBackdrop.on,#charactersBackdrop.on{ display:flex; }
+  #modalBackdrop.on,#catalogBackdrop.on,#modelBackdrop.on,#charactersBackdrop.on,#mergeBackdrop.on{ display:flex; }
+  .merge-report{ max-height:52vh; overflow:auto; text-align:left; }
+  .merge-report h3{ margin:1rem 0 .35rem; font-size:.95rem; }
+  .merge-report ul{ margin:.2rem 0 .6rem; padding-left:1.2rem; }
+  .merge-report li{ margin:.25rem 0; font-size:.9rem; line-height:1.45; }
+  .merge-conflict{ border:1px solid var(--line); border-radius:10px; padding:.6rem .8rem; margin:.5rem 0; }
+  .merge-conflict legend{ font-weight:600; font-size:.9rem; padding:0 .3rem; }
+  .merge-conflict label{ display:block; margin:.3rem 0; font-size:.9rem; }
   .modal a{ color:var(--accent); font-weight:600; word-break:break-all; }
   .modal code{ word-break:break-all; }
   .modal pre{ background:var(--paper); border:1px solid var(--line); border-radius:10px; padding:.7rem .8rem; font-size:.78rem; line-height:1.55; white-space:pre-wrap; word-break:break-all; }
@@ -1605,7 +1612,7 @@
     <pre id="redirectsText">/drive-download  https://drive.usercontent.google.com/download  200
 /drive-folder  https://drive.google.com/embeddedfolderview  200
 /drive-doc-export/:id  https://docs.google.com/document/d/:id/export  200</pre>
-    <p>You can also just open the downloaded file directly in Chrome or Edge (from a folder or USB stick) — reading, playback, chapter scenes and speech recognition all work that way too; an internet connection is still needed for the libraries, fonts, links and any model download. It fetches the PDF.js text-extraction library and fonts from the internet, plus any PDF/audio links you paste. Your book catalog is saved in each browser separately; use Export in the catalog to carry it to your hosted copy. Export catalog makes a complete backup — catalog entries, links, all caption/image/character/bookmark info, the caption and image files themselves, anchors, track ranges, summaries, style/character profiles, per-book age variations and the shared character library. Books saved with local PDF/MP3 files keep those files in that browser’s storage only: the backup references them by name (their captions, images and bookmarks are included), and re-adding them after import re-links everything.</p>
+    <p>You can also just open the downloaded file directly in Chrome or Edge (from a folder or USB stick) — reading, playback, chapter scenes and speech recognition all work that way too; an internet connection is still needed for the libraries, fonts, links and any model download. It fetches the PDF.js text-extraction library and fonts from the internet, plus any PDF/audio links you paste. Your book catalog is saved in each browser separately; use Export in the catalog to carry it to your hosted copy. Export catalog makes a complete backup — catalog entries, links, all caption/image/character/bookmark info, the caption and image files themselves, anchors, track ranges, summaries, style/character profiles, per-book age variations and the shared character library. Every source given by link also has its origin recorded (the original link, provider, Drive id/resourcekey, filename and date added), so a lost file can be re-downloaded from its origin instead of being kept in the backup. Importing merges item by item with a preview — additions from both sides are kept, newer items win, conflicts are yours to choose, and local changes are never lost silently — so you can bounce between the Space, this hosted copy, and offline copies. On load, this page also checks for a Space backup published beside it at backups/latest.json and offers the same merge preview if it differs from this copy; exporting here and importing back into the Space works the other way. Books saved with local PDF/MP3 files keep those files in that browser’s storage only: the backup references them by name (their captions, images and bookmarks are included), and re-adding them after import re-links everything.</p>
     <p>You can also link straight to a book by adding parameters to the page address, for example <code>?title=My+Book&amp;pdf=DRIVE_PDF_LINK&amp;audio=DRIVE_MP3_LINK</code> (repeat <code>audio</code> for more chapters, or pass one Drive folder link as <code>audio</code>, and URL-encode each link).</p>
     </div>
     <div class="mrow">
@@ -1669,6 +1676,21 @@
       <button class="btn" id="catalogExportBtn"><svg><use href="#i-download"/></svg>Export catalog</button>
       <button class="btn" id="catalogImportBtn">Import catalog</button>
       <button class="btn" id="catalogClose">Close</button>
+    </div>
+  </div>
+</div>
+
+<div id="mergeBackdrop" role="dialog" aria-modal="true" aria-labelledby="mergeTitle">
+  <div class="modal wide">
+    <div class="modal-head">
+      <h2 id="mergeTitle">Import backup — merge preview</h2>
+      <button class="icon-btn" id="mergeCloseTop" aria-label="Cancel import"><svg><use href="#i-close"/></svg></button>
+    </div>
+    <p id="mergeIntro">Nothing is changed yet. Items are merged one by one: additions from both sides are kept, the newer copy of an item wins, and anything that changed on both sides with no clear newer copy is listed as a conflict for you to choose. Your local copy is kept unless you choose the imported one.</p>
+    <div id="mergeReport" class="merge-report"></div>
+    <div class="mrow">
+      <button class="btn primary" id="mergeApplyBtn">Merge import</button>
+      <button class="btn" id="mergeCancelBtn">Cancel</button>
     </div>
   </div>
 </div>
@@ -4589,6 +4611,7 @@ function deleteManualBookmark(id){
   const before = state.bookmarks.manual.length;
   state.bookmarks.manual = state.bookmarks.manual.filter(bm => bm.id !== id);
   if(state.bookmarks.manual.length === before) return;
+  recordDeletedItemForOpenBook("bookmark", id);
   persistBookmarks();
   renderBookmarks();
   renderCatalog();
@@ -5611,10 +5634,12 @@ function normalizeCaptions(raw){
     return { start: +c.start || 0, end: +c.end || 0, text: String(c.text || "").trim() };
   }).filter(c => c.text && c.end >= c.start).sort((a,b) => a.start - b.start);
   if(cues.length < 3) return null;
-  return { source: raw.source || "generated", lang: raw.lang || "", cues };
+  return { source: raw.source || "generated", lang: raw.lang || "", cues,
+           updatedAt: raw.updatedAt || null };
 }
 function compactCaptions(captions){
   return { source: captions.source, lang: captions.lang || "",
+           updatedAt: captions.updatedAt || null,
            cues: captions.cues.map(c => [Math.round(c.start * 100) / 100, Math.round(c.end * 100) / 100, c.text]) };
 }
 
@@ -5629,6 +5654,7 @@ function loadCaptionCache(){
 function cacheTrackCaptions(track){
   if(!track.captions) return;
   const compact = compactCaptions(track.captions);
+  compact.updatedAt = new Date().toISOString();
   /* with the catalog entry, when this track belongs to a catalog book */
   const book = state.catalog.find(b => b.id === state.currentBookId);
   if(book && track.originalLink && book.audioLinks.includes(track.originalLink)){
@@ -14542,6 +14568,8 @@ function mergeSceneIntoPrevious(scene){
   if(!chapter || !scene || scene.sceneOrdinal === 0) return false;
   const previous = chapter.scenes[scene.sceneOrdinal - 1];
   const hadImage = !!scene.image;
+  recordDeletedItemForOpenBook("sceneSplit", chapter.key + ":" + scene.id);
+  if(hadImage) recordDeletedItemForOpenBook("sceneImage", scene.key);
   chapter.scenes = chapter.scenes.filter(x => x !== scene);
   refreshChapterSceneRanges(chapter);
   clearSceneDerivedText(previous);
@@ -15618,6 +15646,7 @@ function removeSceneImage(scene){
      entry’s sceneImages, so check for a cached copy before deleting
      from either — otherwise the removal would never be saved. */
   const hadCached = !!(book && book.sceneImages && book.sceneImages[scene.key]);
+  if(book) recordDeletedItem(book, "sceneImage", scene.key);
   if(state.pendingSceneImages) delete state.pendingSceneImages[scene.key];
   if(book && book.sceneImages) delete book.sceneImages[scene.key];
   let saved = true;
@@ -21663,6 +21692,165 @@ function bookLocalBytes(book){
 
 function newBookId(){ return "b" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
 
+/* ================= source-link provenance & merge tombstones =================
+   Whenever a source is given by link (PDF, MP3, Drive folder, or a file
+   inside that folder), the origin is recorded on the book: the original
+   link, provider, Drive id + resourcekey, filename/size/hash when known,
+   and when it was added. The record persists with the catalog and travels
+   in export backups, so a lost local file can be re-downloaded from its
+   origin instead of the original bytes having to live in the backup.
+   Records are derived from the book's current links on every normalize,
+   merging with any stored records so addedAt/filename/size survive. */
+function sourceOriginForLink(role, link, extra){
+  extra = extra || {};
+  const text = String(link || "").trim();
+  if(!text) return null;
+  const folder = parseDriveFolderLink(text);
+  const file = folder ? null : parseFileLink(text);
+  const driveId = extra.driveId || (folder ? folder.id : (file && file.kind === "drive" ? file.id : ""));
+  const resourcekey = extra.resourcekey || (folder ? folder.resourcekey : (file && file.resourcekey) || "");
+  const provider = driveId ? "google-drive" : "web";
+  let fileName = extra.fileName || "";
+  if(!fileName && file && file.fileName) fileName = file.fileName;
+  return {
+    id: role + ":" + (driveId || downloadCacheHash(text)),
+    role, link: text, provider,
+    driveId: driveId || "", resourcekey: resourcekey || "",
+    fileName: fileName || "",
+    size: extra.size || null, hash: extra.hash || "",
+    addedAt: extra.addedAt || null,
+    updatedAt: extra.updatedAt || extra.addedAt || null
+  };
+}
+function normalizeSourceOrigins(rawList, bookLike){
+  const byId = new Map();
+  const put = rec => {
+    if(!rec) return;
+    const prev = byId.get(rec.id);
+    if(!prev){ byId.set(rec.id, rec); return; }
+    /* stored record wins for provenance details; current link wins for
+       the link itself (resourcekey may have been refreshed) */
+    byId.set(rec.id, {
+      id: rec.id, role: rec.role,
+      link: rec.link || prev.link,
+      provider: rec.provider || prev.provider,
+      driveId: rec.driveId || prev.driveId,
+      resourcekey: rec.resourcekey || prev.resourcekey,
+      fileName: rec.fileName || prev.fileName,
+      size: rec.size || prev.size,
+      hash: rec.hash || prev.hash,
+      addedAt: prev.addedAt || rec.addedAt,
+      updatedAt: String(rec.updatedAt || "") > String(prev.updatedAt || "")
+        ? rec.updatedAt : prev.updatedAt
+    });
+  };
+  (Array.isArray(rawList) ? rawList : []).forEach(r => {
+    if(r && typeof r === "object" && r.link)
+      put(sourceOriginForLink(String(r.role || "file"), r.link, r));
+  });
+  if(bookLike){
+    if(bookLike.pdfLink)
+      put(sourceOriginForLink("pdf", bookLike.pdfLink,
+        bookLike.localPdf ? { fileName: bookLike.localPdf.name,
+                              size: bookLike.localPdf.size || null } : {}));
+    if(bookLike.audioFolderLink)
+      put(sourceOriginForLink("audioFolder", bookLike.audioFolderLink));
+    (bookLike.audioFolderTracks || []).forEach(t => {
+      if(t && t.link)
+        put(sourceOriginForLink("audio", t.link,
+          { driveId: t.id || "", resourcekey: t.resourcekey || "",
+            fileName: t.fileName || t.name || "" }));
+    });
+    (bookLike.audioLinks || []).forEach(l =>
+      put(sourceOriginForLink("audio", l)));
+  }
+  return Array.from(byId.values());
+}
+/* Stamp addedAt on origin records that are new to this book, so the
+   record says when the link was first given here. */
+function stampSourceOrigins(book){
+  const now = new Date().toISOString();
+  book.sourceOrigins = normalizeSourceOrigins(book.sourceOrigins, book)
+    .map(r => r.addedAt ? r : Object.assign({}, r,
+      { addedAt: now, updatedAt: r.updatedAt || now }));
+  return book.sourceOrigins;
+}
+/* Per-book deletion tombstones: {kind, key, deletedAt}. They travel in
+   backups so a deletion on one site is honoured on another — but only
+   when it is newer than the item's last edit there. */
+function normalizeDeletedItems(raw){
+  const byKey = new Map();
+  (Array.isArray(raw) ? raw : []).forEach(d => {
+    if(!d || typeof d !== "object" || !d.kind || d.key == null) return;
+    const rec = { kind: String(d.kind), key: String(d.key),
+                  deletedAt: d.deletedAt || null };
+    const k = rec.kind + ":" + rec.key;
+    const prev = byKey.get(k);
+    if(!prev || String(rec.deletedAt || "") > String(prev.deletedAt || ""))
+      byKey.set(k, rec);
+  });
+  return Array.from(byKey.values()).slice(-500);
+}
+function recordDeletedItem(book, kind, key){
+  if(!book || key == null) return;
+  book.deletedItems = normalizeDeletedItems(
+    (book.deletedItems || []).concat(
+      [{ kind, key: String(key), deletedAt: new Date().toISOString() }]));
+}
+function recordDeletedItemForOpenBook(kind, key){
+  const book = state.catalog.find(b => b.id === state.currentBookId);
+  if(book) recordDeletedItem(book, kind, key);
+}
+/* Deleted-book tombstones, kept beside the catalog so an older backup
+   from another site cannot resurrect a book deleted here (unless the
+   book was edited after the deletion). */
+const DELETED_BOOKS_KEY = "bookReader.deletedBooks.v1";
+function normalizeDeletedBooks(raw){
+  const byId = new Map();
+  (Array.isArray(raw) ? raw : []).forEach(d => {
+    if(!d || typeof d !== "object" || !d.id) return;
+    const rec = { id: String(d.id), title: String(d.title || ""),
+                  pdfLink: String(d.pdfLink || ""),
+                  deletedAt: d.deletedAt || null };
+    const prev = byId.get(rec.id);
+    if(!prev || String(rec.deletedAt || "") > String(prev.deletedAt || ""))
+      byId.set(rec.id, rec);
+  });
+  return Array.from(byId.values()).slice(-200);
+}
+function loadDeletedBooks(){
+  return normalizeDeletedBooks(readJsonStorage(DELETED_BOOKS_KEY, []));
+}
+function saveDeletedBooks(list){
+  return writeJsonStorage(DELETED_BOOKS_KEY, normalizeDeletedBooks(list));
+}
+function recordDeletedBook(book){
+  if(!book) return;
+  saveDeletedBooks(loadDeletedBooks().concat(
+    [{ id: book.id, title: book.title || "", pdfLink: book.pdfLink || "",
+       deletedAt: new Date().toISOString() }]));
+}
+/* Content hash for merge change detection: stable stringify (sorted
+   keys, timestamps excluded) folded with the same double hash used for
+   the download cache. */
+function mergeContentHash(value){
+  const strip = v => {
+    if(Array.isArray(v)) return v.map(strip);
+    if(v && typeof v === "object"){
+      const out = {};
+      Object.keys(v).sort().forEach(k => {
+        if(k === "updatedAt" || k === "addedAt") return;
+        out[k] = strip(v[k]);
+      });
+      return out;
+    }
+    return v;
+  };
+  const text = JSON.stringify(strip(value === undefined ? null : value));
+  return downloadCacheHash(text) + ":" + text.length;
+}
+function mergeTs(value){ return String(value || ""); }
+
 function normalizeBook(raw){
   if(!raw || typeof raw !== "object") return null;
   const title = String(raw.title || "").trim();
@@ -21725,8 +21913,14 @@ function normalizeBook(raw){
       if(entry) trackMaps[k] = entry;
     });
   }
+  const sourceOrigins = normalizeSourceOrigins(
+    raw.sourceOrigins || (raw.backup && raw.backup.sourceOrigins),
+    { pdfLink, audioLinks, audioFolderLink, audioFolderTracks, localPdf });
   return { id: String(raw.id || newBookId()), title: title || "Untitled book", pdfLink, audioLinks,
            audioFolderLink, audioFolderTracks, localPdf, localAudio, audioOrder,
+           sourceOrigins,
+           deletedItems: normalizeDeletedItems(
+             raw.deletedItems || (raw.backup && raw.backup.deletedItems)),
            localFilesSessionOnly: !!raw.localFilesSessionOnly,
            localFilesMissing: !!raw.localFilesMissing,
            captionsByAudio, sceneImages,
@@ -21791,6 +21985,9 @@ function catalogItemHtml(book){
       ? " · style/character profile cached" : "") +
     (book.bookmarks && book.bookmarks.main && book.bookmarks.main.page
       ? " · resumes at page " + book.bookmarks.main.page : "") +
+    ((book.sourceOrigins || []).length
+      ? " · source link" + (book.sourceOrigins.length === 1 ? "" : "s") +
+        " recorded for re-download" : "") +
     (book.bookmarks && book.bookmarks.manual && book.bookmarks.manual.length
       ? " · " + book.bookmarks.manual.length + (book.bookmarks.manual.length === 1 ? " bookmark" : " bookmarks") : "") +
     (localKeys.length
@@ -22162,6 +22359,18 @@ async function openBook(book){
       });
       if(added) afterAudioAdded();
     }
+    const coveredLocal = missingLocal.filter(name =>
+      (book.pdfLink && book.localPdf && name === book.localPdf.name) ||
+      (book.audioFolderTracks || []).some(t =>
+        String(t.fileName || "").toLowerCase() === name.toLowerCase()) ||
+      (book.sourceOrigins || []).some(o =>
+        o.fileName && o.fileName.toLowerCase() === name.toLowerCase()));
+    coveredLocal.forEach(name =>
+      missingLocal.splice(missingLocal.indexOf(name), 1));
+    if(coveredLocal.length && !missingLocal.length)
+      refreshNote = (refreshNote ? refreshNote + " " : "") +
+        "Local file(s) not in this browser (" + coveredLocal.join(", ") +
+        ") are covered by their recorded source links, so the book opens from the link instead.";
     if(missingLocal.length){
       const msg = "Some local files for this book are missing from this browser: " +
         missingLocal.join(", ") + ". They may have been kept for a previous session only " +
@@ -22208,6 +22417,7 @@ function handleCatalogClick(e){
          is also how a stale cached copy is cleared. */
       const cachedKeys = [book.pdfLink].concat(book.audioLinks || [])
         .map(downloadCacheKeyForRaw).filter(Boolean);
+      recordDeletedBook(book);
       state.catalog = state.catalog.filter(b => b.id !== book.id);
       if(state.currentBookId === book.id){ state.currentBookId = null; renderBookmarks(); }
       if(state.editingBookId === book.id) resetCatalogForm();
@@ -22519,6 +22729,7 @@ $("catalogForm").addEventListener("submit", async e => {
       if(editing.id === state.currentBookId) book.bookmarks = cloneBookmarks(state.bookmarks);
       else if(!book.bookmarks) book.bookmarks = normalizeBookmarks(null);
       book.updatedAt = new Date().toISOString();
+      stampSourceOrigins(book);
     }else{
       book = { id: bookId, title, pdfLink, audioLinks, audioFolderLink, audioFolderTracks,
                localPdf, localAudio, audioOrder, localFilesSessionOnly: false,
@@ -22527,7 +22738,9 @@ $("catalogForm").addEventListener("submit", async e => {
                chapterSummaries: fromSummaries, sceneStyle: fromStyle,
                trackMaps: fromTrackMaps, anchorsByAudio: fromAnchors,
                bookmarks: cloneBookmarks(state.bookmarks),
+               sourceOrigins: [], deletedItems: [],
                updatedAt: new Date().toISOString() };
+      stampSourceOrigins(book);
       state.catalog.push(book);
       state.currentBookId = book.id;
     }
@@ -22658,6 +22871,7 @@ function safeFileStem(name, fallback){
 function captionCuesArray(captions){
   const norm = normalizeCaptions(captions);
   return norm ? { source: norm.source, lang: norm.lang,
+                  updatedAt: norm.updatedAt || null,
                   cues: norm.cues.map(c => [c.start, c.end, c.text]) } : null;
 }
 function orderedCaptionKeys(book, captionsByAudio){
@@ -22682,22 +22896,41 @@ function captionTrackName(book, key){
 }
 function localFileReferencesFor(book){
   const refs = [];
-  if(book.localPdf)
-    refs.push({ role: "pdf", key: book.localPdf.key, name: book.localPdf.name,
+  const origins = normalizeSourceOrigins(book.sourceOrigins, book);
+  const originFor = (role, name) => origins.find(o => o.role === role &&
+      o.fileName && name &&
+      o.fileName.toLowerCase() === String(name).toLowerCase()) ||
+    (role === "pdf" ? origins.find(o => o.role === "pdf") : null);
+  const originFields = o => o ? {
+    originLink: o.link, originProvider: o.provider,
+    originDriveId: o.driveId, originResourcekey: o.resourcekey,
+    originAddedAt: o.addedAt } : {};
+  if(book.localPdf){
+    const pdfOrigin = originFor("pdf", book.localPdf.name);
+    refs.push(Object.assign({ role: "pdf", key: book.localPdf.key, name: book.localPdf.name,
                 size: book.localPdf.size || 0, type: book.localPdf.type || "",
                 included: false,
-                note: "Referenced by name only — the PDF file itself is not in this backup. Re-add it by editing the book; captions, images and bookmarks for the book are included." });
+                note: pdfOrigin
+                  ? "Referenced by name only — the PDF file itself is not in this backup, but its origin link is recorded (originLink / sourceOrigins) so it can be re-downloaded from there; captions, images and bookmarks for the book are included."
+                  : "Referenced by name only — the PDF file itself is not in this backup. Re-add it by editing the book; captions, images and bookmarks for the book are included." },
+                originFields(pdfOrigin)));
+  }
   const orderIndex = {};
   (book.audioOrder || []).forEach((ref, i) => { orderIndex[ref] = i; });
   [...(book.localAudio || [])]
     .sort((a, b) => (orderIndex["local:" + a.key] ?? 999) -
                     (orderIndex["local:" + b.key] ?? 999))
-    .forEach((meta, i) => refs.push({
+    .forEach((meta, i) => {
+      const audioOrigin = originFor("audio", meta.name);
+      refs.push(Object.assign({
       role: "audio", key: meta.key, name: meta.name,
       size: meta.size || 0, type: meta.type || "", order: i,
       included: false,
-      note: "Referenced by name only — the MP3 file itself is not in this backup. Re-add it by editing the book (same name and size re-links its captions, anchors and bookmarks); its captions are included in this backup."
-    }));
+      note: audioOrigin
+        ? "Referenced by name only — the MP3 file itself is not in this backup, but its origin link is recorded (originLink / sourceOrigins) so it can be re-downloaded from there; its captions are included in this backup."
+        : "Referenced by name only — the MP3 file itself is not in this backup. Re-add it by editing the book (same name and size re-links its captions, anchors and bookmarks); its captions are included in this backup."
+      }, originFields(audioOrigin)));
+    });
   return refs;
 }
 /* Character portrait <-> embedded backup file, same shape as the
@@ -22906,12 +23139,15 @@ function exportBookBackup(book, extraCaptions){
       c.variation.portrait = Object.assign({}, c.variation.portrait,
         { dataUrl: "" });
   });
+  const sourceOrigins = normalizeSourceOrigins(book.sourceOrigins, book);
   const exported = {
     id: book.id, title: book.title, pdfLink: book.pdfLink || "",
     audioLinks: book.audioLinks || [],
     audioFolderLink: book.audioFolderLink || "",
     audioFolderTracks: book.audioFolderTracks || [],
     audioOrder: book.audioOrder || [],
+    sourceOrigins,
+    deletedItems: normalizeDeletedItems(book.deletedItems),
     localFileReferences,
     captionsByAudio,
     sceneImages: sceneImageInfo,
@@ -22946,6 +23182,8 @@ function exportBookBackup(book, extraCaptions){
       characters: characterFiles,
       characterCount: characterFiles.length,
       characterImageCount,
+      sourceOrigins,
+      deletedItems: normalizeDeletedItems(book.deletedItems),
       localFileReferences
     }
   };
@@ -22959,6 +23197,7 @@ function exportBookBackup(book, extraCaptions){
     characterImages: characterImageCount,
     bookmarks: (bookmarks.main ? 1 : 0) + bookmarks.manual.length,
     localFileReferences: localFileReferences.length,
+    sourceOrigins: sourceOrigins.length,
     embeddedBytes: captionFiles.reduce((a, c) => a + c.file.size, 0) +
                    imageFiles.reduce((a, c) => a + c.file.size, 0) +
                    characterEmbeddedBytes
@@ -22971,6 +23210,7 @@ function buildCatalogExport(catalog, opts){
                    characters: 0, characterImages: 0, sharedCharacters: 0,
                    deletedSharedCharacters: 0, deletedBookCharacters: 0,
                    bookmarks: 0, localFileBooks: 0, localFileReferences: 0,
+                   sourceOrigins: 0, deletedBooks: 0,
                    embeddedBytes: 0 };
   const books = (catalog || []).map(book => {
     const extra = (opts.standaloneCaptionsByBookId || {})[book.id] || null;
@@ -22986,6 +23226,7 @@ function buildCatalogExport(catalog, opts){
     totals.characterImages += counts.characterImages || 0;
     totals.bookmarks += counts.bookmarks;
     totals.localFileReferences += counts.localFileReferences;
+    totals.sourceOrigins += counts.sourceOrigins || 0;
     totals.embeddedBytes += counts.embeddedBytes;
     if(counts.localFileReferences) totals.localFileBooks++;
     return exported;
@@ -23026,8 +23267,13 @@ function buildCatalogExport(catalog, opts){
       mergedIntoName: d.mergedIntoName || "",
       deletedAt: d.deletedAt || null }));
   totals.deletedSharedCharacters = deletedCharacterLibrary.length;
+  const deletedBooks = normalizeDeletedBooks(
+    opts.deletedBooks || loadDeletedBooks())
+    .filter(d => !books.some(b => b.id === d.id &&
+      mergeTs(b.updatedAt) > mergeTs(d.deletedAt)));
+  totals.deletedBooks = deletedBooks.length;
   return {
-    app: "book-reader", version: 5,
+    app: "book-reader", version: 6,
     exportedAt: opts.exportedAt || new Date().toISOString(),
     exportInfo: {
       description: "Complete Book Reader catalog backup. For every book it includes info about all captions, chapter images, characters and bookmarks, the caption files (WebVTT) and chapter/character image files themselves embedded as base64 (with filename, MIME type and byte size), and the related reading state (sync anchors, MP3 track/page ranges, chapter summaries, style/character registry). The shared character library (characterLibrary) is included at the top level with each character’s base description, style notes and image file, and each book’s age variations travel with that book in backup.characters. Importing this file restores captions, images, characters and bookmarks ready to use — nothing has to be recreated if the browser cache or storage is cleared.",
@@ -23042,12 +23288,16 @@ function buildCatalogExport(catalog, opts){
                  "per-book characters, shared-library links and age variations with variant image files (backup.characters)",
                  "deleted-character and character-scan state per book (backup.deletedCharacters, backup.characterScan, also in sceneStyle) so deleted minor characters stay deleted and already-scanned books do not auto-add names again",
                  "shared characters deleted from the library (deletedCharacterLibrary) so an older backup does not resurrect them",
-                 "character aliases and merges: shared aliases and removed-alias records in characterLibrary, per-book and book-only merge aliases in backup.characters, and merged-into records in deletedCharacterLibrary, so merged characters stay merged after a restore"],
-      localFiles: "Local PDF/MP3 files themselves are NOT included. They are referenced by name, size and type in localFileReferences; their captions, images, bookmarks and anchors ARE included. After importing, edit the book and re-add those files (same name and size) to re-link everything.",
+                 "character aliases and merges: shared aliases and removed-alias records in characterLibrary, per-book and book-only merge aliases in backup.characters, and merged-into records in deletedCharacterLibrary, so merged characters stay merged after a restore",
+                 "source-link provenance (sourceOrigins per book): the original link each PDF/MP3/folder was given by, with provider, Drive id and resourcekey, filename/size when known, and when it was added — so a lost file can be re-downloaded from its origin instead of the original being kept in the backup",
+                 "deletion tombstones (deletedBooks, and deletedItems per book) with deletion times, so merging this backup into another copy honours deletions newer than the item's last edit there and never resurrects them from an older backup"],
+      localFiles: "Local PDF/MP3 files themselves are NOT included. They are referenced by name, size and type in localFileReferences; their captions, images, bookmarks and anchors ARE included. Where a file was given by link, its origin is recorded in sourceOrigins (and on the reference itself) so it can be re-downloaded from that link after importing — the book then opens from the link. Files with no recorded origin are re-added by editing the book (same name and size re-links everything).",
+      merge: "Importing merges item by item (stable ids + updatedAt/content hash): additions from both sides are kept, the newer copy of an item wins, deletions apply only when newer than the local edit, and true conflicts are listed for a choice before anything is applied — local changes are never lost silently. This makes it safe to bounce between the Space, the hosted single-file copy, and offline copies via exported backups.",
       counts: totals
     },
     characterLibrary,
     deletedCharacterLibrary,
+    deletedBooks,
     books
   };
 }
@@ -23264,6 +23514,68 @@ function restoreImportedBook(raw){
         size: +r.size || 0, type: r.type || "" }));
     book.localFilesMissing = true;
   }
+  /* Source-link provenance: fill any missing PDF/audio/folder links
+     from the recorded origins (including origins carried on local-file
+     references), so a backup whose files were local-only — e.g. an
+     archive exported from the Space with the Drive PDF + MP3 folder
+     links — opens here straight from Drive. */
+  const refOrigins = refs.filter(r => r && r.originLink).map(r => ({
+    role: r.role === "pdf" ? "pdf" : "audio", link: r.originLink,
+    provider: r.originProvider || "", driveId: r.originDriveId || "",
+    resourcekey: r.originResourcekey || "", fileName: r.name || "",
+    size: r.size || null, addedAt: r.originAddedAt || null }));
+  book.sourceOrigins = normalizeSourceOrigins(
+    (raw.sourceOrigins || backup.sourceOrigins || []).concat(refOrigins),
+    book);
+  if(!book.pdfLink){
+    const o = book.sourceOrigins.find(x => x.role === "pdf");
+    if(o) book.pdfLink = o.link;
+  }
+  if(!book.audioFolderLink){
+    const o = book.sourceOrigins.find(x => x.role === "audioFolder");
+    if(o) book.audioFolderLink = o.link;
+  }
+  if(!(book.audioLinks && book.audioLinks.length) && !book.audioFolderLink){
+    const audioOrigins = book.sourceOrigins.filter(x => x.role === "audio");
+    if(audioOrigins.length) book.audioLinks = audioOrigins.map(x => x.link);
+  }
+  if(book.audioFolderLink &&
+     !(book.audioFolderTracks && book.audioFolderTracks.length)){
+    /* rebuild last-known folder tracks from per-file audio origins */
+    const tracks = book.sourceOrigins
+      .filter(x => x.role === "audio" && x.driveId && x.fileName)
+      .map(x => folderTrack(x.driveId, x.fileName, x.resourcekey));
+    if(tracks.length){
+      tracks.sort((a, b) => naturalCompare(a.fileName, b.fileName));
+      book.audioFolderTracks = tracks;
+    }
+  }
+  /* Captions/track-maps/anchors keyed to a local MP3 also attach to the
+     same file's origin link (matched by filename), so they apply when
+     the track plays from Drive instead of from a re-added local file.
+     Both keys are kept. */
+  const linkByLocalKey = {};
+  refs.forEach(r => {
+    if(!r || r.role !== "audio" || !r.key) return;
+    const track = (book.audioFolderTracks || []).find(t =>
+      String(t.fileName || "").toLowerCase() ===
+        String(r.name || "").toLowerCase());
+    const origin = book.sourceOrigins.find(x => x.role === "audio" &&
+      x.fileName && x.fileName.toLowerCase() ===
+        String(r.name || "").toLowerCase());
+    const link = (track && track.link) || (origin && origin.link) || r.originLink;
+    if(link) linkByLocalKey["local:" + r.key] = link;
+  });
+  [book.captionsByAudio, book.trackMaps, book.anchorsByAudio]
+    .forEach(record => {
+      if(!record || typeof record !== "object") return;
+      Object.keys(linkByLocalKey).forEach(k => {
+        if(record[k] && !record[linkByLocalKey[k]])
+          record[linkByLocalKey[k]] = record[k];
+      });
+    });
+  book.deletedItems = normalizeDeletedItems(
+    raw.deletedItems || backup.deletedItems);
   const normalized = normalizeBook(book);
   if(!normalized) return null;
   normalized._restoreInfo = { restoredImages, skippedImages,
@@ -23290,7 +23602,9 @@ function parseCatalogImport(data){
       Array.isArray(data.deletedCharacterLibrary)
       ? data.deletedCharacterLibrary : [])
     .map(normalizeDeletedGlobalCharacter).filter(Boolean);
-  return { books, characterLibrary, deletedCharacterLibrary,
+  const deletedBooks = normalizeDeletedBooks(
+    data && Array.isArray(data.deletedBooks) ? data.deletedBooks : []);
+  return { books, characterLibrary, deletedCharacterLibrary, deletedBooks,
            version: (data && data.version) || 1 };
 }
 /* Merge an imported shared character library into the current one:
@@ -23461,24 +23775,188 @@ function mergeDeletedGlobalCharacters(existingDeleted,
   });
   return { library: keptLibrary, deleted: deleted.slice(-200) };
 }
-/* Merge imported books into a copy of the catalog. The existing
-   catalog array is left untouched, so a failed save (quota) can roll
-   back to it exactly. */
-function mergeCatalogImport(existingCatalog, incomingBooks, incomingLibrary, incomingDeleted){
+
+function mergeKeyLabel(key){
+  const text = String(key || "");
+  if(text.startsWith("local:")) return "for a local MP3";
+  const folder = parseDriveFolderLink(text);
+  const file = folder ? null : parseFileLink(text);
+  if(file && file.kind === "drive") return "for Drive file " + file.id.slice(0, 8) + "…";
+  return text.length > 60 ? text.slice(0, 57) + "…" : text;
+}
+function mergeItemSummary(value){
+  if(value == null || value === "") return "(none)";
+  if(typeof value === "string")
+    return value.length > 80 ? value.slice(0, 77) + "…" : value;
+  if(Array.isArray(value)) return value.length + " item(s)";
+  if(value.cues) return value.cues.length + " caption cues";
+  if(value.dataUrl) return "image" + (value.fileName ? " " + value.fileName : "") +
+    (value.updatedAt ? " (" + value.updatedAt.slice(0, 10) + ")" : "");
+  if(value.text) return String(value.text).slice(0, 80);
+  if(value.page != null || value.time != null)
+    return "page " + (value.page || "?") +
+      (value.updatedAt ? " (" + value.updatedAt.slice(0, 10) + ")" : "");
+  return "changed copy" + (value.updatedAt
+    ? " (" + String(value.updatedAt).slice(0, 10) + ")" : "");
+}
+/* Timestamp of the item a tombstone refers to, or undefined when the
+   item is not present in this book. */
+function deletedItemTimestamp(book, d){
+  const bookTs = book.updatedAt;
+  if(d.kind === "bookmark"){
+    const bm = normalizeBookmarks(book.bookmarks);
+    const cur = bm.manual.find(b => b.id === d.key);
+    return cur ? (cur.updatedAt || bookTs) : undefined;
+  }
+  if(d.kind === "sceneImage"){
+    const cur = (book.sceneImages || {})[d.key];
+    return cur ? (cur.updatedAt || bookTs) : undefined;
+  }
+  if(d.kind === "sceneSplit"){
+    const sep = d.key.lastIndexOf(":");
+    const chapterKey = d.key.slice(0, sep), splitId = d.key.slice(sep + 1);
+    const cur = ((book.sceneSplits || {})[chapterKey] || [])
+      .find(x => x.id === splitId);
+    return cur ? (cur.updatedAt || bookTs) : undefined;
+  }
+  const record = { caption: book.captionsByAudio,
+                   summary: book.chapterSummaries,
+                   trackMap: book.trackMaps }[d.kind];
+  if(record){
+    const cur = record[d.key];
+    return cur ? (cur.updatedAt || bookTs) : undefined;
+  }
+  return undefined;
+}
+function removeDeletedItem(book, d){
+  if(d.kind === "bookmark"){
+    const bm = normalizeBookmarks(book.bookmarks);
+    bm.manual = bm.manual.filter(b => b.id !== d.key);
+    book.bookmarks = bm;
+  }else if(d.kind === "sceneImage"){
+    if(book.sceneImages) delete book.sceneImages[d.key];
+  }else if(d.kind === "sceneSplit"){
+    const sep = d.key.lastIndexOf(":");
+    const chapterKey = d.key.slice(0, sep), splitId = d.key.slice(sep + 1);
+    if(book.sceneSplits && book.sceneSplits[chapterKey]){
+      book.sceneSplits[chapterKey] = book.sceneSplits[chapterKey]
+        .filter(x => x.id !== splitId);
+      if(!book.sceneSplits[chapterKey].length)
+        delete book.sceneSplits[chapterKey];
+    }
+  }else{
+    const record = { caption: book.captionsByAudio,
+                     summary: book.chapterSummaries,
+                     trackMap: book.trackMaps }[d.kind];
+    if(record) delete record[d.key];
+  }
+}
+/* Merge imported books into a copy of the catalog, item by item, so a
+   backup from another site (the Space, the hosted copy, an offline
+   copy) can be folded in without losing local changes:
+   - items are matched by stable id/key and compared by content hash;
+   - additions from both sides are kept;
+   - when both sides have an item, the newer updatedAt wins (the book's
+     updatedAt stands in for items that carry no timestamp of their own);
+   - equal/unknown timestamps with different content are conflicts:
+     reported for a choice, defaulting to keeping the local copy, so a
+     local change is never overwritten silently;
+   - deletions (deletedBooks / per-book deletedItems tombstones) apply
+     only when newer than the item's last edit.
+   opts: { choices: {conflictId: "local"|"incoming"},
+           deletedBooks: local tombstones,
+           incomingDeletedBooks: tombstones from the backup }
+   The existing catalog array is left untouched, so a failed save
+   (quota) can roll back to it exactly, and the same merge can be run
+   first as a preview and again with the user's conflict choices. */
+function mergeCatalogImport(existingCatalog, incomingBooks, incomingLibrary, incomingDeleted, opts){
+  opts = opts || {};
+  const choices = opts.choices || {};
+  const clone = v => JSON.parse(JSON.stringify(v || null));
   const catalog = JSON.parse(JSON.stringify(existingCatalog || []))
     .map(normalizeBook).filter(Boolean);
+  const incomingList = clone(incomingBooks || []) || [];
   let added = 0, updated = 0, localReferenceBooks = 0;
   const counts = { captionTracks: 0, images: 0, bookmarks: 0,
                    skippedImages: 0, characterImages: 0,
-                   sharedCharacters: 0 };
+                   sharedCharacters: 0, sourceOrigins: 0 };
   const updatedIds = [];
-  (incomingBooks || []).forEach(incoming => {
+  const report = { added: [], updated: [], keptLocal: [],
+                   conflicts: [], deleted: [], unchanged: 0 };
+  const label = (book, what) => "“" + book.title + "” — " + what;
+  /* One item present on either/both sides. apply(value) stores the
+     winning incoming value. Returns true when the book changed. */
+  const mergeItem = (book, kindLabel, key, localVal, incomingVal,
+                     localTs, incomingTs, apply) => {
+    const hasLocal = localVal !== undefined && localVal !== null &&
+      localVal !== "";
+    const hasIncoming = incomingVal !== undefined &&
+      incomingVal !== null && incomingVal !== "";
+    if(!hasLocal && !hasIncoming) return false;
+    if(!hasLocal){
+      apply(incomingVal);
+      report.added.push(label(book, kindLabel + " " + key + " (from backup)"));
+      return true;
+    }
+    if(!hasIncoming){
+      report.keptLocal.push(label(book, kindLabel + " " + key +
+        " (only here — kept)"));
+      return false;
+    }
+    if(mergeContentHash(localVal) === mergeContentHash(incomingVal)){
+      report.unchanged++;
+      return false;
+    }
+    if(mergeTs(incomingTs) > mergeTs(localTs)){
+      apply(incomingVal);
+      report.updated.push(label(book, kindLabel + " " + key +
+        " (backup copy is newer)"));
+      return true;
+    }
+    if(mergeTs(localTs) > mergeTs(incomingTs)){
+      report.keptLocal.push(label(book, kindLabel + " " + key +
+        " (your copy is newer — kept)"));
+      return false;
+    }
+    const id = book.id + "|" + kindLabel + "|" + key;
+    const choice = choices[id] === "incoming" ? "incoming" : "local";
+    report.conflicts.push({ id, bookTitle: book.title,
+      label: label(book, kindLabel + " " + key), choice,
+      localSummary: mergeItemSummary(localVal),
+      incomingSummary: mergeItemSummary(incomingVal) });
+    if(choice === "incoming"){
+      apply(incomingVal);
+      report.updated.push(label(book, kindLabel + " " + key +
+        " (conflict — you chose the backup copy)"));
+      return true;
+    }
+    report.keptLocal.push(label(book, kindLabel + " " + key +
+      " (conflict — keeping your copy)"));
+    return false;
+  };
+  const mergeRecord = (book, kindLabel, localRec, incomingRec,
+                       localBookTs, incomingBookTs) => {
+    let changed = false;
+    const keys = new Set([].concat(Object.keys(localRec || {}),
+                                   Object.keys(incomingRec || {})));
+    keys.forEach(k => {
+      const lv = (localRec || {})[k], iv = (incomingRec || {})[k];
+      if(mergeItem(book, kindLabel, mergeKeyLabel(k), lv, iv,
+          (lv && lv.updatedAt) || localBookTs,
+          (iv && iv.updatedAt) || incomingBookTs,
+          v => { localRec[k] = v; })) changed = true;
+    });
+    return changed;
+  };
+
+  incomingList.forEach(incoming => {
     const info = incoming._restoreInfo || {};
     counts.captionTracks += Object.keys(incoming.captionsByAudio || {}).length;
     counts.images += Object.keys(incoming.sceneImages || {}).length;
     counts.skippedImages += info.skippedImages || 0;
     counts.characterImages += info.restoredCharacterImages || 0;
     counts.skippedImages += info.skippedCharacterImages || 0;
+    counts.sourceOrigins += (incoming.sourceOrigins || []).length;
     const bm = normalizeBookmarks(incoming.bookmarks);
     counts.bookmarks += (bm.main ? 1 : 0) + bm.manual.length;
     if(bookLocalKeys(incoming).length) localReferenceBooks++;
@@ -23489,64 +23967,210 @@ function mergeCatalogImport(existingCatalog, incomingBooks, incomingLibrary, inc
     if(!existing){
       if(catalog.some(b => b.id === incoming.id)) incoming.id = newBookId();
       delete incoming._restoreInfo;
-      catalog.push(incoming);
+      const book = normalizeBook(incoming) || incoming;
+      catalog.push(book);
       added++;
+      report.added.push("Book “" + book.title + "” (from backup)");
       return;
     }
-    updated++;
-    updatedIds.push(existing.id);
-    if(incoming.title) existing.title = incoming.title;
-    if(incoming.pdfLink) existing.pdfLink = incoming.pdfLink;
-    existing.audioLinks = incoming.audioLinks;
-    existing.audioFolderLink = incoming.audioFolderLink;
-    existing.audioFolderTracks = incoming.audioFolderTracks;
-    const existingHasLocal = bookLocalKeys(existing).length > 0;
-    if(!existingHasLocal && bookLocalKeys(incoming).length){
-      existing.localPdf = incoming.localPdf;
-      existing.localAudio = incoming.localAudio;
-      existing.localFilesMissing = !!incoming.localFilesMissing;
-      existing.audioOrder = incoming.audioOrder;
-    }else{
-      existing.audioOrder = (existing.localAudio || []).map(m => "local:" + m.key)
-        .concat(incoming.audioLinks.map(l => "link:" + l));
+    let changed = false;
+    const localTs = existing.updatedAt, incomingTs = incoming.updatedAt;
+    /* scalar fields, newer book wins, conflict when undecidable */
+    [["title", "title"], ["PDF link", "pdfLink"],
+     ["MP3 folder link", "audioFolderLink"]].forEach(([what, field]) => {
+      if(mergeItem(existing, what, "", existing[field], incoming[field],
+          localTs, incomingTs, v => { existing[field] = v; }))
+        changed = true;
+    });
+    /* folder tracks: union by Drive id/link, so tracks discovered on
+       either side survive */
+    const trackByKey = new Map();
+    (existing.audioFolderTracks || []).concat(
+      incoming.audioFolderTracks || []).forEach(t => {
+        const k = t.id || t.link;
+        if(k && !trackByKey.has(k)) trackByKey.set(k, t);
+      });
+    const mergedTracks = Array.from(trackByKey.values())
+      .sort((a, b) => naturalCompare(a.fileName || "", b.fileName || ""));
+    if(mergeContentHash(mergedTracks) !==
+       mergeContentHash(existing.audioFolderTracks || [])){
+      existing.audioFolderTracks = mergedTracks;
+      changed = true;
     }
-    existing.captionsByAudio = Object.assign({}, existing.captionsByAudio,
-                                             incoming.captionsByAudio);
-    existing.sceneImages = Object.assign({}, existing.sceneImages,
-                                         incoming.sceneImages);
-    existing.sceneSplits = Object.assign({}, existing.sceneSplits,
-                                         incoming.sceneSplits);
-    existing.chapterSummaries = Object.assign({}, existing.chapterSummaries,
-                                              incoming.chapterSummaries);
+    /* audio links: union — a track added on either side is kept */
+    const mergedLinks = [...(existing.audioLinks || [])];
+    (incoming.audioLinks || []).forEach(l => {
+      if(!mergedLinks.includes(l)){
+        mergedLinks.push(l);
+        report.added.push(label(existing, "audio link " +
+          mergeKeyLabel(l) + " (from backup)"));
+        changed = true;
+      }
+    });
+    existing.audioLinks = mergedLinks;
+    /* source-link provenance: union, newer record wins per origin */
+    const originsBefore = mergeContentHash(existing.sourceOrigins || []);
+    existing.sourceOrigins = normalizeSourceOrigins(
+      (existing.sourceOrigins || []).concat(incoming.sourceOrigins || []),
+      existing);
+    if(mergeContentHash(existing.sourceOrigins) !== originsBefore)
+      changed = true;
+    /* local file references: keep files stored here; add references
+       from the backup that this copy does not have (by name), so their
+       captions/anchors attach and the origin link can re-download them */
+    const localNames = new Set((existing.localAudio || [])
+      .map(m => m.name.toLowerCase()));
+    (incoming.localAudio || []).forEach(meta => {
+      if(!localNames.has(meta.name.toLowerCase())){
+        existing.localAudio = (existing.localAudio || []).concat([meta]);
+        localNames.add(meta.name.toLowerCase());
+        report.added.push(label(existing, "local MP3 reference " +
+          meta.name + " (from backup)"));
+        changed = true;
+      }
+    });
+    if(!existing.localPdf && incoming.localPdf){
+      existing.localPdf = incoming.localPdf;
+      changed = true;
+    }
+    if(bookLocalKeys(existing).length &&
+       incoming.localFilesMissing && !existing.localFilesMissing &&
+       !(existing.sourceOrigins || []).length)
+      existing.localFilesMissing = true;
+    /* per-item records */
+    existing.captionsByAudio = existing.captionsByAudio || {};
+    if(mergeRecord(existing, "captions", existing.captionsByAudio,
+        incoming.captionsByAudio, localTs, incomingTs)) changed = true;
+    existing.sceneImages = existing.sceneImages || {};
+    if(mergeRecord(existing, "scene image", existing.sceneImages,
+        incoming.sceneImages, localTs, incomingTs)) changed = true;
+    existing.chapterSummaries = existing.chapterSummaries || {};
+    if(mergeRecord(existing, "chapter summary",
+        existing.chapterSummaries, incoming.chapterSummaries,
+        localTs, incomingTs)) changed = true;
+    existing.trackMaps = existing.trackMaps || {};
+    if(mergeRecord(existing, "MP3 position match", existing.trackMaps,
+        incoming.trackMaps, localTs, incomingTs)) changed = true;
+    /* scene splits: union per chapter, matched by split id (or offset) */
+    existing.sceneSplits = existing.sceneSplits || {};
+    const incomingSplits = incoming.sceneSplits || {};
+    new Set([].concat(Object.keys(existing.sceneSplits),
+                      Object.keys(incomingSplits))).forEach(chapterKey => {
+      const localDefs = existing.sceneSplits[chapterKey] || [];
+      const incomingDefs = incomingSplits[chapterKey] || [];
+      incomingDefs.forEach(def => {
+        const cur = localDefs.find(d => d.id === def.id) ||
+          localDefs.find(d => d.startOffset === def.startOffset);
+        if(!cur){
+          localDefs.push(def);
+          report.added.push(label(existing, "scene split in " +
+            chapterKey + " (from backup)"));
+          changed = true;
+          return;
+        }
+        if(mergeItem(existing, "scene split",
+            chapterKey + " / " + (def.name || def.id), cur, def,
+            cur.updatedAt || localTs, def.updatedAt || incomingTs,
+            v => { Object.assign(cur, v); })) changed = true;
+      });
+      localDefs.sort((a, b) => a.startOffset - b.startOffset);
+      if(localDefs.length) existing.sceneSplits[chapterKey] = localDefs;
+    });
+    /* characters/style: the established character-level merge (aliases
+       union, deletions by latest event, newer descriptions win) */
+    const styleBefore = mergeContentHash(existing.sceneStyle);
     existing.sceneStyle = mergeSceneStyles(existing.sceneStyle,
                                            incoming.sceneStyle);
-    existing.trackMaps = Object.assign({}, existing.trackMaps,
-                                       incoming.trackMaps);
+    if(mergeContentHash(existing.sceneStyle) !== styleBefore)
+      changed = true;
+    /* sync anchors: union, deduplicated */
     const anchors = normalizeAnchorsByAudio(existing.anchorsByAudio);
     Object.keys(incoming.anchorsByAudio || {}).forEach(k => {
       const cur = anchors[k] = anchors[k] || [];
       (incoming.anchorsByAudio[k] || []).forEach(a => {
-        if(!cur.some(x => Math.abs(x.time - a.time) < 0.01 && x.char === a.char))
+        if(!cur.some(x => Math.abs(x.time - a.time) < 0.01 && x.char === a.char)){
           cur.push(a);
+          changed = true;
+        }
       });
       cur.sort((x, y) => x.time - y.time);
     });
     existing.anchorsByAudio = anchors;
+    /* bookmarks: manual by id, main/resume as one item */
     const mergedBookmarks = normalizeBookmarks(existing.bookmarks);
-    const knownIds = new Set(mergedBookmarks.manual.map(b => b.id));
     bm.manual.forEach(b => {
-      if(!knownIds.has(b.id)) mergedBookmarks.manual.push(b);
+      const cur = mergedBookmarks.manual.find(x => x.id === b.id);
+      if(!cur){
+        mergedBookmarks.manual.push(b);
+        report.added.push(label(existing, "bookmark " +
+          (b.label || b.id) + " (from backup)"));
+        changed = true;
+      }else if(mergeItem(existing, "bookmark", b.label || b.id, cur, b,
+          cur.updatedAt || localTs, b.updatedAt || incomingTs,
+          v => { Object.assign(cur, v); })) changed = true;
     });
-    if(bm.main && (!mergedBookmarks.main ||
-        String(bm.main.updatedAt || "") > String(mergedBookmarks.main.updatedAt || "")))
-      mergedBookmarks.main = bm.main;
+    if(mergeItem(existing, "resume bookmark", "", mergedBookmarks.main,
+        bm.main,
+        (mergedBookmarks.main && mergedBookmarks.main.updatedAt) || localTs,
+        (bm.main && bm.main.updatedAt) || incomingTs,
+        v => { mergedBookmarks.main = v; })) changed = true;
     existing.bookmarks = mergedBookmarks;
-    existing.updatedAt = new Date().toISOString();
+    /* deletion tombstones for items in this book: apply only when the
+       deletion is newer than the item's last edit */
+    existing.deletedItems = normalizeDeletedItems(
+      (existing.deletedItems || []).concat(incoming.deletedItems || []));
+    existing.deletedItems = existing.deletedItems.filter(d => {
+      const itemTs = deletedItemTimestamp(existing, d);
+      if(itemTs === undefined) return true; /* item absent: keep record */
+      if(mergeTs(d.deletedAt) > mergeTs(itemTs)){
+        removeDeletedItem(existing, d);
+        report.deleted.push(label(existing, d.kind + " " +
+          mergeKeyLabel(d.key) + " (deleted in the backup, newer than the local edit)"));
+        changed = true;
+        return true;
+      }
+      report.keptLocal.push(label(existing, d.kind + " " +
+        mergeKeyLabel(d.key) +
+        " (deleted on the other side, but edited here since — kept)"));
+      return false; /* item outlived the deletion; drop the record */
+    });
+    if(changed){
+      updated++;
+      updatedIds.push(existing.id);
+      existing.updatedAt = new Date().toISOString();
+    }else if(mergeTs(incomingTs) > mergeTs(existing.updatedAt)){
+      existing.updatedAt = incomingTs;
+    }
+    /* re-normalize so audio order / folder-track mirroring / origins
+       are consistent after the union merges above */
+    const renormalized = normalizeBook(existing);
+    if(renormalized) Object.assign(existing, renormalized);
+  });
+  /* deleted-book tombstones from both sides */
+  let deletedBooks = normalizeDeletedBooks(
+    (opts.deletedBooks || loadDeletedBooks())
+      .concat(opts.incomingDeletedBooks || []));
+  deletedBooks = deletedBooks.filter(d => {
+    const idx = catalog.findIndex(b => b.id === d.id ||
+      (d.pdfLink && b.title === d.title && b.pdfLink === d.pdfLink));
+    if(idx < 0) return true;
+    const book = catalog[idx];
+    if(mergeTs(d.deletedAt) > mergeTs(book.updatedAt)){
+      catalog.splice(idx, 1);
+      report.deleted.push("Book “" + book.title +
+        "” (deleted on the other side, newer than its last edit here)");
+      return true;
+    }
+    report.keptLocal.push("Book “" + book.title +
+      "” (deleted on the other side, but edited here since — kept)");
+    return false;
   });
   const libraryMerge = mergeGlobalCharacterLibrary(
-    loadGlobalCharacters(), incomingLibrary || []);
+    clone(loadGlobalCharacters()) || [],
+    clone(incomingLibrary || []) || []);
   const deletedMerge = mergeDeletedGlobalCharacters(
-    loadDeletedGlobalCharacters(), incomingDeleted || [],
+    clone(loadDeletedGlobalCharacters()) || [],
+    clone(incomingDeleted || []) || [],
     libraryMerge.library);
   /* books in the merged catalog lose characters deleted from
      the shared library after their last update, exactly as a
@@ -23600,7 +24224,8 @@ function mergeCatalogImport(existingCatalog, incomingBooks, incomingLibrary, inc
   counts.deletedSharedCharacters = deletedMerge.deleted.length;
   return { catalog, added, updated, updatedIds, localReferenceBooks,
            counts, characterLibrary: deletedMerge.library,
-           deletedCharacterLibrary: deletedMerge.deleted };
+           deletedCharacterLibrary: deletedMerge.deleted,
+           deletedBooks, report };
 }
 /* Fold the open book's live captions/images/bookmarks/anchors into its
    catalog entry before exporting, so nothing created this session is
@@ -23624,6 +24249,7 @@ function flushOpenBookToCatalog(){
   syncBookCharactersFromGlobal();
   if(state.sceneStyle) book.sceneStyle = cloneSceneStyleForStorage(state.sceneStyle);
   book.bookmarks = cloneBookmarks(state.bookmarks);
+  stampSourceOrigins(book);
   saveCatalog();
   saveGlobalCharacters();
   saveDeletedGlobalCharacters();
@@ -23688,6 +24314,175 @@ $("catalogExportBtn").addEventListener("click", () => {
   toast(sizeNote + largeNote + localNote + unsavedNote);
   if(blob.size > 10 * 1048576) setStatus(sizeNote + largeNote + localNote);
 });
+/* On load, the hosted single-file copy (GitHub Pages / local site)
+   checks for a Space backup published beside it at
+   backups/latest.json (relative to this page). Absent, offline, or
+   file:// is ignored gracefully. When a backup is found that differs
+   from the local catalog, the same merge preview as a manual import
+   is shown first — date and counts, what would be added/updated/kept
+   local, and a choice for every conflict — and nothing is applied
+   until the user confirms. A backup already applied or dismissed
+   (matched by content fingerprint) is not offered again. The manual
+   Export here / import back into the Space path remains as before. */
+const AUTO_BACKUP_KEY = "bookReader.autoBackup.v1";
+function autoBackupFingerprint(text){
+  return downloadCacheHash(text) + ":" + text.length;
+}
+/* Pure decision step, separated so it can be fixture-tested:
+   given the fetched backup text and the fingerprint last handled,
+   decide whether to prompt, and with what preview. */
+function autoBackupDecision(text, handledFingerprint, catalog){
+  let data;
+  try{ data = JSON.parse(text); }catch(e){ return { action: "skip" }; }
+  if(!data || (data.app && data.app !== "book-reader") ||
+     !Array.isArray(data.books))
+    return { action: "skip" };
+  const fingerprint = autoBackupFingerprint(text);
+  if(fingerprint === handledFingerprint)
+    return { action: "skip", fingerprint, reason: "already handled" };
+  const parsed = parseCatalogImport(data);
+  if(!parsed.books.length && !parsed.deletedBooks.length)
+    return { action: "skip", fingerprint, reason: "empty" };
+  const preview = mergeCatalogImport(catalog, parsed.books,
+    parsed.characterLibrary, parsed.deletedCharacterLibrary,
+    { incomingDeletedBooks: parsed.deletedBooks });
+  const r = preview.report;
+  const changes = r.added.length + r.updated.length +
+    r.conflicts.length + r.deleted.length;
+  if(!changes)
+    return { action: "skip", fingerprint, parsed, preview,
+             reason: "nothing new" };
+  const counts = (data.exportInfo && data.exportInfo.counts) || {};
+  return { action: "prompt", fingerprint, parsed, preview,
+           exportedAt: data.exportedAt || null,
+           counts: {
+             books: counts.books != null ? counts.books : parsed.books.length,
+             captionTracks: counts.captionTracks || 0,
+             images: counts.images || 0,
+             characters: counts.characters || 0,
+             bookmarks: counts.bookmarks || 0,
+             sourceOrigins: counts.sourceOrigins || 0 } };
+}
+function recordAutoBackupHandled(fingerprint, action){
+  if(!fingerprint) return;
+  writeJsonStorage(AUTO_BACKUP_KEY, { fingerprint, action,
+    handledAt: new Date().toISOString() });
+}
+async function checkForSpaceBackup(){
+  try{
+    if(location.protocol === "file:") return;
+    if(new URLSearchParams(location.search).get("pdf")) return;
+    const res = await fetch("backups/latest.json",
+      { cache: "no-store" });
+    if(!res || !res.ok) return; /* absent: nothing published here */
+    const text = await res.text();
+    const handled = readJsonStorage(AUTO_BACKUP_KEY, null);
+    const decision = autoBackupDecision(text,
+      handled && handled.fingerprint, state.catalog);
+    if(decision.action !== "prompt"){
+      if(decision.fingerprint && decision.reason === "nothing new")
+        recordAutoBackupHandled(decision.fingerprint, "no-changes");
+      return;
+    }
+    if(pendingCatalogImport) return;
+    const when = decision.exportedAt
+      ? new Date(decision.exportedAt).toLocaleString() : "an unknown date";
+    const c = decision.counts;
+    pendingCatalogImport = {
+      file: { name: "backups/latest.json", size: text.length },
+      parsed: decision.parsed, report: decision.preview.report,
+      autoFingerprint: decision.fingerprint };
+    $("mergeTitle").textContent = "Space backup found — merge preview";
+    $("mergeIntro").innerHTML =
+      "A Space backup was found beside this page " +
+      "(<strong>backups/latest.json</strong>, exported " + esc(when) +
+      "): " + c.books + " book" + (c.books === 1 ? "" : "s") + ", " +
+      c.captionTracks + " caption track" +
+      (c.captionTracks === 1 ? "" : "s") + ", " + c.images +
+      " scene image" + (c.images === 1 ? "" : "s") + ", " +
+      c.bookmarks + " bookmark" + (c.bookmarks === 1 ? "" : "s") +
+      (c.sourceOrigins ? ", " + c.sourceOrigins +
+        " recorded source link" + (c.sourceOrigins === 1 ? "" : "s") : "") +
+      ". It differs from this copy. Nothing is changed yet: items are " +
+      "merged one by one, your local details stay intact, only new or " +
+      "newer items from the backup are added or updated, and anything " +
+      "changed on both sides is listed below for you to choose which " +
+      "side is the authority. Cancel leaves everything as it is and " +
+      "this backup will not be offered again.";
+    $("mergeReport").innerHTML =
+      renderMergeReport(decision.preview.report);
+    $("mergeBackdrop").classList.add("on");
+    $("mergeApplyBtn").focus();
+  }catch(e){ /* offline or blocked: ignore gracefully */ }
+}
+
+let pendingCatalogImport = null;
+function renderMergeReport(report){
+  const list = (title, items) => items.length
+    ? "<h3>" + esc(title) + " (" + items.length + ")</h3><ul>" +
+      items.slice(0, 60).map(x => "<li>" + esc(x) + "</li>").join("") +
+      (items.length > 60
+        ? "<li>…and " + (items.length - 60) + " more</li>" : "") +
+      "</ul>" : "";
+  let html = "<p><strong>" + report.added.length + " added · " +
+    report.updated.length + " updated · " + report.keptLocal.length +
+    " kept local · " + report.conflicts.length + " conflict" +
+    (report.conflicts.length === 1 ? "" : "s") + " · " +
+    report.deleted.length + " deleted · " + report.unchanged +
+    " unchanged</strong></p>";
+  if(report.conflicts.length){
+    html += "<h3>Conflicts — changed on both sides, no clear newer copy</h3>";
+    report.conflicts.forEach((c, i) => {
+      html += '<fieldset class="merge-conflict"><legend>' +
+        esc(c.label) + "</legend>" +
+        '<label><input type="radio" name="mergeConflict' + i +
+        '" value="local" checked> Keep mine — ' + esc(c.localSummary) +
+        "</label>" +
+        '<label><input type="radio" name="mergeConflict' + i +
+        '" value="incoming"> Use the backup copy — ' +
+        esc(c.incomingSummary) + "</label></fieldset>";
+    });
+  }
+  html += list("Added from the backup", report.added);
+  html += list("Updated from the backup", report.updated);
+  html += list("Kept local (not overwritten)", report.keptLocal);
+  html += list("Deleted (deletion newer than the local edit)",
+               report.deleted);
+  if(!report.added.length && !report.updated.length &&
+     !report.conflicts.length && !report.deleted.length)
+    html += "<p>Everything in this backup is already here or older " +
+      "than your copies — merging will change nothing.</p>";
+  return html;
+}
+function closeMergePreview(){
+  $("mergeBackdrop").classList.remove("on");
+  if(pendingCatalogImport && pendingCatalogImport.autoFingerprint)
+    recordAutoBackupHandled(pendingCatalogImport.autoFingerprint,
+      "dismissed");
+  pendingCatalogImport = null;
+}
+$("mergeCancelBtn").addEventListener("click", closeMergePreview);
+$("mergeCloseTop").addEventListener("click", closeMergePreview);
+$("mergeBackdrop").addEventListener("click", e => {
+  if(e.target === $("mergeBackdrop")) closeMergePreview();
+});
+$("mergeApplyBtn").addEventListener("click", async () => {
+  if(!pendingCatalogImport) return;
+  const pending = pendingCatalogImport;
+  const choices = {};
+  pending.report.conflicts.forEach((c, i) => {
+    const picked = document.querySelector(
+      'input[name="mergeConflict' + i + '"]:checked');
+    choices[c.id] = picked ? picked.value : "local";
+  });
+  const autoFingerprint = pending.autoFingerprint;
+  pendingCatalogImport = null;
+  $("mergeBackdrop").classList.remove("on");
+  const applied = await applyCatalogImport(pending.file,
+    pending.parsed, choices);
+  if(autoFingerprint && applied)
+    recordAutoBackupHandled(autoFingerprint, "applied");
+});
 $("catalogImportBtn").addEventListener("click", () => $("catalogImportInput").click());
 $("catalogImportInput").addEventListener("change", async () => {
   const file = $("catalogImportInput").files[0];
@@ -23700,15 +24495,39 @@ $("catalogImportInput").addEventListener("change", async () => {
     toast("Couldn’t import that file — it should be a book-catalog.json exported from this app.");
     return;
   }
-  const { books: incoming, characterLibrary: incomingLibrary,
-          deletedCharacterLibrary: incomingDeleted } =
-    parseCatalogImport(data);
-  if(!incoming.length){ toast("No books found in that file."); return; }
+  const parsed = parseCatalogImport(data);
+  if(!parsed.books.length && !parsed.deletedBooks.length){
+    toast("No books found in that file."); return;
+  }
+  /* Preview first: run the merge on copies and show exactly what
+     would be added, updated, kept local, deleted, or conflicted.
+     Nothing is applied until Merge import is pressed. */
+  flushOpenBookToCatalog();
+  const preview = mergeCatalogImport(state.catalog, parsed.books,
+    parsed.characterLibrary, parsed.deletedCharacterLibrary,
+    { incomingDeletedBooks: parsed.deletedBooks });
+  pendingCatalogImport = { file, parsed, report: preview.report };
+  $("mergeTitle").textContent = "Import backup — merge preview";
+  $("mergeIntro").textContent = "Nothing is changed yet. Items are " +
+    "merged one by one: additions from both sides are kept, the newer " +
+    "copy of an item wins, and anything that changed on both sides " +
+    "with no clear newer copy is listed as a conflict for you to " +
+    "choose. Your local copy is kept unless you choose the imported one.";
+  $("mergeReport").innerHTML = renderMergeReport(preview.report);
+  $("mergeBackdrop").classList.add("on");
+  $("mergeApplyBtn").focus();
+});
+async function applyCatalogImport(file, parsed, choices){
+  const incoming = parsed.books;
+  const incomingLibrary = parsed.characterLibrary;
+  const incomingDeleted = parsed.deletedCharacterLibrary;
   const snapshot = state.catalog;
   const librarySnapshot = loadGlobalCharacters();
   const deletedSnapshot = loadDeletedGlobalCharacters();
+  const deletedBooksSnapshot = loadDeletedBooks();
   const merged = mergeCatalogImport(snapshot, incoming,
-    incomingLibrary, incomingDeleted);
+    incomingLibrary, incomingDeleted,
+    { choices, incomingDeletedBooks: parsed.deletedBooks });
   /* Local references whose files are actually in this browser (same
      browser re-import) are not missing after all. */
   for(const book of merged.catalog){
@@ -23732,6 +24551,7 @@ $("catalogImportInput").addEventListener("change", async () => {
     state.deletedGlobalCharactersLoaded = true;
     saveDeletedGlobalCharacters();
   }
+  if(merged.deletedBooks) saveDeletedBooks(merged.deletedBooks);
   const warnedBefore = catalogSessionWarned;
   catalogSessionWarned = true; /* our own toast below explains storage */
   const persisted = saveCatalog();
@@ -23746,6 +24566,7 @@ $("catalogImportInput").addEventListener("change", async () => {
     state.deletedGlobalCharacters = deletedSnapshot;
     state.deletedGlobalCharactersLoaded = true;
     saveDeletedGlobalCharacters();
+    saveDeletedBooks(deletedBooksSnapshot);
     renderCatalog();
     const msg = "Import stopped: this browser doesn’t have room to store the restored " +
       "catalog (" + fmtBytes(file.size) + " backup, mostly embedded chapter images and captions). " +
@@ -23753,7 +24574,7 @@ $("catalogImportInput").addEventListener("change", async () => {
       "with local files or many chapter images helps), or import in a browser/hosted copy " +
       "with more room, then try again.";
     toast(msg); setStatus(msg);
-    return;
+    return false;
   }
   /* Standalone caches too, so re-adding the same link/file reuses the
      restored captions and track ranges without regenerating them. */
@@ -23802,7 +24623,11 @@ $("catalogImportInput").addEventListener("change", async () => {
     }
   }
   const c = merged.counts;
-  const msg = "Catalog import done: " + merged.added + " added, " + merged.updated +
+  const r = merged.report || { added: [], updated: [], keptLocal: [], conflicts: [], deleted: [] };
+  const msg = "Catalog merge import done: " + r.added.length + " item(s) added, " +
+    r.updated.length + " updated, " + r.keptLocal.length + " kept local, " +
+    r.conflicts.length + " conflict(s) resolved as chosen, " +
+    r.deleted.length + " deleted — " + merged.added + " book(s) added, " + merged.updated +
     " updated — restored " + c.captionTracks + " caption track" +
     (c.captionTracks === 1 ? "" : "s") + ", " + c.images + " scene image" +
     (c.images === 1 ? "" : "s") + ", " + (c.characterImages || 0) +
@@ -23827,7 +24652,8 @@ $("catalogImportInput").addEventListener("change", async () => {
     (persisted ? "" : " Permanent storage is blocked in this context, so the imported catalog is kept for this session only — export it before closing, or import it in the downloaded/hosted copy.");
   toast(msg);
   if(merged.localReferenceBooks || !persisted) setStatus(msg);
-});
+  return true;
+}
 
 /* ================= book setup (staging) ================= */
 /* Choosing a PDF file or pasting a PDF link only fills in the setup above —
@@ -24397,6 +25223,8 @@ renderStagedAudio();
     });
   }
 })();
+/* Offer a Space backup published beside this page, if there is one. */
+setTimeout(checkForSpaceBackup, 600);
 </script>
 </body>
 </html>
