@@ -350,8 +350,13 @@
                    outline-offset:2px; }
   .character-card-picture{ display:block; aspect-ratio:4/3;
                    border:1px solid var(--line); border-radius:10px;
-                   overflow:hidden; background:var(--paper2);
-                   color:var(--muted); margin:0 0 .45rem; }
+                   overflow:hidden; color:var(--muted);
+                   margin:0 0 .45rem;
+                   /* checkerboard: shows only where a past-edge
+                      framing leaves part of the frame empty */
+                   background:repeating-conic-gradient(
+                     var(--line) 0% 25%, var(--paper2) 0% 50%)
+                     0 0/20px 20px; }
   .character-card-picture img{ width:100%; height:100%;
                    object-fit:cover; display:block; }
   .character-card-picture .character-placeholder{ padding:.5rem; }
@@ -383,7 +388,11 @@
   .character-card-details[hidden]{ display:none; }
   .character-image-btn{ position:relative; display:block; width:100%; padding:0; margin:0 0 .55rem;
                    border:1px solid var(--line); border-radius:12px; overflow:hidden;
-                   background:var(--paper2); color:var(--muted); cursor:pointer; aspect-ratio:4/3; }
+                   /* checkerboard behind any past-edge empty area */
+                   background:repeating-conic-gradient(
+                     var(--line) 0% 25%, var(--paper2) 0% 50%)
+                     0 0/20px 20px;
+                   color:var(--muted); cursor:pointer; aspect-ratio:4/3; }
   .character-image-btn img{ width:100%; height:100%; object-fit:cover; display:block; }
   .character-image-btn:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
   .character-image-btn:disabled{ cursor:default; opacity:.75; }
@@ -391,7 +400,8 @@
                    background:rgba(12,9,5,.72); color:#fff; font-size:.72rem; font-weight:600;
                    padding:.22rem .55rem; border-radius:999px; line-height:1.3; text-align:left; }
   .character-placeholder{ height:100%; display:flex; flex-direction:column; align-items:center;
-                   justify-content:center; gap:.3rem; padding:1rem; text-align:center; }
+                   justify-content:center; gap:.3rem; padding:1rem; text-align:center;
+                   background:var(--paper2); }
   .character-placeholder .initial{ font-family:var(--serif); font-size:2.6rem; line-height:1;
                    color:var(--accent); font-weight:600; }
   .character-placeholder span{ font-size:.82rem; line-height:1.4; }
@@ -580,7 +590,11 @@
     color:var(--muted); margin:.35rem 0 .8rem; }
   .character-frame-stage{ position:relative; aspect-ratio:4/3;
     border:1px solid var(--line); border-radius:12px;
-    overflow:hidden; background:var(--paper2);
+    overflow:hidden;
+    /* checkerboard where panning past the image's own edge
+       leaves part of the frame empty — never stretched image */
+    background:repeating-conic-gradient(
+      var(--line) 0% 25%, var(--paper2) 0% 50%) 0 0/20px 20px;
     cursor:grab; touch-action:none; user-select:none;
     -webkit-user-select:none; }
   .character-frame-stage:active{ cursor:grabbing; }
@@ -1246,7 +1260,7 @@
         <button class="btn" id="rescanCharactersBtn" type="button"><svg aria-hidden="true"><use href="#i-search"/></svg>Rescan for new characters</button>
         <span class="characters-toolbar-note info-text" data-info-label="About this book’s character scan" id="characterScanNote">Names found by a rescan are never added silently — you tick the ones to import, including any you deleted before.</span>
       </div>
-      <p class="hint info-text" data-info-label="About characters"><strong>Characters.</strong> Every character detected in the book is listed here as a card showing only name and picture: clicking or tapping the picture shows it full screen, and clicking the name or anywhere else on the card opens its details (click again to close it). Characters with images always show first — uploaded photos, then generated images, then characters with no image yet — whatever the sort, and the Sort by dropdown at the top of each list orders each of those groups by Frequency (number of references, most first; the default) or by Name (A–Z). The shared library on the main page and the shared-library section below each have their own Sort by dropdown, with references totalled across your catalog books where known, and each list remembers its own choice. Uploading, removing or generating an image re-sorts the list straight away, and an open card stays open. Similar names stay separate people (for example Old Bob and Bob Freemark are never merged, and a lone shared first name such as “Bob” is counted for neither), while other names for the same person are merged as aliases. Every card, here and in the main-page library, shows its Aliases list with an add box and a remove × on each alias; aliases are other names for the same person, so references to any of them count for that character, scene prompts and character detection treat them as the same character, and a rescan never lists an alias as a new character. Adding an alias that is already another character is refused — use Merge into… instead. Merge into… on a card here merges this character into another character already in this book: the merged character’s name and its existing aliases become aliases of the target in this book, their reference counts combine, and the merged card is removed, while the shared character stays in the library for other books (merging in the main-page library instead merges the shared characters in every book, after a confirmation). The target keeps its own image and description; if the target has no image and the merged character does, that image carries over, an uploaded photo being preferred over a generated image. Removing a merge alias afterwards lets a rescan offer that name again as a separate character, unticked and marked previously deleted. Upload a photo or image of a character and it is analysed on this device only — the likely face region and the colours of hair, beard, skin and clothing around it — and combined with the appearance description inferred from the book text; the photo itself is never sent anywhere. That combined description is the one used when creating chapter scene images, for the main character and for other characters in a scene. If no image is uploaded, a character image is created from the book description in the book’s established style (the scene itself, edge to edge — no frame, border or text): when you first open this tab, images for the three most-referenced characters without one are created automatically, one at a time so the free image service is not hammered, and every other character’s image is created on demand with its Generate button; clicking a character’s empty placeholder inside their open card (or its Upload photo button) opens the photo picker instead. Clicking the picture on a closed card shows it full screen and never expands the card, regenerates, uploads or deletes anything. Clicking the image inside an open card opens the framing editor, where you can pan and zoom the source image within its frame and save the framing — kept per character, or per age variation in this book, used wherever the card image is shown, and included in the catalog export. The editor overlays the centred portrait (9:16) and landscape (16:9) crop guidelines and the safe zone that survives both (each can be toggled, all shown by default), updating live as you pan and zoom so the face and main subject can be kept inside the safe zone with scenery filling the rest — and it never regenerates over the image; Regenerate and Enlarge are their own buttons on the open card. You can replace an uploaded image, or remove it to return to a generated image, and you can edit a description if you want — editing is optional. Characters live in a shared character library outside any single book, so a book series reuses the same character image and description in every book: a character first seen in one book appears in the next with the same image and description, matched by name and aliases (similar names are never guessed — if a match is wrong you can unlink it and link a different shared character instead). Each book can carry an age variation of a character — an age and appearance adjustment with its own variant description and variant image, generated from the shared description adjusted for that book’s age or uploaded as a variant photo — without changing the shared character or any other book; scene images in that book use the variation, other books use the shared base. Deleting a book does not delete shared characters. Delete on a character card here removes that character from this book only — the shared character stays in the library for other books — and the deletion is remembered for this book, so reopening it, rebuilding the profile or generating scenes never re-adds them. Rescan for new characters reads the book again and lists every name found that is not already in the list, with reference counts, as a tick-box list (Select all / Select none included); only ticked characters are imported, and characters deleted before appear marked as previously deleted and start unticked, so ticking one is how you bring them back. When a new PDF that has never been scanned before is opened, its characters are added automatically and linked into the shared library without prompting; once a book has been scanned, new names only arrive through that rescan list. Deleting a character from the main-page library instead removes the shared character everywhere — library and every book it appears in — after a confirmation, and that deletion is remembered too. Characters, descriptions and images are saved with the book’s catalog entry, the shared library is saved separately in this browser, and both — image files and all, including per-book age variations — are included in the catalog export backup. Generated images use the same free Pollinations service as chapter scenes, so the character description and style text are sent to it; skip generation for private texts and upload your own image instead.</p>
+      <p class="hint info-text" data-info-label="About characters"><strong>Characters.</strong> Every character detected in the book is listed here as a card showing only name and picture: clicking or tapping the picture shows it full screen, and clicking the name or anywhere else on the card opens its details (click again to close it). Characters with images always show first — uploaded photos, then generated images, then characters with no image yet — whatever the sort, and the Sort by dropdown at the top of each list orders each of those groups by Frequency (number of references, most first; the default) or by Name (A–Z). The shared library on the main page and the shared-library section below each have their own Sort by dropdown, with references totalled across your catalog books where known, and each list remembers its own choice. Uploading, removing or generating an image re-sorts the list straight away, and an open card stays open. Similar names stay separate people (for example Old Bob and Bob Freemark are never merged, and a lone shared first name such as “Bob” is counted for neither), while other names for the same person are merged as aliases. Every card, here and in the main-page library, shows its Aliases list with an add box and a remove × on each alias; aliases are other names for the same person, so references to any of them count for that character, scene prompts and character detection treat them as the same character, and a rescan never lists an alias as a new character. Adding an alias that is already another character is refused — use Merge into… instead. Merge into… on a card here merges this character into another character already in this book: the merged character’s name and its existing aliases become aliases of the target in this book, their reference counts combine, and the merged card is removed, while the shared character stays in the library for other books (merging in the main-page library instead merges the shared characters in every book, after a confirmation). The target keeps its own image and description; if the target has no image and the merged character does, that image carries over, an uploaded photo being preferred over a generated image. Removing a merge alias afterwards lets a rescan offer that name again as a separate character, unticked and marked previously deleted. Upload a photo or image of a character and it is analysed on this device only — the likely face region and the colours of hair, beard, skin and clothing around it — and combined with the appearance description inferred from the book text; the photo itself is never sent anywhere. That combined description is the one used when creating chapter scene images, for the main character and for other characters in a scene. If no image is uploaded, a character image is created from the book description in the book’s established style (the scene itself, edge to edge — no frame, border or text): when you first open this tab, images for the three most-referenced characters without one are created automatically, one at a time so the free image service is not hammered, and every other character’s image is created on demand with its Generate button; clicking a character’s empty placeholder inside their open card (or its Upload photo button) opens the photo picker instead. Clicking the picture on a closed card shows it full screen and never expands the card, regenerates, uploads or deletes anything. Clicking the image inside an open card opens the framing editor, where you can pan and zoom the source image within its frame — panning can go past the image&rsquo;s own edge, so a subject right at the edge of the original can still be moved into the centre, with a chequered area where the frame is left empty — and save the framing, kept per character, or per age variation in this book, used wherever the card image is shown, and included in the catalog export. The editor overlays the centred portrait (9:16) and landscape (16:9) crop guidelines and the safe zone that survives both (each can be toggled, all shown by default), updating live as you pan and zoom so the face and main subject can be kept inside the safe zone with scenery filling the rest — and it never regenerates over the image; Regenerate and Enlarge are their own buttons on the open card. You can replace an uploaded image, or remove it to return to a generated image, and you can edit a description if you want — editing is optional. Characters live in a shared character library outside any single book, so a book series reuses the same character image and description in every book: a character first seen in one book appears in the next with the same image and description, matched by name and aliases (similar names are never guessed — if a match is wrong you can unlink it and link a different shared character instead). Each book can carry an age variation of a character — an age and appearance adjustment with its own variant description and variant image, generated from the shared description adjusted for that book’s age or uploaded as a variant photo — without changing the shared character or any other book; scene images in that book use the variation, other books use the shared base. Deleting a book does not delete shared characters. Delete on a character card here removes that character from this book only — the shared character stays in the library for other books — and the deletion is remembered for this book, so reopening it, rebuilding the profile or generating scenes never re-adds them. Rescan for new characters reads the book again and lists every name found that is not already in the list, with reference counts, as a tick-box list (Select all / Select none included); only ticked characters are imported, and characters deleted before appear marked as previously deleted and start unticked, so ticking one is how you bring them back. When a new PDF that has never been scanned before is opened, its characters are added automatically and linked into the shared library without prompting; once a book has been scanned, new names only arrive through that rescan list. Deleting a character from the main-page library instead removes the shared character everywhere — library and every book it appears in — after a confirmation, and that deletion is remembered too. Characters, descriptions and images are saved with the book’s catalog entry, the shared library is saved separately in this browser, and both — image files and all, including per-book age variations — are included in the catalog export backup. Generated images use the same free Pollinations service as chapter scenes, so the character description and style text are sent to it; skip generation for private texts and upload your own image instead.</p>
       <div id="characterList"><p class="hint">Load a book and its characters will appear here as cards showing name and picture — click a card for its details. Characters with images are shown first.</p></div>
     </div>
     <div class="panel" id="panel-bookmarks" hidden>
@@ -1620,13 +1634,13 @@
         <input type="range" id="characterFrameZoom" min="1" max="3" step="0.01" value="1">
         <output id="characterFrameZoomOut" for="characterFrameZoom">1.00×</output></label>
       <label for="characterFrameX">Horizontal
-        <input type="range" id="characterFrameX" min="0" max="100" step="1" value="50">
+        <input type="range" id="characterFrameX" min="-50" max="150" step="1" value="50">
         <output id="characterFrameXOut" for="characterFrameX">50%</output></label>
       <label for="characterFrameY">Vertical
-        <input type="range" id="characterFrameY" min="0" max="100" step="1" value="50">
+        <input type="range" id="characterFrameY" min="-50" max="150" step="1" value="50">
         <output id="characterFrameYOut" for="characterFrameY">50%</output></label>
     </div>
-    <p class="character-frame-hint">Drag the image to pan it within the frame; pinch or scroll to zoom. The guides show the centred portrait (9:16) and landscape (16:9) HD crops and, in green, the safe zone that survives both — keep the character&rsquo;s face and main subject inside that green zone so they stay in view in either orientation, with scenery filling the rest of the frame. The preview is the same 4:3 frame the character cards use, and the saved framing is used wherever this character&rsquo;s image is shown in a card.</p>
+    <p class="character-frame-hint">Drag the image to pan it; pinch or scroll to zoom. Panning can go past the image&rsquo;s own edge — the Horizontal and Vertical sliders run from &minus;50% to 150%, and the chequered area is empty frame, not stretched image — so a subject right at the edge of the original can still be moved into the centre. The guides show the centred portrait (9:16) and landscape (16:9) HD crops and, in green, the safe zone that survives both — keep the character&rsquo;s face and main subject inside that green zone so they stay in view in either orientation. The preview is the same 4:3 frame the character cards use, and the saved framing is used wherever this character&rsquo;s image is shown in a card.</p>
     <div class="character-frame-actions">
       <button type="button" class="btn" id="characterFrameReset">Reset framing</button>
       <span class="spacer"></span>
@@ -9423,21 +9437,31 @@ function chapterMood(summary){
      automatic rebuilds. */
 /* How a character portrait is framed inside its 4:3 card frame:
    { scale, x, y } — zoom (1 = the usual cover crop, up to 4) and
-   the focal point as percentages (50/50 = centred). Rendered as
-   object-position plus a scale about that focal point, so panning
-   and zooming never expose empty edges. The framing lives on the
-   portrait itself, so it persists per character (on the shared
-   portrait, or on a book's age-variation portrait where that
-   applies), travels through sync/clone/export/import with the
-   image, and a fresh upload or generation starts unframed.
-   Returns null for the default framing. */
+   the focal point as percentages (50/50 = centred). x and y run
+   from -50 to 150, not just 0 to 100: inside 0–100 the framing is
+   the usual object-position plus a scale about that focal point,
+   and past either end the whole image is translated further the
+   same way, so its own edge moves inside the frame (at -50 the
+   left/top edge sits at the frame's centre, at 150 the
+   right/bottom edge does) and a subject right at the edge of the
+   original can be recentered into the portrait/landscape safe
+   zone. The -50/150 limit is the outer stop — at least half the
+   frame always shows image on that axis, so the picture can
+   never be panned away entirely; the empty part shows the
+   checkerboard behind the card/preview, never stretched image.
+   The framing lives on the portrait itself, so it persists per
+   character (on the shared portrait, or on a book's
+   age-variation portrait where that applies), travels through
+   sync/clone/export/import with the image — past-edge offsets
+   included, exactly — and a fresh upload or generation starts
+   unframed. Returns null for the default framing. */
 function normalizePortraitFrame(raw){
   if(!raw || typeof raw !== "object") return null;
   const num = (v, d) => { const n = +v; return isFinite(n) ? n : d; };
   const round = v => Math.round(v * 100) / 100;
   const scale = round(Math.min(4, Math.max(1, num(raw.scale, 1))));
-  const x = round(Math.min(100, Math.max(0, num(raw.x, 50))));
-  const y = round(Math.min(100, Math.max(0, num(raw.y, 50))));
+  const x = round(Math.min(150, Math.max(-50, num(raw.x, 50))));
+  const y = round(Math.min(150, Math.max(-50, num(raw.y, 50))));
   if(scale <= 1.001 && Math.abs(x - 50) < 0.01 &&
      Math.abs(y - 50) < 0.01) return null;
   return { scale, x, y };
@@ -9446,14 +9470,38 @@ function portraitFrame(portrait){
   return normalizePortraitFrame(portrait && portrait.frame) ||
     { scale: 1, x: 50, y: 50 };
 }
+/* CSS for a framing, shared by the card images and the framing
+   editor preview so both show exactly the same crop. The
+   object-position/transform-origin use x/y clamped to 0–100;
+   any part past that range becomes a translate of the whole
+   image (percentages of the frame's width/height), applied
+   before the zoom scale so the image's edge lands at the same
+   place at every zoom. Inside 0–100 there is no translate, so
+   framings saved before past-edge panning render unchanged. */
+function portraitFrameCss(frame){
+  const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+  const round = v => Math.round(v * 100) / 100;
+  const past = v => v < 0 ? round(-v)
+    : v > 100 ? round(-(v - 100)) : 0;
+  const ox = clamp(frame.x, 0, 100), oy = clamp(frame.y, 0, 100);
+  const tx = past(frame.x), ty = past(frame.y);
+  return {
+    objectPosition: ox + "% " + oy + "%",
+    transform: ((tx || ty)
+      ? "translate(" + tx + "%," + ty + "%) " : "") +
+      "scale(" + frame.scale + ")",
+    transformOrigin: ox + "% " + oy + "%"
+  };
+}
 /* Inline style applying a portrait's saved framing to a card
    image (empty for the default framing). */
 function portraitFrameStyle(portrait){
   const frame = normalizePortraitFrame(portrait && portrait.frame);
   if(!frame) return "";
-  return ' style="object-position:' + frame.x + "% " + frame.y +
-    "%;transform:scale(" + frame.scale +
-    ");transform-origin:" + frame.x + "% " + frame.y + '%"';
+  const css = portraitFrameCss(frame);
+  return ' style="object-position:' + css.objectPosition +
+    ";transform:" + css.transform +
+    ";transform-origin:" + css.transformOrigin + '"';
 }
 /* A character portrait (uploaded photo or generated image), stored
    as a downscaled JPEG data URL exactly like a scene image. */
@@ -17979,7 +18027,11 @@ function openCharacterLightbox(entry, returnEl, opts){
    main-page library, or the Scenes registry — opens this editor
    to move/pan and zoom the source image within its 4:3 frame.
    Drag pans, pinch/scroll zooms, sliders and arrow keys give
-   fine control. Centred portrait (9:16) and landscape (16:9)
+   fine control, and panning may go past the image's own edge
+   (x/y from -50 to 150 — see normalizePortraitFrame) so a
+   subject at the edge of the original can be recentered, with
+   the checkerboard showing where the frame is empty. Centred
+   portrait (9:16) and landscape (16:9)
    crop guidelines and their intersection — the safe zone that
    survives both crops — overlay the preview (each toggleable,
    shown by default), so the face/main subject can be kept
@@ -18073,9 +18125,10 @@ function applyCharacterFrameEditor(){
   if(!state) return;
   const frame = state.frame;
   const img = $("characterFrameImg");
-  img.style.objectPosition = frame.x + "% " + frame.y + "%";
-  img.style.transform = "scale(" + frame.scale + ")";
-  img.style.transformOrigin = frame.x + "% " + frame.y + "%";
+  const css = portraitFrameCss(frame);
+  img.style.objectPosition = css.objectPosition;
+  img.style.transform = css.transform;
+  img.style.transformOrigin = css.transformOrigin;
   $("characterFrameZoom").value = frame.scale;
   $("characterFrameX").value = Math.round(frame.x);
   $("characterFrameY").value = Math.round(frame.y);
@@ -18093,10 +18146,83 @@ function setCharacterFrame(partial){
   if(partial.scale != null && isFinite(partial.scale))
     state.frame.scale = clamp(partial.scale, 1, 3);
   if(partial.x != null && isFinite(partial.x))
-    state.frame.x = clamp(partial.x, 0, 100);
+    state.frame.x = clamp(partial.x, -50, 150);
   if(partial.y != null && isFinite(partial.y))
-    state.frame.y = clamp(partial.y, 0, 100);
+    state.frame.y = clamp(partial.y, -50, 150);
   applyCharacterFrameEditor();
+}
+/* Where the image's left/top edge sits in the frame (px from
+   the frame's left/top) for one axis value, given the frame
+   size, the cover-fitted content size on that axis, and the
+   zoom. Piecewise: past either end (-50…0 and 100…150) the
+   translate moves the edge one-for-one; inside 0–100 the
+   object-position/origin move it by (frame − zoom×content)
+   over the range — which is zero on the axis the cover crop
+   fits exactly at zoom 1, so that whole stretch of x/y shows
+   the identical picture with the edge flush. */
+function characterFrameAxisEdge(value, frameSize, contentSize,
+                                scale){
+  if(value < 0) return -value / 100 * frameSize;
+  if(value > 100)
+    return frameSize - (value - 100) / 100 * frameSize -
+      scale * contentSize;
+  return value * (frameSize - scale * contentSize) / 100;
+}
+/* Inverse of characterFrameAxisEdge: the axis value that puts
+   the image's edge at the given frame position, clamped to
+   the -50…150 outer stop (edge at the frame centre at either
+   extreme, so at least half the frame still shows image). */
+function characterFrameAxisValue(edge, frameSize, contentSize,
+                                 scale, current){
+  const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+  const flush = frameSize - scale * contentSize;
+  edge = clamp(edge, frameSize / 2 - scale * contentSize,
+    frameSize / 2);
+  if(edge > 0) return -100 * edge / frameSize;
+  if(edge < flush)
+    return 100 + 100 * (flush - edge) / frameSize;
+  if(flush < 0) return 100 * edge / flush;
+  /* fitted axis at zoom 1, edge flush: every value in 0–100
+     shows this same picture — keep the current one (clamped
+     into that stretch) instead of jumping. */
+  return clamp(current, 0, 100);
+}
+/* Pan by a frame-pixel delta (drag movement, or an arrow-key
+   step): the image itself moves by exactly that much, solving
+   back to x/y through the geometry above. That keeps the
+   grabbed point under the pointer at any zoom, and on the
+   fitted axis at zoom 1 — where x/y between 0 and 100 all show
+   the same flush picture — the first movement goes straight
+   past the edge instead of crossing a dead stretch where
+   nothing on screen changes. */
+function characterFramePan(deltaX, deltaY){
+  const state = characterFrameEditorState;
+  if(!state) return;
+  const stage = $("characterFrameStage");
+  const img = $("characterFrameImg");
+  const rect = stage.getBoundingClientRect();
+  if(!rect.width || !rect.height) return;
+  const frame = state.frame;
+  if(!img.naturalWidth || !img.naturalHeight){
+    setCharacterFrame({
+      x: frame.x - deltaX / rect.width * 100 / frame.scale,
+      y: frame.y - deltaY / rect.height * 100 / frame.scale
+    });
+    return;
+  }
+  const cover = Math.max(rect.width / img.naturalWidth,
+    rect.height / img.naturalHeight);
+  const panAxis = (value, delta, frameSize, contentSize) =>
+    characterFrameAxisValue(
+      characterFrameAxisEdge(value, frameSize, contentSize,
+        frame.scale) + delta,
+      frameSize, contentSize, frame.scale, value);
+  setCharacterFrame({
+    x: panAxis(frame.x, deltaX, rect.width,
+      img.naturalWidth * cover),
+    y: panAxis(frame.y, deltaY, rect.height,
+      img.naturalHeight * cover)
+  });
 }
 function closeCharacterFrameEditor(){
   const editor = $("characterFrameEditor");
@@ -18223,17 +18349,9 @@ function saveCharacterFrameEditor(){
     const prev = pointers.get(e.pointerId);
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if(pointers.size === 1){
-      const rect = stage.getBoundingClientRect();
-      if(!rect.width || !rect.height) return;
-      /* dragging the image right/down reveals its left/top */
-      setCharacterFrame({
-        x: state.frame.x -
-          (e.clientX - prev.x) / rect.width * 100 /
-            state.frame.scale,
-        y: state.frame.y -
-          (e.clientY - prev.y) / rect.height * 100 /
-            state.frame.scale
-      });
+      /* the image follows the pointer, past its own edge too */
+      characterFramePan(e.clientX - prev.x,
+        e.clientY - prev.y);
     }else if(pointers.size === 2 && pinch && pinch.dist > 0){
       const pair = Array.from(pointers.values());
       setCharacterFrame({
@@ -18257,16 +18375,21 @@ function saveCharacterFrameEditor(){
   stage.addEventListener("keydown", e => {
     const state = characterFrameEditorState;
     if(!state) return;
+    /* arrow keys move the image itself by 2% of the frame
+       (10% with Shift), past its own edge too; Left/Up move
+       it right/down, revealing its left/top, matching the
+       sliders moving toward -50 */
     const step = e.shiftKey ? 10 : 2;
+    const rect = stage.getBoundingClientRect();
     let handled = true;
     if(e.key === "ArrowLeft")
-      setCharacterFrame({ x: state.frame.x - step });
+      characterFramePan(step / 100 * rect.width, 0);
     else if(e.key === "ArrowRight")
-      setCharacterFrame({ x: state.frame.x + step });
+      characterFramePan(-step / 100 * rect.width, 0);
     else if(e.key === "ArrowUp")
-      setCharacterFrame({ y: state.frame.y - step });
+      characterFramePan(0, step / 100 * rect.height);
     else if(e.key === "ArrowDown")
-      setCharacterFrame({ y: state.frame.y + step });
+      characterFramePan(0, -step / 100 * rect.height);
     else if(e.key === "+" || e.key === "=")
       setCharacterFrame({ scale: state.frame.scale + 0.1 });
     else if(e.key === "-" || e.key === "_")
