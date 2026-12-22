@@ -1094,9 +1094,10 @@
   }
 
   /* ---------- modal / toast / status ---------- */
-  #modalBackdrop,#catalogBackdrop,#modelBackdrop,#charactersBackdrop,#mergeBackdrop{ position:fixed; inset:0; background:rgba(20,16,8,.55); z-index:80; display:none; align-items:center; justify-content:center; padding:1rem; }
+  #modalBackdrop,#catalogBackdrop,#modelBackdrop,#charactersBackdrop,#mergeBackdrop,#repoImportBackdrop{ position:fixed; inset:0; background:rgba(20,16,8,.55); z-index:80; display:none; align-items:center; justify-content:center; padding:1rem; }
   #modelBackdrop{ z-index:85; }
-  #modalBackdrop.on,#catalogBackdrop.on,#modelBackdrop.on,#charactersBackdrop.on,#mergeBackdrop.on{ display:flex; }
+  #repoImportBackdrop{ z-index:86; }
+  #modalBackdrop.on,#catalogBackdrop.on,#modelBackdrop.on,#charactersBackdrop.on,#mergeBackdrop.on,#repoImportBackdrop.on{ display:flex; }
   .merge-report{ max-height:52vh; overflow:auto; text-align:left; }
   .merge-report h3{ margin:1rem 0 .35rem; font-size:.95rem; }
   .merge-report ul{ margin:.2rem 0 .6rem; padding-left:1.2rem; }
@@ -1675,6 +1676,7 @@
     <div class="mrow">
       <button class="btn" id="catalogExportBtn"><svg><use href="#i-download"/></svg>Export catalog</button>
       <button class="btn" id="catalogImportBtn">Import catalog</button>
+      <button class="btn" id="catalogImportRepoBtn" type="button" hidden title="Fetch the latest backup published to the repo and merge it into this catalog">Import from repo</button>
       <button class="btn" id="catalogClose">Close</button>
     </div>
   </div>
@@ -1691,6 +1693,20 @@
     <div class="mrow">
       <button class="btn primary" id="mergeApplyBtn">Merge import</button>
       <button class="btn" id="mergeCancelBtn">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div id="repoImportBackdrop" role="dialog" aria-modal="true" aria-labelledby="repoImportTitle">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 id="repoImportTitle">Import data from the repo?</h2>
+    </div>
+    <p>This app can fetch the latest backup published to the repo and merge it into the catalog on this device. You will see a preview first — additions and newer items are offered, anything changed on both sides is yours to choose, and nothing local is overwritten silently.</p>
+    <p>You will only be asked this once on this device. Either way, <strong>Import from repo</strong> stays available in the catalog&rsquo;s import section whenever you want it.</p>
+    <div class="mrow">
+      <button class="btn primary" id="repoImportYesBtn" type="button">Import</button>
+      <button class="btn" id="repoImportNoBtn" type="button">Not now</button>
     </div>
   </div>
 </div>
@@ -24517,6 +24533,245 @@ $("catalogImportInput").addEventListener("change", async () => {
   $("mergeBackdrop").classList.add("on");
   $("mergeApplyBtn").focus();
 });
+/* ================= repo backup import (APK only) =================
+   In the Android app the latest published backup can be fetched
+   straight from the repo instead of importing a file by hand. The
+   source address is never written in this file in readable form,
+   and no decryption key ships in this file either: only the
+   AES-GCM ciphertext + IV below. The key lives in the native
+   shell, bound to this device's identity (Android Keystore), and
+   the shell answers decryptRepoSource(ciphertext, iv) through
+   the bridge — so the address is usable only from that device's
+   app, and anyone holding just this file (hosted copies included)
+   has ciphertext with no way to open it. The prompt and button
+   are likewise gated to the native shell context — the injected
+   bridge / marker, a shell user-agent tag, or the app's own
+   local origin. Hosted copies (GitHub Pages, Netlify, local
+   files, the Muse space) never prompt and never show the button;
+   the Pages copy keeps its relative beside-the-page backup check
+   above. When the shell also exposes a stable device identity
+   through the bridge, the first successful decrypt is re-sealed
+   under a key derived from that identity and stored on the
+   device, and later imports open that device-bound copy. */
+const REPO_SEAL_IV = "9/kxt+N/tqFPjn4M";
+const REPO_SEAL_CT = "L0cCO0zvVMLiiR0qdmnLNAuNLhuMCkB0rNflhSNn7pxu" + "tsyEA8HMZyv0vnGH4q2z2O2+DkfzUSO8zZQlgrJ5b3Lb" + "fpmw/vHcBrI=";
+const REPO_IMPORT_PROMPT_KEY = "bookReader.repoImportPrompt.v1";
+const REPO_DEVICE_SEAL_KEY = "bookReader.repoSource.deviceBound.v1";
+function isApkContext(){
+  try{
+    if(window.__BR_NATIVE__ || window.BookReaderNative) return true;
+    if(/(?:BookReaderNative|BookReaderAPK)/.test(navigator.userAgent || ""))
+      return true;
+    return location.hostname === "book-reader.local";
+  }catch(e){ return false; }
+}
+function b64ToBytes(b64){
+  const bin = atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for(let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return bytes;
+}
+function bytesToB64(bytes){
+  let bin = "";
+  for(let i = 0; i < bytes.length; i += 32768)
+    bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 32768));
+  return btoa(bin);
+}
+/* Stable per-device identity from the native shell, if it offers
+   one. Returns "" in every non-APK context and in shells that do
+   not expose an identity yet. */
+function nativeDeviceIdentity(){
+  if(!isApkContext()) return "";
+  try{
+    if(typeof window.__BR_DEVICE_IDENTITY__ === "string" &&
+       window.__BR_DEVICE_IDENTITY__.length >= 8)
+      return window.__BR_DEVICE_IDENTITY__;
+    const bridge = window.BookReaderNative;
+    if(bridge){
+      for(const method of ["getDeviceIdentity", "getDeviceId",
+                           "getDeviceKeyMaterial"]){
+        if(typeof bridge[method] === "function"){
+          const value = bridge[method]();
+          if(typeof value === "string" && value.length >= 8) return value;
+        }
+      }
+    }
+  }catch(e){ /* shell without an identity: fall through */ }
+  return "";
+}
+async function deviceBoundKey(identity, salt){
+  const material = await crypto.subtle.importKey("raw",
+    new TextEncoder().encode(identity), "PBKDF2", false, ["deriveKey"]);
+  return crypto.subtle.deriveKey(
+    { name: "PBKDF2", salt, iterations: 120000, hash: "SHA-256" },
+    material, { name: "AES-GCM", length: 256 }, false,
+    ["encrypt", "decrypt"]);
+}
+async function openDeviceBoundSource(identity){
+  try{
+    const sealed = readJsonStorage(REPO_DEVICE_SEAL_KEY, null);
+    if(!sealed || sealed.v !== 1 || !sealed.salt || !sealed.iv || !sealed.ct)
+      return "";
+    const key = await deviceBoundKey(identity, b64ToBytes(sealed.salt));
+    const plain = await crypto.subtle.decrypt(
+      { name: "AES-GCM", iv: b64ToBytes(sealed.iv) }, key,
+      b64ToBytes(sealed.ct));
+    const url = new TextDecoder().decode(plain);
+    return /^https:\/\//.test(url) ? url : "";
+  }catch(e){ return ""; /* identity changed: re-open the sealed source */ }
+}
+async function sealSourceForDevice(identity, url){
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const key = await deviceBoundKey(identity, salt);
+  const ct = new Uint8Array(await crypto.subtle.encrypt(
+    { name: "AES-GCM", iv }, key, new TextEncoder().encode(url)));
+  writeJsonStorage(REPO_DEVICE_SEAL_KEY, { v: 1,
+    salt: bytesToB64(salt), iv: bytesToB64(iv), ct: bytesToB64(ct),
+    sealedAt: new Date().toISOString() });
+}
+/* Open the repo backup source. APK context only, and only the
+   native shell can open it: this file carries ciphertext alone,
+   the key stays in the shell bound to this device's identity.
+   The result is used for the fetch and not stored in readable
+   form (only the device-bound sealed copy above). */
+async function repoSourceUrl(){
+  if(!isApkContext())
+    throw new Error("Repo import is only available in the app.");
+  const identity = nativeDeviceIdentity();
+  if(identity && window.crypto && crypto.subtle){
+    const bound = await openDeviceBoundSource(identity);
+    if(bound) return bound;
+  }
+  const bridge = window.BookReaderNative;
+  let url = "";
+  try{
+    if(bridge && typeof bridge.decryptRepoSource === "function")
+      url = bridge.decryptRepoSource(REPO_SEAL_CT, REPO_SEAL_IV);
+    else if(bridge && typeof bridge.getRepoBackupUrl === "function")
+      url = bridge.getRepoBackupUrl();
+  }catch(e){ url = ""; }
+  if(typeof url !== "string" || !/^https:\/\//.test(url))
+    throw new Error("this app build does not include the device " +
+      "key for the repo backup yet — update the app, then try again");
+  if(identity && window.crypto && crypto.subtle)
+    await sealSourceForDevice(identity, url).catch(() => {});
+  return url;
+}
+let repoImportBusy = false;
+async function importFromRepo(){
+  if(repoImportBusy) return;
+  if(!isApkContext()){
+    toast("Import from repo is only available in the app.");
+    return;
+  }
+  repoImportBusy = true;
+  const btn = $("catalogImportRepoBtn");
+  const label = btn ? btn.textContent : "";
+  if(btn){ btn.disabled = true; btn.textContent = "Fetching from repo…"; }
+  try{
+    const url = await repoSourceUrl();
+    const res = await fetch(url, { cache: "no-store" });
+    if(!res || !res.ok)
+      throw new Error("HTTP " + (res ? res.status : "no response"));
+    const text = await res.text();
+    let data;
+    try{ data = JSON.parse(text); }
+    catch(e){ throw new Error("the repo backup was not readable JSON"); }
+    if(data && data.app && data.app !== "book-reader")
+      throw new Error("the repo backup belongs to a different app");
+    const parsed = parseCatalogImport(data);
+    if(!parsed.books.length && !parsed.deletedBooks.length){
+      toast("No books found in the repo backup.");
+      return;
+    }
+    /* Same merge preview/conflict flow as a manual file import:
+       nothing is applied until Merge import is pressed, local
+       details stay intact, only new/newer items are added or
+       updated, and conflicts ask which side is the authority. */
+    flushOpenBookToCatalog();
+    const preview = mergeCatalogImport(state.catalog, parsed.books,
+      parsed.characterLibrary, parsed.deletedCharacterLibrary,
+      { incomingDeletedBooks: parsed.deletedBooks });
+    pendingCatalogImport = {
+      file: { name: "repo backup", size: text.length },
+      parsed, report: preview.report };
+    const when = data.exportedAt
+      ? new Date(data.exportedAt).toLocaleString() : null;
+    $("mergeTitle").textContent = "Import from repo — merge preview";
+    $("mergeIntro").textContent =
+      "Fetched the latest backup from the repo" +
+      (when ? " (exported " + when + ")" : "") +
+      ". Nothing is changed yet: items are merged one by one, your " +
+      "local details stay intact, only new or newer items from the " +
+      "backup are added or updated, and anything changed on both " +
+      "sides is listed below for you to choose which side is the " +
+      "authority. Cancel leaves everything as it is.";
+    $("mergeReport").innerHTML = renderMergeReport(preview.report);
+    $("mergeBackdrop").classList.add("on");
+    $("mergeApplyBtn").focus();
+  }catch(err){
+    toast("Couldn’t import from the repo (" +
+      (err && err.message ? err.message : "fetch failed") +
+      "). Check the connection and try Import from repo again — " +
+      "nothing was changed.");
+  }finally{
+    repoImportBusy = false;
+    if(btn){ btn.disabled = false; btn.textContent = label; }
+  }
+}
+/* First run in the app on this device: ask once, remember the
+   answer per device (bound to the shell identity when one is
+   exposed), and never ask again. The catalog button above stays
+   available regardless of the answer. */
+function recordRepoImportAnswer(answer){
+  const identity = nativeDeviceIdentity();
+  writeJsonStorage(REPO_IMPORT_PROMPT_KEY, { answer,
+    answeredAt: new Date().toISOString(),
+    device: identity
+      ? downloadCacheHash(identity) + ":" + identity.length : null });
+}
+function answerRepoImportPrompt(answer){
+  recordRepoImportAnswer(answer);
+  $("repoImportBackdrop").classList.remove("on");
+  if(answer === "import") importFromRepo();
+}
+function maybeAskRepoImport(retries){
+  if(!isApkContext()) return;
+  if(readJsonStorage(REPO_IMPORT_PROMPT_KEY, null)) return;
+  /* Wait out any other dialog (merge preview, catalog, deep-link
+     book opening) rather than stacking prompts on first run. */
+  const busy = pendingCatalogImport ||
+    document.querySelector(".on#mergeBackdrop, .on#catalogBackdrop, " +
+      ".on#charactersBackdrop, .on#modalBackdrop");
+  if(busy){
+    if((retries || 0) < 30)
+      setTimeout(() => maybeAskRepoImport((retries || 0) + 1), 1000);
+    return;
+  }
+  $("repoImportBackdrop").classList.add("on");
+  $("repoImportYesBtn").focus();
+}
+function setupRepoImport(){
+  if(!isApkContext()) return;
+  document.body.classList.add("apk-context");
+  const btn = $("catalogImportRepoBtn");
+  if(btn) btn.hidden = false;
+}
+$("catalogImportRepoBtn").addEventListener("click", importFromRepo);
+$("repoImportYesBtn").addEventListener("click",
+  () => answerRepoImportPrompt("import"));
+$("repoImportNoBtn").addEventListener("click",
+  () => answerRepoImportPrompt("not-now"));
+$("repoImportBackdrop").addEventListener("click", e => {
+  if(e.target === $("repoImportBackdrop"))
+    answerRepoImportPrompt("not-now");
+});
+document.addEventListener("keydown", e => {
+  if(e.key === "Escape" && $("repoImportBackdrop").classList.contains("on"))
+    answerRepoImportPrompt("not-now");
+});
+
 async function applyCatalogImport(file, parsed, choices){
   const incoming = parsed.books;
   const incomingLibrary = parsed.characterLibrary;
@@ -25225,6 +25480,11 @@ renderStagedAudio();
 })();
 /* Offer a Space backup published beside this page, if there is one. */
 setTimeout(checkForSpaceBackup, 600);
+/* In the app only: reveal Import from repo in the catalog, and on
+   first run on this device ask once whether to import from the
+   repo. Hosted/local copies skip both. */
+setupRepoImport();
+setTimeout(maybeAskRepoImport, 900);
 </script>
 </body>
 </html>
