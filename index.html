@@ -982,6 +982,39 @@
   #ghostPlayBtn:hover{ opacity:1; }
   #ghostPlayBtn:focus-visible{ opacity:1;
                  outline:2px solid var(--accent); outline-offset:2px; }
+  /* Narrow screens, player minimized: one Back and one Forward
+     button plus the sync-mode button between them, sitting left
+     of the ghost play/pause. The mode defaults to Chapter (C) and
+     cycles Phrase ("), Paragraph (¶), Page (p), Scene (S); Back /
+     Forward jump by that unit. Wide layouts never show it — the
+     full player nav groups cover those widths. */
+  #miniNav{ position:fixed; z-index:75; right:114px;
+                 bottom:calc(7px + max(env(safe-area-inset-bottom, 0px),
+                   var(--bottom-padding, 0px)));
+                 display:none; align-items:center; gap:6px;
+                 opacity:max(.65, var(--scene-opacity, .5));
+                 transition:opacity .25s ease; }
+  #miniNav:hover,#miniNav:focus-within{ opacity:1; }
+  .mini-nav-btn{ width:40px; height:40px; min-height:40px; border-radius:50%;
+                 border:1px solid var(--line); background:var(--card);
+                 color:var(--ink); display:inline-flex; align-items:center;
+                 justify-content:center; padding:0; box-shadow:var(--shadow);
+                 font-size:1rem; font-weight:700; line-height:1; }
+  .mini-nav-btn svg{ width:18px; height:18px; }
+  .mini-nav-btn:hover:not(:disabled){ border-color:var(--accent); color:var(--accent); }
+  .mini-nav-btn:disabled{ opacity:.38; cursor:default; }
+  .mini-nav-btn:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+  #miniNavMode{ border-color:var(--accent); background:var(--accent);
+                 color:var(--accent-ink); }
+  #miniNavMode:hover{ color:var(--accent-ink); }
+  @media (max-width:900px){
+    body.split-panels.player-on.chrome-bottom-hidden #miniNav{
+                 display:inline-flex; }
+    /* keyboard focus inside the hidden player reveals it, so the
+       compact controls step aside like the ghost play button */
+    body.chrome-bottom-hidden:has(#player :focus-visible) #miniNav{
+                 display:none; }
+  }
   @media (max-width:900px){
     body.side-open #sidePanelIndicator{ left:auto; right:14px;
                  top:calc(var(--top-panel-height, 110px) + .6rem + 3px); }
@@ -1509,7 +1542,7 @@
 
       <div class="how">
         <article><h3>The highlight follows</h3><p class="info-text">Playback position is mapped onto the extracted text, so the sentence being read stays highlighted and in view — when it would leave the visible reading area, the page scrolls it to the top of that area, clear of the toolbar and player. Scrolling the text yourself (mouse wheel, scrollbar, touch or keyboard) pauses that auto-scroll — the Follow button shows “paused” — so you can look ahead or back and tap a sentence to jump the audio there. Auto-scroll resumes, back at the highlighted sentence, after 5 seconds with no mouse, touch or scroll activity. Turning Follow off yourself keeps it off until you turn it back on.</p></article>
-        <article><h3>Tap to jump</h3><p class="info-text">Tap any sentence and the audio seeks to roughly that spot. Search, page jumps, playback speed and ±15-second skips are all in reach. When the player controls hide, a semi-transparent play/pause button stays in the bottom-right corner, so you can pause or resume without bringing the player back.</p></article>
+        <article><h3>Tap to jump</h3><p class="info-text">Tap any sentence and the audio seeks to roughly that spot. Search, page jumps, playback speed and ±15-second skips are all in reach. When the player controls hide, a semi-transparent play/pause button stays in the bottom-right corner, so you can pause or resume without bringing the player back. On a narrow screen the hidden player also leaves one Back and one Forward button with a sync-mode button between them: it starts on Chapter (C) and tapping it cycles Phrase ("), Paragraph (¶), Page (p) and Scene (S), and Back/Forward jump by that unit.</p></article>
         <article><h3>Sync to the spoken words</h3><p class="info-text">Chapters are detected in the PDF; MP3s that don’t line up one-per-chapter are matched to the text by their start and end. Embedded captions are used when the audio has them, and full captions can be generated on your device. Manual sync anchors remain as a fallback for any drift.</p></article>
       </div>
 
@@ -1593,6 +1626,11 @@
   </div>
 </footer>
 <button type="button" id="ghostPlayBtn" aria-label="Play" title="Play"><svg aria-hidden="true"><use id="ghostPlayIcon" href="#i-play"/></svg></button>
+<nav id="miniNav" aria-label="Jump back or forward by chapter, phrase, paragraph, page or scene">
+  <button type="button" class="mini-nav-btn" id="miniNavBack" aria-label="Previous chapter" title="Previous chapter"><svg aria-hidden="true"><use href="#i-chev-left"/></svg></button>
+  <button type="button" class="mini-nav-btn" id="miniNavMode" aria-label="Sync mode: Chapter. Tap to change jump unit" title="Sync mode: Chapter (C) — tap to cycle Phrase, Paragraph, Page, Scene">C</button>
+  <button type="button" class="mini-nav-btn" id="miniNavFwd" aria-label="Next chapter" title="Next chapter"><svg aria-hidden="true"><use href="#i-chev-right"/></svg></button>
+</nav>
 
 <div id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="hostTitle">
   <div class="modal">
@@ -4054,6 +4092,7 @@ function updateNavButtons(){
     set("navTrackPrev", !hasBook);
     set("navTrackNext", !hasBook);
   }
+  renderMiniNav();
 }
 function navAnchor(dir){
   const anchors = allAnchors();
@@ -4099,6 +4138,171 @@ function navTrack(dir){
   if(jumpToSentence(idx, { trackIndex: target, time: 0 }))
     toast("Audio file " + (target + 1) + " of " + state.tracks.length + " · " + t.name + ".");
 }
+
+/* ---- Narrow screen, player minimized: one Back, one Forward,
+   and the sync-mode button between them (see #miniNav CSS; wide
+   layouts keep the full player nav groups and never show this).
+   The mode defaults to Chapter (C) and cycles Phrase ("),
+   Paragraph (¶), Page (p), Scene (S), then back to Chapter; the
+   choice is remembered in this browser. Back/Forward jump to the
+   previous/next unit of the selected kind through the same
+   jumpToSentence path as every other navigation, so highlight,
+   main bookmark and audio (playing stays playing, paused stays
+   paused) all move together. Chapter and Page reuse the player's
+   own navChapter/navPage, so they behave exactly like those
+   buttons. */
+const MINI_NAV_MODES = [
+  { id: "chapter",   label: "C",  name: "Chapter" },
+  { id: "phrase",    label: "\"", name: "Phrase" },
+  { id: "paragraph", label: "¶",  name: "Paragraph" },
+  { id: "page",      label: "p",  name: "Page" },
+  { id: "scene",     label: "S",  name: "Scene" }
+];
+const MINI_NAV_MODE_KEY = "bookReader.miniNavMode.v1";
+let miniNavMode = "chapter";
+let miniNavModeLoaded = false;
+function miniNavModeDef(){
+  return MINI_NAV_MODES.find(m => m.id === miniNavMode) || MINI_NAV_MODES[0];
+}
+function loadMiniNavMode(){
+  if(miniNavModeLoaded) return;
+  try{
+    const saved = readJsonStorage(MINI_NAV_MODE_KEY, null);
+    if(MINI_NAV_MODES.some(m => m.id === saved)) miniNavMode = saved;
+    miniNavModeLoaded = true;
+  }catch(e){ /* storage helpers not ready yet; retry on next render */ }
+}
+function paragraphStartSentences(){
+  const starts = [];
+  state.pages.forEach(page => (page.paragraphs || []).forEach(para => {
+    if(para.sentences && para.sentences.length)
+      starts.push(para.sentences[0].idx);
+  }));
+  return starts;
+}
+function sceneStartSentences(){
+  return allScenes()
+    .filter(scene => scene.startSentence >= 0)
+    .map(scene => scene.startSentence)
+    .sort((a, b) => a - b)
+    .filter((idx, i, arr) => i === 0 || idx !== arr[i - 1]);
+}
+/* Previous/next unit start around the unit the current sentence
+   sits in: Back leaves the current paragraph/scene for the one
+   before it (matching Previous chapter/page), Forward goes to
+   the next unit's first sentence. -1 when there is none. */
+function miniNavUnitTarget(starts, dir){
+  if(!starts.length) return -1;
+  const cur = state.currentSentence;
+  if(cur < starts[0]) return dir > 0 ? starts[0] : -1;
+  let unitStart = starts[0];
+  starts.forEach(s => { if(s <= cur) unitStart = s; });
+  if(dir < 0){
+    const prev = starts.filter(s => s < unitStart);
+    return prev.length ? prev[prev.length - 1] : -1;
+  }
+  const next = starts.find(s => s > unitStart);
+  return next == null ? -1 : next;
+}
+function miniNavCanGo(dir){
+  if(!state.bookOpen || !state.sentences.length) return false;
+  const cur = state.currentSentence;
+  switch(miniNavMode){
+    case "chapter": {
+      const ci = currentChapterIndex();
+      return ci >= 0 && !!state.chapters[ci + dir];
+    }
+    case "phrase":
+      return dir < 0 ? cur > 0 : cur < state.sentences.length - 1;
+    case "paragraph":
+      return miniNavUnitTarget(paragraphStartSentences(), dir) >= 0;
+    case "page": {
+      const s = state.sentences[cur];
+      if(!s || !state.pages.length) return false;
+      return dir < 0 ? s.page > state.pages[0].num
+                     : s.page < state.pages[state.pages.length - 1].num;
+    }
+    case "scene":
+      return miniNavUnitTarget(sceneStartSentences(), dir) >= 0;
+  }
+  return false;
+}
+function renderMiniNav(){
+  const back = $("miniNavBack"), fwd = $("miniNavFwd"), modeBtn = $("miniNavMode");
+  if(!back || !fwd || !modeBtn) return;
+  loadMiniNavMode();
+  const def = miniNavModeDef();
+  if(modeBtn.textContent !== def.label) modeBtn.textContent = def.label;
+  modeBtn.setAttribute("aria-label",
+    "Sync mode: " + def.name + ". Tap to change jump unit");
+  modeBtn.title = "Sync mode: " + def.name + " (" + def.label +
+    ") — tap to cycle Chapter, Phrase, Paragraph, Page, Scene";
+  const lower = def.name.toLowerCase();
+  back.setAttribute("aria-label", "Previous " + lower);
+  back.title = "Previous " + lower;
+  fwd.setAttribute("aria-label", "Next " + lower);
+  fwd.title = "Next " + lower;
+  back.disabled = !miniNavCanGo(-1);
+  fwd.disabled = !miniNavCanGo(1);
+}
+function cycleMiniNavMode(){
+  loadMiniNavMode();
+  const i = MINI_NAV_MODES.findIndex(m => m.id === miniNavMode);
+  miniNavMode = MINI_NAV_MODES[(i + 1) % MINI_NAV_MODES.length].id;
+  miniNavModeLoaded = true;
+  writeJsonStorage(MINI_NAV_MODE_KEY, miniNavMode);
+  renderMiniNav();
+  const def = miniNavModeDef();
+  toast("Jump unit: " + def.name + " (" + def.label +
+    ") — Back and Forward move one " + def.name.toLowerCase() + ".");
+}
+function miniNav(dir){
+  loadMiniNavMode();
+  if(!state.bookOpen || !state.sentences.length){
+    toast("Open a book first.");
+    return false;
+  }
+  const def = miniNavModeDef();
+  if(miniNavMode === "chapter"){ navChapter(dir); return true; }
+  if(miniNavMode === "page"){
+    if(!miniNavCanGo(dir)){
+      toast(dir < 0 ? "This is the first page." : "This is the last page.");
+      return false;
+    }
+    navPage(dir);
+    return true;
+  }
+  let idx = -1;
+  if(miniNavMode === "phrase"){
+    idx = state.currentSentence + dir;
+    if(idx < 0 || idx >= state.sentences.length){
+      toast(dir < 0 ? "This is the first phrase." : "This is the last phrase.");
+      return false;
+    }
+  }else if(miniNavMode === "paragraph"){
+    idx = miniNavUnitTarget(paragraphStartSentences(), dir);
+  }else if(miniNavMode === "scene"){
+    idx = miniNavUnitTarget(sceneStartSentences(), dir);
+  }
+  if(idx < 0){
+    toast(dir < 0 ? "No earlier " + def.name.toLowerCase() + "."
+                  : "No later " + def.name.toLowerCase() + ".");
+    return false;
+  }
+  if(!jumpToSentence(idx)) return false;
+  if(miniNavMode === "scene"){
+    const scene = allScenes().find(s => s.startSentence === idx);
+    toast(scene ? scene.title + (state.tracks.length ? " — audio moved there too." : ".")
+                : (dir < 0 ? "Previous scene." : "Next scene."));
+  }else if(miniNavMode === "paragraph"){
+    toast((dir < 0 ? "Previous paragraph" : "Next paragraph") +
+      " · page " + state.sentences[idx].page + ".");
+  }
+  return true;
+}
+$("miniNavBack").addEventListener("click", () => miniNav(-1));
+$("miniNavFwd").addEventListener("click", () => miniNav(1));
+$("miniNavMode").addEventListener("click", cycleMiniNavMode);
 
 audio.addEventListener("play", () => {
   updatePlayIcon(true);
@@ -25209,6 +25413,8 @@ function buildStandaloneHtml(){
   q("#trackList").innerHTML = '<p class="hint">No audio yet. Add MP3 files and they will appear here.</p>';
   q("#emptyState").hidden = false; q("#readerWrap").hidden = true;
   q("#sidebar").hidden = true; q("#player").hidden = true;
+  const miniModeBtn = q("#miniNavMode");
+  if(miniModeBtn) miniModeBtn.textContent = "C";
   q("#sidebar").classList.remove("sidebar-closed");
   q("#sidebar").removeAttribute("aria-hidden"); q("#sidebar").removeAttribute("inert");
   /* info toggles are recreated on load; never bake in expanded state */
