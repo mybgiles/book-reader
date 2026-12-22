@@ -320,8 +320,10 @@
   .style-char-head{ display:flex; gap:.6rem; flex-wrap:wrap; align-items:baseline; }
   /* Character cards everywhere (in-book tab, shared-library section,
      main-page library, Scenes registry): collapsed, a card shows only
-     the picture and the name; clicking it expands the details in
-     place. Characters with images always come first — uploaded
+     the picture and the name; clicking the picture shows it full
+     screen, clicking anywhere else expands the details in place,
+     and clicking the image on the open card opens the pan/zoom
+     framing editor. Characters with images always come first — uploaded
      photos, then generated images, then no image — and the Sort by
      dropdown orders each of those groups by Frequency (references,
      most first) or by Name (see compareCharactersForDisplay). */
@@ -356,7 +358,23 @@
   .character-card-name{ display:block; font-family:var(--serif);
                    font-weight:600; font-size:1.02rem; line-height:1.3;
                    overflow-wrap:anywhere; }
-  .character-card.is-expanded .character-card-picture{ display:none; }
+  /* Collapsed card: the picture is its own button — clicking it
+     shows the image full screen and never expands the card —
+     while the name (and the rest of the card) toggles the
+     details. The picture button hides once expanded, where the
+     details carry the larger image button that opens the
+     pan/zoom framing editor. */
+  .character-card-picture-btn{ display:block; width:100%;
+                   padding:0; margin:0 0 .45rem; border:0;
+                   background:none; color:inherit; font:inherit;
+                   cursor:zoom-in; border-radius:10px; }
+  .character-card-picture-btn .character-card-picture{ margin:0; }
+  .character-card-picture-btn:focus-visible{
+                   outline:2px solid var(--accent);
+                   outline-offset:2px; }
+  .character-card.is-expanded .character-card-picture,
+  .character-card.is-expanded .character-card-picture-btn{
+                   display:none; }
   .character-card.is-expanded .character-card-toggle{
                    padding-bottom:.5rem; margin-bottom:.6rem;
                    border-bottom:1px solid var(--line);
@@ -523,6 +541,76 @@
   .chapter-image-lightbox-close:hover,
   .chapter-image-lightbox-close:focus-visible{ background:rgba(12,9,5,.85);
     border-color:#fff; outline:none; }
+  /* Character picture clicked in a list: the whole image, full
+     viewport (the chapter-image view stays at 80%). */
+  .chapter-image-lightbox.is-fullscreen{ background:#000; }
+  .chapter-image-lightbox.is-fullscreen figure{
+    width:100%; height:100%; }
+  .chapter-image-lightbox.is-fullscreen img{
+    width:100vw; height:100vh; height:100dvh;
+    max-width:100vw; max-height:100vh; max-height:100dvh;
+    object-fit:contain; border-radius:0; box-shadow:none; }
+  .chapter-image-lightbox.is-fullscreen figcaption{
+    border-radius:0; }
+  .chapter-image-lightbox.is-fullscreen
+    .chapter-image-lightbox-close{
+    top:max(.55rem, env(safe-area-inset-top, 0px));
+    right:max(.55rem, env(safe-area-inset-right, 0px)); }
+  /* Character image framing editor (pan/zoom the source image
+     within its 4:3 card frame): opened by clicking the image on
+     an expanded character card, or its Adjust framing button.
+     Drag to pan, pinch or scroll to zoom, sliders and arrow keys
+     for fine control; Save persists the framing on the portrait. */
+  .character-frame-editor{ position:fixed; inset:0; z-index:130;
+    display:flex; align-items:center; justify-content:center;
+    background:rgba(20,16,8,.62); padding:1rem;
+    padding-bottom:max(1rem,
+      env(safe-area-inset-bottom, 0px),
+      var(--bottom-padding, 0px)); }
+  .character-frame-editor[hidden]{ display:none; }
+  .character-frame-panel{ background:var(--card); color:var(--ink);
+    border-radius:18px; width:min(94vw,560px);
+    max-height:92vh; max-height:92dvh; overflow:auto;
+    padding:1.1rem 1.1rem 1rem; box-shadow:var(--shadow); }
+  .character-frame-head{ display:flex; align-items:flex-start;
+    gap:.6rem; }
+  .character-frame-head h2{ font-family:var(--serif);
+    font-size:1.35rem; font-weight:600; margin:0; flex:1 1 auto; }
+  .character-frame-scope{ font-size:.85rem; line-height:1.5;
+    color:var(--muted); margin:.35rem 0 .8rem; }
+  .character-frame-stage{ position:relative; aspect-ratio:4/3;
+    border:1px solid var(--line); border-radius:12px;
+    overflow:hidden; background:var(--paper2);
+    cursor:grab; touch-action:none; user-select:none;
+    -webkit-user-select:none; }
+  .character-frame-stage:active{ cursor:grabbing; }
+  .character-frame-stage:focus-visible{
+    outline:2px solid var(--accent); outline-offset:2px; }
+  .character-frame-stage img{ width:100%; height:100%;
+    object-fit:cover; display:block; pointer-events:none; }
+  .character-frame-controls{ display:grid; gap:.55rem;
+    margin:.85rem 0 .2rem; }
+  .character-frame-controls label{ display:grid;
+    grid-template-columns:6.5rem 1fr 3.2rem; align-items:center;
+    gap:.6rem; font-size:.85rem; font-weight:600;
+    color:var(--muted); }
+  .character-frame-controls output{ text-align:right;
+    font-variant-numeric:tabular-nums; color:var(--accent);
+    font-weight:700; }
+  .character-frame-controls input[type="range"]{ width:100%;
+    accent-color:var(--accent); min-height:2rem; }
+  .character-frame-hint{ font-size:.8rem; line-height:1.5;
+    color:var(--muted); margin:.45rem 0 0; }
+  .character-frame-actions{ display:flex; flex-wrap:wrap;
+    gap:.55rem; margin-top:1rem; }
+  .character-frame-actions .spacer{ flex:1 1 auto; }
+  @media (max-width:480px){
+    .character-frame-controls label{
+      grid-template-columns:5.4rem 1fr 2.9rem; }
+    .character-frame-actions .btn{ flex:1 1 auto;
+      justify-content:center; }
+    .character-frame-actions .spacer{ display:none; }
+  }
   .page-marker{ display:flex; align-items:center; gap:.8rem; color:var(--muted); font-family:var(--sans);
                 font-size:.75rem; font-weight:700; letter-spacing:.14em; text-transform:uppercase; margin:0 0 1.1rem; }
   .page-marker::before,.page-marker::after{ content:""; height:1px; background:var(--line); flex:1; }
@@ -1111,7 +1199,7 @@
         <button class="btn" id="rescanCharactersBtn" type="button"><svg aria-hidden="true"><use href="#i-search"/></svg>Rescan for new characters</button>
         <span class="characters-toolbar-note info-text" data-info-label="About this book’s character scan" id="characterScanNote">Names found by a rescan are never added silently — you tick the ones to import, including any you deleted before.</span>
       </div>
-      <p class="hint info-text" data-info-label="About characters"><strong>Characters.</strong> Every character detected in the book is listed here as a card showing only name and picture until you click or tap it to open its details (click again to close it). Characters with images always show first — uploaded photos, then generated images, then characters with no image yet — whatever the sort, and the Sort by dropdown at the top of each list orders each of those groups by Frequency (number of references, most first; the default) or by Name (A–Z). The shared library on the main page and the shared-library section below each have their own Sort by dropdown, with references totalled across your catalog books where known, and each list remembers its own choice. Uploading, removing or generating an image re-sorts the list straight away, and an open card stays open. Similar names stay separate people (for example Old Bob and Bob Freemark are never merged, and a lone shared first name such as “Bob” is counted for neither), while other names for the same person are merged as aliases. Every card, here and in the main-page library, shows its Aliases list with an add box and a remove × on each alias; aliases are other names for the same person, so references to any of them count for that character, scene prompts and character detection treat them as the same character, and a rescan never lists an alias as a new character. Adding an alias that is already another character is refused — use Merge into… instead. Merge into… on a card here merges this character into another character already in this book: the merged character’s name and its existing aliases become aliases of the target in this book, their reference counts combine, and the merged card is removed, while the shared character stays in the library for other books (merging in the main-page library instead merges the shared characters in every book, after a confirmation). The target keeps its own image and description; if the target has no image and the merged character does, that image carries over, an uploaded photo being preferred over a generated image. Removing a merge alias afterwards lets a rescan offer that name again as a separate character, unticked and marked previously deleted. Upload a photo or image of a character and it is analysed on this device only — the likely face region and the colours of hair, beard, skin and clothing around it — and combined with the appearance description inferred from the book text; the photo itself is never sent anywhere. That combined description is the one used when creating chapter scene images, for the main character and for other characters in a scene. If no image is uploaded, a character image is created from the book description in the book’s established style (the scene itself, edge to edge — no frame, border or text): when you first open this tab, images for the three most-referenced characters without one are created automatically, one at a time so the free image service is not hammered, and every other character’s image is created on demand with its Generate button; clicking a character’s empty placeholder inside their open card (or its Upload photo button) opens the photo picker instead — clicking a closed card only opens it, and never regenerates, uploads or deletes anything. Clicking a <em>generated</em> character image inside an open card regenerates it; clicking an <em>uploaded</em> image enlarges it to 80% of the screen instead and never regenerates over it. You can replace an uploaded image, or remove it to return to a generated image, and you can edit a description if you want — editing is optional. Characters live in a shared character library outside any single book, so a book series reuses the same character image and description in every book: a character first seen in one book appears in the next with the same image and description, matched by name and aliases (similar names are never guessed — if a match is wrong you can unlink it and link a different shared character instead). Each book can carry an age variation of a character — an age and appearance adjustment with its own variant description and variant image, generated from the shared description adjusted for that book’s age or uploaded as a variant photo — without changing the shared character or any other book; scene images in that book use the variation, other books use the shared base. Deleting a book does not delete shared characters. Delete on a character card here removes that character from this book only — the shared character stays in the library for other books — and the deletion is remembered for this book, so reopening it, rebuilding the profile or generating scenes never re-adds them. Rescan for new characters reads the book again and lists every name found that is not already in the list, with reference counts, as a tick-box list (Select all / Select none included); only ticked characters are imported, and characters deleted before appear marked as previously deleted and start unticked, so ticking one is how you bring them back. When a new PDF that has never been scanned before is opened, its characters are added automatically and linked into the shared library without prompting; once a book has been scanned, new names only arrive through that rescan list. Deleting a character from the main-page library instead removes the shared character everywhere — library and every book it appears in — after a confirmation, and that deletion is remembered too. Characters, descriptions and images are saved with the book’s catalog entry, the shared library is saved separately in this browser, and both — image files and all, including per-book age variations — are included in the catalog export backup. Generated images use the same free Pollinations service as chapter scenes, so the character description and style text are sent to it; skip generation for private texts and upload your own image instead.</p>
+      <p class="hint info-text" data-info-label="About characters"><strong>Characters.</strong> Every character detected in the book is listed here as a card showing only name and picture: clicking or tapping the picture shows it full screen, and clicking the name or anywhere else on the card opens its details (click again to close it). Characters with images always show first — uploaded photos, then generated images, then characters with no image yet — whatever the sort, and the Sort by dropdown at the top of each list orders each of those groups by Frequency (number of references, most first; the default) or by Name (A–Z). The shared library on the main page and the shared-library section below each have their own Sort by dropdown, with references totalled across your catalog books where known, and each list remembers its own choice. Uploading, removing or generating an image re-sorts the list straight away, and an open card stays open. Similar names stay separate people (for example Old Bob and Bob Freemark are never merged, and a lone shared first name such as “Bob” is counted for neither), while other names for the same person are merged as aliases. Every card, here and in the main-page library, shows its Aliases list with an add box and a remove × on each alias; aliases are other names for the same person, so references to any of them count for that character, scene prompts and character detection treat them as the same character, and a rescan never lists an alias as a new character. Adding an alias that is already another character is refused — use Merge into… instead. Merge into… on a card here merges this character into another character already in this book: the merged character’s name and its existing aliases become aliases of the target in this book, their reference counts combine, and the merged card is removed, while the shared character stays in the library for other books (merging in the main-page library instead merges the shared characters in every book, after a confirmation). The target keeps its own image and description; if the target has no image and the merged character does, that image carries over, an uploaded photo being preferred over a generated image. Removing a merge alias afterwards lets a rescan offer that name again as a separate character, unticked and marked previously deleted. Upload a photo or image of a character and it is analysed on this device only — the likely face region and the colours of hair, beard, skin and clothing around it — and combined with the appearance description inferred from the book text; the photo itself is never sent anywhere. That combined description is the one used when creating chapter scene images, for the main character and for other characters in a scene. If no image is uploaded, a character image is created from the book description in the book’s established style (the scene itself, edge to edge — no frame, border or text): when you first open this tab, images for the three most-referenced characters without one are created automatically, one at a time so the free image service is not hammered, and every other character’s image is created on demand with its Generate button; clicking a character’s empty placeholder inside their open card (or its Upload photo button) opens the photo picker instead. Clicking the picture on a closed card shows it full screen and never expands the card, regenerates, uploads or deletes anything. Clicking the image inside an open card opens the framing editor, where you can pan and zoom the source image within its frame and save the framing — kept per character, or per age variation in this book, used wherever the card image is shown, and included in the catalog export — and it never regenerates over the image; Regenerate and Enlarge are their own buttons on the open card. You can replace an uploaded image, or remove it to return to a generated image, and you can edit a description if you want — editing is optional. Characters live in a shared character library outside any single book, so a book series reuses the same character image and description in every book: a character first seen in one book appears in the next with the same image and description, matched by name and aliases (similar names are never guessed — if a match is wrong you can unlink it and link a different shared character instead). Each book can carry an age variation of a character — an age and appearance adjustment with its own variant description and variant image, generated from the shared description adjusted for that book’s age or uploaded as a variant photo — without changing the shared character or any other book; scene images in that book use the variation, other books use the shared base. Deleting a book does not delete shared characters. Delete on a character card here removes that character from this book only — the shared character stays in the library for other books — and the deletion is remembered for this book, so reopening it, rebuilding the profile or generating scenes never re-adds them. Rescan for new characters reads the book again and lists every name found that is not already in the list, with reference counts, as a tick-box list (Select all / Select none included); only ticked characters are imported, and characters deleted before appear marked as previously deleted and start unticked, so ticking one is how you bring them back. When a new PDF that has never been scanned before is opened, its characters are added automatically and linked into the shared library without prompting; once a book has been scanned, new names only arrive through that rescan list. Deleting a character from the main-page library instead removes the shared character everywhere — library and every book it appears in — after a confirmation, and that deletion is remembered too. Characters, descriptions and images are saved with the book’s catalog entry, the shared library is saved separately in this browser, and both — image files and all, including per-book age variations — are included in the catalog export backup. Generated images use the same free Pollinations service as chapter scenes, so the character description and style text are sent to it; skip generation for private texts and upload your own image instead.</p>
       <div id="characterList"><p class="hint">Load a book and its characters will appear here as cards showing name and picture — click a card for its details. Characters with images are shown first.</p></div>
     </div>
     <div class="panel" id="panel-bookmarks" hidden>
@@ -1204,7 +1292,7 @@
         <div class="catalog-head">
           <div>
             <h2>Characters</h2>
-            <p>Your shared character library, kept outside any single book so a series reuses the same character image and description in every book. Open it to upload, replace or remove a character photo, edit a description and its Aliases, merge one character into another, and see which books each character appears in. Each character is a card showing only name and picture until clicked; characters with images are always shown first, and a Sort by dropdown orders each group by frequency or name. While a book is open, the same characters are in the side panel’s <strong>Characters</strong> tab.</p>
+            <p>Your shared character library, kept outside any single book so a series reuses the same character image and description in every book. Open it to upload, replace or remove a character photo, edit a description and its Aliases, merge one character into another, and see which books each character appears in. Each character is a card showing only name and picture — clicking the picture shows it full screen, clicking elsewhere on the card opens it, and clicking the image on the open card pans and zooms it within its frame; characters with images are always shown first, and a Sort by dropdown orders each group by frequency or name. While a book is open, the same characters are in the side panel’s <strong>Characters</strong> tab.</p>
             <span id="charactersHomeSummary" aria-live="polite"></span>
           </div>
           <button class="btn primary" id="charactersHomeBtn"><svg><use href="#i-people"/></svg>Open Characters</button>
@@ -1397,7 +1485,7 @@
       <h2 id="charactersTitle">Characters</h2>
       <button class="icon-btn" id="charactersCloseTop" aria-label="Close Characters and return to the main screen"><svg><use href="#i-close"/></svg></button>
     </div>
-    <p class="info-text" data-info-label="About the shared character library">Shared character library — kept outside any single book, so every book in a series reuses the same character image and description (each book can still carry its own age variation in its Characters tab). Each character is a card showing only name and picture — click or tap a card to open it (click again to close it), then use <strong>Upload photo</strong> on the open card to add your own image: it is analysed on this device only and combined with the description inferred from the book, and that combined description is what chapter scene images use. The photo itself is never sent anywhere. Characters with images are always shown first — uploaded photos, then generated images, then those with no image yet — and the <strong>Sort by</strong> dropdown at the top of the list orders each group by <strong>Frequency</strong> (total references across your catalog books where known, most first; the default) or by <strong>Name</strong>. Every card shows its Aliases list — add or remove other names for the same person with the add box and the × on each alias — and an editable Character name: renaming keeps the same character, image, description, references and book links, the previous name is kept as an alias so scans still recognise it, and a new name that already belongs to another character offers a merge into that character instead of a duplicate; references to an alias count for that character, and scans, rescans and scene prompts treat aliases as the same character, never as a new one. Merge into… on a card here merges this shared character into another character already in the library, after a confirmation: the merged character’s name and its existing aliases become aliases of the target, their references combine in every book, the merged character is removed from the library and from every book’s list (books that had only the merged character now show the target), and future scans recognise the alias as the target instead of re-adding it. The target keeps its own image and description; if it has no image and the merged character does, that image carries over, an uploaded photo being preferred over a generated image. Merging from a book’s own Characters tab instead merges only in that book, like deleting there. Delete on a card here removes the shared character from the library and from every book it appears in, after a confirmation; deleting from a book’s own Characters tab only removes them from that book and is remembered there. Rescan (here, for the open book, or in a book’s Characters tab) lists names found in the book that are not in its list as a tick-box list — previously deleted names marked and unticked — and imports only the ones you tick. A PDF that has never been scanned before has its characters added automatically when it is opened.</p>
+    <p class="info-text" data-info-label="About the shared character library">Shared character library — kept outside any single book, so every book in a series reuses the same character image and description (each book can still carry its own age variation in its Characters tab). Each character is a card showing only name and picture — clicking or tapping the picture shows it full screen, and clicking the name or anywhere else on the card opens it (click again to close it). On the open card, clicking the image opens the framing editor to pan and zoom it within its frame (the saved framing is shared with every book), and <strong>Upload photo</strong> adds your own image: it is analysed on this device only and combined with the description inferred from the book, and that combined description is what chapter scene images use. The photo itself is never sent anywhere. Characters with images are always shown first — uploaded photos, then generated images, then those with no image yet — and the <strong>Sort by</strong> dropdown at the top of the list orders each group by <strong>Frequency</strong> (total references across your catalog books where known, most first; the default) or by <strong>Name</strong>. Every card shows its Aliases list — add or remove other names for the same person with the add box and the × on each alias — and an editable Character name: renaming keeps the same character, image, description, references and book links, the previous name is kept as an alias so scans still recognise it, and a new name that already belongs to another character offers a merge into that character instead of a duplicate; references to an alias count for that character, and scans, rescans and scene prompts treat aliases as the same character, never as a new one. Merge into… on a card here merges this shared character into another character already in the library, after a confirmation: the merged character’s name and its existing aliases become aliases of the target, their references combine in every book, the merged character is removed from the library and from every book’s list (books that had only the merged character now show the target), and future scans recognise the alias as the target instead of re-adding it. The target keeps its own image and description; if it has no image and the merged character does, that image carries over, an uploaded photo being preferred over a generated image. Merging from a book’s own Characters tab instead merges only in that book, like deleting there. Delete on a card here removes the shared character from the library and from every book it appears in, after a confirmation; deleting from a book’s own Characters tab only removes them from that book and is remembered there. Rescan (here, for the open book, or in a book’s Characters tab) lists names found in the book that are not in its list as a tick-box list — previously deleted names marked and unticked — and imports only the ones you tick. A PDF that has never been scanned before has its characters added automatically when it is opened.</p>
     <div class="global-character-add">
       <label for="newGlobalCharacterName">Add a character to the library</label>
       <input class="text-input" id="newGlobalCharacterName" type="text" placeholder="Character name, e.g. Old Bob" autocomplete="off">
@@ -1458,6 +1546,36 @@
     <figcaption id="chapterImageLightboxCaption"></figcaption>
     <button type="button" class="chapter-image-lightbox-close" id="chapterImageLightboxClose" aria-label="Close enlarged chapter image" title="Close (Escape)">&times;</button>
   </figure>
+</div>
+<div class="character-frame-editor" id="characterFrameEditor" hidden role="dialog" aria-modal="true" aria-labelledby="characterFrameTitle">
+  <div class="character-frame-panel">
+    <div class="character-frame-head">
+      <h2 id="characterFrameTitle">Adjust image framing</h2>
+      <button type="button" class="icon-btn" id="characterFrameClose" aria-label="Close framing editor without saving" title="Close (Escape)"><svg aria-hidden="true"><use href="#i-close"/></svg></button>
+    </div>
+    <p class="character-frame-scope" id="characterFrameScope"></p>
+    <div class="character-frame-stage" id="characterFrameStage" tabindex="0" role="application" aria-label="Image framing preview. Drag to pan the image, pinch or scroll to zoom. Arrow keys pan, plus and minus zoom, 0 resets.">
+      <img id="characterFrameImg" alt="" draggable="false">
+    </div>
+    <div class="character-frame-controls">
+      <label for="characterFrameZoom">Zoom
+        <input type="range" id="characterFrameZoom" min="1" max="3" step="0.01" value="1">
+        <output id="characterFrameZoomOut" for="characterFrameZoom">1.00×</output></label>
+      <label for="characterFrameX">Horizontal
+        <input type="range" id="characterFrameX" min="0" max="100" step="1" value="50">
+        <output id="characterFrameXOut" for="characterFrameX">50%</output></label>
+      <label for="characterFrameY">Vertical
+        <input type="range" id="characterFrameY" min="0" max="100" step="1" value="50">
+        <output id="characterFrameYOut" for="characterFrameY">50%</output></label>
+    </div>
+    <p class="character-frame-hint">Drag the image to pan it within the frame; pinch or scroll to zoom. The preview is the same 4:3 frame the character cards use, and the saved framing is used wherever this character&rsquo;s image is shown in a card.</p>
+    <div class="character-frame-actions">
+      <button type="button" class="btn" id="characterFrameReset">Reset framing</button>
+      <span class="spacer"></span>
+      <button type="button" class="btn" id="characterFrameCancel">Cancel</button>
+      <button type="button" class="btn primary" id="characterFrameSave">Save framing</button>
+    </div>
+  </div>
 </div>
 <div id="toast" role="status"></div>
 <input type="file" id="modelFileInput" hidden>
@@ -9245,6 +9363,40 @@ function chapterMood(summary){
      every character descriptor in the Scenes tab; editing is never
      required, and edits and removals are remembered and survive
      automatic rebuilds. */
+/* How a character portrait is framed inside its 4:3 card frame:
+   { scale, x, y } — zoom (1 = the usual cover crop, up to 4) and
+   the focal point as percentages (50/50 = centred). Rendered as
+   object-position plus a scale about that focal point, so panning
+   and zooming never expose empty edges. The framing lives on the
+   portrait itself, so it persists per character (on the shared
+   portrait, or on a book's age-variation portrait where that
+   applies), travels through sync/clone/export/import with the
+   image, and a fresh upload or generation starts unframed.
+   Returns null for the default framing. */
+function normalizePortraitFrame(raw){
+  if(!raw || typeof raw !== "object") return null;
+  const num = (v, d) => { const n = +v; return isFinite(n) ? n : d; };
+  const round = v => Math.round(v * 100) / 100;
+  const scale = round(Math.min(4, Math.max(1, num(raw.scale, 1))));
+  const x = round(Math.min(100, Math.max(0, num(raw.x, 50))));
+  const y = round(Math.min(100, Math.max(0, num(raw.y, 50))));
+  if(scale <= 1.001 && Math.abs(x - 50) < 0.01 &&
+     Math.abs(y - 50) < 0.01) return null;
+  return { scale, x, y };
+}
+function portraitFrame(portrait){
+  return normalizePortraitFrame(portrait && portrait.frame) ||
+    { scale: 1, x: 50, y: 50 };
+}
+/* Inline style applying a portrait's saved framing to a card
+   image (empty for the default framing). */
+function portraitFrameStyle(portrait){
+  const frame = normalizePortraitFrame(portrait && portrait.frame);
+  if(!frame) return "";
+  return ' style="object-position:' + frame.x + "% " + frame.y +
+    "%;transform:scale(" + frame.scale +
+    ");transform-origin:" + frame.x + "% " + frame.y + '%"';
+}
 /* A character portrait (uploaded photo or generated image), stored
    as a downscaled JPEG data URL exactly like a scene image. */
 function normalizeCharacterPortrait(raw){
@@ -9262,6 +9414,7 @@ function normalizeCharacterPortrait(raw){
     seed: isFinite(seedNum) && seedNum > 0 ? seedNum % 1000000 : null,
     regen: Math.max(0, Math.round(+raw.regen) || 0),
     description: str(raw.description, 600),
+    frame: normalizePortraitFrame(raw.frame),
     updatedAt: raw.updatedAt || null
   };
 }
@@ -12550,6 +12703,31 @@ function renderSceneStylePanel(force){
                         : "n:" + normWord(c.name),
         name: c.name, portrait, references,
         detailsHtml:
+      '<button type="button" class="character-image-btn" ' +
+      'data-style-act="character-image" data-char-index="' + i +
+      '" aria-label="' + esc(portrait
+        ? "Adjust the framing of the image of " + c.name +
+          " — pan and zoom the image within its frame"
+        : "No image yet for " + c.name +
+          " — open the Characters tab to upload or generate one") +
+      '" title="' + esc(portrait
+        ? "Image of " + c.name + " · click to adjust framing"
+        : "No image yet · click to open the Characters tab") +
+      '">' +
+      (portrait && isSafeSceneDataUrl(portrait.dataUrl)
+        ? '<img alt="Image of ' + esc(c.name) + '" src="' +
+          esc(portrait.dataUrl) + '"' +
+          portraitFrameStyle(portrait) + ">"
+        : '<span class="character-placeholder">' +
+          '<span class="initial" aria-hidden="true">' +
+          esc(c.name.replace(/^(old|young)\s+/i, "")
+            .charAt(0) || "?") +
+          "</span><span>No image yet — click to open the " +
+          "Characters tab to upload a photo or generate one." +
+          "</span></span>") +
+      '<span class="character-image-chip">' + esc(portrait
+        ? "Click to adjust framing (pan/zoom)"
+        : "No image yet") + "</span></button>" +
       '<div class="style-char-head">' +
       (characterAliasNames(c).length > 1
         ? '<span class="hint">Aliases: ' +
@@ -12585,6 +12763,9 @@ function renderSceneStylePanel(force){
       'full white beard, weathered face, blue work shirt">' +
       esc(hasCharacterDescription(c) ? c.description : "") + "</textarea>" +
       '<div class="sbtns">' +
+      (portrait
+        ? '<button class="btn" data-style-act="character-image" data-char-index="' + i + '">Adjust framing</button>'
+        : '<button class="btn" data-style-act="character-image" data-char-index="' + i + '">Add image in Characters tab</button>') +
       '<button class="btn" data-style-act="save-char" data-char-index="' + i + '">Save description</button>' +
       '<button class="btn danger" data-style-act="remove-char" data-char-index="' + i + '">Delete character</button>' +
       "</div>"
@@ -12711,6 +12892,21 @@ async function handleSceneStyleAction(act, btn){
         : " — chapters they appear in will use it."));
   }else if(act === "rescan-characters"){
     openCharacterRescan();
+  }else if(act === "character-image"){
+    const character = style.characters[+btn.dataset.charIndex];
+    if(!character) return;
+    const target = characterFrameTargetForRecord(character);
+    if(target)
+      openCharacterFrameEditor({
+        name: character.name, portrait: target.portrait,
+        target, scope: target.scope, context: "scenes" }, btn);
+    else{
+      openCharactersTab();
+      toast("Upload a photo or generate an image for " +
+        character.name + " here in the Characters tab — once " +
+        "there is an image, clicking it on the open card pans " +
+        "and zooms it within its frame.");
+    }
   }else if(act === "remove-char"){
     const i = +btn.dataset.charIndex;
     const character = style.characters[i];
@@ -13336,11 +13532,14 @@ function fillCliffNotes(){
     if(!lightbox || !chapter || !isUsableSceneImage(chapter)) return false;
     hidePopover(promptPop, true);
     hidePopover(cliffPop, true);
+    lightbox.classList.remove("is-fullscreen");
     lightboxImg.src = chapter.image.dataUrl;
     lightboxImg.alt = "Scene image for " + chapter.title;
     lightboxCaption.textContent = chapter.title;
     lightbox.setAttribute("aria-label",
       "Enlarged chapter image for " + chapter.title);
+    if(lightboxClose) lightboxClose.setAttribute("aria-label",
+      "Close enlarged chapter image");
     lightbox.hidden = false;
     if(lightboxClose) lightboxClose.focus();
     return true;
@@ -13348,6 +13547,7 @@ function fillCliffNotes(){
   const closeLightbox = () => {
     if(!lightbox || lightbox.hidden) return;
     lightbox.hidden = true;
+    lightbox.classList.remove("is-fullscreen");
     lightboxImg.removeAttribute("src");
     /* returning focus to the thumbnail would re-open the prompt
        popover via focusin; suppress that one focus event */
@@ -13429,8 +13629,22 @@ function fillCliffNotes(){
     });
   });
   document.addEventListener("keydown", e => {
+    if(lightbox && !lightbox.hidden){
+      /* the enlarged/full-screen image owns the keyboard while
+         it is open: Escape closes only it (not the Characters
+         dialog behind it), and playback shortcuts (Space,
+         arrows, f) do not fire through it */
+      if(e.key === "Escape"){
+        closeLightbox();
+        e.preventDefault();
+        e.stopImmediatePropagation();
+      }else if(e.code === "Space" || e.key === "ArrowLeft" ||
+               e.key === "ArrowRight" ||
+               e.key.toLowerCase() === "f")
+        e.stopImmediatePropagation();
+      return;
+    }
     if(e.key === "Escape"){
-      if(lightbox && !lightbox.hidden){ closeLightbox(); return; }
       hidePopover(promptPop, true);
       hidePopover(cliffPop, true);
       hidePopover($("chapterNavHint"), true);
@@ -14126,9 +14340,11 @@ $("sceneCancelBtn").addEventListener("click", () => {
    the book description in the book's established style: the three
    most-referenced characters are created automatically, one at a
    time, when the tab is first opened for a book, and the rest on
-   demand, so the free image service is not hammered. Clicking a
-   generated character image regenerates it; clicking an uploaded
-   image enlarges it (80% lightbox) and never regenerates over it. */
+   demand, so the free image service is not hammered. Clicking
+   the picture on a collapsed card shows it full screen;
+   clicking the image on an open card opens the pan/zoom framing
+   editor and never regenerates over it (Regenerate and Enlarge
+   are their own buttons). */
 const GLOBAL_CHARACTERS_KEY = "bookReader.characters.v1";
 const DELETED_GLOBAL_CHARACTERS_KEY =
   "bookReader.characters.deleted.v1";
@@ -14338,7 +14554,8 @@ function createGlobalCharacterFromRecord(record){
 function portraitIdentityKey(portrait){
   return portrait
     ? portrait.source + "|" + (portrait.updatedAt || "") + "|" +
-      portrait.dataUrl.length
+      portrait.dataUrl.length + "|" +
+      JSON.stringify(normalizePortraitFrame(portrait.frame))
     : "";
 }
 /* Pull the shared base (or this book's age variation) into the
@@ -14560,16 +14777,19 @@ function characterSortSelectHtml(context, label){
     ">Name</option></select></div>";
 }
 /* Collapsed character card: only the picture (or a placeholder
-   initial when there is no image yet) and the name, as one button.
-   Clicking/tapping it — or pressing Enter/Space on it — expands
-   the details in place; clicking again collapses. The expanded
-   details keep every existing control, including the image button
-   itself (generated image click regenerates, uploaded enlarges,
-   empty placeholder opens the photo picker), and clicks on those
-   controls never toggle the card (see handleCharacterCardClick).
-   Expanded state is kept per list/context in
-   characterUiState.expanded, keyed by shared-character id where
-   there is one, so it survives re-renders and re-sorts. */
+   initial when there is no image yet) and the name. The picture
+   is its own button: clicking/tapping it shows the image full
+   screen and never expands the card or regenerates anything.
+   Clicking anywhere else on the collapsed card — the name, the
+   placeholder, the card body — expands the details in place;
+   clicking again collapses. On the expanded card, clicking the
+   image opens the pan/zoom framing editor (the empty placeholder
+   still opens the photo picker, and Upload/Generate/Enlarge
+   buttons keep their own actions), and clicks on inner controls
+   never toggle the card (see handleCharacterCardClick). Expanded
+   state is kept per list/context in characterUiState.expanded,
+   keyed by shared-character id where there is one, so it
+   survives re-renders and re-sorts. */
 function characterCardDomId(context, key){
   let hash = 0;
   const text = context + ":" + key;
@@ -14585,9 +14805,11 @@ function characterCardShellHtml(config){
   const expanded = characterUiState.expanded[context].has(key);
   const detailsId = characterCardDomId(context, key) + "-details";
   const portrait = config.portrait;
-  const pictureHtml = portrait &&
-      isSafeSceneDataUrl(portrait.dataUrl)
-    ? '<img alt="" src="' + esc(portrait.dataUrl) + '">'
+  const hasPicture = !!(portrait &&
+    isSafeSceneDataUrl(portrait.dataUrl));
+  const pictureHtml = hasPicture
+    ? '<img alt="" src="' + esc(portrait.dataUrl) + '"' +
+      portraitFrameStyle(portrait) + ">"
     : '<span class="character-placeholder">' +
       '<span class="initial" aria-hidden="true">' +
       esc(config.name.replace(/^(old|young)\s+/i, "")
@@ -14600,6 +14822,15 @@ function characterCardShellHtml(config){
     characterDisplayTier(portrait) + '" data-sort-refs="' +
     (Math.max(0, Math.round(+config.references) || 0)) +
     '" data-sort-name="' + esc(config.name) + '">' +
+    (hasPicture
+      ? '<button type="button" class="character-card-picture-btn" ' +
+        'data-character-picture aria-label="' +
+        esc("View the image of " + config.name + " full screen") +
+        '" title="' +
+        esc("View the image of " + config.name + " full screen") +
+        '"><span class="character-card-picture" ' +
+        'aria-hidden="true">' + pictureHtml + "</span></button>"
+      : "") +
     '<button type="button" class="character-card-toggle" ' +
     'data-character-toggle aria-expanded="' +
     (expanded ? "true" : "false") + '" aria-controls="' +
@@ -14608,8 +14839,9 @@ function characterCardShellHtml(config){
       config.name) + '" title="' +
     esc((expanded ? "Hide details for " : "Show details for ") +
       config.name) + '">' +
-    '<span class="character-card-picture" aria-hidden="true">' +
-    pictureHtml + "</span>" +
+    (hasPicture ? ""
+      : '<span class="character-card-picture" aria-hidden="true">' +
+        pictureHtml + "</span>") +
     '<span class="character-card-name">' + esc(config.name) +
     "</span></button>" +
     '<div class="character-card-details" id="' + detailsId + '"' +
@@ -14635,17 +14867,29 @@ function setCharacterCardExpanded(card, expanded){
     toggle.title = label;
   }
 }
-/* Card expand/collapse clicks, shared by every character list.
-   Returns true when the click toggled a card. Clicks on controls
-   inside an expanded card (buttons — including the image button,
-   so regenerate/enlarge/upload keep working — links, inputs,
-   selects, textareas, labels, summaries) are left alone; a click
-   anywhere else on the card toggles it. Toggling only touches the
-   card's own DOM, so drafts and focus inside it survive. */
+/* Card clicks, shared by every character list (in-book tab,
+   shared-library section, main-page library, Scenes registry).
+   Returns true when the click was handled here. Clicking the
+   picture on a collapsed card shows that image full screen —
+   it never expands the card and never regenerates. Clicks on
+   controls inside an expanded card (buttons — including the
+   image button, which opens the pan/zoom framing editor, and
+   Upload/Generate/Enlarge — links, inputs, selects, textareas,
+   labels, summaries) are left to their own handlers and never
+   toggle the card; a click anywhere else on the card (the name
+   toggle, the placeholder, the card body) expands it, and
+   clicking again collapses it. Toggling only touches the card's
+   own DOM, so drafts and focus inside it survive, and playback
+   is untouched throughout. */
 function handleCharacterCardClick(e){
   const card = e.target.closest &&
     e.target.closest("[data-character-card]");
   if(!card) return false;
+  const pictureBtn = e.target.closest("[data-character-picture]");
+  if(pictureBtn && card.contains(pictureBtn)){
+    openCharacterCardFullscreen(card, pictureBtn);
+    return true;
+  }
   if(!e.target.closest("[data-character-toggle]") &&
      e.target.closest("button, a, input, select, textarea, " +
        "label, summary, [contenteditable]"))
@@ -14653,6 +14897,43 @@ function handleCharacterCardClick(e){
   setCharacterCardExpanded(card,
     !card.classList.contains("is-expanded"));
   return true;
+}
+/* The portrait a card is showing, resolved fresh at click time
+   from its list/context, so the full-screen view and the framing
+   editor always act on the current image. Returns
+   { name, portrait, variation } or null. */
+function characterCardPortrait(card){
+  const context = card.dataset.cardContext;
+  const key = card.dataset.cardKey;
+  const name = card.dataset.cardName || "";
+  if(context === "global" || context === "shared"){
+    const global = globalCharacterById(key);
+    return global
+      ? { name: global.name, portrait: global.portrait,
+          variation: null }
+      : null;
+  }
+  if(context === "scenes"){
+    const record = (getSceneStyle().characters || []).find(c =>
+      (key.startsWith("g:") && c.globalId === key.slice(2)) ||
+      normWord(c.name) === normWord(name));
+    return record
+      ? { name: record.name,
+          portrait: (record.variation &&
+            record.variation.portrait) || record.portrait || null,
+          variation: record.variation || null }
+      : null;
+  }
+  const entry = characterEntryByName(name);
+  return entry
+    ? { name: entry.name, portrait: entry.portrait,
+        variation: entry.variation }
+    : null;
+}
+function openCharacterCardFullscreen(card, returnEl){
+  const shown = characterCardPortrait(card);
+  if(shown && shown.portrait)
+    openCharacterLightbox(shown, returnEl, { fullscreen: true });
 }
 /* Sort by dropdown change: remember the choice for this list and
    re-order its cards in place (images first, then Frequency or
@@ -15048,26 +15329,24 @@ function characterCardHtml(entry, allEntries){
   const error = characterUiState.error[name] || "";
   const busy = !!status;
   const chip = uploaded
-    ? "Uploaded image · click to enlarge"
+    ? "Uploaded image · click to adjust framing"
     : generated
-    ? "Generated image · click to regenerate"
+    ? "Generated image · click to adjust framing"
     : sharedShown
-    ? "Shared image · click to generate variant"
+    ? "Shared image · click to adjust framing"
     : busy ? status : "No image yet · click to upload a photo";
   const imageHtml =
     '<button type="button" class="character-image-btn" ' +
     'data-char-act="image" data-char-name="' + esc(name) + '"' +
     (busy && !portrait ? " disabled" : "") +
-    ' aria-label="' + esc(uploaded
-        ? "Enlarge the uploaded image of " + name
-        : generated
-        ? "Regenerate the image of " + name
-        : sharedShown
-        ? "Generate a variant image of " + name + " for this book"
+    ' aria-label="' + esc(portrait
+        ? "Adjust the framing of the image of " + name +
+          " — pan and zoom the image within its frame"
         : "No image yet for " + name + " — click to upload a photo") + '" title="' + esc(chip) + '">' +
     (portrait && isSafeSceneDataUrl(portrait.dataUrl)
       ? '<img alt="Image of ' + esc(name) + '" src="' +
-        esc(portrait.dataUrl) + '">'
+        esc(portrait.dataUrl) + '"' +
+        portraitFrameStyle(portrait) + ">"
       : '<span class="character-placeholder">' +
         '<span class="initial" aria-hidden="true">' +
         esc(name.replace(/^(old|young)\s+/i, "").charAt(0) || "?") +
@@ -15218,14 +15497,14 @@ function characterCardHtml(entry, allEntries){
         'data-char-name="' + esc(name) + '">Save notes</button></div>'
       : "");
   const clickHint = uploaded
-    ? "Click the image to enlarge it. " +
+    ? "Click the image to pan and zoom it within its frame. " +
       (entry.variation
         ? "Replace variant photo changes this book’s age-variation image only; the shared character is unchanged."
         : "Replace photo updates the shared image and description for every book.")
     : generated
-    ? "Click the image to regenerate it, or upload a photo to use your own image instead."
+    ? "Click the image to pan and zoom it within its frame, use Regenerate below for a new image, or upload a photo to use your own image instead."
     : sharedShown
-    ? "Click the image to generate this book’s variant, or upload a variant photo instead. The shared image above is unchanged either way."
+    ? "Click the image to pan and zoom the shared image within its frame (that framing is shared with every book), or generate or upload this book’s variant instead."
     : "Click the placeholder above or Upload photo to add your own image, or use Generate below to create one from the book description.";
   const uploadRowHtml =
     '<div class="character-upload-row">' +
@@ -15351,8 +15630,9 @@ function characterCardHtml(entry, allEntries){
         sourceLines.join("<br>") + "</p>" : "") +
     (stalePortrait
       ? '<p class="character-source-lines">The description has ' +
-        "changed since this image was made — click the image to " +
-        "regenerate it from the current description.</p>" : "") +
+        "changed since this image was made — use Regenerate " +
+        "image below to remake it from the current " +
+        "description.</p>" : "") +
     editHtml +
     '<div class="sbtns">' +
     (!uploaded
@@ -15365,7 +15645,9 @@ function characterCardHtml(entry, allEntries){
       : "") +
     (portrait
       ? '<button class="btn" data-char-act="enlarge" data-char-name="' +
-        esc(name) + '">Enlarge</button>' : "") +
+        esc(name) + '">Enlarge</button>' +
+        '<button class="btn" data-char-act="frame" data-char-name="' +
+        esc(name) + '">Adjust framing</button>' : "") +
     (busy
       ? '<button class="btn danger" data-char-act="cancel-generate" ' +
         'data-char-name="' + esc(name) + '">Cancel</button>' : "") +
@@ -15443,8 +15725,11 @@ function sharedLibraryHtml(entries){
     (others.length
       ? " These are not in this book yet — click a card to open " +
         "it, then upload a photo for any of them here, or add " +
-        "them to this book. Cards show only name and picture " +
-        "until clicked; characters with images are shown first " +
+        "them to this book. Cards show only name and picture: " +
+        "clicking the picture shows it full screen, clicking " +
+        "elsewhere on the card opens it, and clicking the image " +
+        "on the open card pans and zooms it within its frame. " +
+        "Characters with images are shown first " +
         "(uploaded photos, then generated images), and Sort by " +
         "orders each group by frequency or name:" : "") + "</p>" +
     (others.length
@@ -15505,24 +15790,22 @@ function globalCharacterCardHtml(global, opts){
     characterUiState.status[name] || "";
   const error = characterUiState.globalError[global.id] || "";
   const busy = !!status;
-  const chip = uploaded
-    ? "Uploaded image · click to enlarge"
-    : generated
-    ? (inOpenBook ? "Generated image · click to regenerate"
-                  : "Generated image · click to enlarge")
+  const chip = portrait
+    ? (uploaded ? "Uploaded image" : "Generated image") +
+      " · click to adjust framing"
     : busy ? status : "No image yet · click to upload a photo";
   const imageHtml =
     '<button type="button" class="character-image-btn" ' +
     'data-global-act="image" data-global-id="' + esc(global.id) + '"' +
     (busy && !portrait ? " disabled" : "") +
-    ' aria-label="' + esc(uploaded || (generated && !inOpenBook)
-        ? "Enlarge the image of " + name
-        : generated
-        ? "Regenerate the image of " + name
+    ' aria-label="' + esc(portrait
+        ? "Adjust the framing of the image of " + name +
+          " — pan and zoom the image within its frame"
         : "No image yet for " + name + " — click to upload a photo") + '" title="' + esc(chip) + '">' +
     (portrait && isSafeSceneDataUrl(portrait.dataUrl)
       ? '<img alt="Image of ' + esc(name) + '" src="' +
-        esc(portrait.dataUrl) + '">'
+        esc(portrait.dataUrl) + '"' +
+        portraitFrameStyle(portrait) + ">"
       : '<span class="character-placeholder">' +
         '<span class="initial" aria-hidden="true">' +
         esc(name.replace(/^(old|young)\s+/i, "").charAt(0) || "?") +
@@ -15532,16 +15815,13 @@ function globalCharacterCardHtml(global, opts){
             ".") + "</span></span>") +
     '<span class="character-image-chip">' + esc(chip) + "</span>" +
     "</button>";
-  const clickHint = uploaded
-    ? "Click the image to enlarge it. Replace photo updates the " +
-      "shared image and description for every book."
-    : generated
-    ? (inOpenBook
-        ? "Click the image to regenerate it, or upload a photo to " +
-          "use your own image instead."
-        : "Click the image to enlarge it, or upload a photo to " +
-          "use your own image instead. Regenerating happens in an " +
-          "open book’s Characters tab.")
+  const clickHint = portrait
+    ? "Click the image to pan and zoom it within its frame — " +
+      "the framing is shared with every book. Replace photo " +
+      "updates the shared image and description for every book" +
+      (generated && !inOpenBook
+        ? "; regenerating happens in an open book’s Characters tab."
+        : ".")
     : "Click the placeholder above or Upload photo to add your " +
       "own image of " + name + ".";
   const uploadRowHtml =
@@ -15709,7 +15989,10 @@ function globalCharacterCardHtml(global, opts){
     '<div class="sbtns">' +
     (portrait
       ? '<button class="btn" data-global-act="enlarge" ' +
-        'data-global-id="' + esc(global.id) + '">Enlarge</button>'
+        'data-global-id="' + esc(global.id) + '">Enlarge</button>' +
+        '<button class="btn" data-global-act="frame" ' +
+        'data-global-id="' + esc(global.id) +
+        '">Adjust framing</button>'
       : "") +
     (!opts.compact && !editOpen
       ? '<button class="btn" data-global-act="edit" ' +
@@ -16846,21 +17129,22 @@ function handleGlobalCharacterAction(btn){
   if(!global) return;
   const act = btn.dataset.globalAct;
   const name = global.name;
-  if(act === "image"){
-    const portrait = global.portrait;
-    if(portrait && portrait.source === "uploaded")
-      openCharacterLightbox(
-        { name, portrait, variation: null }, btn);
-    else if(portrait){
-      const entry = state.bookOpen
-        ? characterEntryByName(name) : null;
-      if(entry && entry.global && entry.global.id === global.id &&
-         !entry.variation)
-        queueCharacterPortrait(name, { regenerate: true });
-      else
-        openCharacterLightbox(
-          { name, portrait, variation: null }, btn);
-    }else{
+  if(act === "image" || act === "frame"){
+    if(global.portrait)
+      /* clicking the image on the opened card opens the pan/zoom
+         framing editor — never regenerates over it */
+      openCharacterFrameEditor({
+        name, portrait: global.portrait,
+        target: { kind: "global", globalId: global.id },
+        scope: "Framing for the shared character " + name +
+          " — the same image and framing are used in every book " +
+          "this character appears in (a book’s age variation " +
+          "keeps its own image and framing).",
+        context: btn.closest("[data-character-card]")
+          ? btn.closest("[data-character-card]")
+              .dataset.cardContext : "global"
+      }, btn);
+    else{
       characterUiState.uploadGlobalId = global.id;
       characterUiState.uploadName = null;
       $("characterImageInput").click();
@@ -17601,23 +17885,332 @@ async function generateCharacterPortrait(job){
         " — see the Characters tab.");
   }
 }
-function openCharacterLightbox(entry, returnEl){
+/* Enlarged character image. From a collapsed card's picture it
+   is the whole image full screen; the Enlarge button on an open
+   card keeps the 80% view. Close with the × button, a click on
+   the backdrop, or Escape — playback is untouched and focus
+   returns to the picture/button that opened it. The source
+   image is shown whole, without the card framing crop. */
+function openCharacterLightbox(entry, returnEl, opts){
   const lightbox = $("chapterImageLightbox");
   const img = $("chapterImageLightboxImg");
   const caption = $("chapterImageLightboxCaption");
   if(!lightbox || !entry.portrait) return;
+  const fullscreen = !!(opts && opts.fullscreen);
+  lightbox.classList.toggle("is-fullscreen", fullscreen);
   img.src = entry.portrait.dataUrl;
   img.alt = "Image of " + entry.name;
   caption.textContent = entry.name +
     (entry.variation && entry.variation.ageLabel
       ? " — " + entry.variation.ageLabel + " in this book" : "");
   lightbox.setAttribute("aria-label",
-    "Enlarged image of " + entry.name);
+    (fullscreen ? "Full-screen image of " : "Enlarged image of ") +
+    entry.name);
   lightboxReturnFocus = returnEl || null;
   lightbox.hidden = false;
   const close = $("chapterImageLightboxClose");
-  if(close) close.focus();
+  if(close){
+    close.setAttribute("aria-label",
+      "Close image of " + entry.name);
+    close.focus();
+  }
 }
+/* ---- character image framing editor (pan/zoom) ----
+   Clicking the image on an expanded character card — in the
+   in-book Characters tab, the shared-library section, the
+   main-page library, or the Scenes registry — opens this editor
+   to move/pan and zoom the source image within its 4:3 frame.
+   Drag pans, pinch/scroll zooms, sliders and arrow keys give
+   fine control. Save writes the framing onto the portrait that
+   owns the displayed image: this book's age-variation portrait
+   where one exists, otherwise the shared character's portrait
+   (used in every book), otherwise this book's own record. It
+   persists with that portrait, is used for card display
+   everywhere, and is included in export/import. Cancel, ×,
+   backdrop and Escape close without saving. */
+function characterFrameTargetForRecord(record){
+  if(!record) return null;
+  if(record.variation && record.variation.portrait)
+    return { kind: "variation", name: record.name,
+      portrait: record.variation.portrait,
+      scope: "Framing for " + record.name + "’s age variation " +
+        "in this book only — the shared character and other " +
+        "books keep their own image and framing." };
+  const global = globalCharacterById(record.globalId);
+  if(global && global.portrait)
+    return { kind: "global", globalId: global.id,
+      portrait: global.portrait,
+      scope: "Framing for the shared character " + global.name +
+        " — the same image and framing are used in every book " +
+        "this character appears in." +
+        (record.variation
+          ? " This book has an age variation with no variant " +
+            "image yet, so the shared image is shown; generate " +
+            "or upload a variant image to frame that separately."
+          : "") };
+  if(record.portrait)
+    return { kind: "record", name: record.name,
+      portrait: record.portrait,
+      scope: "Framing for " + record.name + " in this book." };
+  return null;
+}
+function openCharacterFrameEditorForEntry(entry, btn, context){
+  const target = characterFrameTargetForRecord(entry.record) ||
+    (entry.portrait
+      ? { kind: "record", name: entry.record.name,
+          portrait: entry.portrait,
+          scope: "Framing for " + entry.name + " in this book." }
+      : null);
+  if(target)
+    openCharacterFrameEditor({
+      name: entry.name, portrait: target.portrait,
+      target, scope: target.scope, context }, btn);
+}
+let characterFrameEditorState = null;
+function openCharacterFrameEditor(config, returnEl){
+  const editor = $("characterFrameEditor");
+  if(!editor || !config.portrait) return;
+  characterFrameEditorState = {
+    name: config.name, portrait: config.portrait,
+    target: config.target, context: config.context || "",
+    frame: portraitFrame(config.portrait),
+    returnFocus: returnEl || document.activeElement || null
+  };
+  $("characterFrameTitle").textContent =
+    "Adjust framing — " + config.name;
+  $("characterFrameScope").textContent = config.scope || "";
+  const img = $("characterFrameImg");
+  img.src = config.portrait.dataUrl;
+  img.alt = "Image of " + config.name;
+  editor.hidden = false;
+  applyCharacterFrameEditor();
+  $("characterFrameStage").focus();
+}
+function applyCharacterFrameEditor(){
+  const state = characterFrameEditorState;
+  if(!state) return;
+  const frame = state.frame;
+  const img = $("characterFrameImg");
+  img.style.objectPosition = frame.x + "% " + frame.y + "%";
+  img.style.transform = "scale(" + frame.scale + ")";
+  img.style.transformOrigin = frame.x + "% " + frame.y + "%";
+  $("characterFrameZoom").value = frame.scale;
+  $("characterFrameX").value = Math.round(frame.x);
+  $("characterFrameY").value = Math.round(frame.y);
+  $("characterFrameZoomOut").textContent =
+    frame.scale.toFixed(2) + "×";
+  $("characterFrameXOut").textContent =
+    Math.round(frame.x) + "%";
+  $("characterFrameYOut").textContent =
+    Math.round(frame.y) + "%";
+}
+function setCharacterFrame(partial){
+  const state = characterFrameEditorState;
+  if(!state) return;
+  const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+  if(partial.scale != null && isFinite(partial.scale))
+    state.frame.scale = clamp(partial.scale, 1, 3);
+  if(partial.x != null && isFinite(partial.x))
+    state.frame.x = clamp(partial.x, 0, 100);
+  if(partial.y != null && isFinite(partial.y))
+    state.frame.y = clamp(partial.y, 0, 100);
+  applyCharacterFrameEditor();
+}
+function closeCharacterFrameEditor(){
+  const editor = $("characterFrameEditor");
+  if(!editor || editor.hidden) return;
+  const state = characterFrameEditorState;
+  editor.hidden = true;
+  $("characterFrameImg").removeAttribute("src");
+  characterFrameEditorState = null;
+  if(state){
+    const back = state.returnFocus;
+    if(back && back.isConnected) back.focus();
+    else{
+      /* the card re-rendered on save: focus its toggle */
+      const card = Array.from(
+        document.querySelectorAll("[data-character-card]"))
+        .find(c => c.dataset.cardContext === state.context &&
+          normWord(c.dataset.cardName) === normWord(state.name));
+      const toggle = card &&
+        card.querySelector("[data-character-toggle]");
+      if(toggle) toggle.focus();
+    }
+  }
+}
+function saveCharacterFrameEditor(){
+  const ed = characterFrameEditorState;
+  if(!ed) return;
+  const target = ed.target || {};
+  let portrait = null, global = null, record = null;
+  if(target.kind === "global"){
+    global = globalCharacterById(target.globalId);
+    portrait = global && global.portrait;
+  }else{
+    record = (state.bookOpen && state.sceneStyle
+      ? state.sceneStyle.characters : [])
+      .find(c => normWord(c.name) === normWord(target.name));
+    if(record && target.kind === "variation")
+      portrait = record.variation && record.variation.portrait;
+    else if(record){
+      if(!record.portrait && ed.portrait)
+        record.portrait = cloneCharacterPortrait(ed.portrait);
+      portrait = record.portrait;
+    }
+  }
+  if(!portrait){
+    toast("That character’s image is no longer there, so the " +
+      "framing was not saved.");
+    closeCharacterFrameEditor();
+    return;
+  }
+  const now = new Date().toISOString();
+  portrait.frame = normalizePortraitFrame(ed.frame);
+  portrait.updatedAt = now;
+  if(global){
+    global.updatedAt = now;
+    saveGlobalCharacters();
+  }
+  if(record) record.updatedAt = now;
+  if(state.bookOpen && state.sceneStyle){
+    /* pull the new framing into the book record and persist it
+       with the book (a variation framing is stored in the
+       variation; a shared framing in the shared library) */
+    syncBookCharactersFromGlobal();
+    persistSceneStyle();
+  }
+  const context = ed.context, name = ed.name;
+  closeCharacterFrameEditor();
+  renderCharacters(true);
+  if(context === "scenes") renderSceneStylePanel(true);
+  /* focus the re-rendered card's toggle */
+  const card = Array.from(
+    document.querySelectorAll("[data-character-card]"))
+    .find(c => c.dataset.cardContext === context &&
+      normWord(c.dataset.cardName) === normWord(name));
+  const toggle = card &&
+    card.querySelector("[data-character-toggle]");
+  if(toggle) toggle.focus();
+  toast("Framing saved for " + name + ".");
+}
+(function initCharacterFrameEditor(){
+  const editor = $("characterFrameEditor");
+  const stage = $("characterFrameStage");
+  if(!editor || !stage) return;
+  $("characterFrameClose").addEventListener("click",
+    closeCharacterFrameEditor);
+  $("characterFrameCancel").addEventListener("click",
+    closeCharacterFrameEditor);
+  $("characterFrameSave").addEventListener("click",
+    saveCharacterFrameEditor);
+  $("characterFrameReset").addEventListener("click", () =>
+    setCharacterFrame({ scale: 1, x: 50, y: 50 }));
+  editor.addEventListener("click", e => {
+    if(e.target === editor) closeCharacterFrameEditor();
+  });
+  $("characterFrameZoom").addEventListener("input", e =>
+    setCharacterFrame({ scale: +e.target.value }));
+  $("characterFrameX").addEventListener("input", e =>
+    setCharacterFrame({ x: +e.target.value }));
+  $("characterFrameY").addEventListener("input", e =>
+    setCharacterFrame({ y: +e.target.value }));
+  /* drag to pan (one pointer), pinch to zoom (two pointers) */
+  const pointers = new Map();
+  let pinch = null;
+  const distance = (a, b) =>
+    Math.hypot(a.x - b.x, a.y - b.y);
+  stage.addEventListener("pointerdown", e => {
+    if(!characterFrameEditorState) return;
+    try{ stage.setPointerCapture(e.pointerId); }catch(err){}
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if(pointers.size === 2){
+      const pair = Array.from(pointers.values());
+      pinch = { dist: distance(pair[0], pair[1]),
+        scale: characterFrameEditorState.frame.scale };
+    }
+    e.preventDefault();
+  });
+  stage.addEventListener("pointermove", e => {
+    const state = characterFrameEditorState;
+    if(!state || !pointers.has(e.pointerId)) return;
+    const prev = pointers.get(e.pointerId);
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if(pointers.size === 1){
+      const rect = stage.getBoundingClientRect();
+      if(!rect.width || !rect.height) return;
+      /* dragging the image right/down reveals its left/top */
+      setCharacterFrame({
+        x: state.frame.x -
+          (e.clientX - prev.x) / rect.width * 100 /
+            state.frame.scale,
+        y: state.frame.y -
+          (e.clientY - prev.y) / rect.height * 100 /
+            state.frame.scale
+      });
+    }else if(pointers.size === 2 && pinch && pinch.dist > 0){
+      const pair = Array.from(pointers.values());
+      setCharacterFrame({
+        scale: pinch.scale * distance(pair[0], pair[1]) /
+          pinch.dist });
+    }
+  });
+  const endPointer = e => {
+    pointers.delete(e.pointerId);
+    if(pointers.size < 2) pinch = null;
+  };
+  stage.addEventListener("pointerup", endPointer);
+  stage.addEventListener("pointercancel", endPointer);
+  stage.addEventListener("wheel", e => {
+    if(!characterFrameEditorState) return;
+    e.preventDefault();
+    setCharacterFrame({
+      scale: characterFrameEditorState.frame.scale *
+        Math.exp(-e.deltaY * 0.0015) });
+  }, { passive: false });
+  stage.addEventListener("keydown", e => {
+    const state = characterFrameEditorState;
+    if(!state) return;
+    const step = e.shiftKey ? 10 : 2;
+    let handled = true;
+    if(e.key === "ArrowLeft")
+      setCharacterFrame({ x: state.frame.x - step });
+    else if(e.key === "ArrowRight")
+      setCharacterFrame({ x: state.frame.x + step });
+    else if(e.key === "ArrowUp")
+      setCharacterFrame({ y: state.frame.y - step });
+    else if(e.key === "ArrowDown")
+      setCharacterFrame({ y: state.frame.y + step });
+    else if(e.key === "+" || e.key === "=")
+      setCharacterFrame({ scale: state.frame.scale + 0.1 });
+    else if(e.key === "-" || e.key === "_")
+      setCharacterFrame({ scale: state.frame.scale - 0.1 });
+    else if(e.key === "0")
+      setCharacterFrame({ scale: 1, x: 50, y: 50 });
+    else handled = false;
+    if(handled){
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  });
+  /* While the editor is open it owns Escape (closing only the
+     editor, not the dialog behind it) and playback shortcuts
+     must not fire through it. Capture phase, so this runs
+     before the page-level keyboard handlers. */
+  document.addEventListener("keydown", e => {
+    if(editor.hidden) return;
+    if(e.key === "Escape"){
+      closeCharacterFrameEditor();
+      e.preventDefault();
+      e.stopImmediatePropagation();
+    }else if((e.code === "Space" ||
+              e.key.toLowerCase() === "f") &&
+             !/INPUT|TEXTAREA|SELECT/.test(
+               (e.target.tagName || "").toUpperCase())){
+      e.preventDefault();
+      e.stopImmediatePropagation();
+    }
+  }, true);
+})();
 /* ---- Characters tab actions ---- */
 $("characterImageInput").addEventListener("change", e => {
   const file = e.target.files && e.target.files[0];
@@ -17764,15 +18357,12 @@ $("characterList").addEventListener("click", e => {
   const record = entry.record;
   const name = entry.name;
   const global = entry.global;
-  if(act === "image"){
-    const own = entryOwnPortrait(entry);
-    if(own && own.source === "uploaded")
-      openCharacterLightbox(entry, btn);
-    else if(own)
-      queueCharacterPortrait(name, { regenerate: true });
-    else if(entry.portrait)
-      /* age variation showing the shared image: generate the variant */
-      queueCharacterPortrait(name, {});
+  if(act === "image" || act === "frame"){
+    if(entry.portrait)
+      /* clicking the image on the opened card opens the pan/zoom
+         framing editor — never regenerates over it; Regenerate
+         and Enlarge are their own buttons below */
+      openCharacterFrameEditorForEntry(entry, btn, "book");
     else{
       /* empty placeholder: open the photo picker (Generate below
          creates an image from the book description instead) */
@@ -19577,6 +20167,7 @@ function exportPortraitFile(portrait, stem){
     negativePrompt: portrait.negativePrompt || "",
     seed: portrait.seed || null, regen: portrait.regen || 0,
     description: portrait.description || "",
+    frame: normalizePortraitFrame(portrait.frame),
     updatedAt: portrait.updatedAt || null,
     file: { fileName: safeFileStem(portrait.fileName, stem) + "." + ext,
             mimeType, size: base64ByteLength(data),
@@ -19603,6 +20194,7 @@ function restorePortraitFile(entry){
     negativePrompt: entry.negativePrompt || "",
     seed: entry.seed || null, regen: entry.regen || 0,
     description: entry.description || "",
+    frame: normalizePortraitFrame(entry.frame),
     updatedAt: entry.updatedAt || null
   });
 }
