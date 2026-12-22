@@ -1238,7 +1238,7 @@
       <div id="anchorList" style="margin-top:.8rem"></div>
     </div>
     <div class="panel" id="panel-scenes" hidden>
-      <p class="hint info-text" data-info-label="About chapter scenes"><strong>Chapter scenes.</strong> For each chapter you can generate an image, or upload/select your own image from this device instead. Generation first identifies, on this device, the main character covered in the chapter — weighting opening/POV presence, name and pronoun frequency, dialogue and action across the whole chapter — assumes any existing image for a chapter — especially one you uploaded — includes that chapter’s main character, identifies that character automatically (you never have to tag or describe anyone, and generation never pauses to ask), builds their appearance description from that image analysed on this device together with details found in the book text, then finds the scene most of the chapter takes place in. The prompt sent to the image service follows one fixed shape with only concrete visual description: a composition lead (medium shot, eye level, the main character large in the foreground), the main character with that appearance description as the unmistakable main subject actively participating in the scene, the majority scene and its concrete moment, the key elements in the scene plus a fixed-appearance line for each not-yet-established secondary character actually in it, and a full Style description derived from your existing images (medium and brushwork, palette with hex values, lighting, contrast, saturation, colour temperature, detail, vignette and composition). Instructions meant for this app — matching your reference images, keeping a character identical, scene-only framing — are never sent as prompt text, since the service cannot see your images. The image is created with a free no-API-key service (Pollinations; an Openverse photo fallback is used only when no main character is identified, since a stock photo cannot show your character); that scene description and the character descriptors are sent to the service, so skip generation for private texts and upload your own image instead (uploads are never sent anywhere, and stay unchanged). A comprehensive negative prompt accompanies every generation (empty room/interior/landscape/street, no people, main character absent, tiny distant figure, hidden face, framed or held paintings, picture within picture, easel, gallery or museum wall, foreground objects presenting the scene, book and book pages, border, white margin, text and typography, dolls and figurines, deformed hands, blur, and black-and-white/grayscale/sepia/desaturated unless this book’s established style really is monochrome). The scene-only rules are acceptance criteria checked on the created image, not prompt text: before an image is accepted it is checked on this device for a person (face detection where the browser provides it, otherwise a face/skin-region check) and for a frame, border or margin presenting the scene. A rejected image is retried automatically with a simplified character-focused prompt and a new seed, up to three attempts; if all fail, the previous image — especially one you uploaded — is kept unchanged and the failure is reported instead of saving an empty or framed scene. No title is added to the image itself; the chapter title stays in the player/reader overlay text instead. <strong>Show prompt</strong>, <strong>Copy prompt</strong> and hovering the chapter image all show the exact prompt and negative prompt. The current chapter’s image also shows at the bottom of the side panel while the side panel is open, on every tab (Audio, Pages, Sync, Scenes, Characters and Bookmarks), when it fits within a quarter of the side panel’s height — larger than that, it stays on the player controls instead, at the far left beside the three lines of playback controls, as it also does when the side panel is hidden. The player controls always span those three lines and set the player’s height; the image resizes to that height when it fits beside them and shrinks to the space left when it does not, never taking more than half the player width (half is a cap, not a target — it does not expand toward it) and never making the player taller. If it would take half or more of the width it falls back to the side panel while the side panel is open, and shrinks to fit in the player while the side panel is hidden so it stays visible. Hovering or focusing that image shows the prompt text used to create it, and clicking or tapping it opens it enlarged at 80% of the screen on a dimmed backdrop (close with the × button, a click on the backdrop, or Escape — playback keeps playing and its position does not change). If the image was uploaded, the AI-image icon on it offers to generate a replacement instead, showing the prompt that would be used, without opening the enlarged view. The notes icon in the player shows the chapter’s short auto summary; the placeholder for a chapter with no image yet follows the same rule. Images cached by an older version with the title baked into a bottom banner are cleaned automatically where that banner can be cropped off reliably; any that can’t be are marked in this tab for regeneration and are not used as the background, thumbnail or MP3 cover art until regenerated. Either way the image appears automatically as the background behind the reader text while that chapter is current — updating as you scroll or as playback moves between chapters, with a readability overlay so the text stays legible; adjust its opacity with the slider below or the Background slider in the top controls (the two stay in sync and your setting is remembered). A chapter with no image yet keeps the normal background. The image is also cached with the book’s catalog entry in this browser, and embedded as cover art when you download that track’s captioned MP3. <strong>Copy prompt</strong> copies that exact prompt and negative prompt so you can use them in another image tool. <strong>Style &amp; character consistency:</strong> new generated images follow the style of the images already created for the book, especially manually added ones. Existing images are analysed on this device only (dominant palette, brightness, contrast, saturation, colour temperature, detail, lighting and composition). When you have manually added images, they alone define the style — generated images are excluded from the profile so a bad generation cannot pull later images toward its look — and that style description is included in every new prompt. Recurring named characters are identified from the book text on this device, automatically. An existing image for a chapter is assumed to include that chapter’s main character and is automatically identified with them — no tagging or confirmation is ever asked. Their appearance description is created automatically by analysing the existing image on this device (the colours and regions of hair and beard, skin and clothing around the likely face) together with appearance details found in the book text (age, hair, beard, build, clothing, role) — for example “elderly man, full white beard, weathered face, blue work shirt” — and those concrete descriptors are what every prompt for chapters they appear in carries. If no image or description exists for a character yet, the description is built from the book text alone and recorded in the registry below so later images keep the same look. Your uploaded images are analysed only on this device and are never sent to any service for identification or description. Each chapter in the list below names its identified main character, whether a reference image exists for them, and the majority scene that will be staged. One per-book base seed anchors style and character consistency, while the actual seed varies by chapter, regeneration and retry attempt so a failed image is never simply reproduced. The free service used here takes a text prompt, a negative prompt and a seed only — it has no reference-image input this app can use without uploading your images, which this app never does, so your uploaded reference image itself is never sent; consistency comes from the concrete style and character descriptors in the prompt, not a guarantee of identical faces. The style profile and character descriptions are shown below if you want to view, edit or clear them — editing is optional and never required; your corrections are remembered with the book.</p>
+      <p class="hint info-text" data-info-label="About chapter scenes"><strong>Chapter scenes.</strong> For each chapter you can generate an image, or upload/select your own image from this device instead. Generation first identifies, on this device, the main character covered in the chapter — weighting opening/POV presence, name and pronoun frequency, dialogue and action across the whole chapter — assumes any existing image for a chapter — especially one you uploaded — includes that chapter’s main character, identifies that character automatically (you never have to tag or describe anyone, and generation never pauses to ask), builds their appearance description from that image analysed on this device together with details found in the book text, then finds the scene most of the chapter takes place in and mines that part of the chapter text for its concrete description — who is present, where each person is (at the table in the foreground, in the background, across the room), what each person is doing, and the furniture, props, activity and lighting around them, in the chapter’s own words as far as they can be carried concisely (for example, two people at a kitchen table playing dominoes while a third listens in the background). The prompt sent to the image service follows one fixed shape with only concrete visual description: a composition lead (medium shot, eye level, the main character large in the foreground), the main character with that appearance description as the unmistakable main subject actively participating in the scene, the majority scene with those mined descriptive sentences, the concrete key elements (props and lighting) in the scene plus a line for each secondary or background character actually in it giving their placement, what they are doing, and their fixed appearance description, and a full Style description derived from your existing images (medium and brushwork, palette with hex values, lighting, contrast, saturation, colour temperature, detail, vignette and composition). Instructions meant for this app — matching your reference images, keeping a character identical, scene-only framing — are never sent as prompt text, since the service cannot see your images. The image is created with a free no-API-key service (Pollinations; an Openverse photo fallback is used only when no main character is identified, since a stock photo cannot show your character); that scene description and the character descriptors are sent to the service, so skip generation for private texts and upload your own image instead (uploads are never sent anywhere, and stay unchanged). A comprehensive negative prompt accompanies every generation (empty room/interior/landscape/street, no people, main character absent, tiny distant figure, hidden face, framed or held paintings, picture within picture, easel, gallery or museum wall, foreground objects presenting the scene, book and book pages, border, white margin, text and typography, dolls and figurines, deformed hands, blur, and black-and-white/grayscale/sepia/desaturated unless this book’s established style really is monochrome). The scene-only rules are acceptance criteria checked on the created image, not prompt text: before an image is accepted it is checked on this device for a person (face detection where the browser provides it, otherwise a face/skin-region check) and for a frame, border or margin presenting the scene. A rejected image is retried automatically with a simplified character-focused prompt and a new seed, up to three attempts; if all fail, the previous image — especially one you uploaded — is kept unchanged and the failure is reported instead of saving an empty or framed scene. No title is added to the image itself; the chapter title stays in the player/reader overlay text instead. <strong>Show prompt</strong>, <strong>Copy prompt</strong> and hovering the chapter image all show the exact prompt and negative prompt. The current chapter’s image also shows at the bottom of the side panel while the side panel is open, on every tab (Audio, Pages, Sync, Scenes, Characters and Bookmarks), when it fits within a quarter of the side panel’s height — larger than that, it stays on the player controls instead, at the far left beside the three lines of playback controls, as it also does when the side panel is hidden. The player controls always span those three lines and set the player’s height; the image resizes to that height when it fits beside them and shrinks to the space left when it does not, never taking more than half the player width (half is a cap, not a target — it does not expand toward it) and never making the player taller. If it would take half or more of the width it falls back to the side panel while the side panel is open, and shrinks to fit in the player while the side panel is hidden so it stays visible. Hovering or focusing that image shows the prompt text used to create it, and clicking or tapping it opens it enlarged at 80% of the screen on a dimmed backdrop (close with the × button, a click on the backdrop, or Escape — playback keeps playing and its position does not change). If the image was uploaded, the AI-image icon on it offers to generate a replacement instead, showing the prompt that would be used, without opening the enlarged view. The notes icon in the player shows the chapter’s short auto summary; the placeholder for a chapter with no image yet follows the same rule. Images cached by an older version with the title baked into a bottom banner are cleaned automatically where that banner can be cropped off reliably; any that can’t be are marked in this tab for regeneration and are not used as the background, thumbnail or MP3 cover art until regenerated. Either way the image appears automatically as the background behind the reader text while that chapter is current — updating as you scroll or as playback moves between chapters, with a readability overlay so the text stays legible; adjust its opacity with the slider below or the Background slider in the top controls (the two stay in sync and your setting is remembered). A chapter with no image yet keeps the normal background. The image is also cached with the book’s catalog entry in this browser, and embedded as cover art when you download that track’s captioned MP3. <strong>Copy prompt</strong> copies that exact prompt and negative prompt so you can use them in another image tool. <strong>Style &amp; character consistency:</strong> new generated images follow the style of the images already created for the book, especially manually added ones. Existing images are analysed on this device only (dominant palette, brightness, contrast, saturation, colour temperature, detail, lighting and composition). When you have manually added images, they alone define the style — generated images are excluded from the profile so a bad generation cannot pull later images toward its look — and that style description is included in every new prompt. Recurring named characters are identified from the book text on this device, automatically. An existing image for a chapter is assumed to include that chapter’s main character and is automatically identified with them — no tagging or confirmation is ever asked. Their appearance description is created automatically by analysing the existing image on this device (the colours and regions of hair and beard, skin and clothing around the likely face) together with appearance details found in the book text (age, hair, beard, build, clothing, role) — for example “elderly man, full white beard, weathered face, blue work shirt” — and those concrete descriptors are what every prompt for chapters they appear in carries. If no image or description exists for a character yet, the description is built from the book text alone and recorded in the registry below so later images keep the same look. Your uploaded images are analysed only on this device and are never sent to any service for identification or description. Each chapter in the list below names its identified main character, whether a reference image exists for them, and the majority scene that will be staged. One per-book base seed anchors style and character consistency, while the actual seed varies by chapter, regeneration and retry attempt so a failed image is never simply reproduced. The free service used here takes a text prompt, a negative prompt and a seed only — it has no reference-image input this app can use without uploading your images, which this app never does, so your uploaded reference image itself is never sent; consistency comes from the concrete style and character descriptors in the prompt, not a guarantee of identical faces. The style profile and character descriptions are shown below if you want to view, edit or clear them — editing is optional and never required; your corrections are remembered with the book.</p>
       <div class="scene-bg-row">
         <label for="sceneIntensityScenes">Reader background opacity</label>
         <input id="sceneIntensityScenes" type="range" min="0" max="100" value="50" aria-label="Chapter background opacity">
@@ -11512,7 +11512,11 @@ function charactersForChapter(chapter){
       company/strike background with nobody present). Adjacent
       similar blocks merge, so the chosen scene is the one most of
       the chapter talks about, and the prompt stages the main
-      character prominently in its foreground. */
+      character prominently in its foreground. That segment is then
+      mined for the chapter's own concrete description — who is
+      present, foreground/background placement, what each person
+      is doing, props, activity and lighting — and as much of that
+      descriptiveness as fits concisely goes into the prompt. */
 function escapeRegExpText(s){
   return String(s == null ? "" : s).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
@@ -12206,6 +12210,7 @@ const SCENE_SETTING_PHRASES = [
   ["pickup", "beside a weathered pickup truck"],
   ["truck", "beside a truck"], ["lane", "a country lane"],
   ["porch", "a porch"], ["living room", "a living room"],
+  ["dining room", "a dining room"], ["yard", "a yard"],
   ["bedroom", "a bedroom"], ["office", "an office"],
   ["school", "a school"], ["classroom", "a classroom"],
   ["church", "a church"], ["mill", "a mill"], ["factory", "a factory"],
@@ -12228,18 +12233,543 @@ function sceneExpositionSentence(text){
   return /\b(had been|had \w+ed|years (ago|before|earlier)|in those days|history|founded|declared|announced|company|corporation|management|workers were|shut down|for good|strike began|went on strike)\b/i
     .test(text);
 }
+/* ---- concrete scene description mined from the chapter text ----
+   The prompt must stage the majority scene the way the chapter
+   itself describes it — who is present, where each person is
+   (foreground table vs background), what each is doing, and the
+   furniture/props/activity/lighting around them (e.g. "Nest and
+   her grandmother are at the kitchen table playing dominoes while
+   Robert is in the background listening to a debate over foreign
+   aid"). Several descriptive sentences are mined from the majority
+   segment, not one excerpt: candidates are scored for named/role
+   people, props, activities, placement cues and lighting, and
+   picked greedily for coverage (a new person/prop/activity beats
+   repeating one already covered). Quoted speech, dialogue
+   attribution, biography and background exposition never become
+   scene description, and nothing is invented — every detail below
+   is a phrase or sentence taken from the chapter. */
+const SCENE_PROP_PATTERNS = [
+  [/\bkitchen table\b/i, "kitchen table"],
+  [/\bdining table\b/i, "dining table"],
+  [/\bcoffee table\b/i, "coffee table"],
+  [/\bdominoe?s\b/i, "dominoes"],
+  [/\b(?:playing cards|deck of cards)\b/i, "playing cards"],
+  [/\bchess ?board\b/i, "chessboard"],
+  [/\bchecker ?board\b/i, "checkerboard"],
+  [/\bcoffee cups?\b/i, "coffee cups"],
+  [/\bporch swing\b/i, "porch swing"],
+  [/\brocking chair\b/i, "rocking chair"],
+  [/\bpickup truck\b/i, "pickup truck"],
+  [/\bfishing rod\b/i, "fishing rod"],
+  [/\bradio\b/i, "radio"],
+  [/\b(?:television|tv)\b/i, "television"],
+  [/\bnewspaper\b/i, "newspaper"],
+  [/\bmagazine\b/i, "magazine"],
+  [/\bcounter\b/i, "counter"],
+  [/\bbooth\b/i, "booth"],
+  [/\bstools?\b/i, "stools"],
+  [/\btable\b/i, "table"],
+  [/\bchairs?\b/i, "chairs"],
+  [/\barmchair\b/i, "armchair"],
+  [/\b(?:sofa|couch)\b/i, "sofa"],
+  [/\bbench\b/i, "bench"],
+  [/\bstove\b/i, "stove"],
+  [/\bsink\b/i, "sink"],
+  [/\brefrigerator\b/i, "refrigerator"],
+  [/\bkettle\b/i, "kettle"],
+  [/\bteapot\b/i, "teapot"],
+  [/\bmugs?\b/i, "mugs"],
+  [/\bplates?\b/i, "plates"],
+  [/\bbowls?\b/i, "bowls"],
+  [/\bglasses of\b/i, "drinking glasses"],
+  [/\bwindow\b/i, "window"],
+  [/\bcurtains?\b/i, "curtains"],
+  [/\bdoorway\b/i, "doorway"],
+  [/\blamp\b/i, "lamp"],
+  [/\blantern\b/i, "lantern"],
+  [/\bcandle\b/i, "candle"],
+  [/\bfireplace\b/i, "fireplace"],
+  [/\bcampfire\b/i, "campfire"],
+  [/\bbookshelf\b/i, "bookshelf"],
+  [/\bdesk\b/i, "desk"],
+  [/\btypewriter\b/i, "typewriter"],
+  [/\btelephone\b/i, "telephone"],
+  [/\btruck\b/i, "truck"],
+  [/\bbicycle\b/i, "bicycle"],
+  [/\bmotorcycle\b/i, "motorcycle"],
+  [/\bhorse\b/i, "horse"],
+  [/\bdog\b/i, "dog"],
+  [/\bcat\b/i, "cat"],
+  [/\bstaff\b/i, "staff"],
+  [/\bsword\b/i, "sword"],
+  [/\bhammer\b/i, "hammer"],
+  [/\baxe\b/i, "axe"],
+  [/\bboat\b/i, "boat"],
+  [/\bcanoe\b/i, "canoe"],
+  [/\btent\b/i, "tent"],
+  [/\bcar\b/i, "car"]
+];
+const SCENE_LIGHT_PATTERNS = [
+  [/\bmorning light\b/i, "morning light"],
+  [/\bafternoon light\b/i, "afternoon light"],
+  [/\bevening light\b/i, "evening light"],
+  [/\blight (?:through|from|in) the window\b/i, "light through the window"],
+  [/\bsunlight\b/i, "sunlight"],
+  [/\bmoonlight\b/i, "moonlight"],
+  [/\blamplight\b/i, "lamplight"],
+  [/\bcandlelight\b/i, "candlelight"],
+  [/\bfirelight\b/i, "firelight"],
+  [/\bat (?:dawn|sunrise)\b/i, "dawn"],
+  [/\bat (?:dusk|sunset)\b/i, "dusk"],
+  [/\brain (?:against|on|at) the (?:window|windows|roof)\b/i,
+   "rain against the windows"],
+  [/\bsnow (?:outside|on the ground|falling)\b/i, "snow outside"]
+];
+const SCENE_ROLE_RE =
+  /\b(?:her|his|their|the|a|an)?\s*(grandmother|grandfather|granny|grandpa|grandma|mother|father|sister|brother|aunt|uncle|cousin|wife|husband|daughter|son|waitress|waiter|bartender|millwright|teacher|doctor|nurse|farmer|preacher|priest|sheriff|deputy)\b/gi;
+const SCENE_ACTIVITY_VERB_RE =
+  /\b(playing|listening|watching|reading|cooking|eating|drinking|talking|laughing|smiling|leaning|sitting|standing|waiting|working|washing|sewing|knitting|smoking|holding|carrying|pouring|stirring|writing|drawing|singing|dancing|sleeping|looking|staring|gazing|nodding|shrugging|pointing|reaching|fishing|hunting|driving|walking|running|climbing|swimming|building|repairing|cleaning|sweeping|chopping|hammering|sliding|shuffling|dealing|stacking|tapping|rocking|humming|whistling|peeling|stirring|sat|stood|leaned|listened|watched|talked|laughed|smiled|nodded|held|carried|poured|drank|ate|read|wrote|cooked|worked|waited|looked|stared|gazed|reached|pointed|shrugged|smoked|sewed|knitted|washed|swept|drove|walked|ran|climbed|fished|hunted|played)\b/gi;
+function scenePropsIn(text){
+  const found = [];
+  SCENE_PROP_PATTERNS.forEach(([re, label]) => {
+    if(re.test(text) && !found.includes(label)) found.push(label);
+  });
+  /* a specific phrase subsumes its generic part ("kitchen table"
+     already says table, "pickup truck" already says truck) */
+  return found.filter(label => !found.some(other =>
+    other !== label && other.split(/\s+/).includes(label)));
+}
+function sceneLightIn(text){
+  const found = [];
+  SCENE_LIGHT_PATTERNS.forEach(([re, label]) => {
+    if(re.test(text) && !found.includes(label)) found.push(label);
+  });
+  return found;
+}
+function sceneRolesIn(text){
+  const found = [];
+  SCENE_ROLE_RE.lastIndex = 0;
+  let m;
+  while((m = SCENE_ROLE_RE.exec(text)) !== null){
+    /* "her mother's house" mentions a place, not a person present */
+    if(/^\s*['’]s\b/.test(text.slice(m.index + m[0].length))) continue;
+    const role = m[1].toLowerCase();
+    if(!found.includes(role)) found.push(role);
+  }
+  return found;
+}
+/* Activity phrases as written ("playing dominoes", "listening to
+   a debate over foreign aid"), cut at the clause boundary. */
+function sceneActivitiesIn(text){
+  const found = [];
+  SCENE_ACTIVITY_VERB_RE.lastIndex = 0;
+  let m;
+  while((m = SCENE_ACTIVITY_VERB_RE.exec(text)) !== null &&
+        found.length < 5){
+    const rest = text.slice(m.index + m[1].length)
+      .split(/[,;:!?]|\s+while\s+|\s+as\s+|\s+when\s+|\s+and\s+|\s+but\s+/i)[0];
+    const words = rest.trim().split(/\s+/).filter(Boolean).slice(0, 7);
+    while(words.length &&
+          /^(the|a|an|to|at|on|in|with|over|for|from|her|his|their|up|down|out|back|away|again|still|just)$/i
+            .test(words[words.length - 1])) words.pop();
+    const phrase = (m[1].toLowerCase() +
+      (words.length ? " " + words.join(" ") : ""))
+      .replace(/[.]+$/, "").trim();
+    if(phrase.length >= 4 &&
+       !found.some(x => x.includes(phrase) || phrase.includes(x)))
+      found.push(phrase);
+  }
+  return found;
+}
+function sceneHardExposition(text){
+  return /\b(years (ago|before|earlier)|in those days|history|founded|company|corporation|management|shut down|for good|strike began|went on strike|had been (?:built|founded|closed|shut))\b/i
+    .test(text);
+}
+/* One chapter sentence cleaned into visual staging: quoted speech,
+   dialogue attribution, biography and thought clauses removed. */
+function cleanSceneDetailSentence(text){
+  let t = String(text || "").replace(/\s+/g, " ").trim()
+    .replace(/["“][^"”]*["”]/g, " ")
+    .replace(/\([^)]{0,120}\)/g, " ").trim();
+  /* trailing/leading dialogue attribution ("…, Old Bob advised") */
+  t = t.replace(/,\s*(?:[A-Z][A-Za-z]+|he|she|they)\s+(?:said|asked|replied|answered|advised|offered|added|continued|murmured|whispered|shouted|called|told|insisted)\b[^.]*$/i, "")
+       .replace(/^(?:[A-Z][A-Za-z]+|he|she|they)\s+(?:said|asked|replied|answered|advised|offered|added|continued|murmured|whispered|shouted|called|told|insisted)\b[^,.;]*[,;]\s*/i, "");
+  /* biography relative clauses ("…, who had worked the mills…") */
+  t = t.replace(/,\s+who (?:had|was|were)\b[^.]*$/i, "");
+  t = t.replace(/\s+/g, " ").replace(/\s+([,.;!?])/g, "$1")
+       .replace(/^[,;\s]+/, "").replace(/[,;\s]+$/, "").trim();
+  t = t.replace(/^(?:and|but|then|now)\s+/i, "");
+  if(t) t = t.charAt(0).toUpperCase() + t.slice(1);
+  if(t && !/[.!?]$/.test(t)) t += ".";
+  return t;
+}
+/* A long sentence contributes its most visual clauses, in order,
+   so a background clause at its end ("…while Robert…") survives. */
+function shortenSceneDetail(text, people){
+  if(text.length <= 300) return text;
+  const clauses = text.replace(/[.!?]$/, "")
+    .split(/\s*;\s*|\s+—\s+|\s*,\s+(?=while\b)|\s+(?=while\b)|\s*,\s+(?=as\b)/i)
+    .map(c => c.trim()).filter(c => c.length >= 12);
+  if(clauses.length < 2)
+    return text.slice(0, 300).replace(/\s+\S*$/, "") + ".";
+  const scored = clauses.map((clause, i) => {
+    let score = scenePropsIn(clause).length * 2 +
+      sceneActivitiesIn(clause).length * 2 +
+      sceneRolesIn(clause).length * 2 +
+      (/\b(background|behind|beside|across|at the|near the|in the doorway)\b/i
+        .test(clause) ? 2 : 0);
+    people.forEach(p => { if(p.re && countNameMentions(clause, p.re))
+      score += 3; });
+    if(/\b(thought|wondered|remembered|knew|felt|hoped|wished)\b/i
+        .test(clause)) score -= 4;
+    return { clause, i, score };
+  });
+  const picked = [];
+  let total = 0;
+  scored.slice().sort((a, b) => b.score - a.score).forEach(c => {
+    if(c.score <= 0 || total + c.clause.length > 300) return;
+    picked.push(c); total += c.clause.length + 2;
+  });
+  if(!picked.length)
+    return text.slice(0, 300).replace(/\s+\S*$/, "") + ".";
+  picked.sort((a, b) => a.i - b.i);
+  let joined = picked.map(c => c.clause).join(", ");
+  joined = joined.charAt(0).toUpperCase() + joined.slice(1);
+  return joined + ".";
+}
+/* Mention regex for a candidate, also matching the role word when
+   the character is known by it ("Granny" in the registry, "her
+   grandmother" in the text). Similar names are never merged. */
+function scenePersonMentionRe(candidate){
+  const names = characterAliasNames(candidate).slice();
+  const roleWords = { granny: "grandmother|granny|grandma",
+    grandmother: "grandmother|granny|grandma",
+    grandma: "grandmother|granny|grandma",
+    grandpa: "grandfather|grandpa",
+    grandfather: "grandfather|grandpa" };
+  const extra = roleWords[normWord(candidate.name)];
+  const parts = names.sort((a, b) => b.length - a.length)
+    .map(escapeRegExpText);
+  if(extra) parts.push(extra);
+  if(!parts.length) return null;
+  return new RegExp("(?:^|[^A-Za-zÀ-ÿ])(" + parts.join("|") +
+                    ")(?:['’]s)?(?![A-Za-zÀ-ÿ])", "gi");
+}
+function sceneClausesOf(text){
+  return String(text || "").replace(/[.!?]$/, "")
+    .split(/\s*;\s*|\s+—\s+|\s*,\s+(?=while\b)|\s+(?=while\b)|\s*,\s+and\s+/i)
+    .map(c => c.trim()).filter(Boolean);
+}
+/* What one person is doing in their clause, as a phrase:
+   "at the kitchen table playing dominoes", "in the background
+   listening to a debate over foreign aid", "leaning on the
+   counter with a coffee cup in his hand". */
+function scenePersonActivity(clause, mentionRe){
+  if(!clause || !mentionRe) return "";
+  mentionRe.lastIndex = 0;
+  const m = mentionRe.exec(clause);
+  if(!m) return "";
+  let rest = clause.slice(m.index + m[0].length).trim();
+  /* joint subject: "Nest and her grandmother are at the table…" */
+  rest = rest.replace(/^and\s+[^,;]{0,48}?\s+(?:is|are|was|were)\s+/i, "")
+             .replace(/^(?:is|are|was|were)\s+/i, "");
+  /* appositive description: "Michaelson, a tall gaunt millwright,
+     leaned on the counter" — the activity follows the appositive */
+  if(rest.startsWith(",")){
+    const after = rest.split(/,\s*/).filter(Boolean);
+    const active = after.find(part =>
+      sceneActivitiesIn(part).length ||
+      /^(sat|stood|leaned|listened|watched|talked|smiled|nodded)\b/i
+        .test(part));
+    rest = active || "";
+  }
+  rest = rest.replace(/^(?:said|asked|replied|answered|advised|offered|added|continued|murmured|whispered|shouted|called|told|insisted)\b[^.]*$/i, "")
+             .replace(/^(?:knew|thought|wondered|remembered|felt|hoped|wished|wanted|decided)\b[^.]*$/i, "")
+             .replace(/[,;\s]+$/, "").trim();
+  if(rest.length < 8){
+    const acts = sceneActivitiesIn(clause);
+    return acts.length ? acts[0] : "";
+  }
+  if(rest.length > 100)
+    rest = rest.slice(0, 100).replace(/\s+\S*$/, "");
+  rest = rest.replace(/\s+(?:the|a|an|to|at|on|in|with|over|for|from|and|while|as)$/i, "");
+  return rest.charAt(0).toLowerCase() + rest.slice(1);
+}
+function extractSceneDetails(merged, main, candidates, chosenSettings,
+                             chapter){
+  const mainName = main ? main.name : "";
+  const people = candidates.map(c => ({
+    candidate: c, name: c.name, re: scenePersonMentionRe(c),
+    isMain: !!main && normWord(c.name) === normWord(mainName)
+  }));
+  const mainPerson = people.find(p => p.isMain) || null;
+  const scored = merged.map((s, offset) => {
+    const raw = s.text || "";
+    const cleaned = shortenSceneDetail(
+      cleanSceneDetailSentence(raw), people);
+    const mentioned = people.filter(p =>
+      p.re && countNameMentions(raw, p.re) > 0);
+    const roles = sceneRolesIn(raw);
+    const props = scenePropsIn(raw);
+    const activities = sceneActivitiesIn(raw);
+    const light = sceneLightIn(raw);
+    const placement = /\b(in the background|behind|beside|across from|across the|at the|around the|near the|in the doorway|on the porch|at a table|at the counter)\b/i
+      .test(raw);
+    const background = /\b(in the background|behind (?:him|her|them)|across the room|far (?:end|side)|near the door|in the doorway)\b/i
+      .test(raw);
+    const dialogueVerb = /\b(said|asked|replied|answered|advised|offered|added|continued|murmured|whispered|shouted|called|told|insisted)\b/i
+      .test(raw);
+    const quoted = (raw.match(/["“][^"”]*["”]/g) || []).join("").length;
+    let score = 0;
+    mentioned.forEach(p => { score += p.isMain ? 3 : 3.5; });
+    score += Math.min(roles.length, 2) * 2.5;
+    score += Math.min(props.length, 4) * 1.6;
+    score += Math.min(activities.length, 3) * 2;
+    score += Math.min(light.length, 2) * 2;
+    if(placement) score += 2.5;
+    if(background) score += 3;
+    if(s.settings && s.settings.length) score += 2;
+    if(s.mainPresent && !mentioned.length) score += 1;
+    if(cleaned.length >= 45 && cleaned.length <= 240) score += 1.5;
+    if(cleaned.length > 300) score -= 2;
+    if(sceneHardExposition(raw)) score -= 14;
+    else if(s.exposition) score -= 5;
+    if(/\b(thought|wondered|remembered|knew that|felt that|hoped|wished|imagined)\b/i
+        .test(raw)) score -= 4;
+    if(dialogueVerb) score -= 3;
+    if(quoted > raw.length * 0.3) score -= 4;
+    if(/\?\s*$/.test(raw)) score -= 3;
+    /* appearance of the main character already has its own
+       descriptor line; another person's appearance is scene detail */
+    if(mainPerson && mentioned.length === 1 && mentioned[0].isMain &&
+       appearanceTraits([raw]).length && !props.length &&
+       !activities.length) score -= 3;
+    /* A sentence about other people in a different place (Bob
+       Freemark at home while Old Bob is at the diner) is not part
+       of this scene, however descriptive it is: the merged segment
+       can span a scene change inside one block. A background
+       character in the same place (Robert by the radio) has no
+       conflicting venue and stays. */
+    const genericSettings = ["a small town", "a village", "a city",
+      "at home", "a house"];
+    const venueSettings = (s.settings || []).filter(x =>
+      !genericSettings.includes(x));
+    const settingFamily = phrase =>
+      /counter|coffee|table/.test(phrase) ? "counter" : phrase;
+    const elsewhere = mainPerson && mentioned.length &&
+      !mentioned.some(p => p.isMain) && !s.mainPresent &&
+      chosenSettings.length &&
+      ((venueSettings.length &&
+        !venueSettings.some(x => chosenSettings.includes(x) ||
+          chosenSettings.some(y =>
+            settingFamily(y) === settingFamily(x)))) ||
+       (/\bat home\b/i.test(raw) &&
+        !chosenSettings.some(x => /kitchen|home|house/.test(x))));
+    if(elsewhere) score -= 12;
+    const visual = mentioned.length || roles.length ||
+      (props.length && (activities.length || placement)) ||
+      (s.mainPresent && activities.length);
+    return { s, offset, raw, cleaned, mentioned, roles, props,
+             activities, light, placement, background, score,
+             elsewhere: !!elsewhere,
+             usable: !!visual && cleaned.length >= 25 &&
+               !sceneHardExposition(raw) && !elsewhere };
+  });
+  /* Greedy coverage pick: up to five detail sentences, favouring
+     people/props/activities not covered yet, within a length cap
+     that keeps the prompt concise but descriptive. */
+  const picked = [];
+  const coveredPeople = new Set(), coveredProps = new Set(),
+        coveredActivities = new Set(), coveredRoles = new Set();
+  let totalChars = 0;
+  const remaining = scored.filter(c => c.usable && c.score > 2);
+  while(picked.length < 5 && remaining.length){
+    let best = null, bestAdjusted = -Infinity;
+    remaining.forEach(cand => {
+      let adjusted = cand.score;
+      cand.mentioned.forEach(p => {
+        if(!coveredPeople.has(normWord(p.name))) adjusted += 3;
+      });
+      cand.roles.forEach(r => {
+        if(!coveredRoles.has(r)) adjusted += 2;
+      });
+      cand.props.forEach(p => {
+        if(!coveredProps.has(p)) adjusted += 1;
+      });
+      cand.activities.forEach(a => {
+        if(!coveredActivities.has(a.split(/\s+/)[0])) adjusted += 1;
+      });
+      if(cand.background &&
+         !picked.some(p => p.background)) adjusted += 2;
+      if(cand.light.length &&
+         !picked.some(p => p.light.length)) adjusted += 1.5;
+      /* once the people and props are covered, another sentence
+         about the same people doing the same thing at the same
+         table is redundancy, not descriptiveness */
+      const newInfo =
+        cand.mentioned.filter(p =>
+          !coveredPeople.has(normWord(p.name))).length +
+        cand.roles.filter(r => !coveredRoles.has(r)).length +
+        cand.props.filter(p => !coveredProps.has(p)).length +
+        cand.activities.filter(a =>
+          !coveredActivities.has(a.split(/\s+/)[0])).length +
+        (cand.light.length &&
+         !picked.some(p => p.light.length) ? 1 : 0) +
+        (cand.background &&
+         !picked.some(p => p.background) ? 1 : 0);
+      if(picked.length >= 2 && newInfo === 0) adjusted -= 6;
+      else if(picked.length >= 2 && newInfo === 1) adjusted -= 2;
+      /* near-duplicate wording adds nothing */
+      const words = new Set(cand.cleaned.toLowerCase()
+        .split(/[^a-z]+/).filter(w => w.length > 3));
+      picked.forEach(p => {
+        const other = new Set(p.cleaned.toLowerCase()
+          .split(/[^a-z]+/).filter(w => w.length > 3));
+        const shared = [...words].filter(w => other.has(w)).length;
+        const union = new Set([...words, ...other]).size || 1;
+        if(shared / union > 0.45) adjusted -= 6;
+        if(Math.abs(p.offset - cand.offset) <= 0) adjusted -= 99;
+      });
+      if(adjusted > bestAdjusted){
+        bestAdjusted = adjusted; best = cand;
+      }
+    });
+    if(!best || bestAdjusted <= 2) break;
+    remaining.splice(remaining.indexOf(best), 1);
+    if(picked.length && totalChars + best.cleaned.length > 780)
+      continue;
+    picked.push(best);
+    totalChars += best.cleaned.length + 1;
+    best.mentioned.forEach(p => coveredPeople.add(normWord(p.name)));
+    best.roles.forEach(r => coveredRoles.add(r));
+    best.props.forEach(p => coveredProps.add(p));
+    best.activities.forEach(a =>
+      coveredActivities.add(a.split(/\s+/)[0]));
+  }
+  picked.sort((a, b) => a.offset - b.offset);
+  const details = picked.map(c =>
+    cleanSummaryForScene(chapter, c.cleaned)).filter(Boolean);
+  /* Key elements: the concrete props and lighting of the picked
+     details, plus props the segment returns to even when no picked
+     sentence carries them. No generic topic keywords. */
+  const propCounts = {};
+  scored.filter(c => !c.elsewhere && !sceneHardExposition(c.raw))
+    .forEach(c => c.props.forEach(p =>
+      propCounts[p] = (propCounts[p] || 0) + 1));
+  const keyElements = [];
+  const addKey = label => {
+    if(label && !keyElements.includes(label) &&
+       !keyElements.some(other =>
+         other.split(/\s+/).includes(label)))
+      keyElements.push(label);
+  };
+  picked.forEach(c => c.props.forEach(addKey));
+  Object.entries(propCounts)
+    .filter(([, n]) => n >= 2)
+    .sort((a, b) => b[1] - a[1])
+    .forEach(([label]) => addKey(label));
+  picked.forEach(c => c.light.forEach(addKey));
+  /* Who else is actually in this scene, where they are in the
+     composition, and what they are doing. A character merely
+     mentioned elsewhere in the chapter (a separate place, history
+     or thought) does not qualify; a background character with
+     their own activity in the segment (Robert listening behind
+     the dominoes game) does, even in a sentence without the main
+     character. */
+  const pickedOffsets = new Set(picked.map(c => c.offset));
+  const mainOffsets = scored
+    .filter(c => c.s.named || c.s.mainPresent)
+    .map(c => c.offset);
+  const presence = [];
+  people.filter(p => !p.isMain).forEach(person => {
+    let mentions = 0, best = null;
+    scored.forEach(cand => {
+      if(!person.re || !countNameMentions(cand.raw, person.re))
+        return;
+      mentions++;
+      if(sceneHardExposition(cand.raw) || cand.elsewhere) return;
+      const clauses = sceneClausesOf(
+        cleanSceneDetailSentence(cand.raw));
+      const clause = clauses.find(cl =>
+        countNameMentions(cl, person.re) > 0) || cand.cleaned;
+      const activity = scenePersonActivity(clause, person.re);
+      const withMain = mainPerson &&
+        countNameMentions(cand.raw, mainPerson.re) > 0;
+      const nearMain = mainOffsets.some(o =>
+        Math.abs(o - cand.offset) <= 3);
+      const dialogue = /\b(said|asked|replied|answered|advised|offered|added|continued|murmured|whispered|shouted|called|told|insisted)\b/i
+        .test(cand.raw) || /["“]/.test(cand.raw);
+      const conflictingPlace = !withMain && cand.s.settings &&
+        cand.s.settings.length &&
+        !cand.s.settings.some(x => chosenSettings.includes(x)) &&
+        !cand.s.settings.some(x =>
+          /counter|coffee|table/.test(x) &&
+          chosenSettings.some(y => /counter|coffee|table/.test(y)));
+      let evidence = 0;
+      if(pickedOffsets.has(cand.offset)) evidence += 5;
+      if(withMain) evidence += 3;
+      else if(nearMain) evidence += 2;
+      if(activity) evidence += 3;
+      if(dialogue) evidence += 3;
+      if(cand.placement || cand.background) evidence += 1.5;
+      if(conflictingPlace) evidence -= 4.5;
+      if(cand.s.exposition) evidence -= 3;
+      if(!best || evidence > best.evidence)
+        best = { cand, clause, activity, withMain, dialogue,
+                 evidence };
+    });
+    if(!best) return;
+    const evidence = best.evidence + Math.min(2, mentions - 1);
+    if(evidence < 5) return;
+    const clauseText = best.clause || "";
+    const rawText = best.cand.raw;
+    let placement;
+    if(/\bin the background\b/i.test(clauseText) ||
+       /\b(across the room|far (?:end|side)|near the door|in the doorway|behind (?:him|her|them))\b/i
+         .test(clauseText))
+      placement = "in the background";
+    else if(mainName &&
+            new RegExp("across from " + escapeRegExpText(mainName),
+                       "i").test(rawText))
+      placement = "across from " + mainName +
+        (/\btable\b/i.test(rawText) ? " at the table" : "") +
+        " in the foreground";
+    else if(best.withMain &&
+            /\b(at|around|across|beside|next to|with)\b/i
+              .test(clauseText) &&
+            (best.cand.props.length || best.cand.placement))
+      placement = "with " + mainName + " in the foreground";
+    else if(best.withMain || best.dialogue)
+      placement = "in the midground";
+    else
+      placement = "in the background";
+    let activity = best.activity;
+    if(!activity && best.dialogue)
+      activity = mainName ? "talking with " + mainName : "talking";
+    presence.push({ name: person.name, placement, activity,
+                    mentions, evidence });
+  });
+  presence.sort((a, b) => b.evidence - a.evidence ||
+                          b.mentions - a.mentions);
+  return { text: details.join(" "), details,
+           keyElements: keyElements.slice(0, 7),
+           presence: presence.slice(0, 4) };
+}
 function majoritySceneForChapter(chapter, main){
   if(!chapter) return null;
   const sentences = chapterSentences(chapter);
   if(!sentences.length) return null;
   const mainName = main ? main.name : "";
+  const allCandidates = consolidatedCharacterCandidates();
   const cacheKey = [chapter.key, sentences.length, chapter.startChar,
-    chapter.endChar, mainName].join("|");
+    chapter.endChar, mainName,
+    allCandidates.map(c => c.name + ":" +
+      characterAliasNames(c).join(",")).join(";")].join("|");
   if(chapter._majoritySceneCache &&
      chapter._majoritySceneCache.key === cacheKey)
     return chapter._majoritySceneCache.result;
   const mainRe = main ? characterNameRegex(main.candidate) : null;
-  const otherNames = consolidatedCharacterCandidates()
+  const otherNames = allCandidates
     .filter(c => !main || normWord(c.name) !== normWord(mainName))
     .flatMap(c => characterAliasNames(c));
   const otherRe = otherNames.length ? new RegExp(
@@ -12369,7 +12899,7 @@ function majoritySceneForChapter(chapter, main){
     "at home", "a house"]);
   const venueSettings = new Set(["a small-town diner", "a coffee shop",
     "at the counter with coffee cups", "a kitchen", "a garage",
-    "a porch", "a living room", "a bedroom", "an office", "a school",
+    "a porch", "a living room", "a dining room", "a bedroom", "an office", "a school",
     "a classroom", "a church", "a tavern", "an inn", "a hospital",
     "a library", "a workshop", "a station", "a market", "a shop",
     "a store", "a castle", "a barn"]);
@@ -12411,146 +12941,64 @@ function majoritySceneForChapter(chapter, main){
     chosenSettings.push(phrase);
   });
   const setting = chosenSettings.join(", ");
-  /* concrete staging sentences from the majority scene: the main
-     character present and acting/talking in the setting, never a
-     background-exposition sentence about the company/history */
-  const excerptCandidates = merged.map((s, offset) => {
-    let score = 0;
-    if(s.named) score += 6;
-    else if(s.mainPresent) score += 3;
-    if(s.settings.length) score += 3;
-    if(s.action) score += 3;
-    if(/\b(gaze|looked|looking|eyes|hands?|sat|stood|coffee|cups?|counter|table|smiled|nodded|leaned|reached|held)\b/i
-        .test(s.text)) score += 2;
-    /* appearance belongs in the character description, not
-       repeated in the scene excerpt — unless it describes
-       another person in the sentence ("Michaelson, a tall,
-       gaunt millwright"), which is concrete scene detail */
-    const otherPerson = (s.text.match(/\b[A-Z][a-z]+\b/g) || [])
-      .some(w => !mainName.split(/\s+/).includes(w) &&
-        s.text.indexOf(w) > 0);
-    if(otherPerson) score += 2;
-    else if(appearanceTraits([s.text]).length) score -= 3;
-    if(/\b(gaze|looked at|faced|turned to)\b/i.test(s.text)) score += 3;
-    /* a registry character in the excerpt gets their own
-       description sentence in the prompt; prefer a moment
-       involving someone not otherwise described */
-    if(otherNames.some(n => s.text.includes(n))) score -= 2;
-    /* the setting is already stated in the prompt's first
-       sentence; the excerpt should add the moment, not repeat
-       "at the counter with coffee cups" */
-    if(s.settings.some(x => chosenSettings.includes(x))) score -= 6;
-    if(s.text.length >= 45 && s.text.length <= 240) score += 2;
-    if(s.exposition) score -= 8;
-    /* dialogue and its attribution ("Old Bob advised, giving him
-       a look") are not visual scene description */
-    if(/\b(said|advised|asked|replied|answered|offered|added|continued|murmured|whispered|shouted|called)\b/i
-        .test(s.text)) score -= 6;
-    const quoted = (s.text.match(/["“][^"”]*["”]/g) || [])
-      .join("").length;
-    if(quoted > s.text.length * 0.3) score -= 4;
-    if(/^(he|she|they)\b/i.test(s.text) && !s.named) score -= 1;
-    return { s, offset, score };
-  }).sort((a, b) => b.score - a.score);
-  const picked = [];
-  const remaining = excerptCandidates.slice();
-  while(picked.length < 1 && remaining.length){
-    /* second sentence must add something new — a different
-       person or action — not repeat the first sentence's
-       setting (counter/coffee) again */
-    remaining.sort((a, b) => {
-      const adjusted = cand => cand.score -
-        (picked.some(p => p.s.settings.some(x =>
-          cand.s.settings.includes(x))) ? 4 : 0);
-      return adjusted(b) - adjusted(a);
-    });
-    const cand = remaining.shift();
-    if(cand.score <= 0 && picked.length) break;
-    if(picked.some(p => Math.abs(p.offset - cand.offset) <= 1)) continue;
-    picked.push(cand);
+  /* Concrete scene description mined from the majority segment:
+     several descriptive sentences covering who is present, where
+     each person is (foreground vs background), what each is doing,
+     and the props/activity/lighting around them — as much of the
+     chapter's own descriptiveness as fits concisely, never a
+     dialogue fragment or background-exposition sentence. */
+  const mined = extractSceneDetails(merged, main, allCandidates,
+                                    chosenSettings, chapter);
+  let excerpt = mined.text;
+  if(!excerpt){
+    /* no sentence carried concrete staging: fall back to the
+       strongest main-character sentence, cleaned the same way */
+    const fallback = merged
+      .filter(s => !s.exposition && (s.named || s.mainPresent))
+      .sort((a, b) => b.chars - a.chars)[0];
+    excerpt = fallback
+      ? cleanSummaryForScene(chapter,
+          shortenSceneDetail(
+            cleanSceneDetailSentence(fallback.text), []))
+      : "";
   }
-  picked.sort((a, b) => a.offset - b.offset);
-  let excerpt = picked.map(({ s }) => s.text
-    .replace(/["“][^"”]*["”]/g, "")          /* quoted speech */
-    .replace(/,\s+who (had|was|were)\b[^.]*$/i, "")  /* biography */
-    .replace(/\s+/g, " ").replace(/\s+([,.;!?])/g, "$1")
-    .replace(/^[,;\s]+/, "").trim())
-    .filter(t => t.length >= 25 &&
-      !/\b(said|advised|asked|replied|answered|offered|added|continued|murmured|whispered|shouted|called)\b/i
-        .test(t))
-    .join(" ");
-  excerpt = cleanSummaryForScene(chapter, excerpt).slice(0, 340);
-  const result = { text: excerpt, setting, share,
+  const result = { text: excerpt, details: mined.details,
+    keyElements: mined.keyElements, presence: mined.presence,
+    setting, share,
     startIndex: lo, endIndex: hi,
     sceneSentenceIndexes: merged
       .map((s, offset) => ({ s, index: lo + offset }))
       .filter(({ s }) => !s.exposition &&
         (s.mainPresent || s.dialogue || s.settings.length))
       .map(({ index }) => index),
-    keywords: chapterKeywords(setting + " " + excerpt, 8)
-      .filter(w => !["chapter", "book", "page", "pages"].includes(w)) };
+    keywords: mined.keyElements.length ? mined.keyElements.slice()
+      : chapterKeywords(setting + " " + excerpt, 8)
+        .filter(w => !["chapter", "book", "page", "pages"].includes(w)) };
   chapter.majoritySceneSetting = setting;
   chapter.majoritySceneShare = share;
   chapter._majoritySceneCache = { key: cacheKey, result };
   return result;
 }
-/* Other characters actually in the majority scene, each with a
-   concrete appearance description so a not-yet-established
-   character (e.g. Derry Howe) becomes established. Characters
-   merely elsewhere in the chapter are not included, and
-   identities stay separate — no trait ever moves between people
-   who share a name part. */
+/* Other characters actually in the majority scene, each with
+   their placement in the composition (with the main character in
+   the foreground, in the midground, or in the background), what
+   they are doing there, and a concrete fixed-appearance
+   description so a not-yet-established character (e.g. Derry
+   Howe) becomes established. Presence comes from the mined scene
+   details (extractSceneDetails): a background character with
+   their own activity in the segment qualifies even in a sentence
+   without the main character, while a character merely elsewhere
+   in the chapter (Bob Freemark at home while Old Bob is at the
+   diner) does not. Identities stay separate — no trait ever
+   moves between people who share a name part. */
 function characterPromptText(chapter, scene, main){
-  if(!scene) return "";
-  const allSentences = chapterSentences(chapter);
-  const sentences = (scene.sceneSentenceIndexes &&
-      scene.sceneSentenceIndexes.length)
-    ? scene.sceneSentenceIndexes.map(i => allSentences[i]).filter(Boolean)
-    : allSentences.slice(scene.startIndex || 0,
-        scene.endIndex || undefined);
-  if(!sentences.length) return "";
-  const mainRe = main ? characterNameRegex(main.candidate) : null;
-  /* only sentences the main character is actually in: a character
-     elsewhere in the chapter (Bob Freemark at home while Old Bob
-     is at the diner) is not in this scene */
-  const withMain = mainRe
-    ? sentences.filter(x => countNameMentions(x.text, mainRe) > 0)
-    : sentences;
-  const sceneText = withMain.map(x => x.text).join(" ");
-  /* Every other character actually in the scene gets a
-     fixed-appearance line carrying their Characters-tab description
-     (this book's age variation when present, otherwise the shared
-     character description) — the generator cannot see reference
-     images, so an established character still needs their concrete
-     descriptors in the prompt. The one exception is a character the
-     scene excerpt itself already names and describes (e.g.
-     Michaelson, "a tall, gaunt millwright"), who needs no second
-     line. */
+  if(!scene || !scene.presence || !scene.presence.length) return "";
   syncBookCharactersFromGlobal();
   const allCandidates = consolidatedCharacterCandidates();
-  const allNames = allCandidates.map(c => c.name);
-  const describedInExcerpt = candidate => {
-    if(!scene.text) return false;
-    return characterAliasNames(candidate).some(name => {
-      const idx = scene.text.indexOf(name);
-      if(idx < 0) return false;
-      const window = traitWindowAround(scene.text, name, idx,
-        allNames.filter(n => n !== candidate.name));
-      return appearanceTraits([window]).length >= 2;
-    });
-  };
-  const inScene = allCandidates
-    .filter(c => !main || normWord(c.name) !== normWord(main.name))
-    .map(c => ({ candidate: c,
-                 mentions: countNameMentions(sceneText,
-                   characterNameRegex(c)) }))
-    .filter(x => (x.mentions >= 1 ||
-      (scene.text && scene.text.includes(x.candidate.name))) &&
-      !describedInExcerpt(x.candidate))
-    .sort((a, b) => b.mentions - a.mentions)
-    .slice(0, 2);
-  if(!inScene.length) return "";
-  const lines = inScene.map(({ candidate }) => {
+  const lines = scene.presence.slice(0, 3).map(present => {
+    const candidate = allCandidates.find(c =>
+      normWord(c.name) === normWord(present.name));
+    if(!candidate) return "";
     let desc = hasCharacterDescription(candidate)
       ? candidate.description : "";
     if(!desc){
@@ -12571,10 +13019,17 @@ function characterPromptText(chapter, scene, main){
     }
     const descriptors = cleanCharacterDescription(
       desc + characterStyleNotesSuffix(candidate));
-    return descriptors
-      ? candidate.name +
-        " (secondary, smaller in the composition) must match this " +
-        "fixed appearance: " + descriptors + ";"
+    const activity = String(present.activity || "").trim();
+    /* the activity phrase often already carries the placement
+       ("in the background listening to…") — say it once */
+    const staging = activity && present.placement &&
+        activity.toLowerCase().includes(
+          String(present.placement).toLowerCase())
+      ? activity
+      : [present.placement, activity].filter(Boolean).join(", ");
+    const parts = [staging, descriptors].filter(Boolean);
+    return parts.length
+      ? candidate.name + " (" + parts.join("; ") + ");"
       : "";
   }).filter(Boolean);
   return lines.length
@@ -12631,9 +13086,13 @@ function deriveSceneText(chapter){
   /* The submitted prompt, in its fixed shape: composition lead;
      the main character's concrete appearance descriptors (derived
      from previous manually added images + book text) and
-     main-subject statement; the majority scene with its concrete
-     moment; key elements plus fixed-appearance lines for
-     not-yet-established secondary characters; and the full Style
+     main-subject statement; the majority scene with the concrete
+     descriptive sentences mined from that part of the chapter
+     (who is present, foreground/background placement, what each
+     person is doing, props, activity, lighting); concrete key
+     elements plus placement/activity/fixed-appearance lines for
+     secondary and background characters actually in the scene;
+     and the full Style
      description. Meta-instructions to this app (reference-image
      matching, style weighting) and the scene-only acceptance
      criteria are NOT prompt text — the generator cannot see
@@ -12658,10 +13117,15 @@ function deriveSceneText(chapter){
   const scene = majoritySceneForChapter(chapter, main);
   chapter.mainCharacterName = main ? main.name : "";
   const excerpt = scene && scene.text ? scene.text : "";
-  chapter.keywords = chapterKeywords(
-    (scene && scene.setting ? scene.setting + " " : "") +
-    (excerpt || summary), 8)
-    .filter(w => !["chapter", "book", "page", "pages"].includes(w));
+  /* concrete props/lighting mined from the majority scene, not
+     generic topic keywords ("foreign", "aid", "debate") */
+  const minedKeyElements = (scene && scene.keyElements) || [];
+  chapter.keywords = minedKeyElements.length
+    ? minedKeyElements.slice(0, 8)
+    : chapterKeywords(
+        (scene && scene.setting ? scene.setting + " " : "") +
+        (excerpt || summary), 8)
+        .filter(w => !["chapter", "book", "page", "pages"].includes(w));
   const style = state.sceneStyle;
   if(!style || style.fingerprint !== sceneStyleFingerprint() ||
      (state.sentences.length && style.textFingerprint !== sceneTextFingerprint()))
@@ -12675,6 +13139,9 @@ function deriveSceneText(chapter){
     descriptors: descriptors || "",
     setting: settingText,
     excerpt,
+    details: (scene && scene.details) || [],
+    keyElements: minedKeyElements.slice(),
+    presence: (scene && scene.presence) || [],
     keywords: chapter.keywords.slice(),
     styleText,
     manualRef: info.refs.some(r => r.manual),
@@ -12716,8 +13183,8 @@ function deriveSceneText(chapter){
       (settingText || where || "the setting of this chapter") + "." +
       (sceneMoment ? " " + sceneMoment : ""));
   }
-  const keyElements = chapter.keywords.length
-    ? "Key elements in the scene: " + chapter.keywords.join(", ") + "."
+  const keyElements = minedKeyElements.length
+    ? "Key elements in the scene: " + minedKeyElements.join(", ") + "."
     : "";
   if(keyElements || supportingText)
     paragraphs.push([keyElements, supportingText]
@@ -12732,8 +13199,9 @@ function deriveSceneText(chapter){
   }).join("\n\n");
 }
 /* Simplified retry prompt after a rejected image: the same shape,
-   closer on the main character, without key elements or secondary
-   characters. */
+   closer on the main character, keeping the core mined scene
+   description (who is where, doing what) and key props, without
+   the secondary characters' appearance lines. */
 function simplifiedSceneText(chapter){
   const info = chapter.scenePromptInfo || {};
   const name = info.mainName || chapter.mainCharacterName || "";
@@ -12741,6 +13209,12 @@ function simplifiedSceneText(chapter){
     chapter.majoritySceneSetting || "");
   const style = fullStyleText(info.styleText || stylePromptText());
   const descriptors = cleanCharacterDescription(info.descriptors || "");
+  const coreDetails = (info.details || []).slice(0, 3).join(" ")
+    .slice(0, 420).replace(/\s+\S*$/, "");
+  const coreMoment = coreDetails
+    ? (/[.!?]$/.test(coreDetails) ? coreDetails : coreDetails + ".")
+    : "";
+  const coreKeyElements = (info.keyElements || []).slice(0, 5);
   const paragraphs = [];
   if(name){
     paragraphs.push("Medium shot, eye level: " + name +
@@ -12754,15 +13228,20 @@ function simplifiedSceneText(chapter){
       ", never absent, never a tiny or distant background figure, " +
       "and never replaced by an empty setting.");
     paragraphs.push("Scene around " + name + ": " +
-      (info.setting || where || "the setting of this chapter") + ".");
+      (info.setting || where || "the setting of this chapter") + "." +
+      (coreMoment ? " " + coreMoment : ""));
   }else{
     paragraphs.push("Medium shot, eye level: the people in the scene " +
       "large in the foreground, occupying at least half the frame, " +
       "heads, shoulders and upper bodies clearly visible, faces " +
       "turned toward the viewer and sharply recognizable.");
     paragraphs.push("Scene: " +
-      (info.setting || where || "the setting of this chapter") + ".");
+      (info.setting || where || "the setting of this chapter") + "." +
+      (coreMoment ? " " + coreMoment : ""));
   }
+  if(coreKeyElements.length)
+    paragraphs.push("Key elements in the scene: " +
+      coreKeyElements.join(", ") + ".");
   paragraphs.push("Style: " + style);
   return paragraphs.join("\n\n");
 }
