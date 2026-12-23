@@ -982,12 +982,14 @@
   #ghostPlayBtn:hover{ opacity:1; }
   #ghostPlayBtn:focus-visible{ opacity:1;
                  outline:2px solid var(--accent); outline-offset:2px; }
-  /* Narrow screens, player minimized: one Back and one Forward
-     button plus the sync-mode button between them, sitting left
-     of the ghost play/pause. The mode defaults to Chapter (C) and
-     cycles Phrase ("), Paragraph (¶), Page (p), Scene (S); Back /
-     Forward jump by that unit. Wide layouts never show it — the
-     full player nav groups cover those widths. */
+  /* Player minimized/hidden (auto-hide or the indicator), at
+     every width: one Back and one Forward button plus the
+     sync-mode button between them, sitting left of the ghost
+     play/pause. The mode defaults to Chapter (C) and cycles
+     Phrase ("), Paragraph (¶), Page (p), Scene (S); Back /
+     Forward jump by that unit. It shows whenever the full
+     player/progress bar is hidden with a book open, and steps
+     aside only while the full player is visible. */
   #miniNav{ position:fixed; z-index:75; right:114px;
                  bottom:calc(7px + max(env(safe-area-inset-bottom, 0px),
                    var(--bottom-padding, 0px)));
@@ -1007,14 +1009,12 @@
   #miniNavMode{ border-color:var(--accent); background:var(--accent);
                  color:var(--accent-ink); }
   #miniNavMode:hover{ color:var(--accent-ink); }
-  @media (max-width:900px){
-    body.split-panels.player-on.chrome-bottom-hidden #miniNav{
-                 display:inline-flex; }
-    /* keyboard focus inside the hidden player reveals it, so the
-       compact controls step aside like the ghost play button */
-    body.chrome-bottom-hidden:has(#player :focus-visible) #miniNav{
-                 display:none; }
-  }
+  body.split-panels.player-on.chrome-bottom-hidden #miniNav{
+               display:inline-flex; }
+  /* keyboard focus inside the hidden player reveals it, so the
+     compact controls step aside like the ghost play button */
+  body.chrome-bottom-hidden:has(#player :focus-visible) #miniNav{
+               display:none; }
   @media (max-width:900px){
     body.side-open #sidePanelIndicator{ left:auto; right:14px;
                  top:calc(var(--top-panel-height, 110px) + .6rem + 3px); }
@@ -1569,7 +1569,7 @@
 
       <div class="how">
         <article><h3>The highlight follows</h3><p class="info-text">Playback position is mapped onto the extracted text, so the sentence being read stays highlighted and in view — when it would leave the visible reading area, the page scrolls it to the top of that area, clear of the toolbar and player. Scrolling the text yourself (mouse wheel, scrollbar, touch or keyboard) pauses that auto-scroll — the Follow button shows “paused” — so you can look ahead or back and tap a sentence to jump the audio there. Auto-scroll resumes, back at the highlighted sentence, after 5 seconds with no mouse, touch or scroll activity. Turning Follow off yourself keeps it off until you turn it back on.</p></article>
-        <article><h3>Tap to jump</h3><p class="info-text">Tap any sentence and the audio seeks to roughly that spot. Search, page jumps, playback speed and ±15-second skips are all in reach. When the player controls hide, a semi-transparent play/pause button stays in the bottom-right corner, so you can pause or resume without bringing the player back. On a narrow screen the hidden player also leaves one Back and one Forward button with a sync-mode button between them: it starts on Chapter (C) and tapping it cycles Phrase ("), Paragraph (¶), Page (p) and Scene (S), and Back/Forward jump by that unit.</p></article>
+        <article><h3>Tap to jump</h3><p class="info-text">Tap any sentence and the audio seeks to roughly that spot. Search, page jumps, playback speed and ±15-second skips are all in reach. When the player controls hide, a semi-transparent play/pause button stays in the bottom-right corner, so you can pause or resume without bringing the player back. The hidden player also leaves one Back and one Forward button with a sync-mode button between them, beside the play/pause button: it starts on Chapter (C) and tapping it cycles Phrase ("), Paragraph (¶), Page (p) and Scene (S), and Back/Forward jump by that unit.</p></article>
         <article><h3>Sync to the spoken words</h3><p class="info-text">Chapters are detected in the PDF; MP3s that don’t line up one-per-chapter are matched to the text by their start and end. Embedded captions are used when the audio has them, and full captions can be generated on your device. Manual sync anchors remain as a fallback for any drift.</p></article>
       </div>
 
@@ -4201,9 +4201,10 @@ function navTrack(dir){
     toast("Audio file " + (target + 1) + " of " + state.tracks.length + " · " + t.name + ".");
 }
 
-/* ---- Narrow screen, player minimized: one Back, one Forward,
-   and the sync-mode button between them (see #miniNav CSS; wide
-   layouts keep the full player nav groups and never show this).
+/* ---- Player minimized/hidden at any width: one Back, one
+   Forward, and the sync-mode button between them, beside the
+   ghost play/pause (see #miniNav CSS; hidden only while the
+   full player is visible).
    The mode defaults to Chapter (C) and cycles Phrase ("),
    Paragraph (¶), Page (p), Scene (S), then back to Chapter; the
    choice is remembered in this browser. Back/Forward jump to the
