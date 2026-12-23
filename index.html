@@ -2550,6 +2550,7 @@ const state = {
   sceneStyle: null, globalCharacters: [], globalCharactersLoaded: false,
   deletedGlobalCharacters: [], deletedGlobalCharactersLoaded: false,
   openSummaries: {}, summaryGenToken: 0, seekGuard: null,
+  lastSyncTrack: -1, lastSyncTime: 0,
   sceneJob: null, sceneOn: true, sceneIntensity: 50,
   bgChapterKey: null, bgSceneKey: null, bgImageKey: null, bgLayer: 0,
   sections: [], sectionSource: "", tocEntryCount: 0, outline: [],
@@ -4103,6 +4104,45 @@ function sentenceAtChar(ch){
   }
   return ans;
 }
+/* The first phrase at or after a boundary character — the landing
+   phrase for a scene/chapter/section start. This is deliberately
+   NOT sentenceAtChar(boundary - 1) / the sentence containing the
+   boundary: when a boundary falls inside (or just after) the last
+   phrase of the previous scene, the containing sentence is that
+   previous phrase, so a jump lands just prior to the scene and
+   the next click recomputes the same scene and sticks. A start
+   boundary always lands ON the first phrase that starts at or
+   after it. */
+function firstSentenceAtOrAfterChar(ch){
+  if(!state.sentences.length) return -1;
+  let lo = 0, hi = state.sentences.length - 1, idx = -1;
+  while(lo <= hi){
+    const mid = (lo + hi) >> 1;
+    if(state.sentences[mid].startChar >= ch){ idx = mid; hi = mid - 1; }
+    else lo = mid + 1;
+  }
+  return idx >= 0 ? idx : state.sentences.length - 1;
+}
+/* Playback sync must never move the highlight backwards on its
+   own. While the audio time advances on the same track, a mapped
+   sentence behind the highlighted one means the mapping regressed
+   (duration/alignment recomputed, a streamed seek corrected to a
+   frame just before a scene's first phrase) — holding the
+   highlight keeps it on the scene's first phrase instead of
+   snapping to the phrase just prior to the scene, which made
+   Next scene recompute the same scene forever. An explicit
+   backward seek (scrub, skip back: audio time goes down), a track
+   change, or paused sync may still move the highlight back.
+   Returns the sentence to highlight, or -1 to hold. */
+function resolvePlaybackSyncSentence(mappedIdx, playing, trackIndex, time){
+  const regressed = playing && mappedIdx >= 0 &&
+    mappedIdx < state.currentSentence &&
+    trackIndex === state.lastSyncTrack &&
+    time >= state.lastSyncTime - 0.5;
+  state.lastSyncTrack = trackIndex;
+  state.lastSyncTime = time;
+  return regressed ? -1 : mappedIdx;
+}
 
 /* ---- follow auto-scroll suspension ----
    Manually scrolling the text during playback (mouse wheel,
@@ -4574,9 +4614,10 @@ let seekGuardSeq = 0;
    sentence seeks to almost the same audio time, so the mapping can
    legitimately still name the pre-jump sentence for a while).
    The hold releases only when sync has caught up to the target in
-   the jump direction, when the reader scrubs/skips/taps elsewhere,
-   or after 90 seconds of actual playback past the landed seek —
-   and never by snapping back to the pre-jump sentence. While
+   the jump direction, when playback moves to another audio file,
+   or when the reader scrubs/skips/taps elsewhere — never by
+   snapping back to a phrase on the wrong side of the target
+   (such as the phrase just prior to a scene). While
    paused it holds indefinitely: pressing play resumes at the
    target, not at wherever the caption mapping last pointed. */
 function armManualJumpHold(sentence, trackIndex, time, preSentence){
@@ -4627,18 +4668,26 @@ function jumpToSentence(idx, opts){
   else if(chapter) updatePlayerThumbnail(chapter, scene);
   if(state.tracks.length){
     let trackIndex = opts.trackIndex, seekTime = opts.time;
+    /* Seek to a point just inside the target phrase, not its exact
+       boundary character: at a scene start the boundary time can
+       map back (caption plateau, MP3 frame granularity) to the
+       phrase just prior to the scene, snapping the highlight
+       there so Next scene recomputes the same scene and sticks.
+       One character in, the inverse mapping names the target
+       phrase itself. A pinned opts.time is left exact. */
+    const seekChar = s.endChar > s.startChar + 1
+      ? s.startChar + 1 : s.startChar;
     if(trackIndex == null || seekTime == null){
       const found = findTrackForChar(s.startChar);
       if(found){
         if(trackIndex == null) trackIndex = found.index;
         if(seekTime == null)
-          seekTime = trackIndex === found.index ? found.time
-            : charToTime(state.tracks[trackIndex], s.startChar);
+          seekTime = charToTime(state.tracks[trackIndex], seekChar);
       }
     }
     if(trackIndex != null && state.tracks[trackIndex]){
       if(seekTime == null || !isFinite(seekTime))
-        seekTime = charToTime(state.tracks[trackIndex], s.startChar);
+        seekTime = charToTime(state.tracks[trackIndex], seekChar);
       /* The hold (armManualJumpHold) keeps highlight/bookmark at
          the jump target until the seek lands AND caption sync has
          caught up to the target, so a Scene/Page jump cannot
@@ -4685,7 +4734,10 @@ function jumpToPage(pageNum){
 }
 function jumpToChapterStart(chapter){
   if(!chapter) return;
-  const idx = Math.max(0, sentenceAtChar(chapter.startChar));
+  /* first phrase at/after the chapter boundary, never the phrase
+     containing the boundary (which can be the previous chapter's
+     last phrase) */
+  const idx = Math.max(0, firstSentenceAtOrAfterChar(chapter.startChar));
   if(jumpToSentence(idx))
     toast(chapter.title + (state.tracks.length ? " — audio moved there too." : "."));
 }
@@ -4787,31 +4839,44 @@ function sceneStartChar(scene){
     ? state.sentences[scene.startSentence] : null;
   return s ? s.startChar : Infinity;
 }
-/* The sentence a jump to this scene lands on: the first sentence
-   at or after the scene start (an empty scene lands on the next
-   scene's first sentence, which the de-duplication in
-   sceneNavEntries then collapses into that scene). A scene whose
-   stored offset is unusable lands on its startSentence instead,
-   so auto-detected scenes with a corrupt/shared offset still
-   step one distinct sentence at a time. */
+/* The sentence a jump to this scene lands on — the scene's first
+   phrase: the first sentence whose startChar is at or after the
+   scene boundary, never the sentence containing the boundary or
+   the phrase just prior to the scene (landing there made Next
+   scene recompute the same scene and stick). An empty scene
+   lands on the next scene's first sentence, which the
+   de-duplication in sceneNavEntries then collapses into that
+   scene. A scene whose stored offset is unusable lands on its
+   startSentence instead, so auto-detected scenes with a
+   corrupt/shared offset still step one distinct sentence at a
+   time. This one function is the landing for the player Scene
+   buttons, the mini-nav S mode, the Scenes tab jump, the split
+   marker and the hover hint, so they can never disagree about
+   where a scene starts. */
 function sceneLandingSentence(scene){
-  if(!state.sentences.length) return -1;
-  if(!sceneStartCharValid(scene) && scene &&
-     Number.isInteger(scene.startSentence) &&
-     scene.startSentence >= 0 &&
-     scene.startSentence < state.sentences.length)
-    return scene.startSentence;
-  const ch = sceneStartChar(scene);
-  if(!isFinite(ch)) return -1;
-  /* binary search by character position (nav hints recompute this
-     for every scene on each playback position update) */
-  let lo = 0, hi = state.sentences.length - 1, idx = -1;
-  while(lo <= hi){
-    const mid = (lo + hi) >> 1;
-    if(state.sentences[mid].startChar >= ch){ idx = mid; hi = mid - 1; }
-    else lo = mid + 1;
-  }
-  return idx >= 0 ? idx : state.sentences.length - 1;
+  if(!state.sentences.length || !scene) return -1;
+  const byStart = Number.isInteger(scene.startSentence) &&
+    scene.startSentence >= 0 &&
+    scene.startSentence < state.sentences.length
+    ? scene.startSentence : -1;
+  if(!sceneStartCharValid(scene)) return byStart;
+  const byBoundary = firstSentenceAtOrAfterChar(scene.startChar);
+  if(byStart < 0 || byStart === byBoundary) return byBoundary;
+  /* startSentence is the first phrase inside the scene's chapter
+     at/after the boundary (refreshChapterSceneRanges). When the
+     global search lands outside that chapter — the tail phrase
+     of the previous chapter, just prior to this scene — the
+     in-chapter first phrase is the scene start. When the global
+     landing is inside the chapter it is canonical and a
+     disagreeing startSentence is stale. */
+  const chapter = sceneChapter(scene);
+  const globalSentence = state.sentences[byBoundary];
+  if(chapter && globalSentence &&
+     (globalSentence.startChar < chapter.startChar ||
+      (chapter.endChar > chapter.startChar &&
+       globalSentence.startChar >= chapter.endChar)))
+    return byStart;
+  return byBoundary;
 }
 /* The book's scenes in reading order, chapter by chapter, each
    with its landing sentence. Every chapter contributes at least
@@ -4854,30 +4919,22 @@ function sceneNavEntries(){
 function sceneNavScenes(){
   return sceneNavEntries().map(entry => entry.scene);
 }
-/* Index of the scene the current sentence sits in, by landing
-   sentence: the last scene whose landing is at or before the
-   highlighted sentence. A scene that has already started (its
-   start falls inside the highlighted sentence, before its landing
-   sentence) also counts as current, but only when its stored
-   start is a plausible position between the previous landing and
-   its own — a corrupt shared offset must not make every scene
-   "current" at once. -1 before the first scene (front matter). */
+/* Index of the scene the current sentence sits in: the last
+   scene whose first phrase (landing sentence) starts at or
+   before the highlighted sentence. Nothing else promotes a
+   scene to current — in particular a boundary character that
+   falls inside the highlighted phrase does not make the next
+   scene current while the highlight is still on the phrase just
+   prior to it, so Next from that phrase lands ON the next
+   scene's first phrase, and the following Next advances beyond
+   it. -1 before the first scene (front matter). */
 function sceneNavCurrentIndex(entries){
   entries = entries || sceneNavEntries();
-  const cur = state.sentences[state.currentSentence];
-  if(!cur) return -1;
+  if(!state.sentences[state.currentSentence]) return -1;
   let current = -1;
   entries.forEach((entry, i) => {
     if(entry.landing <= state.currentSentence) current = i;
   });
-  const next = entries[current + 1];
-  if(next && sceneStartCharValid(next.scene)){
-    const prevLandingChar = current >= 0
-      ? state.sentences[entries[current].landing].startChar : -1;
-    if(next.scene.startChar <= cur.startChar &&
-       next.scene.startChar > prevLandingChar)
-      current++;
-  }
   return current;
 }
 /* The scene Back/Forward would land on: Back leaves the current
@@ -5038,7 +5095,7 @@ function navTrack(dir){
   const t = state.tracks[target];
   if(!t){ toast(dir < 0 ? "This is the first audio file." : "This is the last audio file."); return; }
   const range = trackCharRange(t);
-  const idx = Math.max(0, sentenceAtChar(range.start));
+  const idx = Math.max(0, firstSentenceAtOrAfterChar(range.start));
   if(jumpToSentence(idx, { trackIndex: target, time: 0 }))
     toast("Audio file " + (target + 1) + " of " + state.tracks.length + " · " + t.name + ".");
 }
@@ -5259,10 +5316,13 @@ audio.addEventListener("timeupdate", () => {
      the main bookmark must not yank back to it — that snap-back is
      what made Scene/Page Back/Forward look dead on a real book
      (paused, caption-synced, scene start near the current audio
-     time). The hold releases when sync reaches/passes the target,
-     or after 90s of actual playback past the landed seek, and
-     never by returning to the pre-jump sentence. While paused it
-     holds indefinitely, so play resumes at the target. */
+     time). The hold releases only when sync reaches/passes the
+     target in the jump direction (or playback moves to another
+     audio file, or the reader scrubs/skips/taps elsewhere) —
+     never by returning to a phrase on the wrong side of the
+     target, such as the phrase just prior to a scene, which
+     made Next scene recompute the same scene and stick. While
+     paused it holds indefinitely, so play resumes at the target. */
   const guard = state.seekGuard;
   let guarding = false;
   if(guard){
@@ -5276,50 +5336,51 @@ audio.addEventListener("timeupdate", () => {
     if(nearTime && !guard.landedAt) guard.landedAt = now;
     const mapped = onTrack
       ? sentenceAtChar(timeToChar(t, audio.currentTime)) : -1;
-    if(!guard.landedAt){
+    const caughtUp = mapped >= 0 && (guard.dir < 0
+      ? mapped <= guard.sentence
+      : mapped >= guard.sentence);
+    const movedToAnotherTrack = !onTrack &&
+      (guard.dir < 0 ? state.currentTrack < guard.trackIndex
+                     : state.currentTrack > guard.trackIndex);
+    if(caughtUp || movedToAnotherTrack){
+      state.seekGuard = null;
+    }else{
       guarding = true;
-      if(onTrack && audio.readyState >= 1 && guard.retries < 4 &&
-         now - guard.startedAt > 2500 &&
+      if(!guard.landedAt && onTrack && audio.readyState >= 1 &&
+         guard.retries < 4 && now - guard.startedAt > 2500 &&
          now - guard.lastRetryAt > 2500){
         guard.retries++;
         guard.lastRetryAt = now;
         try{ audio.currentTime = Math.max(0, guard.time); }catch(e){}
-      }else if(now > guard.holdUntil && mapped >= 0 &&
-               mapped !== guard.preSentence){
-        /* Seek never landed but playback has moved on elsewhere:
-           release to sync rather than hold forever. */
-        state.seekGuard = null;
-        guarding = false;
-      }else if(now > guard.until && !guard.warned &&
-               mapped === guard.preSentence){
+      }else if(!guard.warned &&
+               ((!guard.landedAt && now > guard.until) ||
+                guard.playedMs > 90000)){
+        /* Seek/sync still has not reached the target: keep holding
+           the highlight on the target phrase rather than snapping
+           back across the boundary; scrub/skip/tap takes over. */
         guard.warned = true;
         toast("The audio seek hasn’t landed yet — the highlight " +
           "is held at the jump target so it doesn’t snap back. " +
           "Scrub or tap a sentence to take over.");
       }
-    }else{
-      const caughtUp = mapped >= 0 && (guard.dir < 0
-        ? mapped <= guard.sentence
-        : mapped >= guard.sentence);
-      if(caughtUp){
-        state.seekGuard = null;
-      }else if(guard.playedMs > 90000 &&
-               mapped !== guard.preSentence){
-        /* Timeout: sync still has not reached the target after
-           90s of playback, but it has moved off the pre-jump
-           sentence, so releasing cannot snap back to it. */
-        state.seekGuard = null;
-      }else{
-        guarding = true;
-      }
     }
   }
+  let syncHeld = false;
   if(state.pages.length && !state.syncMode && !guarding){
-    setCurrentSentence(sentenceAtChar(timeToChar(t, audio.currentTime)), true, true);
+    const mappedIdx = sentenceAtChar(
+      timeToChar(t, audio.currentTime));
+    const syncIdx = resolvePlaybackSyncSentence(mappedIdx,
+      !audio.paused, state.currentTrack, audio.currentTime);
+    if(syncIdx >= 0) setCurrentSentence(syncIdx, true, true);
+    else syncHeld = true;
   }
-  /* main bookmark tracks progress while the MP3 plays */
+  /* main bookmark tracks progress while the MP3 plays; while the
+     sync floor holds the highlight on a scene's first phrase the
+     bookmark stays there too, not on the prior phrase */
   if(!audio.paused && !state.scrubbing && !guarding)
-    updateMainBookmark({ source: "audio" });
+    updateMainBookmark(syncHeld
+      ? { sentence: state.currentSentence }
+      : { source: "audio" });
 });
 audio.addEventListener("error", () => {
   const t = state.tracks[state.currentTrack];
@@ -9403,7 +9464,7 @@ function renderSectionList(){
         const chapter = chapterForSection(sec);
         if(chapter) jumpToChapterStart(chapter);
         else {
-          const idx = Math.max(0, sentenceAtChar(sec.startChar));
+          const idx = Math.max(0, firstSentenceAtOrAfterChar(sec.startChar));
           if(jumpToSentence(idx))
             toast(sec.title + (state.tracks.length ? " — audio moved there too." : "."));
         }
@@ -17554,7 +17615,10 @@ function collectSceneSplits(){
     const defs = [];
     (chapter.scenes || []).forEach(scene => {
       if(scene.sceneOrdinal === 0 && !scene.name) return;
-      const sentence = state.sentences[scene.startSentence];
+      /* anchor text is the scene's first phrase — the same landing
+         phrase navigation jumps to — so a restored split relocates
+         to that phrase, not the one prior to the scene */
+      const sentence = state.sentences[sceneLandingSentence(scene)];
       defs.push({ id: scene.id, name: scene.name || "",
         source: scene.source === "auto" ? "auto" : "manual",
         reason: scene.reason || "",
@@ -17599,12 +17663,13 @@ function refreshSceneSplitMarkers(){
     .forEach(el => el.remove());
   state.chapters.forEach(chapter => {
     (chapter.scenes || []).forEach(scene => {
-      if(scene.sceneOrdinal === 0 || scene.startSentence < 0) return;
-      const span = $("sent-" + scene.startSentence);
+      const landing = sceneLandingSentence(scene);
+      if(scene.sceneOrdinal === 0 || landing < 0) return;
+      const span = $("sent-" + landing);
       if(!span || !span.parentNode) return;
       const marker = document.createElement("span");
       marker.className = "scene-split-marker";
-      marker.dataset.idx = scene.startSentence;
+      marker.dataset.idx = landing;
       marker.dataset.sceneKey = scene.key;
       marker.title = "Scene " + (scene.sceneOrdinal + 1) +
         " starts here — right-click or long-press for scene options";
@@ -17817,8 +17882,9 @@ function nearestSceneSplit(chapter, sentence){
   let best = null, bestDist = Infinity;
   chapter.scenes.forEach(scene => {
     if(scene.sceneOrdinal === 0) return;
-    const dist = scene.startSentence >= 0
-      ? Math.abs(sentence.idx - scene.startSentence)
+    const landing = sceneLandingSentence(scene);
+    const dist = landing >= 0
+      ? Math.abs(sentence.idx - landing)
       : Math.abs(sentence.startChar - scene.startChar);
     if(dist <= bestDist){ best = scene; bestDist = dist; }
   });
@@ -18407,7 +18473,7 @@ function analyzePdfScenes(opts){
     detected += boundaries.length;
     if(!boundaries.length) return;
     const existingStarts = (chapter.scenes || [])
-      .map(scene => scene.startSentence)
+      .map(scene => sceneLandingSentence(scene))
       .filter(idx => idx >= 0);
     const before = (chapter.scenes || []).slice();
     let chapterAdded = 0;
@@ -18499,6 +18565,8 @@ window.__BR_SCENE_TEST__ = {
   exportBookBackup, buildCatalogExport, restoreImportedBook,
   normalizeBook, mergeCatalogImport,
   sceneNavEntries, sceneLandingSentence, jumpToSentence,
+  sceneNavCurrentIndex, firstSentenceAtOrAfterChar,
+  resolvePlaybackSyncSentence,
   armManualJumpHold, probeStorage, reprobeStorage, getStorageState,
   storeLocalBlobs, readLocalBlob, writeLargeJsonValue,
   readLargeJsonValue, hydrateLargeJson, loadCatalog,
@@ -19372,8 +19440,9 @@ function sceneAtViewport(chapter){
   const threshold = window.innerHeight * 0.5;
   let found = chapter.scenes[0];
   for(const scene of chapter.scenes){
-    if(scene.startSentence < 0) continue;
-    const el = $("sent-" + scene.startSentence);
+    const landing = sceneLandingSentence(scene);
+    if(landing < 0) continue;
+    const el = $("sent-" + landing);
     if(el && el.getBoundingClientRect().top <= threshold)
       found = scene;
     else if(el) break;
@@ -20048,10 +20117,11 @@ function renderScenes(){
       "add another split anywhere in the chapter, or to move the " +
       "nearest split before or after that text.</div>";
     scenes.forEach(scene => {
-      let sentence = state.sentences[scene.startSentence];
+      const landing = sceneLandingSentence(scene);
+      let sentence = state.sentences[landing];
       if(sentence && normWord(sentence.text) === normWord(c.title) &&
-         scene.endSentence > scene.startSentence)
-        sentence = state.sentences[scene.startSentence + 1];
+         scene.endSentence > landing)
+        sentence = state.sentences[landing + 1];
       const snippet = sentence
         ? sentence.text.replace(/\s+/g, " ").trim().slice(0, 110)
         : "";
@@ -20306,8 +20376,9 @@ $("sceneList").addEventListener("click", e => {
       '[data-scene-rename="' + CSS.escape(scene.key) + '"]');
     renameScene(scene, input ? input.value : scene.renameDraft);
   }else if(act === "jump"){
-    if(scene.startSentence >= 0){
-      jumpToSentence(scene.startSentence, { autoplay: false });
+    const landing = sceneLandingSentence(scene);
+    if(landing >= 0){
+      jumpToSentence(landing, { autoplay: false });
       if(window.innerWidth <= 900) toggleSidebar(false);
       toast(scene.title + " — starts on page " + scene.startPage + ".");
     }
