@@ -1226,6 +1226,25 @@
   .cat-form label,.cat-form .cat-label{ display:block; font-size:.85rem; font-weight:700; color:var(--muted); margin:.75rem 0 .35rem; }
   .cat-form label:first-of-type{ margin-top:0; }
   .cat-form .mrow{ margin-top:1rem; }
+  /* Device enrollment (APK only; unhidden by setupRepoImport in
+     the native shell context, never on hosted copies). */
+  .repo-enroll{ border:1px solid var(--line); border-radius:14px;
+                background:var(--paper); padding:1rem; margin-top:1rem; }
+  .repo-enroll h3{ font-family:var(--serif); margin:0 0 .4rem;
+                font-size:1.25rem; font-weight:600; }
+  .repo-enroll label{ display:block; font-size:.85rem; font-weight:700;
+                color:var(--muted); margin:.75rem 0 .35rem; }
+  .repo-enroll-row{ display:flex; gap:.5rem; flex-wrap:wrap;
+                align-items:center; }
+  .repo-enroll-row .text-input{ flex:1 1 200px; min-width:0; width:auto; }
+  .repo-enroll-status{ font-size:.88rem; line-height:1.5;
+                color:var(--muted); margin:.6rem 0 0; }
+  .repo-enroll-status:empty{ display:none; }
+  .repo-enroll-status.enrolled{ color:var(--teal); font-weight:600; }
+  .repo-enroll-status.error{ color:#b91c1c; }
+  :root[data-theme="dark"] .repo-enroll-status.error{ color:#f87171; }
+  @media (prefers-color-scheme: dark){
+    :root[data-theme="auto"] .repo-enroll-status.error{ color:#f87171; } }
   .source-toggle{ display:flex; gap:.45rem; flex-wrap:wrap; margin:.15rem 0 .35rem; }
   .source-toggle label{ display:inline-flex; align-items:center; gap:.45rem; margin:0; padding:.5rem .85rem;
     border:1px solid var(--line); border-radius:999px; background:var(--card); color:var(--ink);
@@ -1717,6 +1736,16 @@
       <button class="btn" id="catalogImportRepoBtn" type="button" hidden title="Fetch the latest backup published to the repo and merge it into this catalog">Import from repo</button>
       <button class="btn" id="catalogClose">Close</button>
     </div>
+    <div class="repo-enroll" id="repoEnrollSection" hidden>
+      <h3>Device enrollment</h3>
+      <p class="link-hint">Import from repo works only on the enrolled device. Enter the device enrollment code given for this device once &mdash; it is combined with this device&rsquo;s identity to seal the repo backup source on this device, and the code itself is not stored. Enrolling again replaces the previous enrollment on this device.</p>
+      <label for="repoEnrollCode">Device enrollment code</label>
+      <div class="repo-enroll-row">
+        <input class="text-input" id="repoEnrollCode" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Enter code">
+        <button class="btn primary" id="repoEnrollBtn" type="button">Enroll</button>
+      </div>
+      <p class="repo-enroll-status" id="repoEnrollStatus" aria-live="polite"></p>
+    </div>
   </div>
 </div>
 
@@ -1741,7 +1770,7 @@
       <h2 id="repoImportTitle">Import data from the repo?</h2>
     </div>
     <p>This app can fetch the latest backup published to the repo and merge it into the catalog on this device. You will see a preview first — additions and newer items are offered, anything changed on both sides is yours to choose, and nothing local is overwritten silently.</p>
-    <p>You will only be asked this once on this device. Either way, <strong>Import from repo</strong> stays available in the catalog&rsquo;s import section whenever you want it.</p>
+    <p>On first use you will be asked for your device enrollment code in the catalog&rsquo;s import section; after enrolling once on this device, imports decrypt on this device only. You will only be asked this once on this device. Either way, <strong>Import from repo</strong> stays available in the catalog&rsquo;s import section whenever you want it.</p>
     <div class="mrow">
       <button class="btn primary" id="repoImportYesBtn" type="button">Import</button>
       <button class="btn" id="repoImportNoBtn" type="button">Not now</button>
@@ -24739,28 +24768,56 @@ $("catalogImportInput").addEventListener("change", async () => {
 });
 /* ================= repo backup import (APK only) =================
    In the Android app the latest published backup can be fetched
-   straight from the repo instead of importing a file by hand. The
-   source address is never written in this file in readable form,
-   and no decryption key ships in this file either: only the
-   AES-GCM ciphertext + IV below. The key lives in the native
-   shell, bound to this device's identity (Android Keystore), and
-   the shell answers decryptRepoSource(ciphertext, iv) through
-   the bridge — so the address is usable only from that device's
-   app, and anyone holding just this file (hosted copies included)
-   has ciphertext with no way to open it. The prompt and button
-   are likewise gated to the native shell context — the injected
-   bridge / marker, a shell user-agent tag, or the app's own
-   local origin. Hosted copies (GitHub Pages, Netlify, local
-   files, the Muse space) never prompt and never show the button;
-   the Pages copy keeps its relative beside-the-page backup check
-   above. When the shell also exposes a stable device identity
-   through the bridge, the first successful decrypt is re-sealed
-   under a key derived from that identity and stored on the
-   device, and later imports open that device-bound copy. */
+   straight from the repo instead of importing a file by hand.
+   Access is bound to one enrolled device:
+
+   - The enrollment code is derived outside this file from that
+     device's unique identity and is never written here. The user
+     enters it once, on that device, in the catalog's import
+     section (Device enrollment code + Enroll).
+   - On enroll, an AES-GCM key is derived with PBKDF2 from the
+     code combined with the native device identity
+     (BookReaderNative.getDeviceIdentity()). The repo backup
+     source address — released by the native shell at enroll time
+     only, from the ciphertext below — is sealed under that key.
+     The enrollment key itself is then wrapped under a second
+     PBKDF2 key derived from the device identity alone, and only
+     that sealed blob is stored locally. The code field is
+     cleared and the code is not stored anywhere.
+   - Import from repo reverses it: the device identity unwraps
+     the enrollment key, which decrypts the source address.
+     Without enrollment, or on a device whose identity differs
+     from the enrolled one, unwrapping/decryption fails cleanly
+     and nothing is fetched or changed. The native shell is not
+     consulted at import time.
+   - If the shell offers enrollDevice(code) or
+     verifyEnrollmentCode(code), the code is checked with it at
+     enroll time (returning false rejects the code;
+     enrollDevice may also return the source address directly).
+     Without such a hook the shell cannot tell a correct code
+     from any other string, so code checking is the shell's part
+     of the contract; the device binding above holds either way.
+
+   No enrollment code, key, or source address appears in this
+   file in readable form — only the AES-GCM ciphertext + IV
+   below, which the shell opens at enroll time. The prompt,
+   button, and enrollment section are likewise gated to the
+   native shell context — the injected bridge / marker, a shell
+   user-agent tag, or the app's own local origin. Hosted copies
+   (GitHub Pages, Netlify, local files, the Muse space) never
+   prompt and never show any of it; the Pages copy keeps its
+   relative beside-the-page backup check above. */
 const REPO_SEAL_IV = "9/kxt+N/tqFPjn4M";
 const REPO_SEAL_CT = "L0cCO0zvVMLiiR0qdmnLNAuNLhuMCkB0rNflhSNn7pxu" + "tsyEA8HMZyv0vnGH4q2z2O2+DkfzUSO8zZQlgrJ5b3Lb" + "fpmw/vHcBrI=";
 const REPO_IMPORT_PROMPT_KEY = "bookReader.repoImportPrompt.v1";
-const REPO_DEVICE_SEAL_KEY = "bookReader.repoSource.deviceBound.v1";
+const REPO_ENROLLMENT_KEY = "bookReader.repoEnrollment.v2";
+/* Pre-enrollment device-bound seal, superseded by enrollment:
+   removed on enroll and never read, so an unenrolled device
+   cannot import through the old path. */
+const REPO_LEGACY_DEVICE_SEAL_KEY = "bookReader.repoSource.deviceBound.v1";
+const REPO_PBKDF2_ITERATIONS = 210000;
+const REPO_ENROLL_AAD = "book-reader-repo-enrollment-v2";
+const REPO_WRAP_AAD = "book-reader-repo-enrollment-wrap-v2";
 function isApkContext(){
   try{
     if(window.__BR_NATIVE__ || window.BookReaderNative) return true;
@@ -24803,64 +24860,214 @@ function nativeDeviceIdentity(){
   }catch(e){ /* shell without an identity: fall through */ }
   return "";
 }
-async function deviceBoundKey(identity, salt){
+async function pbkdf2AesKey(secret, salt, iterations, extractable, usages){
   const material = await crypto.subtle.importKey("raw",
-    new TextEncoder().encode(identity), "PBKDF2", false, ["deriveKey"]);
+    new TextEncoder().encode(secret), "PBKDF2", false, ["deriveKey"]);
   return crypto.subtle.deriveKey(
-    { name: "PBKDF2", salt, iterations: 120000, hash: "SHA-256" },
-    material, { name: "AES-GCM", length: 256 }, false,
-    ["encrypt", "decrypt"]);
+    { name: "PBKDF2", salt, iterations, hash: "SHA-256" },
+    material, { name: "AES-GCM", length: 256 }, extractable, usages);
 }
-async function openDeviceBoundSource(identity){
-  try{
-    const sealed = readJsonStorage(REPO_DEVICE_SEAL_KEY, null);
-    if(!sealed || sealed.v !== 1 || !sealed.salt || !sealed.iv || !sealed.ct)
-      return "";
-    const key = await deviceBoundKey(identity, b64ToBytes(sealed.salt));
-    const plain = await crypto.subtle.decrypt(
-      { name: "AES-GCM", iv: b64ToBytes(sealed.iv) }, key,
-      b64ToBytes(sealed.ct));
-    const url = new TextDecoder().decode(plain);
-    return /^https:\/\//.test(url) ? url : "";
-  }catch(e){ return ""; /* identity changed: re-open the sealed source */ }
+function enrollmentBlob(){
+  const blob = readJsonStorage(REPO_ENROLLMENT_KEY, null);
+  if(!blob || blob.v !== 2 || !blob.salt || !blob.wrapSalt ||
+     !blob.iv || !blob.ct || !blob.wrapIv || !blob.wrappedKey)
+    return null;
+  return blob;
 }
-async function sealSourceForDevice(identity, url){
-  const salt = crypto.getRandomValues(new Uint8Array(16));
-  const iv = crypto.getRandomValues(new Uint8Array(12));
-  const key = await deviceBoundKey(identity, salt);
-  const ct = new Uint8Array(await crypto.subtle.encrypt(
-    { name: "AES-GCM", iv }, key, new TextEncoder().encode(url)));
-  writeJsonStorage(REPO_DEVICE_SEAL_KEY, { v: 1,
-    salt: bytesToB64(salt), iv: bytesToB64(iv), ct: bytesToB64(ct),
-    sealedAt: new Date().toISOString() });
+function hasRepoEnrollment(){ return !!enrollmentBlob(); }
+function setEnrollmentStatus(text, kind){
+  const el = $("repoEnrollStatus");
+  if(!el) return;
+  el.textContent = text || "";
+  el.className = "repo-enroll-status" + (kind ? " " + kind : "");
 }
-/* Open the repo backup source. APK context only, and only the
-   native shell can open it: this file carries ciphertext alone,
-   the key stays in the shell bound to this device's identity.
-   The result is used for the fetch and not stored in readable
-   form (only the device-bound sealed copy above). */
-async function repoSourceUrl(){
-  if(!isApkContext())
-    throw new Error("Repo import is only available in the app.");
-  const identity = nativeDeviceIdentity();
-  if(identity && window.crypto && crypto.subtle){
-    const bound = await openDeviceBoundSource(identity);
-    if(bound) return bound;
-  }
+function clearLegacyDeviceSeal(){
+  try{ delete sessionJsonCache[REPO_LEGACY_DEVICE_SEAL_KEY]; }catch(e){}
+  try{ localStorage.removeItem(REPO_LEGACY_DEVICE_SEAL_KEY); }catch(e){}
+}
+/* The repo backup source address, released by the native shell
+   at enroll time only. The code is checked with the shell first
+   when it offers a hook for that. */
+async function bridgeRepoSourceUrl(code){
   const bridge = window.BookReaderNative;
   let url = "";
   try{
-    if(bridge && typeof bridge.decryptRepoSource === "function")
+    if(bridge && typeof bridge.enrollDevice === "function"){
+      const result = bridge.enrollDevice(code);
+      if(result === false)
+        throw new Error("that enrollment code was not accepted " +
+          "for this device — check the code and try again");
+      if(typeof result === "string") url = result;
+    }else if(bridge &&
+             typeof bridge.verifyEnrollmentCode === "function" &&
+             bridge.verifyEnrollmentCode(code) === false){
+      throw new Error("that enrollment code was not accepted " +
+        "for this device — check the code and try again");
+    }
+    if(!url && bridge &&
+       typeof bridge.decryptRepoSource === "function")
       url = bridge.decryptRepoSource(REPO_SEAL_CT, REPO_SEAL_IV);
-    else if(bridge && typeof bridge.getRepoBackupUrl === "function")
+    else if(!url && bridge &&
+            typeof bridge.getRepoBackupUrl === "function")
       url = bridge.getRepoBackupUrl();
-  }catch(e){ url = ""; }
+  }catch(e){
+    if(e && /enrollment code/.test(e.message || "")) throw e;
+    url = "";
+  }
   if(typeof url !== "string" || !/^https:\/\//.test(url))
     throw new Error("this app build does not include the device " +
-      "key for the repo backup yet — update the app, then try again");
-  if(identity && window.crypto && crypto.subtle)
-    await sealSourceForDevice(identity, url).catch(() => {});
+      "key for the repo backup yet — update the app, then enroll again");
   return url;
+}
+let enrollBusy = false;
+async function enrollThisDevice(){
+  if(!isApkContext() || enrollBusy) return;
+  const input = $("repoEnrollCode");
+  const btn = $("repoEnrollBtn");
+  const code = input ? input.value.trim() : "";
+  if(code.length < 6){
+    setEnrollmentStatus("Enter the device enrollment code given " +
+      "for this device, then tap Enroll.", "error");
+    if(input) input.focus();
+    return;
+  }
+  const identity = nativeDeviceIdentity();
+  if(!identity){
+    if(input) input.value = "";
+    setEnrollmentStatus("This app build does not expose a device " +
+      "identity, so this device cannot be enrolled yet — update " +
+      "the app, then enroll again.", "error");
+    return;
+  }
+  if(!window.crypto || !crypto.subtle){
+    if(input) input.value = "";
+    setEnrollmentStatus("Encryption is not available in this " +
+      "context, so this device cannot be enrolled here.", "error");
+    return;
+  }
+  enrollBusy = true;
+  const label = btn ? btn.textContent : "";
+  if(btn){ btn.disabled = true; btn.textContent = "Enrolling…"; }
+  setEnrollmentStatus("Enrolling this device…", "");
+  try{
+    const url = await bridgeRepoSourceUrl(code);
+    const salt = crypto.getRandomValues(new Uint8Array(16));
+    const wrapSalt = crypto.getRandomValues(new Uint8Array(16));
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const wrapIv = crypto.getRandomValues(new Uint8Array(12));
+    const enrollKey = await pbkdf2AesKey(
+      code + "\u0000" + identity, salt, REPO_PBKDF2_ITERATIONS,
+      true, ["encrypt", "decrypt"]);
+    const ct = new Uint8Array(await crypto.subtle.encrypt(
+      { name: "AES-GCM", iv,
+        additionalData: new TextEncoder().encode(REPO_ENROLL_AAD) },
+      enrollKey, new TextEncoder().encode(url)));
+    const deviceKey = await pbkdf2AesKey(
+      identity, wrapSalt, REPO_PBKDF2_ITERATIONS,
+      false, ["wrapKey", "unwrapKey"]);
+    const wrappedKey = new Uint8Array(await crypto.subtle.wrapKey(
+      "raw", enrollKey, deviceKey,
+      { name: "AES-GCM", iv: wrapIv,
+        additionalData: new TextEncoder().encode(REPO_WRAP_AAD) }));
+    const persisted = writeJsonStorage(REPO_ENROLLMENT_KEY, {
+      v: 2, alg: "PBKDF2-SHA256+AES-GCM",
+      iterations: REPO_PBKDF2_ITERATIONS,
+      salt: bytesToB64(salt), wrapSalt: bytesToB64(wrapSalt),
+      iv: bytesToB64(iv), ct: bytesToB64(ct),
+      wrapIv: bytesToB64(wrapIv),
+      wrappedKey: bytesToB64(wrappedKey),
+      enrolledAt: new Date().toISOString() });
+    clearLegacyDeviceSeal();
+    setEnrollmentStatus("Enrolled for this device." +
+      (persisted ? " Import from repo will now decrypt on this " +
+        "device only."
+        : " Permanent storage is blocked in this context, so " +
+          "the enrollment is kept for this session only."),
+      "enrolled");
+    toast("Enrolled for this device. Import from repo will now " +
+      "decrypt on this device only.");
+  }catch(err){
+    const msg = err && err.message ? err.message : "enrollment failed";
+    setEnrollmentStatus("Couldn’t enroll this device (" + msg +
+      "). Nothing was stored.", "error");
+    toast("Couldn’t enroll this device (" + msg + ").");
+  }finally{
+    /* The code is never kept: clear the field after every
+       attempt, success or failure. */
+    if(input) input.value = "";
+    enrollBusy = false;
+    if(btn){ btn.disabled = false; btn.textContent = label; }
+  }
+}
+/* Open the enrolled repo backup source: the device identity
+   unwraps the enrollment key, which decrypts the address.
+   Without enrollment, or under a different device identity,
+   this fails cleanly before anything is fetched. */
+async function openEnrolledRepoSource(){
+  const blob = enrollmentBlob();
+  if(!blob)
+    throw new Error("this device is not enrolled yet. Enter " +
+      "your device enrollment code in the catalog’s import " +
+      "section and tap Enroll, then try Import from repo again");
+  const identity = nativeDeviceIdentity();
+  if(!identity)
+    throw new Error("this app build does not expose a device " +
+      "identity, so the enrolled repo backup cannot be opened " +
+      "on this device — update the app, then re-enroll");
+  if(!window.crypto || !crypto.subtle)
+    throw new Error("encryption is not available in this " +
+      "context, so the enrolled repo backup cannot be opened here");
+  const iterations = (blob.iterations >= 10000 &&
+                      blob.iterations <= 2000000)
+    ? blob.iterations : REPO_PBKDF2_ITERATIONS;
+  try{
+    const deviceKey = await pbkdf2AesKey(
+      identity, b64ToBytes(blob.wrapSalt), iterations,
+      false, ["wrapKey", "unwrapKey"]);
+    const enrollKey = await crypto.subtle.unwrapKey(
+      "raw", b64ToBytes(blob.wrappedKey), deviceKey,
+      { name: "AES-GCM", iv: b64ToBytes(blob.wrapIv),
+        additionalData: new TextEncoder().encode(REPO_WRAP_AAD) },
+      { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+    const plain = await crypto.subtle.decrypt(
+      { name: "AES-GCM", iv: b64ToBytes(blob.iv),
+        additionalData: new TextEncoder().encode(REPO_ENROLL_AAD) },
+      enrollKey, b64ToBytes(blob.ct));
+    const url = new TextDecoder().decode(plain);
+    if(!/^https:\/\//.test(url)) throw new Error("bad source");
+    return url;
+  }catch(e){
+    throw new Error("the enrollment stored on this device could " +
+      "not be decrypted — it may belong to a different device. " +
+      "Re-enroll on this device with your device enrollment " +
+      "code, then try Import from repo again");
+  }
+}
+async function repoSourceUrl(){
+  if(!isApkContext())
+    throw new Error("Repo import is only available in the app.");
+  return openEnrolledRepoSource();
+}
+/* Reflect the enrollment state in the import section. A stored
+   blob is verified against this device's identity (the decrypted
+   address is discarded) so a blob from another device reads as
+   a mismatch, not as enrolled. */
+async function refreshEnrollmentStatus(){
+  if(!isApkContext()) return;
+  if(!hasRepoEnrollment()){
+    setEnrollmentStatus("Not enrolled on this device yet — " +
+      "Import from repo stays locked until you enroll.", "");
+    return;
+  }
+  setEnrollmentStatus("Checking enrollment for this device…", "");
+  try{
+    await openEnrolledRepoSource();
+    setEnrollmentStatus("Enrolled for this device.", "enrolled");
+  }catch(e){
+    setEnrollmentStatus("An enrollment is stored here, but it " +
+      "does not decrypt on this device — re-enroll with your " +
+      "device enrollment code.", "error");
+  }
 }
 let repoImportBusy = false;
 async function importFromRepo(){
@@ -24915,10 +25122,18 @@ async function importFromRepo(){
     $("mergeBackdrop").classList.add("on");
     $("mergeApplyBtn").focus();
   }catch(err){
-    toast("Couldn’t import from the repo (" +
-      (err && err.message ? err.message : "fetch failed") +
-      "). Check the connection and try Import from repo again — " +
-      "nothing was changed.");
+    const msg = err && err.message ? err.message : "fetch failed";
+    if(/enroll/i.test(msg)){
+      /* Enrollment problems are not connection problems: say so
+         plainly and point at the enrollment section. */
+      toast("Couldn’t import from the repo — " + msg +
+        " Nothing was changed.");
+      refreshEnrollmentStatus();
+    }else{
+      toast("Couldn’t import from the repo (" + msg +
+        "). Check the connection and try Import from repo again — " +
+        "nothing was changed.");
+    }
   }finally{
     repoImportBusy = false;
     if(btn){ btn.disabled = false; btn.textContent = label; }
@@ -24938,7 +25153,15 @@ function recordRepoImportAnswer(answer){
 function answerRepoImportPrompt(answer){
   recordRepoImportAnswer(answer);
   $("repoImportBackdrop").classList.remove("on");
-  if(answer === "import") importFromRepo();
+  if(answer !== "import") return;
+  if(hasRepoEnrollment()){ importFromRepo(); return; }
+  /* Not enrolled yet: take the user straight to the enrollment
+     field instead of failing the import. */
+  openCatalogModal();
+  const input = $("repoEnrollCode");
+  if(input) input.focus();
+  toast("Enter your device enrollment code to finish setting " +
+    "up Import from repo on this device.");
 }
 function maybeAskRepoImport(retries){
   if(!isApkContext()) return;
@@ -24961,8 +25184,15 @@ function setupRepoImport(){
   document.body.classList.add("apk-context");
   const btn = $("catalogImportRepoBtn");
   if(btn) btn.hidden = false;
+  const section = $("repoEnrollSection");
+  if(section) section.hidden = false;
+  refreshEnrollmentStatus();
 }
 $("catalogImportRepoBtn").addEventListener("click", importFromRepo);
+$("repoEnrollBtn").addEventListener("click", enrollThisDevice);
+$("repoEnrollCode").addEventListener("keydown", e => {
+  if(e.key === "Enter"){ e.preventDefault(); enrollThisDevice(); }
+});
 $("repoImportYesBtn").addEventListener("click",
   () => answerRepoImportPrompt("import"));
 $("repoImportNoBtn").addEventListener("click",
