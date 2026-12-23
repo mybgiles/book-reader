@@ -1267,6 +1267,51 @@
   :root[data-theme="dark"] .btn.danger{ border-color:#f87171; color:#f87171; }
   @media (prefers-color-scheme: dark){ :root[data-theme="auto"] .btn.danger{ border-color:#f87171; color:#f87171; } }
   .catalog-empty{ color:var(--muted); font-size:.92rem; line-height:1.55; margin:.9rem 0 0; }
+  /* Cloud/downloaded state per book and per file: an outline cloud is
+     accessed from the cloud and not kept; a white-filled cloud is
+     downloaded and kept locally (or kept in this browser's cache where
+     no local file storage is available). */
+  .catalog-title-row{ display:flex; gap:.55rem; align-items:center; }
+  .cloud-toggle{ flex:none; width:2.35rem; height:2.35rem; border-radius:999px;
+    border:1px solid var(--line); background:var(--card); color:var(--muted);
+    display:inline-flex; align-items:center; justify-content:center; cursor:pointer; padding:0; }
+  .cloud-toggle svg{ width:1.35rem; height:1.35rem; }
+  .cloud-toggle:hover,.cloud-toggle:focus-visible{ color:var(--accent); border-color:var(--accent); outline:none; }
+  .cloud-toggle.downloaded{ color:var(--ink); background:var(--accent-soft, var(--card)); border-color:var(--accent); }
+  .cloud-toggle.downloaded svg .cloud-shape{ fill:#fff; }
+  .cloud-toggle.partial{ color:var(--accent); border-style:dashed; }
+  .cloud-toggle.confirm-remove{ color:#b91c1c; border-color:#b91c1c; background:#fef2f2; }
+  :root[data-theme="dark"] .cloud-toggle.confirm-remove{ color:#f87171; border-color:#f87171; background:rgba(185,28,28,.18); }
+  @media (prefers-color-scheme: dark){ :root[data-theme="auto"] .cloud-toggle.confirm-remove{ color:#f87171; border-color:#f87171; background:rgba(185,28,28,.18); } }
+  .cloud-toggle[disabled]{ opacity:.55; cursor:wait; }
+  .cloud-toggle.busy svg{ animation:cloudPulse 1s ease-in-out infinite alternate; }
+  @keyframes cloudPulse{ from{ opacity:.35; } to{ opacity:1; } }
+  @media (prefers-reduced-motion: reduce){ .cloud-toggle.busy svg{ animation:none; } }
+  .catalog-files{ margin-top:.55rem; }
+  .catalog-files summary{ cursor:pointer; font-size:.85rem; font-weight:600; color:var(--muted); }
+  .catalog-file-list{ display:grid; gap:.35rem; margin-top:.5rem; max-height:15rem; overflow:auto; padding-right:.15rem; }
+  .catalog-file{ display:flex; gap:.55rem; align-items:center; border:1px solid var(--line);
+    border-radius:10px; background:var(--card); padding:.35rem .55rem; min-width:0; }
+  .catalog-file .cloud-toggle{ width:2rem; height:2rem; }
+  .catalog-file .cloud-toggle svg{ width:1.15rem; height:1.15rem; }
+  .catalog-file .fname{ flex:1 1 auto; min-width:0; font-size:.88rem; font-weight:600; word-break:break-word; }
+  .catalog-file .fstate{ display:block; font-weight:400; font-size:.78rem; color:var(--muted); word-break:break-all; }
+  .catalog-file .fkind{ flex:none; font-size:.72rem; font-weight:700; letter-spacing:.06em;
+    text-transform:uppercase; color:var(--muted); }
+  /* Scan-for-files dialog */
+  #scanFilesBackdrop{ position:fixed; inset:0; background:rgba(20,16,8,.55); z-index:85;
+    display:none; align-items:center; justify-content:center; padding:1rem; }
+  #scanFilesBackdrop.on{ display:flex; }
+  .scan-folder-row{ display:flex; gap:.6rem; flex-wrap:wrap; align-items:center; margin:.45rem 0 .8rem; }
+  .scan-folder-label{ flex:1 1 220px; min-width:0; font-size:.9rem; color:var(--muted); word-break:break-all; }
+  .scan-folder-label strong{ color:var(--ink); }
+  .scan-results{ display:grid; gap:.5rem; margin-top:.8rem; max-height:46vh; overflow:auto; }
+  .scan-result{ display:flex; gap:.6rem; align-items:flex-start; border:1px solid var(--line);
+    border-radius:12px; background:var(--paper); padding:.65rem .8rem; }
+  .scan-result .smeta{ flex:1 1 auto; min-width:0; }
+  .scan-result .stitle{ font-family:var(--serif); font-weight:600; word-break:break-word; }
+  .scan-result .ssub{ font-size:.82rem; color:var(--muted); line-height:1.45; word-break:break-all; }
+  .scan-result.excluded{ opacity:.55; }
   .modal.wide{ max-width:680px; }
   .cat-form{ border:1px solid var(--line); border-radius:14px; background:var(--paper); padding:1rem; margin-top:1rem; }
   .cat-form h3{ font-family:var(--serif); margin:0 0 .8rem; font-size:1.25rem; font-weight:600; }
@@ -1361,6 +1406,7 @@
   <symbol id="i-upload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></symbol>
   <symbol id="i-catalog" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M12 6v7M8.5 9.5h7"/></symbol>
   <symbol id="i-cloud" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/><path d="M12 11v5.5m0 0L9.8 14.3M12 16.5l2.2-2.2"/></symbol>
+  <symbol id="i-cloud-state" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path class="cloud-shape" d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></symbol>
 </defs></svg>
 
 <div id="readerBg" aria-hidden="true">
@@ -1567,8 +1613,8 @@
             <div id="stagedAudioList"></div>
           </div>
         </div>
-        <p class="drop-note info-text" data-info-label="About drag, drop and local files">…or drag &amp; drop the PDF and MP3s anywhere on this page — they’ll be added to this setup, and the book still won’t open until you press Open book. Local files are processed in your browser and never uploaded — the one exception is if you generate chapter scene images, which sends a scene description built from each chapter’s main character and majority scene, the book’s style profile and character descriptions to the free image service (your uploaded images themselves are never sent). If you save the book to your catalog, copies of the local files are kept in this browser’s storage on this device so the book can be reopened later — where this browser context allows storage; if it is blocked here, they are kept for the session only and labelled as such.</p>
-        <p class="drop-note info-text" data-info-label="Using Google Drive links"><strong>Using Google Drive?</strong> In Drive, open <em>Share</em>, set General access to <strong>“Anyone with the link”</strong> (Viewer), then use <em>Share → Copy link</em> and paste that link above — paste it whole, including any <code>resourcekey</code> part, or Google will treat the file as private. The PDF needs a link to the PDF file itself; for the narration you can paste either a link to each MP3 or <strong>one link to the folder</strong> holding them all — the MP3s inside are found automatically, in filename order. Direct links to files hosted elsewhere work too. Note: Google blocks web pages from fetching Drive files directly, so Drive PDFs and MP3s are downloaded through a public CORS relay (allorigins.hexlet.app first, with others and — on a hosted copy that provides one — this site’s own proxy as fallbacks), so the file passes through that relay on its way to your browser. That works the same from a downloaded local HTML file. Once downloaded, the PDF (and any MP3 fetched whole) is cached in this browser, so reopening the book downloads nothing again.</p>
+        <p class="drop-note info-text" data-info-label="About drag, drop and local files">…or drag &amp; drop the PDF and MP3s anywhere on this page — they’ll be added to this setup, and the book still won’t open until you press Open book. Local files are processed in your browser and never uploaded — the one exception is if you generate chapter scene images, which sends a scene description built from each chapter’s main character and majority scene, the book’s style profile and character descriptions to the free image service (your uploaded images themselves are never sent). If you save the book to your catalog, local files are used in place at the location where they were found (in the app, through their local-storage location; on the web, through a file handle where the browser offers one) so the book can be reopened later without copying them — where no local location is available, copies are kept in this browser’s storage instead, or for the session only where storage is blocked here, and labelled as such.</p>
+        <p class="drop-note info-text" data-info-label="Using Google Drive links"><strong>Using Google Drive?</strong> In Drive, open <em>Share</em>, set General access to <strong>“Anyone with the link”</strong> (Viewer), then use <em>Share → Copy link</em> and paste that link above — paste it whole, including any <code>resourcekey</code> part, or Google will treat the file as private. The PDF needs a link to the PDF file itself; for the narration you can paste either a link to each MP3 or <strong>one link to the folder</strong> holding them all — the MP3s inside are found automatically, in filename order. Direct links to files hosted elsewhere work too. Note: Google blocks web pages from fetching Drive files directly, so Drive PDFs and MP3s are downloaded through a public CORS relay (allorigins.hexlet.app first, with others and — on a hosted copy that provides one — this site’s own proxy as fallbacks), so the file passes through that relay on its way to your browser. That works the same from a downloaded local HTML file. Cloud files are accessed from the cloud when the book is opened and are not kept — the outline cloud beside the book and each file in the catalog shows that state. Click the outline cloud to download a file to local storage through the file browser (folder and filename of your choice, defaulting to the source name; kept in this browser’s cache instead where no local storage is available), and the cloud fills in white; click the filled cloud to remove the local copy and go back to the cloud.</p>
         <div class="setup-finish">
           <div class="step">Step 3 · Open when ready</div>
           <h2>Name it, then open it</h2>
@@ -1588,8 +1634,9 @@
         <div class="catalog-head">
           <div>
             <h2>Your book catalog</h2>
-            <p class="info-text" data-info-label="About your book catalog">Save a book’s title with its PDF and audio — local files, links, or a mix (for example a local PDF with a Google Drive folder of MP3s). The catalog is saved in this browser on this device where storage is allowed (otherwise it is kept for the session only, with a warning below). Local PDF/MP3 files are stored here too. <strong>Export catalog</strong> makes a complete backup: for every book it includes info about all captions, chapter images and bookmarks, the caption and image files themselves, sync anchors, track ranges, summaries, the style/character profile, per-book age variations, and the shared character library with its character images — so clearing the cache loses none of them. Only the local PDF/MP3 files themselves stay referenced by name; re-add them after importing and everything re-links.</p>
+            <p class="info-text" data-info-label="About your book catalog">Save a book’s title with its PDF and audio — local files, links, or a mix (for example a local PDF with a Google Drive folder of MP3s). The catalog is saved in this browser on this device where storage is allowed (otherwise it is kept for the session only, with a warning below). Local PDF/MP3 files are stored here too. Each book and each of its files carries a cloud icon: an <strong>outline cloud</strong> means the file is accessed from the cloud when the book is opened and is not kept; a <strong>white-filled cloud</strong> means it was downloaded to local storage (click the outline cloud and choose the folder and filename in the file browser — the source name is the default — or, where no local storage is available, it is kept in this browser’s cache instead). Clicking a filled cloud removes the local copy and goes back to the cloud. Files added from a local source are used in place where they were found. <strong>Scan for files</strong> sets a default PDF folder and a default audio folder, scans them including subfolders, matches PDFs and MP3s by name, and adds or updates catalog entries with the files in place. <strong>Export catalog</strong> makes a complete backup: for every book it includes info about all captions, chapter images and bookmarks, the caption and image files themselves, sync anchors, track ranges, summaries, the style/character profile, per-book age variations, and the shared character library with its character images — so clearing the cache loses none of them. Only the local PDF/MP3 files themselves stay referenced by name; re-add them after importing and everything re-links.</p>
           </div>
+          <button class="btn" id="scanFilesBtn" type="button"><svg aria-hidden="true"><use href="#i-search"/></svg>Scan for files</button>
           <button class="btn primary" id="addBookBtn"><svg><use href="#i-catalog"/></svg>Add a book</button>
         </div>
         <p class="storage-notice" id="storageNoticeCatalog" hidden></p>
@@ -1714,7 +1761,7 @@
       <div class="mrow" style="margin-top:0"><span class="live-page live-page-only" data-live-page-control></span></div>
     </div>
     <div class="info-text" data-info-label="Hosting details">
-    <p>The app is one self-contained HTML file. It needs no server code, database or build step — the PDF text extraction and audio playback all happen in the visitor's browser, so any free static host works. Google Drive links need one workaround wherever the file lives: Google refuses to let a web page fetch Drive files directly, so downloads go through a public CORS relay (allorigins.hexlet.app first) — that works from a downloaded local HTML file just as it does hosted, and downloaded PDFs/MP3s are then cached in the browser so reopening a book downloads nothing again. The optional Netlify package adds a small <code>_redirects</code> file that also proxies Drive downloads through your own site as a fallback route (useful for audio seeking, but it spends your site’s bandwidth, so it is no longer the first choice):</p>
+    <p>The app is one self-contained HTML file. It needs no server code, database or build step — the PDF text extraction and audio playback all happen in the visitor's browser, so any free static host works. Google Drive links need one workaround wherever the file lives: Google refuses to let a web page fetch Drive files directly, so downloads go through a public CORS relay (allorigins.hexlet.app first) — that works from a downloaded local HTML file just as it does hosted, and cloud PDFs/MP3s are accessed from the cloud when a book is opened and not kept (outline cloud in the catalog) unless you click the cloud to download them to local storage — or keep them in this browser’s cache where no local storage is available — which fills the cloud in white. The optional Netlify package adds a small <code>_redirects</code> file that also proxies Drive downloads through your own site as a fallback route (useful for audio seeking, but it spends your site’s bandwidth, so it is no longer the first choice):</p>
     <ol>
       <li><strong>Just the file (simplest)</strong> — download <code>book-reader.html</code> below and open it directly in Chrome or Edge. Drive links, reading, playback, chapter scenes and speech recognition all work that way; no hosting and no hosting bandwidth at all.</li>
       <li><strong>Netlify (optional)</strong> — download <code>book-reader-netlify.zip</code> below and drag the zip onto Netlify's drop page (or unzip it and drag the folder). It contains <code>index.html</code> plus the <code>_redirects</code> proxy rules, and it is live in seconds. Deploying only the single HTML file to Netlify also works — Drive downloads use the public relays either way, with the proxy only as a fallback.</li>
@@ -1756,7 +1803,7 @@
         <button class="btn" type="button" id="catChoosePdfBtn">Choose local PDF file</button>
         <span class="local-file-info" id="catLocalPdfInfo" aria-live="polite"></span>
       </div>
-      <p class="link-hint info-text" data-info-label="About local PDF files">A local PDF is copied into this browser’s storage on this device when you save, so the book reopens here without the original file — or, where persistent storage is blocked in this context, kept in memory for this session only and labelled as such. The PDF file itself won’t be in an exported catalog backup (it is referenced by name), but the book’s captions, chapter images, bookmarks and anchors will be. If both a local PDF and a PDF link are given, the local file is used and the link is kept as a fallback.</p>
+      <p class="link-hint info-text" data-info-label="About local PDF files">A local PDF is used in place at the location where it was found when you save (in the app through local storage, on the web through a file handle where available), so the book reopens from that same file without a copy being made — where no local location is available it is copied into this browser’s storage instead, or, where persistent storage is blocked in this context, kept in memory for this session only and labelled as such. The PDF file itself won’t be in an exported catalog backup (it is referenced by name), but the book’s captions, chapter images, bookmarks and anchors will be. If both a local PDF and a PDF link are given, the local file is used and the link is kept as a fallback.</p>
       <span class="cat-label" id="catAudioSourceLabel">Audio (MP3s)</span>
       <div class="source-toggle" role="radiogroup" aria-labelledby="catAudioSourceLabel">
         <label><input type="radio" name="catAudioSource" value="links" checked>Individual MP3 links</label>
@@ -1769,7 +1816,7 @@
       <div id="catAudioFolderWrap" hidden>
         <label for="catAudioFolderLink">Drive folder link — every MP3 inside is used</label>
         <input class="text-input" id="catAudioFolderLink" type="url" inputmode="url" placeholder="https://drive.google.com/drive/folders/…" autocomplete="off" spellcheck="false">
-        <p class="link-hint info-text" data-info-label="About Drive folder audio">Share the folder as “Anyone with the link” (Viewer), then paste its link — no need to add each MP3. Audio files inside are found automatically and played in filename order (Chapter 2 before Chapter 10); other files and subfolders are ignored. The folder is re-checked every time you open the book, so MP3s you add later appear on their own. Google blocks web pages from reading Drive folder listings and files directly, so both the listing and the audio are fetched through a public CORS relay (allorigins.hexlet.app first, with this site’s own proxy as a fallback when the host provides one) — the files pass through that relay on their way to your browser, including from a downloaded local HTML file. MP3s downloaded whole (for captions or matching) are cached in this browser, so reopening the book doesn’t download them again.</p>
+        <p class="link-hint info-text" data-info-label="About Drive folder audio">Share the folder as “Anyone with the link” (Viewer), then paste its link — no need to add each MP3. Audio files inside are found automatically and played in filename order (Chapter 2 before Chapter 10); other files and subfolders are ignored. The folder is re-checked every time you open the book, so MP3s you add later appear on their own. Google blocks web pages from reading Drive folder listings and files directly, so both the listing and the audio are fetched through a public CORS relay (allorigins.hexlet.app first, with this site’s own proxy as a fallback when the host provides one) — the files pass through that relay on their way to your browser, including from a downloaded local HTML file. MP3s stay in the cloud (outline cloud in the catalog) and are fetched when the book is opened, not kept — including whole-file fetches for captions or matching — unless you click a file’s cloud to download it to local storage through the file browser (kept in this browser’s cache instead where no local storage is available), which fills the cloud in white.</p>
         <div style="margin-top:.6rem"><button class="btn" type="button" id="catFolderScanBtn"><svg><use href="#i-search"/></svg>Find MP3s in folder</button></div>
         <div class="folder-preview" id="catFolderPreview" aria-live="polite"></div>
       </div>
@@ -1779,13 +1826,14 @@
         <span class="local-file-info" id="catLocalAudioInfo" aria-live="polite"></span>
       </div>
       <div id="catLocalAudioList"></div>
-      <p class="link-hint info-text" data-info-label="About local MP3 files">Local MP3s are copied into this browser’s storage on this device when you save (or kept for this session only where persistent storage is blocked here) and play in the order listed, before any linked or folder tracks added here. The MP3 files themselves are not included in an exported catalog backup (they are referenced by name, and re-adding them after import re-links everything), but their captions, anchors and bookmarks are included. Deleting the book removes the stored copies.</p>
+      <p class="link-hint info-text" data-info-label="About local MP3 files">Local MP3s are used in place at the locations where they were found when you save (copied into this browser’s storage only where no local location is available, or kept for this session only where persistent storage is blocked here) and play in the order listed, before any linked or folder tracks added here. The MP3 files themselves are not included in an exported catalog backup (they are referenced by name, and re-adding them after import re-links everything), but their captions, anchors and bookmarks are included. Deleting the book removes the stored copies.</p>
       <div class="mrow">
         <button class="btn primary" type="submit" id="catSaveBtn">Save book</button>
         <button class="btn" type="button" id="catCancelBtn">Cancel</button>
       </div>
     </form>
     <div class="mrow">
+      <button class="btn" id="catalogScanFilesBtn" type="button"><svg aria-hidden="true"><use href="#i-search"/></svg>Scan for files</button>
       <button class="btn" id="catalogExportBtn"><svg><use href="#i-download"/></svg>Export catalog</button>
       <button class="btn" id="catalogImportBtn">Import catalog</button>
       <button class="btn" id="catalogImportCloudBtn" type="button" hidden title="Fetch the latest cloud backup and merge it into this catalog"><svg aria-hidden="true"><use href="#i-cloud"/></svg><span>Import Cloud backup</span></button>
@@ -1801,6 +1849,33 @@
         <button class="btn primary" id="repoEnrollBtn" type="button">Enroll</button>
       </div>
       <p class="repo-enroll-status" id="repoEnrollStatus" aria-live="polite"></p>
+    </div>
+  </div>
+</div>
+
+<div id="scanFilesBackdrop" role="dialog" aria-modal="true" aria-labelledby="scanFilesTitle">
+  <div class="modal wide">
+    <div class="modal-head">
+      <h2 id="scanFilesTitle">Scan for files</h2>
+      <button class="icon-btn" id="scanFilesCloseTop" aria-label="Close scan for files"><svg><use href="#i-close"/></svg></button>
+    </div>
+    <p class="info-text" data-info-label="About scanning for files">Set the default folder where your PDFs live and the default folder where your audio files live, then scan. Both folders are searched including subfolders, PDFs and MP3s are matched by name, and you can add new catalog entries or update existing ones to use the files where they are found — nothing is copied where this device lets the reader use files in place. The folder choices are remembered on this device.</p>
+    <span class="cat-label" style="display:block;font-size:.85rem;font-weight:700;color:var(--muted);margin:.75rem 0 .35rem">Default PDF folder</span>
+    <div class="scan-folder-row">
+      <span class="scan-folder-label" id="scanPdfFolderLabel">Not set yet</span>
+      <button class="btn" type="button" id="scanChoosePdfFolderBtn">Choose PDF folder…</button>
+    </div>
+    <span class="cat-label" style="display:block;font-size:.85rem;font-weight:700;color:var(--muted);margin:.75rem 0 .35rem">Default audio folder</span>
+    <div class="scan-folder-row">
+      <span class="scan-folder-label" id="scanAudioFolderLabel">Not set yet</span>
+      <button class="btn" type="button" id="scanChooseAudioFolderBtn">Choose audio folder…</button>
+    </div>
+    <p class="link-hint" id="scanFilesStatus" aria-live="polite"></p>
+    <div class="scan-results" id="scanResults"></div>
+    <div class="mrow">
+      <button class="btn primary" type="button" id="scanNowBtn"><svg aria-hidden="true"><use href="#i-search"/></svg>Scan now</button>
+      <button class="btn primary" type="button" id="scanApplyBtn" hidden>Add / update catalog</button>
+      <button class="btn" type="button" id="scanFilesClose">Close</button>
     </div>
   </div>
 </div>
@@ -2027,6 +2102,8 @@
 <input type="file" id="catalogImportInput" accept="application/json,.json" hidden>
 <input type="file" id="catPdfFileInput" accept="application/pdf,.pdf" hidden>
 <input type="file" id="catAudioFileInput" accept="audio/*,.mp3,.m4a,.m4b,.wav,.ogg" multiple hidden>
+<input type="file" id="scanPdfDirInput" webkitdirectory hidden>
+<input type="file" id="scanAudioDirInput" webkitdirectory hidden>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script>
@@ -3047,6 +3124,12 @@ async function handlePdfLink(raw, opts){
   if(link.error){ toast(link.error); setStatus(link.error); return false; }
   if(state.loadingPdf){ toast("A PDF is already downloading — give it a moment."); return false; }
   state.loadingPdf = true;
+  /* Outline cloud (the default): accessed from the cloud when the
+     book is opened and not kept. Filled cloud (keepDownload): a kept
+     cache copy answers first and a fresh download is kept. A PDF
+     downloaded to a local file never reaches here — openBook uses
+     that file in place instead. */
+  const keepDownload = !!opts.keepDownload;
   const label = link.kind === "drive" ? "Downloading PDF from Google Drive…" : "Downloading PDF…";
   setStatus(label);
   try{
@@ -3054,7 +3137,7 @@ async function handlePdfLink(raw, opts){
        no network at all — no relay, no site proxy, no Netlify bandwidth.
        If the cached copy somehow cannot be read, it is dropped and the
        link is downloaded fresh below. */
-    const cached = await getCachedDownloadBlob(link);
+    const cached = keepDownload ? await getCachedDownloadBlob(link) : null;
     if(cached){
       const cachedBytes = new Uint8Array(await cached.arrayBuffer());
       if(looksLikePdf(cachedBytes)){
@@ -3106,8 +3189,10 @@ async function handlePdfLink(raw, opts){
           /* Cache the bytes in this browser before opening, so reopening
              this book never downloads the PDF again. */
           const byteCount = bytes.length; /* pdf.js detaches the buffer on open */
-          const cachedNow = await putCachedDownloadBlob(link,
-            new Blob([bytes], { type: "application/pdf" }));
+          const cachedNow = keepDownload
+            ? await putCachedDownloadBlob(link,
+                new Blob([bytes], { type: "application/pdf" }))
+            : false;
           const ok = await loadPdfData(bytes.buffer, {
             displayName: opts.title || link.fileName || (link.kind === "drive" ? "PDF from Google Drive" : "PDF from link"),
             fallbackTitle: fallback, title: opts.title || ""
@@ -3116,7 +3201,9 @@ async function handlePdfLink(raw, opts){
             setStatus("Downloaded via " + via + " and cached in this browser (" +
               fmtBytes(byteCount) + "), so reopening this book won’t download it again.");
           else if(ok)
-            setStatus("Downloaded via " + via + " (" + fmtBytes(byteCount) + ").");
+            setStatus("Downloaded via " + via + " (" + fmtBytes(byteCount) + ")" +
+              (keepDownload ? "."
+                : " — accessed from the cloud and not kept. Click the outline cloud beside the book in the catalog to download it to local storage."));
           return ok;
         }
         if(looksLikeGoogleSignIn(bytes, finalUrl)){
@@ -3211,7 +3298,12 @@ async function cacheTrackDownloadBytes(track, bytes){
   const link = parseFileLink(track.originalLink);
   if(!link || link.error) return false;
   const blob = new Blob([bytes], { type: "audio/mpeg" });
-  const persistent = await putCachedDownloadBlob(link, blob);
+  /* Outline cloud: bytes fetched while the book is open are used for
+     this session only and never kept. Filled cloud: kept in the
+     local cache where no local file storage is available (a file
+     downloaded to local storage plays from there instead). */
+  const persistent = track.keepDownload
+    ? await putCachedDownloadBlob(link, blob) : false;
   attachCachedDownload(track, blob);
   renderTracks(); renderStagedAudio();
   return persistent;
@@ -3228,7 +3320,7 @@ async function cacheTrackDownloadBytes(track, bytes){
 async function fetchTrackResponse(track, opts){
   opts = opts || {};
   const rangeHeader = opts.headers && (opts.headers.Range || opts.headers.range);
-  if(track.originalLink && !track.cachedDownload){
+  if(track.originalLink && !track.cachedDownload && track.keepDownload){
     const link = parseFileLink(track.originalLink);
     const blob = link && !link.error ? await getCachedDownloadBlob(link) : null;
     if(blob){
@@ -3385,6 +3477,8 @@ function pushLinkedTrack(raw, opts, known){
   const track = { id: ++trackSeq, name, fileName: (known && known.fileName) || link.fileName || name,
     url: link.streamUrl, routes: link.routes, downloadRoutes: link.downloadRoutes, routeIdx: 0,
     originalLink: link.original, source: "link",
+    keepDownload: opts.keepDownloads
+      ? !!opts.keepDownloads[raw] : !!opts.keepDownload,
     duration: null, loadError: false, fileSize: null,
     captions: null, alignment: null, captionStatus: "checking",
     pendingCaptions: (opts.captionsByAudio && opts.captionsByAudio[raw]) || null,
@@ -3397,6 +3491,7 @@ function pushLinkedTrack(raw, opts, known){
      browser: attach that copy before probing, so reopening the book
      downloads nothing. pushTrack's probe waits for this check. */
   track._cacheCheck = (async () => {
+    if(!track.keepDownload) return; /* outline cloud: stream from cloud */
     const blob = await getCachedDownloadBlob(link);
     if(!blob) return;
     const head = new TextDecoder("latin1").decode(
@@ -24008,7 +24103,17 @@ function localFileMeta(raw){
   if(!raw || typeof raw !== "object") return null;
   const key = String(raw.key || ""), name = String(raw.name || "").trim();
   if(!key || !name) return null;
-  return { key, name, size: +raw.size || 0, type: String(raw.type || "") };
+  /* uri/path/location record where the file lives (SAF URI in the
+     APK, folder path from a scan, saved-file location) so it is used
+     in place there; sourceLink ties a downloaded copy back to the
+     cloud file it came from; origin says whether this app downloaded
+     it (safe to delete on revert) or the user added/found it locally
+     (unlink only, never delete the original). */
+  return { key, name, size: +raw.size || 0, type: String(raw.type || ""),
+           uri: String(raw.uri || ""), path: String(raw.path || ""),
+           location: String(raw.location || ""),
+           sourceLink: String(raw.sourceLink || ""),
+           origin: String(raw.origin || "") };
 }
 function bookLocalKeys(book){
   const keys = [];
@@ -24250,6 +24355,9 @@ function normalizeBook(raw){
     { pdfLink, audioLinks, audioFolderLink, audioFolderTracks, localPdf });
   return { id: String(raw.id || newBookId()), title: title || "Untitled book", pdfLink, audioLinks,
            audioFolderLink, audioFolderTracks, localPdf, localAudio, audioOrder,
+           fileStorage: normalizeFileStorage(
+             raw.fileStorage || (raw.backup && raw.backup.fileStorage),
+             { pdfLink, audioLinks, localPdf, localAudio }),
            sourceOrigins,
            deletedItems: normalizeDeletedItems(
              raw.deletedItems || (raw.backup && raw.backup.deletedItems)),
@@ -24283,6 +24391,1163 @@ function saveCatalog(){
   }
   return persisted;
 }
+
+/* ================= cloud / downloaded file state =================
+   Every catalog file (the PDF and each MP3) is in one of these states:
+   - "cloud" (outline cloud icon): accessed from its cloud/link source
+     when the book is opened — streamed or fetched then, and NOT kept.
+   - "downloaded" (white-filled cloud): downloaded through the file
+     browser / save picker to a folder and filename the user chose
+     (defaulting to the source name), or added from a local source and
+     used in place at the location where it was found. In the APK the
+     file stays in local storage behind its SAF URI marker — never a
+     browser-cache copy. On the web, File System Access handles keep
+     the saved/picked file in place the same way.
+   - "cache" (white-filled cloud): where no local file storage is
+     available (no native bridge, no File System Access), the filled
+     cloud means the file is downloaded into this browser's local
+     cache and kept; the outline cloud means it is downloaded only
+     while the book is open and not kept.
+   The state is stored per book/file in book.fileStorage, travels in
+   export backups, and merges on import like every other item. */
+const SCAN_FOLDERS_KEY = "bookReader.scanFolders.v1";
+const cloudBusyKeys = new Set();
+let pendingCloudRemoveKey = "";
+let pendingCloudRemoveTimer = null;
+
+function normalizeFileStorageEntry(raw){
+  if(!raw || typeof raw !== "object") return null;
+  const state = ["cloud", "downloaded", "cache", "local"].includes(raw.state)
+    ? raw.state : (raw.keep ? "downloaded" : "cloud");
+  return {
+    state,
+    keep: state !== "cloud",
+    name: String(raw.name || ""),
+    location: String(raw.location || ""),
+    uri: String(raw.uri || ""),
+    path: String(raw.path || ""),
+    localKey: String(raw.localKey || ""),
+    size: +raw.size || 0,
+    updatedAt: raw.updatedAt || null
+  };
+}
+function normalizeFileStorage(raw, bookLike){
+  const src = (raw && typeof raw === "object") ? raw : {};
+  const out = { pdf: normalizeFileStorageEntry(src.pdf), audio: {} };
+  if(src.audio && typeof src.audio === "object")
+    Object.keys(src.audio).forEach(link => {
+      const entry = normalizeFileStorageEntry(src.audio[link]);
+      if(entry) out.audio[link] = entry;
+    });
+  /* Infer defaults for books saved before this state existed: a local
+     file already present is downloaded/local; a bare link is cloud. */
+  if(bookLike){
+    if(!out.pdf && (bookLike.pdfLink || bookLike.localPdf))
+      out.pdf = normalizeFileStorageEntry(bookLike.localPdf
+        ? { state: "local", name: bookLike.localPdf.name,
+            location: bookLike.localPdf.location || bookLike.localPdf.path || "",
+            uri: bookLike.localPdf.uri || "", path: bookLike.localPdf.path || "",
+            localKey: bookLike.localPdf.key, size: bookLike.localPdf.size || 0 }
+        : { state: "cloud" });
+    (bookLike.audioLinks || []).forEach(link => {
+      if(out.audio[link]) return;
+      const meta = (bookLike.localAudio || []).find(m => m.sourceLink === link);
+      out.audio[link] = normalizeFileStorageEntry(meta
+        ? { state: "local", name: meta.name,
+            location: meta.location || meta.path || "",
+            uri: meta.uri || "", path: meta.path || "",
+            localKey: meta.key, size: meta.size || 0 }
+        : { state: "cloud" });
+    });
+  }
+  return out;
+}
+function fileStorageEntry(book, role, link){
+  if(!book) return null;
+  book.fileStorage = normalizeFileStorage(book.fileStorage, book);
+  return role === "pdf" ? book.fileStorage.pdf
+                        : (book.fileStorage.audio[link] || null);
+}
+function setFileStorageEntry(book, role, link, entry){
+  book.fileStorage = normalizeFileStorage(book.fileStorage, book);
+  const normalized = normalizeFileStorageEntry(Object.assign({},
+    entry, { updatedAt: new Date().toISOString() }));
+  if(role === "pdf") book.fileStorage.pdf = normalized;
+  else if(link) book.fileStorage.audio[link] = normalized;
+  book.updatedAt = new Date().toISOString();
+  return normalized;
+}
+/* The files shown for a book, one entry per PDF/MP3, with the state
+   the cloud icon should show. A downloaded entry whose local file is
+   missing on this device (e.g. imported from another device) reads as
+   cloud again, so clicking it re-downloads instead of removing. */
+function catalogFileEntries(book){
+  const entries = [];
+  const fs = normalizeFileStorage(book.fileStorage, book);
+  const missing = !!book.localFilesMissing;
+  const effective = (entry, meta, link) => {
+    if(meta && !(missing && link)) return entry && entry.state === "cache"
+      ? "cache" : (meta.origin === "downloaded" ? "downloaded" : "local");
+    if(entry && entry.state === "cache" && !missing) return "cache";
+    if(entry && (entry.state === "downloaded" || entry.state === "local") &&
+       meta && !missing) return entry.state;
+    return "cloud";
+  };
+  if(book.pdfLink || book.localPdf){
+    const meta = book.localPdf || null;
+    entries.push({ role: "pdf", link: book.pdfLink || "", meta,
+      entry: fs.pdf, state: effective(fs.pdf, meta, book.pdfLink),
+      name: (meta && meta.name) || (fs.pdf && fs.pdf.name) ||
+            sourceFileName(book, "pdf", book.pdfLink, meta) });
+  }
+  const linkedMetas = new Set();
+  (book.audioLinks || []).forEach(link => {
+    const meta = (book.localAudio || []).find(m => m.sourceLink === link) || null;
+    if(meta) linkedMetas.add(meta.key);
+    const entry = fs.audio[link] || null;
+    entries.push({ role: "audio", link, meta, entry,
+      state: effective(entry, meta, link),
+      name: (meta && meta.name) || (entry && entry.name) ||
+            sourceFileName(book, "audio", link, meta) });
+  });
+  (book.localAudio || []).forEach(meta => {
+    if(linkedMetas.has(meta.key)) return;
+    entries.push({ role: "audio", link: meta.sourceLink || "", meta,
+      entry: meta.sourceLink ? (fs.audio[meta.sourceLink] || null) : null,
+      state: missing && meta.sourceLink ? "cloud" : "local",
+      name: meta.name });
+  });
+  return entries;
+}
+function sourceFileName(book, role, link, meta){
+  if(meta && meta.name) return meta.name;
+  const origins = (book && book.sourceOrigins) || [];
+  const origin = origins.find(o => o.link === link && o.fileName) ||
+    (role === "pdf" ? origins.find(o => o.role === "pdf" && o.fileName) : null);
+  if(origin && origin.fileName) return origin.fileName;
+  const folderTrack = ((book && book.audioFolderTracks) || [])
+    .find(t => t.link === link);
+  if(folderTrack && folderTrack.fileName) return folderTrack.fileName;
+  const parsed = link ? parseFileLink(link) : null;
+  if(parsed && parsed.fileName) return parsed.fileName;
+  const title = (book && book.title) || "book";
+  return title.replace(/[\\/:*?"<>|]+/g, "").trim() +
+    (role === "pdf" ? ".pdf" : ".mp3");
+}
+function ensureFileExtension(name, role, link){
+  const clean = String(name || "").replace(/[\\/:*?"<>|]+/g, "").trim() ||
+    (role === "pdf" ? "book.pdf" : "audio.mp3");
+  if(/\.[a-z0-9]{2,5}$/i.test(clean)) return clean;
+  const parsed = link ? parseFileLink(link) : null;
+  const fromLink = parsed && parsed.fileName &&
+    (parsed.fileName.match(/\.[a-z0-9]{2,5}$/i) || [])[0];
+  return clean + (fromLink || (role === "pdf" ? ".pdf" : ".mp3"));
+}
+function fileMimeFor(name, role){
+  if(role === "pdf" || /\.pdf$/i.test(name)) return "application/pdf";
+  if(/\.m4a$/i.test(name)) return "audio/mp4";
+  if(/\.m4b$/i.test(name)) return "audio/mp4";
+  if(/\.wav$/i.test(name)) return "audio/wav";
+  if(/\.ogg$|\.oga$/i.test(name)) return "audio/ogg";
+  if(/\.opus$/i.test(name)) return "audio/opus";
+  if(/\.flac$/i.test(name)) return "audio/flac";
+  if(/\.aac$/i.test(name)) return "audio/aac";
+  return "audio/mpeg";
+}
+/* Can this platform keep a real local file (native SAF in the APK, or
+   File System Access on the web)? If not, the cloud icon controls the
+   browser cache instead. */
+function nativeBridge(){
+  try{ return window.BookReaderNative || null; }catch(e){ return null; }
+}
+function hasNativeFileStorage(){
+  const bridge = nativeBridge();
+  return !!(bridge && (typeof bridge.beginSaveFile === "function" ||
+    typeof bridge.saveFile === "function" ||
+    typeof bridge.beginDownload === "function" ||
+    typeof bridge.pickFolder === "function" ||
+    typeof bridge.pickDirectory === "function"));
+}
+function hasFileSystemAccess(){
+  return typeof window.showSaveFilePicker === "function" ||
+         typeof window.showDirectoryPicker === "function" ||
+         typeof window.showOpenFilePicker === "function";
+}
+function hasLocalFileStorage(){
+  return hasNativeFileStorage() || hasFileSystemAccess();
+}
+/* Native bridge calls with a callback id. Contract for the APK shell:
+     pickFolder(kind, callbackId)        -> {uri,name,path}
+     scanFolder(uri, callbackId)         -> {files:[{uri,name,size,type,path}]}
+     beginSaveFile(name, mime) / saveFileChunk(base64) /
+       endSaveFile(callbackId)           -> {uri,name,path}
+     saveFileToFolder(folderUri, name, mime, callbackId) after chunks
+     deleteFile(uri, callbackId)         -> {deleted:true}
+   The shell answers by calling
+   window.__brNativeCallbacks[callbackId](jsonStringOrObject), or by
+   returning the JSON string directly. Older shells only offer
+   beginDownload/downloadChunk/endDownload (SAF create-document with
+   no result); that still saves through the file browser, but the
+   chosen URI is unknown to the page. */
+let nativeCallbackSeq = 0;
+window.__brNativeCallbacks = window.__brNativeCallbacks || {};
+function callNative(methodNames, args, timeoutMs){
+  const bridge = nativeBridge();
+  if(!bridge) return Promise.reject(new Error("No native bridge here."));
+  const method = (Array.isArray(methodNames) ? methodNames : [methodNames])
+    .find(name => typeof bridge[name] === "function");
+  if(!method)
+    return Promise.reject(new Error("This app build does not offer " +
+      methodNames[0] + " yet — update the app to use local storage."));
+  return new Promise((resolve, reject) => {
+    const id = "brcb" + (++nativeCallbackSeq) + Date.now().toString(36);
+    let settled = false;
+    const finish = (fn, value) => {
+      if(settled) return;
+      settled = true;
+      delete window.__brNativeCallbacks[id];
+      fn(value);
+    };
+    const timer = setTimeout(() =>
+      finish(reject, new Error("The file browser did not answer.")), timeoutMs || 180000);
+    window.__brNativeCallbacks[id] = result => {
+      clearTimeout(timer);
+      let value = result;
+      if(typeof value === "string"){
+        try{ value = JSON.parse(value); }catch(e){ /* plain string */ }
+      }
+      if(value && value.error) finish(reject, new Error(String(value.error)));
+      else if(value && value.cancelled){
+        const err = new Error("Cancelled."); err.cancelled = true;
+        finish(reject, err);
+      }else finish(resolve, value);
+    };
+    try{
+      const returned = bridge[method].apply(bridge, (args || []).concat([id]));
+      if(typeof returned === "string" && returned){
+        clearTimeout(timer);
+        let value = returned;
+        try{ value = JSON.parse(returned); }catch(e){}
+        if(value && value.error) finish(reject, new Error(String(value.error)));
+        else finish(resolve, value);
+      }else if(returned === false){
+        clearTimeout(timer);
+        const err = new Error("Cancelled."); err.cancelled = true;
+        finish(reject, err);
+      }
+    }catch(e){
+      clearTimeout(timer);
+      finish(reject, e);
+    }
+  });
+}
+function bytesToBase64Chunk(bytes){
+  let bin = "";
+  for(let i = 0; i < bytes.length; i += 32768)
+    bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 32768));
+  return btoa(bin);
+}
+async function nativeSaveBytes(name, mime, bytes, folderUri){
+  const bridge = nativeBridge();
+  const chunk = async send => {
+    const CHUNK = 1024 * 1024;
+    for(let off = 0; off < bytes.length; off += CHUNK)
+      send(bytesToBase64Chunk(bytes.subarray(off, off + CHUNK)));
+  };
+  if(bridge && typeof bridge.beginSaveFile === "function"){
+    bridge.beginSaveFile(name, mime);
+    await chunk(b64 => {
+      if(typeof bridge.saveFileChunk === "function") bridge.saveFileChunk(b64);
+      else if(typeof bridge.downloadChunk === "function") bridge.downloadChunk(b64);
+    });
+    const result = folderUri && typeof bridge.saveFileToFolder === "function"
+      ? await callNative(["saveFileToFolder"], [folderUri, name, mime])
+      : await callNative(["endSaveFile"], []);
+    return { uri: (result && result.uri) || "",
+             name: (result && result.name) || name,
+             path: (result && result.path) || "",
+             location: (result && (result.path || result.location || result.name)) || name };
+  }
+  if(bridge && typeof bridge.beginDownload === "function"){
+    /* Older shell: SAF create-document picker, no result URI. */
+    bridge.beginDownload(name, mime);
+    await chunk(b64 => bridge.downloadChunk(b64));
+    bridge.endDownload();
+    return { uri: "", name, path: "", unknownLocation: true,
+             location: "the folder chosen in the file browser" };
+  }
+  throw new Error("This app build cannot save to local storage yet — update the app.");
+}
+async function saveBytesWithPicker(name, mime, bytes, role, opts){
+  opts = opts || {};
+  if(hasNativeFileStorage())
+    return nativeSaveBytes(name, mime, bytes, opts.nativeFolderUri || "");
+  if(opts.dirHandle){
+    const handle = await opts.dirHandle.getFileHandle(name, { create: true });
+    const writable = await handle.createWritable();
+    try{ await writable.write(bytes); await writable.close(); }
+    catch(e){ try{ await writable.abort(); }catch(_){} throw e; }
+    return { handle, name, location: name + " (in the chosen folder)" };
+  }
+  if(typeof window.showSaveFilePicker === "function"){
+    const ext = (name.match(/\.[a-z0-9]+$/i) || [role === "pdf" ? ".pdf" : ".mp3"])[0];
+    const handle = await window.showSaveFilePicker({
+      suggestedName: name,
+      types: [{ description: role === "pdf" ? "PDF" : "Audio",
+                accept: { [mime]: [ext] } }]
+    });
+    const writable = await handle.createWritable();
+    try{ await writable.write(bytes); await writable.close(); }
+    catch(e){ try{ await writable.abort(); }catch(_){} throw e; }
+    return { handle, name: handle.name || name,
+             location: (handle.name || name) + " (saved file, used in place)" };
+  }
+  return null; /* no local storage: caller keeps it in the cache */
+}
+/* Fetch a cloud file's whole bytes through the usual routes. */
+async function fetchCloudBytes(link, role, label){
+  const parsed = parseFileLink(link);
+  if(!parsed || parsed.error)
+    throw new Error(parsed && parsed.error ? parsed.error : "That file has no cloud link.");
+  const attempts = [];
+  if(parsed.exportRoutes && parsed.exportRoutes.length)
+    attempts.push.apply(attempts, parsed.exportRoutes);
+  attempts.push.apply(attempts, parsed.downloadRoutes || parsed.routes);
+  const log = [], tried = new Set();
+  for(let i = 0; i < attempts.length; i++){
+    const url = attempts[i];
+    if(tried.has(url)) continue;
+    tried.add(url);
+    const via = routeLabel(url);
+    try{
+      const { bytes, finalUrl } = await fetchBytesWithProgress(url,
+        (label || "Downloading") + " via " + via + "…");
+      const head = new TextDecoder("latin1").decode(bytes.slice(0, 64));
+      const isHtml = head.trimStart().charAt(0) === "<";
+      if(role === "pdf" && looksLikePdf(bytes)) return bytes;
+      if(role !== "pdf" && !isHtml && bytes.length) return bytes;
+      if(looksLikeGoogleSignIn(bytes, finalUrl)){
+        log.push(via + " (Google sign-in page)");
+        continue;
+      }
+      const next = interstitialDownloadUrl(bytes);
+      if(next && !tried.has(next)){
+        const proxyNext = driveProxyForDownloadUrl(next);
+        const relays = relayUrls(next);
+        attempts.push.apply(attempts,
+          [relays[0]].concat(proxyNext ? [proxyNext] : [], relays.slice(1), [next]));
+        continue;
+      }
+      log.push(via + " (returned a web page, not the file)");
+    }catch(err){
+      log.push(via + " (" + (err && err.message ? err.message : err) + ")");
+    }
+  }
+  throw new Error("Couldn’t download that file from the cloud." + routesTriedText(log));
+}
+function cloudEntryKey(book, role, link){
+  return book.id + "|" + role + "|" + (link || "");
+}
+function cloudStateLabel(entry){
+  if(entry.state === "cloud")
+    return hasLocalFileStorage()
+      ? "Cloud — accessed from the cloud when opened, not kept. Click the outline cloud to download it to local storage."
+      : "Cloud — downloaded only while the book is open, not kept. Click the outline cloud to keep it in this browser’s cache.";
+  if(entry.state === "cache")
+    return "Downloaded — kept in this browser’s cache. Click the filled cloud to remove the kept copy and go back to the cloud.";
+  const where = (entry.meta && (entry.meta.location || entry.meta.path)) ||
+    (entry.entry && (entry.entry.location || entry.entry.path)) || "";
+  return (entry.state === "downloaded" ? "Downloaded" : "Local") +
+    (where ? " · " + where : " · used in place where it was found") +
+    ". Click the filled cloud to remove the local copy and go back to the cloud" +
+    (entry.meta && entry.meta.origin !== "downloaded"
+      ? " (the original file itself is left where it is)" : "") + ".";
+}
+function cloudToggleHtml(book, entry, aggregate){
+  const key = aggregate ? cloudEntryKey(book, "all", "")
+                        : cloudEntryKey(book, entry.role, entry.link);
+  const busy = cloudBusyKeys.has(key) ||
+    (aggregate && [...cloudBusyKeys].some(k => k.startsWith(book.id + "|")));
+  const confirming = pendingCloudRemoveKey === key;
+  const downloaded = aggregate ? entry.state === "downloaded"
+                               : entry.state !== "cloud";
+  const partial = aggregate && entry.state === "partial";
+  const label = confirming
+    ? "Click again to confirm removing the local copy" +
+      (aggregate ? " of every file in this book" : " of " + entry.name) +
+      " and going back to the cloud"
+    : aggregate
+      ? (downloaded
+          ? "All files downloaded — click the filled cloud to remove the local copies and use the cloud"
+          : partial
+            ? "Some files downloaded, some in the cloud — click to download the rest to local storage"
+            : "All files in the cloud — click the outline cloud to download them to local storage")
+      : cloudStateLabel(entry);
+  return '<button type="button" class="cloud-toggle' +
+    (downloaded ? " downloaded" : "") + (partial ? " partial" : "") +
+    (confirming ? " confirm-remove" : "") + (busy ? " busy" : "") + '"' +
+    ' data-cat-act="cloud" data-cat-id="' + esc(book.id) + '"' +
+    ' data-cat-role="' + esc(aggregate ? "all" : entry.role) + '"' +
+    ' data-cat-link="' + esc(aggregate ? "" : (entry.link || "")) + '"' +
+    ' aria-pressed="' + (partial ? "mixed" : downloaded ? "true" : "false") + '"' +
+    ' aria-label="' + esc(label) + '" title="' + esc(label) + '"' +
+    (busy ? " disabled" : "") + '>' +
+    '<svg aria-hidden="true"><use href="#i-cloud-state"/></svg></button>';
+}
+function catalogFilesHtml(book){
+  const entries = catalogFileEntries(book);
+  if(!entries.length) return "";
+  const kept = entries.filter(e => e.state !== "cloud").length;
+  const rows = entries.map(entry =>
+    '<div class="catalog-file">' + cloudToggleHtml(book, entry, false) +
+    '<span class="fname">' + esc(entry.name) +
+    '<span class="fstate">' + esc(cloudStateLabel(entry)) + "</span></span>" +
+    '<span class="fkind">' + (entry.role === "pdf" ? "PDF" : "MP3") + "</span></div>"
+  ).join("");
+  return '<details class="catalog-files"><summary>Files (' + entries.length +
+    ") — " + kept + " downloaded, " + (entries.length - kept) +
+    ' in the cloud</summary><div class="catalog-file-list">' + rows +
+    "</div></details>";
+}
+function bookCloudAggregate(book){
+  const entries = catalogFileEntries(book);
+  if(!entries.length) return null;
+  const kept = entries.filter(e => e.state !== "cloud").length;
+  return { state: kept === entries.length ? "downloaded"
+                : kept === 0 ? "cloud" : "partial",
+           entries, kept };
+}
+/* Download one cloud file and keep it: to a user-chosen local file
+   where the platform allows, otherwise into this browser's cache. */
+async function downloadCloudFile(book, entry, opts){
+  opts = opts || {};
+  if(!entry.link) throw new Error("That file has no cloud link to download from.");
+  const name = ensureFileExtension(
+    sourceFileName(book, entry.role, entry.link, entry.meta),
+    entry.role, entry.link);
+  const mime = fileMimeFor(name, entry.role);
+  setStatus("Downloading “" + name + "” from the cloud…");
+  const bytes = await fetchCloudBytes(entry.link, entry.role,
+    "Downloading “" + name + "”");
+  const key = (entry.meta && entry.meta.key) ||
+    book.id + ":" + entry.role + ":" + downloadCacheHash(entry.link);
+  let meta = null, state = "downloaded", note = "";
+  const saved = hasLocalFileStorage()
+    ? await saveBytesWithPicker(name, mime, bytes, entry.role, opts)
+    : null;
+  if(saved){
+    meta = { key, name: saved.name || name, size: bytes.length, type: mime,
+             uri: saved.uri || "", path: saved.path || "",
+             location: saved.location || saved.path || saved.name || name,
+             sourceLink: entry.link, origin: "downloaded" };
+    if(saved.handle){
+      const stored = await storeLocalBlobs([{ key, blob: saved.handle }]);
+      if(!stored.persistent)
+        note = " The file is saved where you chose, but this browser could not remember its handle permanently, so it may need re-adding next session.";
+    }
+    if(saved.unknownLocation)
+      note = " It was saved through the file browser; this app build does not report the chosen location back, so reopening still fetches from the cloud until the app is updated.";
+  }else{
+    const parsed = parseFileLink(entry.link);
+    const persistent = await putCachedDownloadBlob(parsed,
+      new Blob([bytes], { type: mime }));
+    state = "cache";
+    meta = { key, name, size: bytes.length, type: mime, uri: "", path: "",
+             location: "this browser’s cache", sourceLink: entry.link,
+             origin: "downloaded" };
+    if(!persistent)
+      note = " Persistent cache storage is blocked here, so the kept copy lasts for this session only.";
+  }
+  if(entry.role === "pdf"){
+    book.localPdf = meta;
+  }else{
+    book.localAudio = (book.localAudio || [])
+      .filter(m => m.sourceLink !== entry.link && m.key !== key)
+      .concat([meta]);
+    const ref = "local:" + key;
+    book.audioOrder = book.audioOrder || [];
+    if(!book.audioOrder.includes(ref)) book.audioOrder.push(ref);
+  }
+  book.localFilesMissing = false;
+  setFileStorageEntry(book, entry.role, entry.link, {
+    state, name: meta.name, location: meta.location, uri: meta.uri,
+    path: meta.path, localKey: key, size: meta.size });
+  saveCatalog(); renderCatalog();
+  return { meta, state, note };
+}
+async function removeLocalCopy(book, entry){
+  const meta = entry.meta;
+  const parsed = entry.link ? parseFileLink(entry.link) : null;
+  if(parsed && !parsed.error) await deleteCachedDownload(parsed);
+  if(meta){
+    /* Only a file this app downloaded is deleted; a file added from a
+       local source (or found by scanning) is unlinked, never deleted. */
+    if(meta.origin === "downloaded"){
+      if(meta.uri && nativeBridge() &&
+         typeof nativeBridge().deleteFile === "function"){
+        try{ await callNative(["deleteFile"], [meta.uri], 30000); }catch(e){}
+      }else if(!meta.uri){
+        try{
+          const stored = await readLocalBlob(meta.key);
+          if(stored && typeof stored.remove === "function")
+            await stored.remove();
+        }catch(e){}
+      }
+    }
+    await deleteLocalBlobs([meta.key]);
+    if(entry.role === "pdf"){
+      if(book.localPdf && book.localPdf.key === meta.key) book.localPdf = null;
+    }else{
+      book.localAudio = (book.localAudio || []).filter(m => m.key !== meta.key);
+      book.audioOrder = (book.audioOrder || [])
+        .filter(ref => ref !== "local:" + meta.key);
+    }
+  }
+  if(entry.link)
+    setFileStorageEntry(book, entry.role, entry.link,
+      { state: "cloud", name: entry.name });
+  else if(entry.role === "pdf"){
+    book.fileStorage = normalizeFileStorage(book.fileStorage, book);
+    book.fileStorage.pdf = null;
+    book.updatedAt = new Date().toISOString();
+  }
+  saveCatalog(); renderCatalog();
+}
+async function toggleCloudFile(book, role, link){
+  const entries = catalogFileEntries(book);
+  const entry = entries.find(e => e.role === role &&
+    (e.link || "") === (link || "")) ||
+    entries.find(e => e.role === role && e.meta && !link);
+  if(!entry){ toast("That file is no longer in the catalog entry."); return; }
+  const key = cloudEntryKey(book, role, entry.link);
+  if(cloudBusyKeys.has(key)) return;
+  if(entry.state !== "cloud"){
+    if(pendingCloudRemoveKey !== key){
+      pendingCloudRemoveKey = key;
+      renderCatalog();
+      toast("Click the filled cloud again to confirm removing the local copy of “" +
+        entry.name + "” and going back to the cloud" +
+        (entry.meta && entry.meta.origin !== "downloaded"
+          ? ". The original file itself stays where it is." : "."));
+      clearTimeout(pendingCloudRemoveTimer);
+      pendingCloudRemoveTimer = setTimeout(() => {
+        if(pendingCloudRemoveKey === key){
+          pendingCloudRemoveKey = ""; renderCatalog();
+        }
+      }, 6000);
+      return;
+    }
+    pendingCloudRemoveKey = "";
+    cloudBusyKeys.add(key); renderCatalog();
+    try{
+      await removeLocalCopy(book, entry);
+      toast("Removed the local copy of “" + entry.name +
+        "” — it will be accessed from the cloud when the book is opened" +
+        (hasLocalFileStorage() ? "." : " and not kept."));
+    }catch(err){
+      toast("Couldn’t remove the local copy (" +
+        (err && err.message ? err.message : err) + ").");
+    }finally{
+      cloudBusyKeys.delete(key); renderCatalog();
+    }
+    return;
+  }
+  cloudBusyKeys.add(key); renderCatalog();
+  try{
+    const result = await downloadCloudFile(book, entry);
+    toast("Downloaded “" + result.meta.name + "” — " +
+      (result.state === "cache"
+        ? "kept in this browser’s cache (no local file storage here)."
+        : "kept at " + result.meta.location + ".") + result.note);
+  }catch(err){
+    if(err && (err.cancelled || err.name === "AbortError"))
+      toast("Download cancelled — “" + entry.name + "” stays in the cloud.");
+    else
+      toast("Couldn’t download “" + entry.name + "” (" +
+        (err && err.message ? err.message : err) + "). It stays in the cloud.");
+  }finally{
+    cloudBusyKeys.delete(key); renderCatalog();
+  }
+}
+async function toggleBookCloud(book){
+  const aggregate = bookCloudAggregate(book);
+  if(!aggregate) return;
+  const key = cloudEntryKey(book, "all", "");
+  if(cloudBusyKeys.has(key)) return;
+  const cloudEntries = aggregate.entries.filter(e => e.state === "cloud" && e.link);
+  if(!cloudEntries.length){
+    /* Everything is downloaded: two-step confirm, then remove all. */
+    if(pendingCloudRemoveKey !== key){
+      pendingCloudRemoveKey = key;
+      renderCatalog();
+      toast("Click the filled cloud again to confirm removing the local copies of all " +
+        aggregate.entries.length + " files in “" + book.title +
+        "” and going back to the cloud. Original local files stay where they are.");
+      clearTimeout(pendingCloudRemoveTimer);
+      pendingCloudRemoveTimer = setTimeout(() => {
+        if(pendingCloudRemoveKey === key){
+          pendingCloudRemoveKey = ""; renderCatalog();
+        }
+      }, 6000);
+      return;
+    }
+    pendingCloudRemoveKey = "";
+    cloudBusyKeys.add(key); renderCatalog();
+    try{
+      for(const entry of aggregate.entries) await removeLocalCopy(book, entry);
+      toast("Removed the local copies for “" + book.title +
+        "” — its files will be accessed from the cloud when opened.");
+    }finally{
+      cloudBusyKeys.delete(key); renderCatalog();
+    }
+    return;
+  }
+  cloudBusyKeys.add(key); renderCatalog();
+  try{
+    /* One folder choice for the whole book where the platform allows:
+       a directory picker on the web, a folder pick in the APK. Without
+       local storage every file is kept in the cache instead. */
+    const opts = {};
+    if(hasNativeFileStorage() && nativeBridge() &&
+       (typeof nativeBridge().pickFolder === "function" ||
+        typeof nativeBridge().pickDirectory === "function") &&
+       typeof nativeBridge().saveFileToFolder === "function"){
+      const folder = await callNative(["pickFolder", "pickDirectory"], ["download"]);
+      opts.nativeFolderUri = (folder && folder.uri) || "";
+    }else if(typeof window.showDirectoryPicker === "function" &&
+             !hasNativeFileStorage()){
+      opts.dirHandle = await window.showDirectoryPicker(
+        { id: "bookReaderDownloads", mode: "readwrite" });
+    }
+    let done = 0;
+    for(const entry of cloudEntries){
+      await downloadCloudFile(book, entry, opts);
+      done++;
+    }
+    toast("Downloaded " + done + (done === 1 ? " file" : " files") +
+      " for “" + book.title + "”" +
+      (hasLocalFileStorage() ? " to local storage." : " into this browser’s cache."));
+  }catch(err){
+    if(err && (err.cancelled || err.name === "AbortError"))
+      toast("Download cancelled — the remaining files stay in the cloud.");
+    else
+      toast("Couldn’t download every file for “" + book.title + "” (" +
+        (err && err.message ? err.message : err) + "). Files already downloaded stay downloaded.");
+  }finally{
+    cloudBusyKeys.delete(key); renderCatalog();
+  }
+}
+/* Books downloaded under the old always-cache behaviour: a cached copy
+   already in this browser means the filled cloud, until the user
+   clicks it back to outline (which deletes the cache). An explicit
+   cloud choice with a stale cache left behind clears that cache. */
+let cloudCacheReconciled = false;
+async function reconcileCloudCache(){
+  if(cloudCacheReconciled) return;
+  cloudCacheReconciled = true;
+  let changed = false;
+  for(const book of state.catalog){
+    for(const entry of catalogFileEntries(book)){
+      if(!entry.link) continue;
+      const parsed = parseFileLink(entry.link);
+      if(!parsed || parsed.error) continue;
+      const blob = await getCachedDownloadBlob(parsed);
+      if(!blob) continue;
+      if(entry.state === "cloud" && entry.entry && entry.entry.updatedAt){
+        await deleteCachedDownload(parsed);
+      }else if(entry.state === "cloud"){
+        setFileStorageEntry(book, entry.role, entry.link, {
+          state: "cache", name: entry.name,
+          location: "this browser’s cache", size: blob.size });
+        changed = true;
+      }
+    }
+  }
+  if(changed){ saveCatalog(); renderCatalog(); }
+}
+/* Where a local file was found: SAF URI in the APK (from the shell's
+   picked-files registry, matched by name+size), a File System Access
+   handle on the web, or its relative path from a folder scan. The
+   file is used in place at that location — no copy is made. */
+function nativePickedMetaFor(file){
+  const bridge = nativeBridge();
+  if(!bridge || typeof bridge.getPickedFilesJson !== "function" || !file)
+    return null;
+  try{
+    const list = JSON.parse(bridge.getPickedFilesJson() || "[]");
+    for(let i = list.length - 1; i >= 0; i--)
+      if(list[i].name === file.name && Number(list[i].size) === file.size)
+        return list[i];
+  }catch(e){}
+  return null;
+}
+function localFileExtraFor(file, handle){
+  const picked = nativePickedMetaFor(file);
+  const rel = file && file.webkitRelativePath ? file.webkitRelativePath : "";
+  return {
+    uri: picked ? picked.uri || "" : "",
+    path: rel || (picked && picked.path) || "",
+    location: rel || (picked && (picked.path || picked.name)) ||
+      (handle ? file.name + " (in place)" : ""),
+    handle: handle || null,
+    origin: "local"
+  };
+}
+/* Read a catalog local file from where it lives: SAF URI in the APK,
+   a stored File System Access handle on the web, or the stored blob
+   where neither is available. */
+async function readLocalFile(meta){
+  if(!meta) return null;
+  if(meta.uri && isApkContext()){
+    try{
+      const res = await fetch("/native-file?uri=" + encodeURIComponent(meta.uri));
+      if(res.ok){
+        const blob = await res.blob();
+        return blobToFile(blob, meta);
+      }
+    }catch(e){ /* fall through to the stored marker/blob */ }
+  }
+  const stored = await readLocalBlob(meta.key);
+  if(!stored) return null;
+  if(typeof stored.getFile === "function"){
+    try{
+      if(stored.queryPermission &&
+         (await stored.queryPermission({ mode: "read" })) !== "granted" &&
+         stored.requestPermission)
+        await stored.requestPermission({ mode: "read" });
+      return await stored.getFile();
+    }catch(e){ return null; }
+  }
+  if(stored && typeof stored.arrayBuffer === "function")
+    return blobToFile(stored, meta);
+  return null;
+}
+
+/* ================= scan for files =================
+   Default PDF/audio folders are remembered on this device: a SAF
+   tree URI in the APK, a directory handle (stored in IndexedDB) on
+   the web where File System Access exists, or — as a fallback — a
+   one-off folder pick whose files are scanned for that session. */
+const scanFallbackFiles = { pdf: null, audio: null };
+let scanResults = [];
+function loadScanFolders(){
+  const raw = readJsonStorage(SCAN_FOLDERS_KEY, {});
+  return { pdf: (raw && raw.pdf) || null, audio: (raw && raw.audio) || null };
+}
+function saveScanFolders(folders){
+  writeJsonStorage(SCAN_FOLDERS_KEY, folders);
+}
+function scanFolderLabel(kind){
+  const folders = loadScanFolders();
+  const folder = folders[kind];
+  if(scanFallbackFiles[kind])
+    return scanFallbackFiles[kind].label + " (this session)";
+  if(!folder) return "Not set yet";
+  return folder.path || folder.name || folder.uri || "Chosen folder";
+}
+function refreshScanFolderLabels(){
+  const pdf = $("scanPdfFolderLabel"), audio = $("scanAudioFolderLabel");
+  if(pdf) pdf.innerHTML = "<strong>" + esc(scanFolderLabel("pdf")) + "</strong>";
+  if(audio) audio.innerHTML = "<strong>" + esc(scanFolderLabel("audio")) + "</strong>";
+}
+function openScanFiles(){
+  refreshScanFolderLabels();
+  $("scanFilesBackdrop").classList.add("on");
+  $("scanNowBtn").focus();
+}
+function closeScanFiles(){
+  $("scanFilesBackdrop").classList.remove("on");
+}
+async function pickScanFolder(kind){
+  const status = $("scanFilesStatus");
+  try{
+    if(hasNativeFileStorage() && nativeBridge() &&
+       (typeof nativeBridge().pickFolder === "function" ||
+        typeof nativeBridge().pickDirectory === "function")){
+      const folder = await callNative(["pickFolder", "pickDirectory"], [kind]);
+      if(!folder || !folder.uri) throw new Error("No folder was chosen.");
+      const folders = loadScanFolders();
+      folders[kind] = { uri: folder.uri, name: folder.name || "",
+                        path: folder.path || folder.name || "" };
+      saveScanFolders(folders);
+      scanFallbackFiles[kind] = null;
+    }else if(typeof window.showDirectoryPicker === "function"){
+      const handle = await window.showDirectoryPicker({
+        id: kind === "pdf" ? "bookReaderPdfFolder" : "bookReaderAudioFolder",
+        mode: "read" });
+      const stored = await storeLocalBlobs(
+        [{ key: "scan:" + kind + ":dir", blob: handle }]);
+      const folders = loadScanFolders();
+      folders[kind] = { name: handle.name, path: handle.name, handle: true };
+      saveScanFolders(folders);
+      scanFallbackFiles[kind] = null;
+      if(!stored.persistent && status)
+        status.textContent = "Folder chosen for this session — this browser could not remember the folder handle permanently.";
+    }else{
+      /* No directory picker here: a folder file pick still scans. */
+      $(kind === "pdf" ? "scanPdfDirInput" : "scanAudioDirInput").click();
+      return;
+    }
+    refreshScanFolderLabels();
+    if(status) status.textContent =
+      (kind === "pdf" ? "Default PDF folder" : "Default audio folder") +
+      " set to " + scanFolderLabel(kind) + ". Press Scan now.";
+  }catch(err){
+    if(err && (err.cancelled || err.name === "AbortError")) return;
+    if(status) status.textContent = "Couldn’t choose that folder (" +
+      (err && err.message ? err.message : err) + ").";
+  }
+}
+function scanFileFromFallback(file){
+  const rel = file.webkitRelativePath || file.name;
+  return { name: file.name, size: file.size, type: file.type || "",
+           path: rel, relativePath: rel, uri: "", handle: null, file };
+}
+async function collectScanFiles(kind){
+  const folders = loadScanFolders();
+  const folder = folders[kind];
+  if(folder && folder.uri && nativeBridge() &&
+     (typeof nativeBridge().scanFolder === "function" ||
+      typeof nativeBridge().scanDirectory === "function")){
+    const result = await callNative(["scanFolder", "scanDirectory"],
+      [folder.uri], 300000);
+    const files = (result && result.files) || result || [];
+    return (Array.isArray(files) ? files : []).map(f => ({
+      name: f.name || "", size: +f.size || 0, type: f.type || "",
+      path: f.path || f.relativePath || f.name || "",
+      relativePath: f.relativePath || f.path || f.name || "",
+      uri: f.uri || "", handle: null, file: null
+    })).filter(f => f.name);
+  }
+  if(folder && folder.handle){
+    const handle = await readLocalBlob("scan:" + kind + ":dir");
+    if(handle && handle.values){
+      if(handle.queryPermission &&
+         (await handle.queryPermission({ mode: "read" })) !== "granted" &&
+         handle.requestPermission)
+        await handle.requestPermission({ mode: "read" });
+      const out = [];
+      const walk = async (dir, prefix) => {
+        for await (const entry of dir.values()){
+          const rel = prefix ? prefix + "/" + entry.name : entry.name;
+          if(entry.kind === "directory") await walk(entry, rel);
+          else if(entry.kind === "file"){
+            let size = 0, type = "";
+            try{
+              const f = await entry.getFile();
+              size = f.size; type = f.type || "";
+            }catch(e){}
+            out.push({ name: entry.name, size, type, path: rel,
+                       relativePath: rel, uri: "", handle: entry, file: null });
+          }
+        }
+      };
+      await walk(handle, handle.name || "");
+      return out;
+    }
+  }
+  if(scanFallbackFiles[kind])
+    return scanFallbackFiles[kind].files.map(scanFileFromFallback);
+  return null;
+}
+function scanStem(name){
+  return String(name || "").replace(/\.[^.]+$/, "");
+}
+function normalizeScanName(name){
+  return scanStem(name).toLowerCase()
+    .replace(/[_.\-]+/g, " ")
+    .replace(/[^a-z0-9 ]+/g, " ")
+    .replace(/\s+/g, " ").trim();
+}
+/* Core title with track/chapter numbering stripped, for matching an
+   MP3 like "Running with the Demon - Chapter 05.mp3" to its PDF. */
+function scanCoreName(name){
+  let core = normalizeScanName(name);
+  core = core.replace(/^(?:track|chapter|part|disc|cd)\s*\d+\s+/, "");
+  core = core.replace(/^\d+\s+/, "");
+  core = core.replace(/\s+(?:chapter|track|part|disc|cd|section)\s*\d+$/, "");
+  core = core.replace(/\s+\d+$/, "");
+  return core.trim();
+}
+function scanParentName(file){
+  const parts = String(file.relativePath || file.path || "")
+    .split(/[\\/]/).filter(Boolean);
+  return parts.length > 1 ? parts[parts.length - 2] : "";
+}
+function scanMatchScore(pdfFile, audioFile){
+  const pdfCore = scanCoreName(pdfFile.name);
+  const audioCore = scanCoreName(audioFile.name);
+  const parentCore = scanCoreName(scanParentName(audioFile));
+  if(!pdfCore) return 0;
+  if(parentCore && parentCore === pdfCore) return 100;
+  if(audioCore === pdfCore) return 90;
+  if(audioCore.startsWith(pdfCore + " ")) return 80;
+  if(pdfCore.startsWith(audioCore + " ") && audioCore.length > 3) return 70;
+  const pdfTokens = new Set(pdfCore.split(" ").filter(t => t.length > 2));
+  const audioTokens = new Set(audioCore.split(" ").filter(t => t.length > 2));
+  if(pdfTokens.size >= 2 && audioTokens.size >= 2){
+    const shared = [...pdfTokens].filter(t => audioTokens.has(t)).length;
+    const ratio = shared / Math.max(pdfTokens.size, audioTokens.size);
+    if(shared >= 2 && ratio >= 0.6) return 50 + ratio * 10;
+  }
+  return 0;
+}
+function prettifyScanTitle(stem){
+  return String(stem || "").replace(/[_]+/g, " ").replace(/\s+/g, " ")
+    .trim() || "Untitled book";
+}
+/* Group scanned PDFs with their MP3s by name, and match each group to
+   an existing catalog book where one already covers it. */
+function matchScanGroups(pdfFiles, audioFiles, catalog){
+  const pdfs = (pdfFiles || []).filter(f => /\.pdf$/i.test(f.name))
+    .slice().sort((a, b) => naturalCompare(a.name, b.name));
+  const audios = (audioFiles || []).filter(f => AUDIO_EXT_RE.test(f.name))
+    .slice().sort((a, b) => naturalCompare(a.relativePath || a.name,
+                                           b.relativePath || b.name));
+  const groups = pdfs.map(pdf => ({ pdf, audio: [], title: prettifyScanTitle(scanStem(pdf.name)) }));
+  const unassigned = [];
+  audios.forEach(audio => {
+    let best = null, bestScore = 0;
+    groups.forEach(group => {
+      const score = scanMatchScore(group.pdf, audio);
+      if(score > bestScore){ bestScore = score; best = group; }
+    });
+    if(best && bestScore >= 50) best.audio.push(audio);
+    else unassigned.push(audio);
+  });
+  const audioOnly = new Map();
+  unassigned.forEach(audio => {
+    const parent = scanParentName(audio);
+    const genericParent = /^(audio|mp3s?|books?|audiobooks?|downloads?|music|media)$/i
+      .test(parent || "");
+    const key = parent && !genericParent ? "dir:" + parent.toLowerCase()
+                       : "core:" + scanCoreName(audio.name);
+    if(!audioOnly.has(key))
+      audioOnly.set(key, { pdf: null, audio: [],
+        title: prettifyScanTitle(parent && !genericParent
+          ? parent : scanCoreName(audio.name)) });
+    audioOnly.get(key).audio.push(audio);
+  });
+  const all = groups.concat([...audioOnly.values()]);
+  all.forEach(group => {
+    group.audio.sort((a, b) => naturalCompare(a.name, b.name));
+    const titleCore = scanCoreName(group.title);
+    const existing = (catalog || []).find(book =>
+      scanCoreName(book.title) === titleCore ||
+      (group.pdf && book.localPdf &&
+       book.localPdf.name.toLowerCase() === group.pdf.name.toLowerCase()) ||
+      (group.pdf && (book.sourceOrigins || []).some(o =>
+        o.role === "pdf" && o.fileName &&
+        o.fileName.toLowerCase() === group.pdf.name.toLowerCase())));
+    group.existingId = existing ? existing.id : null;
+    group.existingTitle = existing ? existing.title : "";
+  });
+  return all.filter(g => g.pdf || g.audio.length);
+}
+function renderScanResults(){
+  const box = $("scanResults");
+  const apply = $("scanApplyBtn");
+  if(!scanResults.length){
+    box.innerHTML = "";
+    apply.hidden = true;
+    return;
+  }
+  box.innerHTML = scanResults.map((result, i) => {
+    const group = result.group;
+    const sub = [
+      group.pdf ? "PDF: " + (group.pdf.relativePath || group.pdf.name) : "No PDF found",
+      group.audio.length
+        ? group.audio.length + (group.audio.length === 1 ? " MP3" : " MP3s") +
+          " matched by name"
+        : "No MP3s matched",
+      group.existingId
+        ? "Updates existing catalog entry “" + group.existingTitle + "”"
+        : "Adds a new catalog entry"
+    ].join(" · ");
+    return '<div class="scan-result' + (result.include ? "" : " excluded") + '">' +
+      '<div class="smeta"><div class="stitle">' + esc(group.title) + "</div>" +
+      '<div class="ssub">' + esc(sub) + "</div></div>" +
+      '<button type="button" class="btn" data-scan-toggle="' + i +
+      '" aria-pressed="' + (result.include ? "true" : "false") + '">' +
+      (result.include ? "Included" : "Excluded") + "</button></div>";
+  }).join("");
+  apply.hidden = !scanResults.some(r => r.include);
+  apply.textContent = "Add / update catalog (" +
+    scanResults.filter(r => r.include).length + ")";
+}
+async function runScanFiles(){
+  const status = $("scanFilesStatus");
+  const btn = $("scanNowBtn");
+  btn.disabled = true;
+  status.textContent = "Scanning the PDF and audio folders, including subfolders…";
+  try{
+    const [pdfFiles, audioFiles] = await Promise.all([
+      collectScanFiles("pdf"), collectScanFiles("audio")]);
+    if(pdfFiles === null && audioFiles === null){
+      status.textContent = "Choose a default PDF folder and/or a default audio folder first, then scan.";
+      return;
+    }
+    const groups = matchScanGroups(pdfFiles || [], audioFiles || [], state.catalog);
+    scanResults = groups.map(group => ({ group, include: true }));
+    renderScanResults();
+    status.textContent = groups.length
+      ? "Found " + groups.length + (groups.length === 1 ? " book" : " books") +
+        " (" + (pdfFiles || []).filter(f => /\.pdf$/i.test(f.name)).length +
+        " PDFs, " + (audioFiles || []).filter(f => AUDIO_EXT_RE.test(f.name)).length +
+        " audio files scanned). Review the matches, then Add / update catalog."
+      : "No PDFs or MP3s were found in the chosen folders. Check the default folders and scan again.";
+  }catch(err){
+    status.textContent = "Scan failed (" +
+      (err && err.message ? err.message : err) + ").";
+  }finally{
+    btn.disabled = false;
+  }
+}
+async function applyScanResults(){
+  const chosen = scanResults.filter(r => r.include);
+  if(!chosen.length) return;
+  const btn = $("scanApplyBtn");
+  btn.disabled = true;
+  let added = 0, updated = 0;
+  try{
+    for(const result of chosen){
+      const group = result.group;
+      let book = group.existingId
+        ? state.catalog.find(b => b.id === group.existingId) : null;
+      if(!book){
+        book = normalizeBook({ id: newBookId(), title: group.title,
+          pdfLink: "", audioLinks: [], audioFolderLink: "",
+          audioFolderTracks: [], localPdf: null, localAudio: [],
+          audioOrder: [], captionsByAudio: {}, sceneImages: {},
+          sceneSplits: {}, trackMaps: {}, anchorsByAudio: {},
+          chapterSummaries: {}, sceneStyle: null,
+          bookmarks: normalizeBookmarks(null),
+          sourceOrigins: [], deletedItems: [],
+          updatedAt: new Date().toISOString() });
+        state.catalog.push(book);
+        added++;
+      }else updated++;
+      const metaFor = async (file, role) => {
+        const existingMeta = role === "pdf" ? book.localPdf
+          : (book.localAudio || []).find(m =>
+              m.name.toLowerCase() === file.name.toLowerCase());
+        const key = (existingMeta && existingMeta.key) ||
+          book.id + ":" + role + ":" + downloadCacheHash(
+            (file.uri || file.relativePath || file.name) + ":" + file.size);
+        const sourceLink = (existingMeta && existingMeta.sourceLink) ||
+          ((book.sourceOrigins || []).find(o =>
+            o.fileName && o.fileName.toLowerCase() === file.name.toLowerCase()) || {}).link ||
+          (role === "audio"
+            ? ((book.audioFolderTracks || []).find(t =>
+                t.fileName.toLowerCase() === file.name.toLowerCase()) || {}).link || ""
+            : book.pdfLink || "");
+        const meta = { key, name: file.name, size: file.size || 0,
+          type: file.type || fileMimeFor(file.name, role),
+          uri: file.uri || "", path: file.relativePath || file.path || "",
+          location: file.relativePath || file.path || file.name,
+          sourceLink: sourceLink || "", origin: "scan" };
+        if(file.handle)
+          await storeLocalBlobs([{ key, blob: file.handle }]);
+        else if(file.file && !file.uri)
+          /* Fallback folder pick with no in-place handle: keep the
+             bytes in this browser's storage, as local files are kept
+             where no local storage is available. */
+          await storeLocalBlobs([{ key,
+            blob: file.file.slice(0, file.file.size, meta.type) }]);
+        return meta;
+      };
+      if(group.pdf){
+        book.localPdf = await metaFor(group.pdf, "pdf");
+        setFileStorageEntry(book, "pdf", book.pdfLink, {
+          state: "local", name: book.localPdf.name,
+          location: book.localPdf.location, uri: book.localPdf.uri,
+          path: book.localPdf.path, localKey: book.localPdf.key,
+          size: book.localPdf.size });
+      }
+      if(group.audio.length){
+        const scanned = [];
+        for(const file of group.audio) scanned.push(await metaFor(file, "audio"));
+        const scannedNames = new Set(scanned.map(m => m.name.toLowerCase()));
+        book.localAudio = (book.localAudio || [])
+          .filter(m => !scannedNames.has(m.name.toLowerCase()))
+          .concat(scanned)
+          .sort((a, b) => naturalCompare(a.name, b.name));
+        scanned.forEach(meta => {
+          if(meta.sourceLink)
+            setFileStorageEntry(book, "audio", meta.sourceLink, {
+              state: "local", name: meta.name, location: meta.location,
+              uri: meta.uri, path: meta.path, localKey: meta.key,
+              size: meta.size });
+        });
+      }
+      book.audioOrder = (book.localAudio || []).map(m => "local:" + m.key)
+        .concat((book.audioLinks || []).map(l => "link:" + l));
+      book.localFilesMissing = false;
+      book.updatedAt = new Date().toISOString();
+      stampSourceOrigins(book);
+    }
+    saveCatalog(); renderCatalog();
+    toast("Scan applied: " + added + (added === 1 ? " book added" : " books added") +
+      ", " + updated + (updated === 1 ? " updated" : " updated") +
+      ". Files are used in place where they were found.");
+    scanResults = [];
+    renderScanResults();
+    closeScanFiles();
+  }catch(err){
+    toast("Couldn’t apply the scan (" +
+      (err && err.message ? err.message : err) + ").");
+  }finally{
+    btn.disabled = false;
+  }
+}
+function setupScanFiles(){
+  const open = () => openScanFiles();
+  const homeBtn = $("scanFilesBtn"), modalBtn = $("catalogScanFilesBtn");
+  if(homeBtn) homeBtn.addEventListener("click", open);
+  if(modalBtn) modalBtn.addEventListener("click", open);
+  $("scanFilesClose").addEventListener("click", closeScanFiles);
+  $("scanFilesCloseTop").addEventListener("click", closeScanFiles);
+  $("scanFilesBackdrop").addEventListener("click", e => {
+    if(e.target === $("scanFilesBackdrop")) closeScanFiles();
+  });
+  $("scanChoosePdfFolderBtn").addEventListener("click", () => pickScanFolder("pdf"));
+  $("scanChooseAudioFolderBtn").addEventListener("click", () => pickScanFolder("audio"));
+  $("scanNowBtn").addEventListener("click", runScanFiles);
+  $("scanApplyBtn").addEventListener("click", applyScanResults);
+  $("scanResults").addEventListener("click", e => {
+    const btn = e.target.closest("[data-scan-toggle]");
+    if(!btn) return;
+    const result = scanResults[+btn.dataset.scanToggle];
+    if(result){ result.include = !result.include; renderScanResults(); }
+  });
+  [["scanPdfDirInput", "pdf"], ["scanAudioDirInput", "audio"]].forEach(([id, kind]) => {
+    $(id).addEventListener("change", () => {
+      const files = [...$(id).files];
+      $(id).value = "";
+      if(!files.length) return;
+      const rel = files[0].webkitRelativePath || "";
+      const label = rel.split("/")[0] || "Chosen folder";
+      scanFallbackFiles[kind] = { files, label };
+      const folders = loadScanFolders();
+      folders[kind] = { name: label, path: label, fallback: true };
+      saveScanFolders(folders);
+      refreshScanFolderLabels();
+      $("scanFilesStatus").textContent =
+        (kind === "pdf" ? "Default PDF folder" : "Default audio folder") +
+        " set to " + label + " for this session. Press Scan now.";
+    });
+  });
+  document.addEventListener("keydown", e => {
+    if(e.key === "Escape" && $("scanFilesBackdrop").classList.contains("on"))
+      closeScanFiles();
+  });
+}
+/* Pure helpers exposed for fixture verification of icon states and
+   scan matching. */
+window.__BR_FILE_STORAGE_TEST__ = {
+  normalizeFileStorage, catalogFileEntries, bookCloudAggregate,
+  matchScanGroups, scanCoreName, scanMatchScore, ensureFileExtension
+};
 
 function catalogItemHtml(book){
   const audioCount = book.audioLinks.length;
@@ -24329,11 +25594,15 @@ function catalogItemHtml(book){
         ? sessionLocalMissing
           ? " · local files were kept for a previous session only and aren’t in this session — edit to re-add them (" + fmtBytes(bookLocalBytes(book)) + ")"
           : " · local files kept for this session only in this context (" + fmtBytes(bookLocalBytes(book)) + ")"
-        : " · local files stored in this browser only (" + fmtBytes(bookLocalBytes(book)) + ")"
+        : " · local files used in place where they were found (" + fmtBytes(bookLocalBytes(book)) + ")"
       : "");
   const deleting = state.pendingDeleteId === book.id;
-  return '<div class="catalog-item"><div class="cmeta"><div class="ctitle">' + esc(book.title) + '</div>' +
-    '<div class="csub">' + esc(sub) + '</div></div><div class="cbtns">' +
+  const aggregate = bookCloudAggregate(book);
+  return '<div class="catalog-item"><div class="cmeta"><div class="catalog-title-row">' +
+    (aggregate ? cloudToggleHtml(book, aggregate, true) : "") +
+    '<div class="ctitle">' + esc(book.title) + '</div></div>' +
+    '<div class="csub">' + esc(sub) + '</div>' + catalogFilesHtml(book) +
+    '</div><div class="cbtns">' +
     '<button class="btn primary" data-cat-act="open" data-cat-id="' + esc(book.id) + '">Open</button>' +
     '<button class="btn" data-cat-act="edit" data-cat-id="' + esc(book.id) + '">Edit</button>' +
     '<button class="btn' + (deleting ? " danger" : "") + '" data-cat-act="delete" data-cat-id="' + esc(book.id) + '">' +
@@ -24423,13 +25692,24 @@ async function scanCatalogFolder(){
    nothing. Each item carries a uid so a playing-order hint from the setup
    (or from the book being edited) survives items being removed here. */
 let catUidSeq = 0;
-function catLocalItemFromFile(file, uid){
+function catLocalItemFromFile(file, uid, extra){
+  /* extra carries where the file was found (SAF URI / file handle /
+     path) so saving uses it in place there instead of copying it. */
+  const found = extra || localFileExtraFor(file, file && file.__brHandle);
   return { uid: uid || "new:" + (++catUidSeq), kind: "new", file,
-           name: file.name, size: file.size, type: file.type || "" };
+           name: file.name, size: file.size, type: file.type || "",
+           uri: found.uri || "", path: found.path || "",
+           location: found.location || "", handle: found.handle || null,
+           sourceLink: found.sourceLink || "",
+           origin: found.origin || "local" };
 }
 function catLocalItemFromStored(meta, uid){
   return { uid: uid || "stored:" + meta.key, kind: "stored", meta,
-           name: meta.name, size: meta.size || 0, type: meta.type || "" };
+           name: meta.name, size: meta.size || 0, type: meta.type || "",
+           uri: meta.uri || "", path: meta.path || "",
+           location: meta.location || "", handle: null,
+           sourceLink: meta.sourceLink || "",
+           origin: meta.origin || "" };
 }
 function renderCatLocalFiles(){
   const pdfInfo = $("catLocalPdfInfo");
@@ -24441,11 +25721,14 @@ function renderCatLocalFiles(){
     const pdfSession = state.catLocalPdf.kind === "stored"
       ? isSessionOnlyKey(state.catLocalPdf.meta.key) : sessionOnly;
     label.textContent = "Local PDF: " + state.catLocalPdf.name + " · " + fmtBytes(state.catLocalPdf.size) +
+      (state.catLocalPdf.location ? " · " + state.catLocalPdf.location : "") +
       (state.catLocalPdf.kind === "stored"
         ? state.catLocalPdf.missing
           ? " · referenced by name only — choose the file again to re-link it (captions, images and bookmarks stay)"
           : pdfSession ? " · kept for this session only" : " · already stored in this browser"
-        : sessionOnly ? " · will be kept for this session only on save (persistent storage is blocked here)"
+        : (state.catLocalPdf.uri || state.catLocalPdf.handle)
+          ? " · used in place where it was found, no copy made"
+          : sessionOnly ? " · will be kept for this session only on save (persistent storage is blocked here)"
                       : " · will be stored in this browser on save") + " ";
     const rm = document.createElement("button");
     rm.className = "btn"; rm.type = "button"; rm.textContent = "Remove";
@@ -24471,6 +25754,7 @@ function renderCatLocalFiles(){
     const name = document.createElement("span");
     name.className = "sname";
     name.textContent = (i + 1) + ". " + item.name + "  ·  " + fmtBytes(item.size) +
+      (item.location ? "  ·  " + item.location : "") +
       (item.kind === "stored"
         ? item.missing ? "  ·  referenced by name only — choose the file again to re-link it"
           : isSessionOnlyKey(item.meta.key) ? "  ·  this session only" : "  ·  stored"
@@ -24594,16 +25878,19 @@ async function openBook(book){
   const localAudioFiles = {}; /* storage key -> File */
   let localPdfFile = null;
   if(bookLocalKeys(book).length){
-    setStatus("Loading the local files stored for “" + book.title + "” in this browser…");
+    setStatus("Loading the local files for “" + book.title +
+      "” from where they are stored…");
     try{
+      /* Downloaded/local files are used in place: SAF URI in the
+         APK, a file handle on the web, stored bytes only where no
+         local storage is available. */
       if(book.localPdf){
-        const blob = await readLocalBlob(book.localPdf.key);
-        if(blob) localPdfFile = blobToFile(blob, book.localPdf);
-        else missingLocal.push(book.localPdf.name);
+        localPdfFile = await readLocalFile(book.localPdf);
+        if(!localPdfFile) missingLocal.push(book.localPdf.name);
       }
       for(const meta of book.localAudio || []){
-        const blob = await readLocalBlob(meta.key);
-        if(blob) localAudioFiles[meta.key] = blobToFile(blob, meta);
+        const file = await readLocalFile(meta);
+        if(file) localAudioFiles[meta.key] = file;
         else missingLocal.push(meta.name);
       }
     }catch(err){
@@ -24620,9 +25907,24 @@ async function openBook(book){
   const pushLocalTrack = meta => {
     const f = localAudioFiles[meta.key];
     if(f) pushFileTrack(f, { localKey: meta.key,
-      pendingCaptions: (book.captionsByAudio || {})["local:" + meta.key] || null,
-      pendingTrackMap: (book.trackMaps || {})["local:" + meta.key] || null });
+      pendingCaptions: (book.captionsByAudio || {})["local:" + meta.key] ||
+        (meta.sourceLink ? (book.captionsByAudio || {})[meta.sourceLink] : null) || null,
+      pendingTrackMap: (book.trackMaps || {})["local:" + meta.key] ||
+        (meta.sourceLink ? (book.trackMaps || {})[meta.sourceLink] : null) || null });
   };
+  /* Per-file cloud state for this open: filled-cloud links may use a
+     kept cache copy; outline-cloud links are accessed from the cloud
+     and not kept. A link whose file was downloaded to local storage
+     is not added again — the local copy above is the track. */
+  const keepDownloads = {};
+  const downloadedLinks = new Set();
+  catalogFileEntries(book).forEach(entry => {
+    if(entry.role !== "audio" || !entry.link) return;
+    if(entry.state === "cache") keepDownloads[entry.link] = true;
+    if((entry.state === "downloaded" || entry.state === "local") &&
+       entry.meta && localAudioFiles[entry.meta.key])
+      downloadedLinks.add(entry.link);
+  });
 
   let audioItems = book.audioLinks;
   let refreshNote = "";
@@ -24668,9 +25970,11 @@ async function openBook(book){
     if(book.audioFolderLink){
       /* Local MP3s first, then the folder's tracks. */
       (book.localAudio || []).forEach(pushLocalTrack);
-      if(audioItems.length)
-        await addAudioLinks(audioItems, { title: book.title, captionsByAudio: book.captionsByAudio || {},
-          trackMapsByAudio: book.trackMaps || {} });
+      const cloudItems = audioItems.filter(item =>
+        !downloadedLinks.has(typeof item === "string" ? item : item.link));
+      if(cloudItems.length)
+        await addAudioLinks(cloudItems, { title: book.title, captionsByAudio: book.captionsByAudio || {},
+          trackMapsByAudio: book.trackMaps || {}, keepDownloads });
       else if(state.tracks.length) afterAudioAdded();
     }else if((book.localAudio || []).length || book.audioLinks.length){
       /* Mixed local + linked tracks, in the order they were saved. */
@@ -24686,9 +25990,10 @@ async function openBook(book){
           const meta = localByKey[ref.slice(6)];
           if(meta && localAudioFiles[meta.key]){ pushLocalTrack(meta); added++; }
         }else if(ref.startsWith("link:")){
+          if(downloadedLinks.has(ref.slice(5))) return;
           if(pushLinkedTrack(ref.slice(5),
               { title: book.title, many: order.length > 1, captionsByAudio: book.captionsByAudio || {},
-                trackMapsByAudio: book.trackMaps || {} }))
+                trackMapsByAudio: book.trackMaps || {}, keepDownloads }))
             added++;
         }
       });
@@ -24720,7 +26025,9 @@ async function openBook(book){
       if(ok && window.innerWidth <= 900) toggleSidebar(false);
       if(!ok) toast("The book didn’t open — it’s still in the setup above, so you can press Open book to retry.");
     }else if(book.pdfLink){
-      const ok = await handlePdfLink(book.pdfLink, { title: book.title });
+      const pdfEntry = catalogFileEntries(book).find(e => e.role === "pdf");
+      const ok = await handlePdfLink(book.pdfLink, { title: book.title,
+        keepDownload: !!(pdfEntry && pdfEntry.state === "cache") });
       if(ok && window.innerWidth <= 900) toggleSidebar(false);
       if(!ok) toast("The book didn’t open — it’s still in the setup above, so you can fix the link or press Open book to retry.");
     }else if(book.localPdf){
@@ -24743,7 +26050,11 @@ function handleCatalogClick(e){
   const book = state.catalog.find(b => b.id === btn.dataset.catId);
   if(!book) return;
   const act = btn.dataset.catAct;
-  if(act === "open") openBook(book);
+  if(act === "cloud"){
+    if(btn.dataset.catRole === "all") toggleBookCloud(book);
+    else toggleCloudFile(book, btn.dataset.catRole, btn.dataset.catLink || "");
+  }
+  else if(act === "open") openBook(book);
   else if(act === "edit") editBook(book);
   else if(act === "delete"){
     if(state.pendingDeleteId === book.id){
@@ -24849,7 +26160,25 @@ $("saveLinksBtn").addEventListener("click", () => {
 
 /* Choosing local files inside the catalog form only stages them there;
    they are copied into browser storage when the book is saved. */
-$("catChoosePdfBtn").addEventListener("click", () => $("catPdfFileInput").click());
+$("catChoosePdfBtn").addEventListener("click", async () => {
+  if(typeof window.showOpenFilePicker === "function" && !hasNativeFileStorage()){
+    try{
+      const [handle] = await window.showOpenFilePicker({
+        types: [{ description: "PDF",
+                  accept: { "application/pdf": [".pdf"] } }] });
+      const file = await handle.getFile();
+      state.catLocalPdf = catLocalItemFromFile(file, null,
+        localFileExtraFor(file, handle));
+      if(!$("catTitle").value.trim())
+        $("catTitle").value = file.name.replace(/\.pdf$/i, "").replace(/[_-]+/g, " ").trim();
+      renderCatLocalFiles();
+      return;
+    }catch(err){
+      if(err && err.name === "AbortError") return;
+    }
+  }
+  $("catPdfFileInput").click();
+});
 $("catPdfFileInput").addEventListener("change", () => {
   const file = $("catPdfFileInput").files[0];
   $("catPdfFileInput").value = "";
@@ -24862,7 +26191,28 @@ $("catPdfFileInput").addEventListener("change", () => {
     $("catTitle").value = file.name.replace(/\.pdf$/i, "").replace(/[_-]+/g, " ").trim();
   renderCatLocalFiles();
 });
-$("catChooseAudioBtn").addEventListener("click", () => $("catAudioFileInput").click());
+$("catChooseAudioBtn").addEventListener("click", async () => {
+  if(typeof window.showOpenFilePicker === "function" && !hasNativeFileStorage()){
+    try{
+      const handles = await window.showOpenFilePicker({ multiple: true,
+        types: [{ description: "Audio",
+                  accept: { "audio/*": [".mp3", ".m4a", ".m4b", ".wav", ".ogg"] } }] });
+      const items = [];
+      for(const handle of handles){
+        const file = await handle.getFile();
+        items.push(catLocalItemFromFile(file, null,
+          localFileExtraFor(file, handle)));
+      }
+      items.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+      items.forEach(item => state.catLocalAudio.push(item));
+      renderCatLocalFiles();
+      return;
+    }catch(err){
+      if(err && err.name === "AbortError") return;
+    }
+  }
+  $("catAudioFileInput").click();
+});
 $("catAudioFileInput").addEventListener("change", () => {
   const files = [...$("catAudioFileInput").files]
     .filter(f => /audio|\.mp3$|\.m4a$|\.m4b$|\.wav$|\.ogg$/i.test(f.type + " " + f.name));
@@ -24954,8 +26304,13 @@ $("catalogForm").addEventListener("submit", async e => {
         localAudioItems.some(n => n.kind === "new" && sameLocalFile(n, item))));
     const claimedOldKeys = new Set();
     const planLocalItem = async (item, kind) => {
+      const metaFields = src => ({
+        uri: src.uri || "", path: src.path || "",
+        location: src.location || "", sourceLink: src.sourceLink || "",
+        origin: src.origin || "" });
       if(item.kind === "stored" && editing && item.meta.key.startsWith(bookId + ":"))
-        return { key: item.meta.key, name: item.name, size: item.size, type: item.type };
+        return Object.assign({ key: item.meta.key, name: item.name,
+          size: item.size, type: item.type }, metaFields(item.meta));
       let key = null;
       if(item.kind === "new" && editing){
         const candidates = kind === "pdf"
@@ -24968,22 +26323,37 @@ $("catalogForm").addEventListener("submit", async e => {
       if(!key)
         key = bookId + ":" + kind + ":" +
           Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
-      let blob;
-      if(item.kind === "new")
+      /* A file with a known location — SAF URI in the APK, a File
+         System Access handle on the web — is used in place where it
+         was found: only the handle/marker is kept, never a byte copy
+         in browser cache. Bytes are stored only where no local
+         storage location is available. */
+      let blob = null;
+      if(item.kind === "new" && item.uri){
+        /* in place behind its URI; nothing to write */
+      }else if(item.kind === "new" && item.handle){
+        blob = item.handle;
+      }else if(item.kind === "new")
         /* Store a plain Blob (name/size/type live in the catalog entry);
            some browsers refuse to clone a File into IndexedDB. */
         blob = item.file.slice(0, item.file.size, item.type || item.file.type || "");
-      else{
+      else if(item.meta && item.meta.uri){
+        keyRemap[item.meta.key] = key;
+      }else{
         blob = await readLocalBlob(item.meta.key);
         if(!blob)
           throw new Error("The stored local file “" + item.name + "” is missing from this browser, so it cannot be copied into this book. Re-add the file, then save again.");
         keyRemap[item.meta.key] = key;
       }
-      writes.push({ key, blob });
-      writeBytes += item.size || blob.size || 0;
+      if(blob){
+        writes.push({ key, blob });
+        if(blob.size) writeBytes += item.size || blob.size || 0;
+      }
       if(item.kind === "new") fileToKey.set(item.file, key);
-      return { key, name: item.name, size: item.size || blob.size || 0,
-               type: item.type || blob.type || "" };
+      return Object.assign({ key, name: item.name,
+        size: item.size || (blob && blob.size) || 0,
+        type: item.type || (blob && blob.type) || "" },
+        metaFields(item.kind === "stored" ? item.meta : item));
     };
     const localPdf = localPdfItem ? await planLocalItem(localPdfItem, "pdf") : null;
     const localAudio = [];
@@ -25079,10 +26449,33 @@ $("catalogForm").addEventListener("submit", async e => {
       state.catalog.push(book);
       state.currentBookId = book.id;
     }
+    /* Cloud/downloaded state follows the saved files: local files
+       are filled-cloud (used in place), bare links stay outline
+       cloud unless they were already downloaded/kept. */
+    book.fileStorage = normalizeFileStorage(
+      editing ? editing.fileStorage : book.fileStorage, book);
+    if(localPdf)
+      setFileStorageEntry(book, "pdf", pdfLink, {
+        state: localPdf.origin === "downloaded" ? "downloaded" : "local",
+        name: localPdf.name, location: localPdf.location,
+        uri: localPdf.uri, path: localPdf.path,
+        localKey: localPdf.key, size: localPdf.size });
+    else if(pdfLink && (!book.fileStorage.pdf ||
+             book.fileStorage.pdf.state === "local"))
+      setFileStorageEntry(book, "pdf", pdfLink, { state: "cloud" });
+    localAudio.forEach(meta => {
+      if(meta.sourceLink)
+        setFileStorageEntry(book, "audio", meta.sourceLink, {
+          state: meta.origin === "downloaded" ? "downloaded" : "local",
+          name: meta.name, location: meta.location, uri: meta.uri,
+          path: meta.path, localKey: meta.key, size: meta.size });
+    });
     book.localFilesSessionOnly = bookLocalKeys(book).some(k => isSessionOnlyKey(k));
     book.localFilesMissing = false;
-    for(const k of bookLocalKeys(book)){
-      if(!(await readLocalBlob(k).catch(() => null))){
+    for(const meta of [book.localPdf].concat(book.localAudio || [])){
+      if(!meta) continue;
+      if(meta.uri) continue; /* in place behind its URI */
+      if(!(await readLocalBlob(meta.key).catch(() => null))){
         book.localFilesMissing = true; break;
       }
     }
@@ -25112,7 +26505,7 @@ $("catalogForm").addEventListener("submit", async e => {
             : " because persistent storage is blocked in this context") +
           " Re-add them next session here, or open the downloaded file directly " +
           "in Chrome or Edge / host it on a normal site for permanent storage."
-        : " Local files (" + fmtBytes(bookLocalBytes(book)) + ") are stored in this browser on this device only."
+        : " Local files (" + fmtBytes(bookLocalBytes(book)) + ") are used in place where they were found on this device (stored in this browser only where no local location is available)."
       : "";
     const relinkNote = relinkedLocal
       ? " " + relinkedLocal + (relinkedLocal === 1 ? " local file was" : " local files were") +
@@ -25244,6 +26637,10 @@ function localFileReferencesFor(book){
     const pdfOrigin = originFor("pdf", book.localPdf.name);
     refs.push(Object.assign({ role: "pdf", key: book.localPdf.key, name: book.localPdf.name,
                 size: book.localPdf.size || 0, type: book.localPdf.type || "",
+                uri: book.localPdf.uri || "", path: book.localPdf.path || "",
+                location: book.localPdf.location || "",
+                sourceLink: book.localPdf.sourceLink || book.pdfLink || "",
+                origin: book.localPdf.origin || "",
                 included: false,
                 note: pdfOrigin
                   ? "Referenced by name only — the PDF file itself is not in this backup, but its origin link is recorded (originLink / sourceOrigins) so it can be re-downloaded from there; captions, images and bookmarks for the book are included."
@@ -25260,6 +26657,10 @@ function localFileReferencesFor(book){
       refs.push(Object.assign({
       role: "audio", key: meta.key, name: meta.name,
       size: meta.size || 0, type: meta.type || "", order: i,
+      uri: meta.uri || "", path: meta.path || "",
+      location: meta.location || "",
+      sourceLink: meta.sourceLink || "",
+      origin: meta.origin || "",
       included: false,
       note: audioOrigin
         ? "Referenced by name only — the MP3 file itself is not in this backup, but its origin link is recorded (originLink / sourceOrigins) so it can be re-downloaded from there; its captions are included in this backup."
@@ -25482,6 +26883,7 @@ function exportBookBackup(book, extraCaptions){
     audioFolderLink: book.audioFolderLink || "",
     audioFolderTracks: book.audioFolderTracks || [],
     audioOrder: book.audioOrder || [],
+    fileStorage: normalizeFileStorage(book.fileStorage, book),
     sourceOrigins,
     deletedItems: normalizeDeletedItems(book.deletedItems),
     localFileReferences,
@@ -25518,6 +26920,7 @@ function exportBookBackup(book, extraCaptions){
       characters: characterFiles,
       characterCount: characterFiles.length,
       characterImageCount,
+      fileStorage: normalizeFileStorage(book.fileStorage, book),
       sourceOrigins,
       deletedItems: normalizeDeletedItems(book.deletedItems),
       localFileReferences
@@ -25848,11 +27251,13 @@ function restoreImportedBook(raw){
     const pdfRef = refs.find(r => r && r.role === "pdf" && r.key && r.name);
     const audioRefs = refs.filter(r => r && r.role === "audio" && r.key && r.name)
       .sort((a, b) => (a.order || 0) - (b.order || 0));
-    if(pdfRef) book.localPdf = { key: pdfRef.key, name: pdfRef.name,
-                                 size: +pdfRef.size || 0, type: pdfRef.type || "" };
-    if(audioRefs.length)
-      book.localAudio = audioRefs.map(r => ({ key: r.key, name: r.name,
-        size: +r.size || 0, type: r.type || "" }));
+    const refMeta = r => ({ key: r.key, name: r.name,
+      size: +r.size || 0, type: r.type || "",
+      uri: r.uri || "", path: r.path || "", location: r.location || "",
+      sourceLink: r.sourceLink || r.originLink || "",
+      origin: r.origin || "" });
+    if(pdfRef) book.localPdf = refMeta(pdfRef);
+    if(audioRefs.length) book.localAudio = audioRefs.map(refMeta);
     book.localFilesMissing = true;
   }
   /* Source-link provenance: fill any missing PDF/audio/folder links
@@ -26373,7 +27778,34 @@ function mergeCatalogImport(existingCatalog, incomingBooks, incomingLibrary, inc
     if(!existing.localPdf && incoming.localPdf){
       existing.localPdf = incoming.localPdf;
       changed = true;
+    }else if(existing.localPdf && incoming.localPdf){
+      ["uri", "path", "location", "sourceLink", "origin"].forEach(field => {
+        if(!existing.localPdf[field] && incoming.localPdf[field]){
+          existing.localPdf[field] = incoming.localPdf[field];
+          changed = true;
+        }
+      });
     }
+    (existing.localAudio || []).forEach(meta => {
+      const inc = (incoming.localAudio || []).find(m =>
+        m.name.toLowerCase() === meta.name.toLowerCase());
+      if(!inc) return;
+      ["uri", "path", "location", "sourceLink", "origin"].forEach(field => {
+        if(!meta[field] && inc[field]){ meta[field] = inc[field]; changed = true; }
+      });
+    });
+    /* cloud/downloaded state per file: newer entry wins, conflicts
+       ask like every other item */
+    existing.fileStorage = normalizeFileStorage(existing.fileStorage, existing);
+    const incomingFs = normalizeFileStorage(incoming.fileStorage, incoming);
+    if(mergeItem(existing, "PDF cloud/downloaded state", "",
+        existing.fileStorage.pdf, incomingFs.pdf,
+        (existing.fileStorage.pdf && existing.fileStorage.pdf.updatedAt) || localTs,
+        (incomingFs.pdf && incomingFs.pdf.updatedAt) || incomingTs,
+        v => { existing.fileStorage.pdf = v; })) changed = true;
+    if(mergeRecord(existing, "MP3 cloud/downloaded state",
+        existing.fileStorage.audio, incomingFs.audio,
+        localTs, incomingTs)) changed = true;
     if(bookLocalKeys(existing).length &&
        incoming.localFilesMissing && !existing.localFilesMissing &&
        !(existing.sourceOrigins || []).length)
@@ -27855,9 +29287,21 @@ let dragDepth = 0;
 window.addEventListener("dragenter", e => { e.preventDefault(); dragDepth++; $("dropzone").classList.add("drag"); });
 window.addEventListener("dragleave", e => { e.preventDefault(); if(--dragDepth <= 0){ dragDepth = 0; $("dropzone").classList.remove("drag"); } });
 window.addEventListener("dragover", e => e.preventDefault());
-window.addEventListener("drop", e => {
+window.addEventListener("drop", async e => {
   e.preventDefault(); dragDepth = 0; $("dropzone").classList.remove("drag");
   const files = [...e.dataTransfer.files];
+  /* Keep each dropped file's location where the browser offers a
+     handle, so saving to the catalog uses it in place there. */
+  try{
+    const items = [...(e.dataTransfer.items || [])]
+      .filter(item => item.kind === "file" && item.getAsFileSystemHandle);
+    for(let i = 0; i < Math.min(items.length, files.length); i++){
+      const handle = await items[i].getAsFileSystemHandle();
+      if(handle && handle.kind === "file"){
+        try{ files[i].__brHandle = handle; }catch(_){}
+      }
+    }
+  }catch(_){}
   const pdf = files.find(f => /\.pdf$/i.test(f.name) || f.type === "application/pdf");
   const audios = files.filter(f => f !== pdf);
   if(pdf && state.bookOpen)
@@ -28181,6 +29625,10 @@ setTimeout(checkForSpaceBackup, 600);
    first run on this device ask once whether to import from the
    repo. Hosted/local copies skip both. */
 setupRepoImport();
+setupScanFiles();
+/* A copy kept in this browser's cache by an older version shows as
+   the filled cloud until clicked back to outline. */
+reconcileCloudCache().catch(() => {});
 setTimeout(maybeAskRepoImport, 900);
 /* Import Cloud backup in the catalog, once an import has been
    offered on this device/browser (hidden before the first offer). */
