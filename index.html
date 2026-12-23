@@ -1593,7 +1593,7 @@
       <div id="anchorList" style="margin-top:.8rem"></div>
     </div>
     <div class="panel" id="panel-scenes" hidden>
-      <p class="hint info-text" data-info-label="About chapter scenes"><strong>Chapter scenes.</strong> For each chapter you can generate an image, or upload/select your own image from this device instead. Generation first identifies, on this device, the main character covered in the chapter — weighting opening/POV presence, name and pronoun frequency, dialogue and action across the whole chapter — assumes any existing image for a chapter — especially one you uploaded — includes that chapter’s main character, identifies that character automatically (you never have to tag or describe anyone, and generation never pauses to ask), builds their appearance description from that image analysed on this device together with details found in the book text, then finds the scene most of the chapter takes place in and mines that part of the chapter text for its concrete description — who is present, where each person is (at the table in the foreground, in the background, across the room), what each person is doing, and the furniture, props, activity and lighting around them, in the chapter’s own words as far as they can be carried concisely (for example, two people at a kitchen table playing dominoes while a third listens in the background). The prompt sent to the image service follows one fixed shape with only concrete visual description: a composition lead (medium shot, eye level, the main character large in the foreground), the main character with that appearance description as the unmistakable main subject actively participating in the scene, the majority scene with those mined descriptive sentences, the concrete key elements (props and lighting) in the scene plus a line for each secondary or background character actually in it giving their placement, what they are doing, and their fixed appearance description, and a full Style description created from the book cover image (medium and brushwork, palette with hex values, lighting, contrast, saturation, colour temperature, detail, vignette and composition) unless you have adjusted the style instructions yourself. Instructions meant for this app — matching your reference images, keeping a character identical, scene-only framing — are never sent as prompt text, since the service cannot see your images. The image is created with a free no-API-key service (Pollinations; an Openverse photo fallback is used only when no main character is identified, since a stock photo cannot show your character); that scene description and the character descriptors are sent to the service, so skip generation for private texts and upload your own image instead (uploads are never sent anywhere, and stay unchanged). A comprehensive negative prompt accompanies every generation (empty room/interior/landscape/street, no people, main character absent, tiny distant figure, hidden face, framed or held paintings, picture within picture, easel, gallery or museum wall, foreground objects presenting the scene, book and book pages, border, white margin, text and typography, dolls and figurines, deformed hands, blur, and black-and-white/grayscale/sepia/desaturated unless this book’s established style really is monochrome). The scene-only rules are acceptance criteria checked on the created image, not prompt text: before an image is accepted it is checked on this device for a person (face detection where the browser provides it, otherwise a face/skin-region check) and for a frame, border or margin presenting the scene. A rejected image is retried automatically with a simplified character-focused prompt and a new seed, up to three attempts; if all fail, the previous image — especially one you uploaded — is kept unchanged and the failure is reported instead of saving an empty or framed scene. Every created scene image is then shown to you first with <strong>Accept / Reject</strong>: it is only added, or replaces the existing image (including one you uploaded), if you accept it; rejecting can regenerate a different image — offered the same way — or discard it, keeping the existing image untouched. Generating all missing scene images offers each created image one at a time the same way. No title is added to the image itself; the chapter title stays in the player/reader overlay text instead. <strong>Show prompt</strong>, <strong>Copy prompt</strong> and hovering the chapter image all show the exact prompt and negative prompt. The current chapter’s image also shows at the bottom of the side panel while the side panel is open, on every tab (Audio, Pages, Sync, Scenes, Characters and Bookmarks), when it fits within a quarter of the side panel’s height — larger than that, it stays on the player controls instead, at the far left beside the three lines of playback controls, as it also does when the side panel is hidden. The player controls always span those three lines and set the player’s height; the image resizes to that height when it fits beside them and shrinks to the space left when it does not, never taking more than half the player width (half is a cap, not a target — it does not expand toward it) and never making the player taller. If it would take half or more of the width it falls back to the side panel while the side panel is open, and shrinks to fit in the player while the side panel is hidden so it stays visible. Hovering or focusing that image shows the prompt text used to create it, and clicking or tapping it opens it enlarged at 80% of the screen on a dimmed backdrop (close with the × button, a click on the backdrop, or Escape — playback keeps playing and its position does not change). If the image was uploaded, the AI-image icon on it offers to generate a replacement instead, showing the prompt that would be used, without opening the enlarged view. The notes icon in the player shows the chapter’s short auto summary; the placeholder for a chapter with no image yet follows the same rule. Images cached by an older version with the title baked into a bottom banner are cleaned automatically where that banner can be cropped off reliably; any that can’t be are marked in this tab for regeneration and are not used as the background, thumbnail or MP3 cover art until regenerated. Either way the image appears automatically as the background behind the reader text while that chapter is current — updating as you scroll or as playback moves between chapters, with a readability overlay so the text stays legible; adjust its opacity with the slider below or the Background slider in the top controls (the two stay in sync and your setting is remembered). A chapter with no image yet keeps the normal background. The image is also cached with the book’s catalog entry in this browser, and embedded as cover art when you download that track’s captioned MP3. <strong>Copy prompt</strong> copies that exact prompt and negative prompt so you can use them in another image tool. <strong>Style &amp; character consistency:</strong> the style instructions for new generated images are created by analysing the book cover image on this device only (dominant palette, brightness, contrast, saturation, colour temperature, detail, lighting and composition; the centre of the cover is sampled so its title lettering does not dominate), and that style description is included in every new prompt. If you edit the style text below and save it, your adjusted instructions win and are marked “adjusted by you” — changing the cover then leaves them untouched until you use <strong>Reset style from cover</strong>. With no cover yet, the style is derived from the scene images already created for the book instead (manually added ones alone define it, so a bad generation cannot pull later images toward its look). Recurring named characters are identified from the book text on this device, automatically. An existing image for a chapter is assumed to include that chapter’s main character and is automatically identified with them — no tagging or confirmation is ever asked. Their appearance description is created automatically by analysing the existing image on this device (the colours and regions of hair and beard, skin and clothing around the likely face) together with appearance details found in the book text (age, hair, beard, build, clothing, role) — for example “elderly man, full white beard, weathered face, blue work shirt” — and those concrete descriptors are what every prompt for chapters they appear in carries. If no image or description exists for a character yet, the description is built from the book text alone and recorded in the registry below so later images keep the same look. Your uploaded images are analysed only on this device and are never sent to any service for identification or description. Each chapter in the list below names its identified main character, whether a reference image exists for them, and the majority scene that will be staged. One per-book base seed anchors style and character consistency, while the actual seed varies by chapter, regeneration and retry attempt so a failed image is never simply reproduced. The free service used here takes a text prompt, a negative prompt and a seed only — it has no reference-image input this app can use without uploading your images, which this app never does, so your uploaded reference image itself is never sent; consistency comes from the concrete style and character descriptors in the prompt, not a guarantee of identical faces. The style profile and character descriptions are shown below if you want to view, edit or clear them — editing is optional and never required; your corrections are remembered with the book. <strong>Multiple scenes per chapter:</strong> right-click (or long-press on touch) a sentence in the reader text and choose <strong>Split scene here</strong> to start a new scene at that sentence — there is no limit on how many scenes a chapter can have. Each scene covers the text from its split point to the next split (or the chapter end), gets its own image (generate, upload, replace or remove it below), and its prompt is built from that scene's text segment only: the main character of that segment, the majority scene within it mined for who is present, foreground/background placement, what each person is doing and the props around them, the fixed character appearance descriptions, the book style and the negative prompt. During playback the reader background, the player thumbnail and the current scene marked below switch automatically (crossfading) as the highlight crosses a split, and scrolling switches them to the scene in view. Scenes are listed under their chapter in reading order with their start page and opening words; you can rename a scene, jump to its start, move its split point, or merge it back into the previous scene. To move a split, right-click (or long-press) the text it should sit beside in the reader and choose <strong>Move split before this text</strong> (the scene starts at that sentence) or <strong>Move split after this text</strong> (it starts at the next sentence) — the nearest split in the chapter moves, and the menu names the scene it belongs to; or use Move split below to pick a specific scene first, then right-click its new position. A move that would leave a scene empty or cross a neighbouring split is disabled in the menu with the reason. Moving a split keeps the existing scene images; the prompts for the two scenes it separates are rebuilt from their new text segments when next shown or regenerated. The player’s <strong>Scene &lt; &gt;</strong> buttons jump to the previous/next scene — split scenes included, across chapter boundaries — moving the highlight, bookmark and audio together, and are disabled in the first/last scene. Switching to the Scenes tab starts the list at the current chapter and scene — the current split scene within the chapter, marked Current and focused at the top of the list — so you don't have to scroll down to where you are. Splits, scene names, images and prompts are saved with the book's catalog entry and included in the catalog export backup; a chapter you never split stays a single scene exactly as before. A downloaded captioned MP3 uses the current scene's image as cover art when it belongs to that track's chapter, otherwise the chapter's first usable scene image. <strong>Automatic scene detection:</strong> when a PDF is analysed (when it is opened, or with <strong>Re-analyze PDF scenes</strong> above the scene list) each chapter is scanned for scene boundaries — scene-break markers such as *** or * * *, a blank line followed by a location or time shift, a dateline/location heading, a change of setting or character group, or a point-of-view shift — and a scene is created automatically at every boundary found, not just the majority scene. Auto-detected scenes are labelled with the reason they were detected; splits you added or moved yourself, and every existing scene image, are kept exactly as they are, and a scene you combined with its neighbour is not recreated by re-analysis. Each scene can be combined with the previous scene or with the next scene from its card (or the reader-text menu); combining keeps the first scene’s image, or the other scene’s image when the first has none. <strong>Book cover:</strong> PDF analysis also looks for the book’s cover — a cover page at the front of the PDF is stored as the book cover, and if the PDF has none, the cover is searched for by title and author (Open Library, then Google Books; only a title/author match is accepted, and the source is noted) and downloaded. Until a scene image is created and accepted, that scene’s image — in the list below, the player and the reader background — shows the book cover instead; the cover is not a scene image and never feeds character identification, but its artwork creates the style instructions (above) unless you have adjusted them, and generating or uploading a scene image replaces it for that scene only. <strong>Change book cover</strong> searches Open Library and Google Books and suggests the different covers found — thumbnails with their source and edition (publisher/year where known) — for you to pick from, or you can upload your own cover image instead; picking or uploading a new cover re-derives the style instructions from it unless they are adjusted, and a cover you chose is kept when the PDF is reopened. The cover, the cover-derived style (and whether you adjusted it) and the auto-detected splits are saved with the book’s catalog entry and included in the catalog export backup. <strong>Adjust framing / Crop to square</strong> on any scene with an image (or from the enlarged image view — click a scene image to enlarge it) opens the framing editor on the original image: pan and zoom it inside a square frame — panning can go past the image's own edge, with the portrait (9:16), landscape (16:9) and safe-zone guidelines inside the square — then <strong>Create square image</strong> renders that framed region as a new square image (up to 1024&times;1024) used as the scene's background, player thumbnail and MP3 cover art. The original image is kept with the scene: adjusting the framing again re-crops from the original, <strong>Restore original</strong> brings it back, and both the square image and its original are included in the catalog export backup.</p>
+      <p class="hint info-text" data-info-label="About chapter scenes"><strong>Chapter scenes.</strong> For each chapter you can generate an image, or upload/select your own image from this device instead. Generation first identifies, on this device, the main character covered in the chapter — weighting opening/POV presence, name and pronoun frequency, dialogue and action across the whole chapter — assumes any existing image for a chapter — especially one you uploaded — includes that chapter’s main character, identifies that character automatically (you never have to tag or describe anyone, and generation never pauses to ask), builds their appearance description from that image analysed on this device together with details found in the book text, then finds the scene most of the chapter takes place in and mines that part of the chapter text for its concrete description — who is present, where each person is (at the table in the foreground, in the background, across the room), what each person is doing, and the furniture, props, activity and lighting around them, in the chapter’s own words as far as they can be carried concisely (for example, two people at a kitchen table playing dominoes while a third listens in the background). The prompt sent to the image service follows one fixed shape with only concrete visual description: a composition lead (medium shot, eye level, the main character large in the foreground), the main character with that appearance description as the unmistakable main subject actively participating in the scene, the majority scene with those mined descriptive sentences, the concrete key elements (props and lighting) in the scene plus a line for each secondary or background character actually in it giving their placement, what they are doing, and their fixed appearance description, and a full Style description created from the book cover image (medium and brushwork, palette with hex values, lighting, contrast, saturation, colour temperature, detail, vignette and composition) unless you have adjusted the style instructions yourself. Instructions meant for this app — matching your reference images, keeping a character identical, scene-only framing — are never sent as prompt text, since the service cannot see your images. The image is created with a free no-API-key service (Pollinations; an Openverse photo fallback is used only when no main character is identified, since a stock photo cannot show your character); that scene description and the character descriptors are sent to the service, so skip generation for private texts and upload your own image instead (uploads are never sent anywhere, and stay unchanged). A comprehensive negative prompt accompanies every generation (empty room/interior/landscape/street, no people, main character absent, tiny distant figure, hidden face, framed or held paintings, picture within picture, easel, gallery or museum wall, foreground objects presenting the scene, book and book pages, border, white margin, text and typography, dolls and figurines, deformed hands, blur, and black-and-white/grayscale/sepia/desaturated unless this book’s established style really is monochrome). The scene-only rules are acceptance criteria checked on the created image, not prompt text: before an image is accepted it is checked on this device for a person (face detection where the browser provides it, otherwise a face/skin-region check) and for a frame, border or margin presenting the scene. A rejected image is retried automatically with a simplified character-focused prompt and a new seed, up to three attempts; if all fail, the previous image — especially one you uploaded — is kept unchanged and the failure is reported instead of saving an empty or framed scene. Every created scene image is then shown to you first with <strong>Accept / Reject</strong>: it is only added, or replaces the existing image (including one you uploaded), if you accept it; rejecting can regenerate a different image — offered the same way — or discard it, keeping the existing image untouched. Generating all missing scene images offers each created image one at a time the same way. No title is added to the image itself; the chapter title stays in the player/reader overlay text instead. <strong>Show prompt</strong>, <strong>Copy prompt</strong> and hovering the chapter image all show the exact prompt and negative prompt. The current chapter’s image also shows at the bottom of the side panel while the side panel is open, on every tab (Audio, Pages, Sync, Scenes, Characters and Bookmarks), when it fits within a quarter of the side panel’s height — larger than that, it stays on the player controls instead, at the far left beside the three lines of playback controls, as it also does when the side panel is hidden. The player controls always span those three lines and set the player’s height; the image resizes to that height when it fits beside them and shrinks to the space left when it does not, never taking more than half the player width (half is a cap, not a target — it does not expand toward it) and never making the player taller. If it would take half or more of the width it falls back to the side panel while the side panel is open, and shrinks to fit in the player while the side panel is hidden so it stays visible. Hovering or focusing that image shows the prompt text used to create it, and clicking or tapping it opens it enlarged at 80% of the screen on a dimmed backdrop (close with the × button, a click on the backdrop, or Escape — playback keeps playing and its position does not change). If the image was uploaded, the AI-image icon on it offers to generate a replacement instead, showing the prompt that would be used, without opening the enlarged view. The notes icon in the player shows the chapter’s short auto summary; the placeholder for a chapter with no image yet follows the same rule. Images cached by an older version with the title baked into a bottom banner are cleaned automatically where that banner can be cropped off reliably; any that can’t be are marked in this tab for regeneration and are not used as the background, thumbnail or MP3 cover art until regenerated. Either way the image appears automatically as the background behind the reader text while that chapter is current — updating as you scroll or as playback moves between chapters, with a readability overlay so the text stays legible; adjust its opacity with the slider below or the Background slider in the top controls (the two stay in sync and your setting is remembered). A chapter with no image yet keeps the normal background. The image is also cached with the book’s catalog entry in this browser, and embedded as cover art when you download that track’s captioned MP3. <strong>Copy prompt</strong> copies that exact prompt and negative prompt so you can use them in another image tool. <strong>Style &amp; character consistency:</strong> the style instructions for new generated images are created by analysing the book cover image on this device only (dominant palette, brightness, contrast, saturation, colour temperature, detail, lighting and composition; the centre of the cover is sampled so its title lettering does not dominate), and that style description is included in every new prompt. If you edit the style text below and save it, your adjusted instructions win and are marked “adjusted by you” — changing the cover then leaves them untouched until you use <strong>Reset style from cover</strong>. With no cover yet, the style is derived from the scene images already created for the book instead (manually added ones alone define it, so a bad generation cannot pull later images toward its look). Recurring named characters are identified from the book text on this device, automatically. An existing image for a chapter is assumed to include that chapter’s main character and is automatically identified with them — no tagging or confirmation is ever asked. Their appearance description is created automatically by analysing the existing image on this device (the colours and regions of hair and beard, skin and clothing around the likely face) together with appearance details found in the book text (age, hair, beard, build, clothing, role) — for example “elderly man, full white beard, weathered face, blue work shirt” — and those concrete descriptors are what every prompt for chapters they appear in carries. If no image or description exists for a character yet, the description is built from the book text alone and recorded in the registry below so later images keep the same look. Your uploaded images are analysed only on this device and are never sent to any service for identification or description. Each chapter in the list below names its identified main character, whether a reference image exists for them, and the majority scene that will be staged. One per-book base seed anchors style and character consistency, while the actual seed varies by chapter, regeneration and retry attempt so a failed image is never simply reproduced. The free service used here takes a text prompt, a negative prompt and a seed only — it has no reference-image input this app can use without uploading your images, which this app never does, so your uploaded reference image itself is never sent; consistency comes from the concrete style and character descriptors in the prompt, not a guarantee of identical faces. The style profile and character descriptions are shown below if you want to view, edit or clear them — editing is optional and never required; your corrections are remembered with the book. <strong>Multiple scenes per chapter:</strong> right-click (or long-press on touch) a sentence in the reader text and choose <strong>Split scene here</strong> to start a new scene at that sentence — there is no limit on how many scenes a chapter can have. Each scene covers the text from its split point to the next split (or the chapter end), gets its own image (generate, upload, replace or remove it below), and its prompt is built from that scene's text segment only: the main character of that segment, the majority scene within it mined for who is present, foreground/background placement, what each person is doing and the props around them, the fixed character appearance descriptions, the book style and the negative prompt. During playback the reader background, the player thumbnail and the current scene marked below switch automatically (crossfading) as the highlight crosses a split, and scrolling switches them to the scene in view. Scenes are listed under their chapter in reading order with their start page and opening words; you can rename a scene, jump to its start, move its split point, or merge it back into the previous scene. To move a split, right-click (or long-press) the text it should sit beside in the reader and choose <strong>Move split before this text</strong> (the scene starts at that sentence) or <strong>Move split after this text</strong> (it starts at the next sentence) — the nearest split in the chapter moves, and the menu names the scene it belongs to; or use Move split below to pick a specific scene first, then right-click its new position. A move that would leave a scene empty or cross a neighbouring split is disabled in the menu with the reason. Moving a split keeps the existing scene images; the prompts for the two scenes it separates are rebuilt from their new text segments when next shown or regenerated. The player’s <strong>Scene &lt; &gt;</strong> buttons jump to the previous/next scene — split scenes included, across chapter boundaries: Forward from a chapter’s last scene advances to the first scene of the next chapter, and Back from a chapter’s first scene goes to the last scene of the previous chapter (the hidden-player Back/Forward in Scene (S) mode do the same) — moving the highlight, bookmark and audio together, and are disabled only in the first/last scene of the book. Switching to the Scenes tab starts the list at the current chapter and scene — the current split scene within the chapter, marked Current and focused at the top of the list — so you don't have to scroll down to where you are. Splits, scene names, images and prompts are saved with the book's catalog entry and included in the catalog export backup; a chapter you never split stays a single scene exactly as before. A downloaded captioned MP3 uses the current scene's image as cover art when it belongs to that track's chapter, otherwise the chapter's first usable scene image. <strong>Automatic scene detection:</strong> scene detection from the PDF happens only once per book, the first time its PDF is opened. In that one pass each chapter is scanned for scene boundaries — scene-break markers such as *** or * * *, a blank line followed by a location or time shift, a dateline/location heading, a change of setting or character group, or a point-of-view shift — and a scene is created automatically at every boundary found, not just the majority scene. Auto-detected scenes are labelled with the reason they were detected; splits you added or moved yourself, and every existing scene image, are kept exactly as they are. After that one pass detection never runs again for the book — reopening it does not re-detect, and there is no re-analyze — so every later scene split is manual: split, combine or move scenes yourself, and a scene you combined with its neighbour stays combined. A book that already has auto-detected scenes counts as detected. Only a new book, or replacing a book’s PDF with a different one, allows detection once more. Each scene can be combined with the previous scene or with the next scene from its card (or the reader-text menu); combining keeps the first scene’s image, or the other scene’s image when the first has none. <strong>Book cover:</strong> PDF analysis also looks for the book’s cover — a cover page at the front of the PDF is stored as the book cover, and if the PDF has none, the cover is searched for by title and author (Open Library, then Google Books; only a title/author match is accepted, and the source is noted) and downloaded. Until a scene image is created and accepted, that scene’s image — in the list below, the player and the reader background — shows the book cover instead; the cover is not a scene image and never feeds character identification, but its artwork creates the style instructions (above) unless you have adjusted them, and generating or uploading a scene image replaces it for that scene only. <strong>Change book cover</strong> searches Open Library and Google Books and suggests the different covers found — thumbnails with their source and edition (publisher/year where known) — for you to pick from, or you can upload your own cover image instead; picking or uploading a new cover re-derives the style instructions from it unless they are adjusted, and a cover you chose is kept when the PDF is reopened. The cover, the cover-derived style (and whether you adjusted it), the auto-detected splits and the scene-detection-done flag with its date are saved with the book’s catalog entry and included in the catalog export backup, so a restored or merged book is never re-detected automatically. <strong>Adjust framing / Crop to square</strong> on any scene with an image (or from the enlarged image view — click a scene image to enlarge it) opens the framing editor on the original image: pan and zoom it inside a square frame — panning can go past the image's own edge, with the portrait (9:16), landscape (16:9) and safe-zone guidelines inside the square — then <strong>Create square image</strong> renders that framed region as a new square image (up to 1024&times;1024) used as the scene's background, player thumbnail and MP3 cover art. The original image is kept with the scene: adjusting the framing again re-crops from the original, <strong>Restore original</strong> brings it back, and both the square image and its original are included in the catalog export backup.</p>
       <div class="scene-bg-row">
         <label for="sceneIntensityScenes">Reader background opacity</label>
         <input id="sceneIntensityScenes" type="range" min="0" max="100" value="50" aria-label="Chapter background opacity">
@@ -2350,6 +2350,7 @@ const state = {
   chapters: [], pendingSceneImages: null, pendingSceneSplits: null,
   pendingChapterSummaries: null,
   bookCover: null, pendingBookCover: null, sceneAnalysisReport: "",
+  sceneDetectionDone: false, sceneDetectionAt: null,
   coverSearchAttemptedAt: null,
   coverSearchBusy: false, coverPicker: null, deletedAutoSplitIds: [],
   pendingAnchorsByAudio: null,
@@ -2757,9 +2758,10 @@ async function loadPdfData(data, opts){
     buildBook(pagesData, title, author, outline);
     if(extractedCover && state.bookCover === extractedCover)
       persistBookCover();
-    /* PDF analysis: create every scene detected inside the
-       chapters (manual splits/images kept), then find the cover
-       online if the PDF had none. */
+    /* PDF analysis: scene detection runs only the first time this
+       book's PDF is opened (manual splits/images kept; on later
+       opens analyzePdfScenes is a no-op and splits stay manual),
+       then find the cover online if the PDF had none. */
     const analysis = analyzePdfScenes({});
     toast(state.tracks.length
       ? "Book opened — press play and the highlight will follow."
@@ -4462,12 +4464,31 @@ function currentChapterIndex(){
 function updateNavButtons(){
   const set = (id, disabled) => { const el = $(id); if(el) el.disabled = !!disabled; };
   const hasBook = state.bookOpen && state.sentences.length > 0;
-  /* Scene prev/next are split-aware across chapters (every chapter
-     is at least one scene) and disabled in the first/last scene —
-     the same target logic as the mini-nav's Scene mode. */
-  const sceneStarts = hasBook ? sceneStartSentences() : [];
-  set("navScenePrev", miniNavUnitTarget(sceneStarts, -1) < 0);
-  set("navSceneNext", miniNavUnitTarget(sceneStarts, 1) < 0);
+  /* Scene prev/next walk the book's full scene list across chapter
+     boundaries (every chapter is at least one scene): Forward from
+     a chapter's last scene lands on the next chapter's first scene,
+     Back from a chapter's first scene lands on the previous
+     chapter's last scene. Disabled only in the book's first/last
+     scene — the same target logic as the mini-nav's Scene mode. */
+  const scenePrevTarget = hasBook ? sceneNavTargetScene(-1) : null;
+  const sceneNextTarget = hasBook ? sceneNavTargetScene(1) : null;
+  set("navScenePrev", !scenePrevTarget);
+  set("navSceneNext", !sceneNextTarget);
+  const scenePrevBtn = $("navScenePrev"), sceneNextBtn = $("navSceneNext");
+  if(scenePrevBtn){
+    const label = scenePrevTarget
+      ? "Previous scene: " + scenePrevTarget.title
+      : "Previous scene (this is the first scene of the book)";
+    scenePrevBtn.title = label;
+    scenePrevBtn.setAttribute("aria-label", label);
+  }
+  if(sceneNextBtn){
+    const label = sceneNextTarget
+      ? "Next scene: " + sceneNextTarget.title
+      : "Next scene (this is the last scene of the book)";
+    sceneNextBtn.title = label;
+    sceneNextBtn.setAttribute("aria-label", label);
+  }
   const s = state.sentences[state.currentSentence];
   const page = s ? s.page : (state.pages.length ? state.pages[0].num : 1);
   set("navPagePrev", !hasBook || page <= (state.pages.length ? state.pages[0].num : 1));
@@ -4487,26 +4508,63 @@ function updateNavButtons(){
   }
   renderMiniNav();
 }
-/* Previous/next scene: Back leaves the current scene for the one
-   before it, Forward goes to the next scene's first sentence —
-   across chapter boundaries, honouring split scenes. The jump
-   goes through jumpToSentence, so highlight, main bookmark and
-   audio (playing stays playing, paused stays paused) move
-   together. Sync anchors keep their own controls in the Sync tab. */
+/* The book's scenes in reading order, chapter by chapter. Every
+   chapter contributes at least one scene, so stepping through this
+   list crosses chapter boundaries by construction: the scene after
+   a chapter's last scene is the next chapter's first scene, and
+   the scene before a chapter's first scene is the previous
+   chapter's last scene. */
+function sceneNavScenes(){
+  return allScenes().slice().sort((a, b) =>
+    (a.chapterIndex - b.chapterIndex) ||
+    (a.sceneOrdinal - b.sceneOrdinal) ||
+    (a.startChar - b.startChar));
+}
+/* The scene Back/Forward would land on: Back leaves the current
+   scene for the one before it (from a chapter's first scene, the
+   previous chapter's last scene), Forward goes to the next scene
+   (from a chapter's last scene, the next chapter's first scene).
+   Null only at the book's first/last scene. Before the first
+   scene (front matter) Forward lands on the first scene. */
+function sceneNavTargetScene(dir){
+  const scenes = sceneNavScenes();
+  if(!scenes.length) return null;
+  const cur = state.currentSentence;
+  let current = -1;
+  scenes.forEach((scene, i) => {
+    if(scene.startSentence >= 0 && scene.startSentence <= cur)
+      current = i;
+  });
+  return scenes[current + dir] || null;
+}
+function sceneNavTargetSentence(dir){
+  const scene = sceneNavTargetScene(dir);
+  if(!scene) return -1;
+  if(scene.startSentence >= 0) return scene.startSentence;
+  /* a scene with no sentence of its own (an empty chapter) still
+     counts as a stop: land on the first sentence at or after it */
+  const idx = state.sentences.findIndex(s => s.startChar >= scene.startChar);
+  return idx >= 0 ? idx : state.sentences.length - 1;
+}
+/* Previous/next scene, across chapter boundaries, honouring split
+   scenes. The jump goes through jumpToSentence, so highlight, main
+   bookmark and audio (playing stays playing, paused stays paused)
+   move together. Sync anchors keep their own controls in the
+   Sync tab. */
 function navScene(dir){
   if(!state.bookOpen || !state.sentences.length){
     toast("Open a book first.");
     return false;
   }
-  const idx = miniNavUnitTarget(sceneStartSentences(), dir);
-  if(idx < 0){
-    toast(dir < 0 ? "This is the first scene." : "This is the last scene.");
+  const scene = sceneNavTargetScene(dir);
+  const idx = sceneNavTargetSentence(dir);
+  if(!scene || idx < 0){
+    toast(dir < 0 ? "This is the first scene of the book."
+                  : "This is the last scene of the book.");
     return false;
   }
   if(!jumpToSentence(idx)) return false;
-  const scene = allScenes().find(s => s.startSentence === idx);
-  toast(scene ? scene.title + (state.tracks.length ? " — audio moved there too." : ".")
-              : (dir < 0 ? "Previous scene." : "Next scene."));
+  toast(scene.title + (state.tracks.length ? " — audio moved there too." : "."));
   return true;
 }
 function navPage(dir){
@@ -4580,13 +4638,6 @@ function paragraphStartSentences(){
   }));
   return starts;
 }
-function sceneStartSentences(){
-  return allScenes()
-    .filter(scene => scene.startSentence >= 0)
-    .map(scene => scene.startSentence)
-    .sort((a, b) => a - b)
-    .filter((idx, i, arr) => i === 0 || idx !== arr[i - 1]);
-}
 /* Previous/next unit start around the unit the current sentence
    sits in: Back leaves the current paragraph/scene for the one
    before it (matching Previous chapter/page), Forward goes to
@@ -4623,7 +4674,7 @@ function miniNavCanGo(dir){
                      : s.page < state.pages[state.pages.length - 1].num;
     }
     case "scene":
-      return miniNavUnitTarget(sceneStartSentences(), dir) >= 0;
+      return !!sceneNavTargetScene(dir);
   }
   return false;
 }
@@ -4638,10 +4689,19 @@ function renderMiniNav(){
   modeBtn.title = "Sync mode: " + def.name + " (" + def.label +
     ") — tap to cycle Chapter, Phrase, Paragraph, Page, Scene";
   const lower = def.name.toLowerCase();
-  back.setAttribute("aria-label", "Previous " + lower);
-  back.title = "Previous " + lower;
-  fwd.setAttribute("aria-label", "Next " + lower);
-  fwd.title = "Next " + lower;
+  let backLabel = "Previous " + lower, fwdLabel = "Next " + lower;
+  if(miniNavMode === "scene" && state.bookOpen){
+    const prevScene = sceneNavTargetScene(-1);
+    const nextScene = sceneNavTargetScene(1);
+    backLabel = prevScene ? "Previous scene: " + prevScene.title
+      : "Previous scene (this is the first scene of the book)";
+    fwdLabel = nextScene ? "Next scene: " + nextScene.title
+      : "Next scene (this is the last scene of the book)";
+  }
+  back.setAttribute("aria-label", backLabel);
+  back.title = backLabel;
+  fwd.setAttribute("aria-label", fwdLabel);
+  fwd.title = fwdLabel;
   back.disabled = !miniNavCanGo(-1);
   fwd.disabled = !miniNavCanGo(1);
 }
@@ -17580,16 +17640,107 @@ function deletedAutoSplitTags(){
   });
   return tags;
 }
+/* Scene detection runs only ONCE per book — the first time its PDF
+   is opened. The done flag and date are stored on the catalog entry
+   (sceneDetectionDone / sceneDetectionAt), travel in export backups
+   (also mirrored as backup.sceneDetection) and merge on import, so
+   reopening the book never re-detects: after that one pass every
+   scene split is manual (split / combine / move). A book that
+   already has auto-detected scenes — or a combined-away auto split
+   on record — from before this flag existed counts as done. A new
+   book, or replacing a book's PDF with a different one, is the only
+   way detection becomes available again, once. */
+function sceneSplitsHaveAuto(splits){
+  return Object.values(normalizeSceneSplits(splits)).some(defs =>
+    defs.some(d => d.source === "auto" && d.startOffset > 0));
+}
+function sceneDetectionStateForBook(book){
+  if(!book || typeof book !== "object")
+    return { done: false, at: null };
+  const backup = (book.backup && typeof book.backup === "object")
+    ? book.backup : {};
+  const mirrored = (backup.sceneDetection &&
+    typeof backup.sceneDetection === "object")
+    ? backup.sceneDetection : {};
+  const at = book.sceneDetectionAt || mirrored.at || null;
+  const done = !!(book.sceneDetectionDone || mirrored.done ||
+    sceneSplitsHaveAuto(book.sceneSplits || backup.sceneSplits) ||
+    normalizeDeletedItems(book.deletedItems || backup.deletedItems)
+      .some(d => d.kind === "sceneSplit"));
+  return { done, at: done ? at : null };
+}
+function markSceneDetectionDone(at){
+  state.sceneDetectionDone = true;
+  state.sceneDetectionAt = at || state.sceneDetectionAt ||
+    new Date().toISOString();
+  const book = state.catalog.find(b => b.id === state.currentBookId);
+  if(book){
+    book.sceneDetectionDone = true;
+    book.sceneDetectionAt = state.sceneDetectionAt;
+    saveCatalog();
+    renderCatalog();
+  }
+  return state.sceneDetectionAt;
+}
+function sceneDetectionAlreadyDone(){
+  if(state.sceneDetectionDone) return true;
+  const book = state.catalog.find(b => b.id === state.currentBookId);
+  const fromBook = sceneDetectionStateForBook(book);
+  if(fromBook.done){
+    markSceneDetectionDone(fromBook.at);
+    return true;
+  }
+  if(allScenes().some(scene =>
+       scene.source === "auto" && scene.sceneOrdinal > 0) ||
+     (state.deletedAutoSplitIds || []).length){
+    markSceneDetectionDone(null);
+    return true;
+  }
+  return false;
+}
+function sceneDetectionDoneText(){
+  const at = state.sceneDetectionAt;
+  let when = "";
+  if(at){
+    const d = new Date(at);
+    if(!isNaN(d.getTime())) when = " on " + d.toLocaleDateString();
+  }
+  return "Scene detection already ran once for this book" + when +
+    " and will not run again — split, combine or move scenes " +
+    "manually from here on.";
+}
+/* Identity of a book's PDF source, for spotting a replacement: the
+   Drive file id (or the link itself) plus the local file's location,
+   name and size. */
+function bookPdfIdentity(pdfLink, localPdf){
+  const link = parseFileLink(pdfLink || "");
+  const linkId = link && !link.error
+    ? (link.id || link.original || pdfLink || "") : (pdfLink || "");
+  const local = localPdf
+    ? [localPdf.uri || localPdf.path || localPdf.location || "",
+       localPdf.name || "", localPdf.size || ""].join("|")
+    : "";
+  return linkId + "::" + local;
+}
 /* Run scene detection over every chapter and create the scenes it
-   finds. Existing splits (manual or auto) and images are never
-   overwritten: a detected boundary within two sentences of an
-   existing split counts as already present, and a split the reader
-   combined away stays combined. Returns the counts and reports
-   them in the Scenes tab (and by toast when asked or when new
-   scenes were added). */
+   finds — once per book (see above); later calls are a no-op that
+   only reports that detection already ran. Existing splits (manual
+   or auto) and images are never overwritten: a detected boundary
+   within two sentences of an existing split counts as already
+   present, and a split the reader combined away stays combined.
+   Returns the counts and reports them in the Scenes tab (and by
+   toast when asked or when new scenes were added). */
 function analyzePdfScenes(opts){
   opts = opts || {};
   if(!state.chapters.length) return null;
+  if(sceneDetectionAlreadyDone()){
+    state.sceneAnalysisReport = sceneDetectionDoneText();
+    renderScenes();
+    applySceneBackgrounds();
+    if(opts.report) toast(state.sceneAnalysisReport);
+    return { detected: 0, added: 0, already: 0, keptCombined: 0,
+             totalScenes: allScenes().length, skipped: true };
+  }
   const deleted = deletedAutoSplitTags();
   let detected = 0, added = 0, already = 0, keptCombined = 0;
   state.chapters.forEach(chapter => {
@@ -17656,7 +17807,13 @@ function analyzePdfScenes(opts){
        " previously combined scene(s) left combined. " : "") +
     (!added && !already && !keptCombined
       ? "No scene breaks were found inside the chapters. " : "") +
+    "Scene detection runs only once for this book; from now on " +
+    "split, combine or move scenes manually. " +
     coverNote;
+  /* the one detection pass for this book is done, whatever it
+     found — record it before persisting so the flag and any new
+     splits are saved together */
+  markSceneDetectionDone(null);
   if(added){
     persistSceneSplits();
     refreshSceneSplitMarkers();
@@ -17669,6 +17826,13 @@ function analyzePdfScenes(opts){
       " Combine any scene with the previous or next scene in the Scenes tab.");
   return { detected, added, already, keptCombined, totalScenes };
 }
+/* Pure helpers exposed for fixture verification of scene navigation
+   across chapter boundaries and the once-only detection flag. */
+window.__BR_SCENE_TEST__ = {
+  sceneNavScenes, sceneNavTargetScene, sceneNavTargetSentence,
+  sceneDetectionStateForBook, sceneSplitsHaveAuto, bookPdfIdentity,
+  analyzePdfScenes, state
+};
 
 /* ================= book cover =================
    The book cover is stored separately from scene images: it is the
@@ -18201,16 +18365,19 @@ function coverPickerHtml(){
     "</div>";
   return '<div class="cover-picker">' + inner + "</div>";
 }
-/* The Scenes-tab analysis box: what PDF analysis found, the book
-   cover (and where it came from), re-analyze, and cover search. */
+/* The Scenes-tab analysis box: what the one-time PDF scene
+   detection found, the book cover (and where it came from), and
+   cover search. There is no re-analyze: detection runs once per
+   book, then scene splits are manual. */
 function renderSceneAnalysis(){
   const box = $("sceneAnalysisBox");
   if(!box) return;
   if(!state.chapters.length){
     box.innerHTML = '<div class="scene-analysis-text">' +
       "<strong>Scene detection &amp; book cover.</strong> Load a " +
-      "book and its PDF is analysed for scene boundaries inside " +
-      "each chapter and for its cover page.</div>";
+      "book and its PDF is analysed once for scene boundaries " +
+      "inside each chapter and for its cover page. After that " +
+      "one analysis, scene splits are manual.</div>";
     return;
   }
   const cover = state.bookCover;
@@ -18240,15 +18407,31 @@ function renderSceneAnalysis(){
         ? "; searching Open Library / Google Books by title and author…"
         : ", and no matching cover was found online") +
       ", so scenes with no image show the plain placeholder.";
+  const detectionBook = state.catalog.find(
+    b => b.id === state.currentBookId);
+  const detection = state.sceneDetectionDone
+    ? { done: true, at: state.sceneDetectionAt }
+    : sceneDetectionStateForBook(detectionBook);
+  const detectionText = detection.done
+    ? "<strong>Scene detection:</strong> ran once for this book" +
+      (detection.at && !isNaN(new Date(detection.at).getTime())
+        ? " on " + esc(new Date(detection.at).toLocaleDateString())
+        : "") +
+      " and will not run again. Split, combine or move scenes " +
+      "manually — right-click (or long-press) the reader text, or " +
+      "use each scene card below."
+    : "<strong>Scene detection:</strong> runs once, the first time " +
+      "this book’s PDF is opened; after that, scene splits are " +
+      "manual.";
   box.innerHTML =
     '<div class="scene-analysis-row">' + coverHtml +
     '<div class="scene-analysis-text">' +
-    (state.sceneAnalysisReport
+    (state.sceneAnalysisReport &&
+     !state.sceneAnalysisReport.startsWith("Scene detection already")
       ? esc(state.sceneAnalysisReport) + "<br>" : "") +
+    detectionText + "<br>" +
     coverText + "</div></div>" +
     '<div class="sbtns">' +
-    '<button class="btn" data-analysis-act="reanalyze">' +
-    "Re-analyze PDF scenes</button>" +
     '<button class="btn" data-analysis-act="change-cover"' +
     (state.coverSearchBusy ? " disabled" : "") + ">" +
     (state.coverSearchBusy ? "Searching for cover…"
@@ -20330,12 +20513,11 @@ $("sceneAnalysisBox").addEventListener("click", e => {
   if(!btn) return;
   const act = btn.dataset.analysisAct;
   if(act === "reanalyze"){
-    if(!state.chapters.length){
-      toast("Load a book first, then re-analyze its PDF scenes.");
-      return;
-    }
-    analyzePdfScenes({ report: true });
-    if(!state.bookCover) searchBookCover({ announceFailure: true });
+    /* no re-analysis: detection ran (or will run) once per book */
+    toast(state.sceneDetectionDone
+      ? sceneDetectionDoneText()
+      : "Scene detection runs once, the first time this book’s " +
+        "PDF is opened; after that, scene splits are manual.");
   }else if(act === "change-cover" || act === "find-cover"){
     openCoverPicker();
   }else if(act === "pick-cover"){
@@ -25899,6 +26081,10 @@ function normalizeBook(raw){
   const sourceOrigins = normalizeSourceOrigins(
     raw.sourceOrigins || (raw.backup && raw.backup.sourceOrigins),
     { pdfLink, audioLinks, audioFolderLink, audioFolderTracks, localPdf });
+  /* once-only scene detection: a stored flag wins, and a book with
+     auto-detected scenes from before the flag existed counts as
+     already detected */
+  const sceneDetection = sceneDetectionStateForBook(raw);
   return { id: String(raw.id || newBookId()), title: title || "Untitled book", pdfLink, audioLinks,
            audioFolderLink, audioFolderTracks, localPdf, localAudio, audioOrder,
            fileStorage: normalizeFileStorage(
@@ -25914,6 +26100,8 @@ function normalizeBook(raw){
              raw.bookCover || (raw.backup && raw.backup.bookCover)),
            coverSearchAttemptedAt: raw.coverSearchAttemptedAt || null,
            sceneSplits: normalizeSceneSplits(raw.sceneSplits),
+           sceneDetectionDone: sceneDetection.done,
+           sceneDetectionAt: sceneDetection.at,
            trackMaps,
            anchorsByAudio: normalizeAnchorsByAudio(raw.anchorsByAudio),
            chapterSummaries: normalizeChapterSummaries(raw.chapterSummaries),
@@ -26968,7 +27156,8 @@ async function applyScanResults(){
           pdfLink: "", audioLinks: [], audioFolderLink: "",
           audioFolderTracks: [], localPdf: null, localAudio: [],
           audioOrder: [], captionsByAudio: {}, sceneImages: {},
-          sceneSplits: {}, trackMaps: {}, anchorsByAudio: {},
+          sceneSplits: {}, sceneDetectionDone: false,
+          sceneDetectionAt: null, trackMaps: {}, anchorsByAudio: {},
           chapterSummaries: {}, sceneStyle: null,
           bookmarks: normalizeBookmarks(null),
           sourceOrigins: [], deletedItems: [],
@@ -27006,7 +27195,20 @@ async function applyScanResults(){
         return meta;
       };
       if(group.pdf){
+        const previousPdf = book.localPdf;
         book.localPdf = await metaFor(group.pdf, "pdf");
+        /* a different PDF file replaces the book's PDF: scene
+           detection may run once for the new file */
+        if(previousPdf &&
+           bookPdfIdentity("", previousPdf) !==
+             bookPdfIdentity("", book.localPdf)){
+          book.sceneDetectionDone = false;
+          book.sceneDetectionAt = null;
+          if(book.id === state.currentBookId){
+            state.sceneDetectionDone = false;
+            state.sceneDetectionAt = null;
+          }
+        }
         setFileStorageEntry(book, "pdf", book.pdfLink, {
           state: "local", name: book.localPdf.name,
           location: book.localPdf.location, uri: book.localPdf.uri,
@@ -27423,7 +27625,10 @@ async function openBook(book){
   state.pendingBookCover = sanitizeBookCover(book.bookCover);
   state.bookCover = state.pendingBookCover;
   state.coverSearchAttemptedAt = book.coverSearchAttemptedAt || null;
-  state.sceneAnalysisReport = "";
+  state.sceneAnalysisReport = ""; state.sceneDetectionDone = false; state.sceneDetectionAt = null;
+  const openDetection = sceneDetectionStateForBook(book);
+  state.sceneDetectionDone = openDetection.done;
+  state.sceneDetectionAt = openDetection.at;
   state.deletedAutoSplitIds = [];
   state.pendingChapterSummaries = book.chapterSummaries || {};
   state.pendingAnchorsByAudio = book.anchorsByAudio || {};
@@ -27962,6 +28167,13 @@ $("catalogForm").addEventListener("submit", async e => {
     const fromStyle = cloneSceneStyleForStorage(state.sceneStyle);
     remapBookmarkTrackKeys(fileToKey, keyRemap);
     let book;
+    /* Replacing the PDF (a different link or local file) makes this
+       a new PDF for scene detection: it may run once when the book
+       is next opened. Any other edit keeps the once-only flag. */
+    const pdfReplaced = !!editing &&
+      bookPdfIdentity(pdfLink, localPdf) !==
+        bookPdfIdentity(editing.pdfLink, editing.localPdf) &&
+      !!(pdfLink || localPdf);
     if(editing){
       const kept = {};
       audioLinks.forEach(l => { if(editing.captionsByAudio && editing.captionsByAudio[l]) kept[l] = editing.captionsByAudio[l]; });
@@ -27998,6 +28210,21 @@ $("catalogForm").addEventListener("submit", async e => {
       book.sceneSplits = editing.id === state.currentBookId
         ? Object.assign({}, state.pendingSceneSplits || {}, fromSplits)
         : Object.assign({}, book.sceneSplits, fromSplits);
+      if(pdfReplaced){
+        book.sceneDetectionDone = false;
+        book.sceneDetectionAt = null;
+        if(editing.id === state.currentBookId){
+          state.sceneDetectionDone = false;
+          state.sceneDetectionAt = null;
+        }
+      }else if(editing.id === state.currentBookId &&
+               state.sceneDetectionDone){
+        book.sceneDetectionDone = true;
+        book.sceneDetectionAt = state.sceneDetectionAt ||
+          book.sceneDetectionAt || null;
+      }else if(sceneSplitsHaveAuto(book.sceneSplits)){
+        book.sceneDetectionDone = true;
+      }
       book.chapterSummaries = Object.assign({}, book.chapterSummaries, fromSummaries);
       book.sceneStyle = editing.id === state.currentBookId
         ? (fromStyle || book.sceneStyle || null)
@@ -28016,6 +28243,9 @@ $("catalogForm").addEventListener("submit", async e => {
                coverSearchAttemptedAt:
                  state.coverSearchAttemptedAt || null,
                sceneSplits: fromSplits,
+               sceneDetectionDone: !!state.sceneDetectionDone ||
+                  sceneSplitsHaveAuto(fromSplits),
+               sceneDetectionAt: state.sceneDetectionAt || null,
                chapterSummaries: fromSummaries, sceneStyle: fromStyle,
                trackMaps: fromTrackMaps, anchorsByAudio: fromAnchors,
                bookmarks: cloneBookmarks(state.bookmarks),
@@ -28495,6 +28725,8 @@ function exportBookBackup(book, extraCaptions){
     bookCover: coverInfo,
     coverSearchAttemptedAt: book.coverSearchAttemptedAt || null,
     sceneSplits: normalizeSceneSplits(book.sceneSplits),
+    sceneDetectionDone: sceneDetectionStateForBook(book).done,
+    sceneDetectionAt: sceneDetectionStateForBook(book).at,
     trackMaps: book.trackMaps || {},
     anchorsByAudio: normalizeAnchorsByAudio(book.anchorsByAudio),
     chapterSummaries: book.chapterSummaries || {},
@@ -28512,6 +28744,9 @@ function exportBookBackup(book, extraCaptions){
       trackMaps: book.trackMaps || {},
       chapterSummaryKeys: Object.keys(book.chapterSummaries || {}),
       sceneSplits: normalizeSceneSplits(book.sceneSplits),
+      /* once-only scene detection state, so a restored book is
+         never re-detected automatically */
+      sceneDetection: sceneDetectionStateForBook(book),
       sceneStyleIncluded: !!book.sceneStyle,
       /* delete/rescan state for this book: characters deleted
          from its list (so they stay deleted after a restore and
@@ -28628,7 +28863,7 @@ function buildCatalogExport(catalog, opts){
       description: "Complete Book Reader catalog backup. For every book it includes info about all captions, chapter images, characters and bookmarks, the caption files (WebVTT) and chapter/character image files themselves embedded as base64 (with filename, MIME type and byte size), and the related reading state (sync anchors, MP3 track/page ranges, chapter summaries, style/character registry). The shared character library (characterLibrary) is included at the top level with each character’s base description, style notes and image file, and each book’s age variations travel with that book in backup.characters. Importing this file restores captions, images, characters and bookmarks ready to use — nothing has to be recreated if the browser cache or storage is cleared.",
       includes: ["book catalog entries and links",
                  "caption info and caption files (backup.captions, plus timed cues in captionsByAudio)",
-                 "chapter/scene image info and image files (backup.images), plus split-scene definitions (sceneSplits: split points, scene names, anchor sentences, and whether each split was auto-detected by PDF analysis or added by hand, with no limit per chapter) so every scene's image and prompt restore to its part of the chapter",
+                 "chapter/scene image info and image files (backup.images), plus split-scene definitions (sceneSplits: split points, scene names, anchor sentences, and whether each split was auto-detected by the one-time PDF scene detection or added by hand, with no limit per chapter) and the scene-detection-done flag with its date (sceneDetectionDone/sceneDetectionAt, mirrored in backup.sceneDetection) so a restored book is never re-detected automatically and every scene's image and prompt restore to its part of the chapter",
                  "the book cover (bookCover info plus the cover image file in backup.cover, with its source and edition — PDF cover page, Open Library, Google Books or your upload, and whether you chose it) shown for scenes with no image yet, plus the style instructions created from that cover and whether you adjusted them (in sceneStyle)",
                  "main/resume and manual bookmarks (bookmarks, mirrored in backup.bookmarks)",
                  "sync anchors (anchorsByAudio)",
@@ -28746,6 +28981,10 @@ function restoreImportedBook(raw){
   }
   book.sceneSplits = normalizeSceneSplits(
     raw.sceneSplits || backup.sceneSplits);
+  const restoredDetection = sceneDetectionStateForBook(
+    Object.assign({}, raw, { sceneSplits: book.sceneSplits }));
+  book.sceneDetectionDone = restoredDetection.done;
+  book.sceneDetectionAt = restoredDetection.at;
   const captionsByAudio = Object.assign({}, raw.captionsByAudio || {});
   (Array.isArray(backup.captions) ? backup.captions : []).forEach(entry => {
     if(!entry || !entry.key || captionsByAudio[entry.key]) return;
@@ -29488,6 +29727,23 @@ function mergeCatalogImport(existingCatalog, incomingBooks, incomingLibrary, inc
       localDefs.sort((a, b) => a.startOffset - b.startOffset);
       if(localDefs.length) existing.sceneSplits[chapterKey] = localDefs;
     });
+    /* once-only scene detection: done on either side stays done,
+       so merging a backup never re-arms automatic detection */
+    const localDetection = sceneDetectionStateForBook(existing);
+    const incomingDetection = sceneDetectionStateForBook(incoming);
+    if(incomingDetection.done && !localDetection.done){
+      existing.sceneDetectionDone = true;
+      existing.sceneDetectionAt = incomingDetection.at;
+      report.added.push(label(existing,
+        "scene detection already done (from backup) — automatic " +
+        "detection will not run again"));
+      changed = true;
+    }else if(localDetection.done){
+      existing.sceneDetectionDone = true;
+      existing.sceneDetectionAt =
+        [localDetection.at, incomingDetection.at]
+          .filter(Boolean).sort()[0] || null;
+    }
     /* characters/style: the established character-level merge (aliases
        union, deletions by latest event, newer descriptions win) */
     const styleBefore = mergeContentHash(existing.sceneStyle);
@@ -29656,6 +29912,11 @@ function flushOpenBookToCatalog(){
                                    book.sceneImages, collectSceneImages());
   book.sceneSplits = Object.assign({}, state.pendingSceneSplits || {},
                                    collectSceneSplits());
+  if(state.sceneDetectionDone){
+    book.sceneDetectionDone = true;
+    book.sceneDetectionAt = state.sceneDetectionAt ||
+      book.sceneDetectionAt || null;
+  }
   if(state.bookCover) book.bookCover = state.bookCover;
   book.chapterSummaries = Object.assign({}, book.chapterSummaries,
     state.pendingChapterSummaries || {}, collectChapterSummaries());
@@ -30744,7 +31005,7 @@ function stagePdfFile(file){
   state.draftPdfFile = file;
   state.draftPdfName = file.name;
   state.draftPdfLocalKey = null;
-  state.currentBookId = null; state.pendingSceneImages = null; state.pendingSceneSplits = null; state.bookCover = null; state.pendingBookCover = null; state.sceneAnalysisReport = ""; state.coverSearchAttemptedAt = null; state.deletedAutoSplitIds = []; state.pendingChapterSummaries = null; state.pendingAnchorsByAudio = null; state.sceneStyle = null; state.openSummaries = {}; resetBookmarks();
+  state.currentBookId = null; state.pendingSceneImages = null; state.pendingSceneSplits = null; state.bookCover = null; state.pendingBookCover = null; state.sceneAnalysisReport = ""; state.sceneDetectionDone = false; state.sceneDetectionAt = null; state.coverSearchAttemptedAt = null; state.deletedAutoSplitIds = []; state.pendingChapterSummaries = null; state.pendingAnchorsByAudio = null; state.sceneStyle = null; state.openSummaries = {}; resetBookmarks();
   $("pdfLinkInput").value = "";
   if(!$("bookTitleInput").value.trim())
     $("bookTitleInput").value = file.name.replace(/\.pdf$/i, "").replace(/[_-]+/g, " ").trim();
@@ -30764,7 +31025,7 @@ function stagePdfLink(){
     return;
   }
   state.draftPdfFile = null; state.draftPdfName = ""; state.draftPdfLocalKey = null;
-  state.currentBookId = null; state.pendingSceneImages = null; state.pendingSceneSplits = null; state.bookCover = null; state.pendingBookCover = null; state.sceneAnalysisReport = ""; state.coverSearchAttemptedAt = null; state.deletedAutoSplitIds = []; state.pendingChapterSummaries = null; state.pendingAnchorsByAudio = null; state.sceneStyle = null; state.openSummaries = {}; resetBookmarks();
+  state.currentBookId = null; state.pendingSceneImages = null; state.pendingSceneSplits = null; state.bookCover = null; state.pendingBookCover = null; state.sceneAnalysisReport = ""; state.sceneDetectionDone = false; state.sceneDetectionAt = null; state.coverSearchAttemptedAt = null; state.deletedAutoSplitIds = []; state.pendingChapterSummaries = null; state.pendingAnchorsByAudio = null; state.sceneStyle = null; state.openSummaries = {}; resetBookmarks();
   setStatus("");
   updateSetupUI(); scrollSetupIntoView();
   toast(state.tracks.length
@@ -30789,7 +31050,7 @@ function clearSetupInputs(){
 function cancelSetup(){
   if(state.openingBook) return;
   clearTracks();
-  state.currentBookId = null; state.pendingSceneImages = null; state.pendingSceneSplits = null; state.bookCover = null; state.pendingBookCover = null; state.sceneAnalysisReport = ""; state.coverSearchAttemptedAt = null; state.deletedAutoSplitIds = []; state.pendingChapterSummaries = null; state.pendingAnchorsByAudio = null; state.sceneStyle = null; state.openSummaries = {}; resetBookmarks();
+  state.currentBookId = null; state.pendingSceneImages = null; state.pendingSceneSplits = null; state.bookCover = null; state.pendingBookCover = null; state.sceneAnalysisReport = ""; state.sceneDetectionDone = false; state.sceneDetectionAt = null; state.coverSearchAttemptedAt = null; state.deletedAutoSplitIds = []; state.pendingChapterSummaries = null; state.pendingAnchorsByAudio = null; state.sceneStyle = null; state.openSummaries = {}; resetBookmarks();
   clearSetupInputs();
   setStatus("");
   renderCatalog();
@@ -30822,7 +31083,7 @@ function unloadBook(){
   state.title = ""; state.author = ""; state.chapters = [];
   state.bgChapterKey = null; state.bgSceneKey = null; state.bgImageKey = null;
   state.currentSentence = -1; state.currentBookId = null;
-  state.pendingSceneImages = null; state.pendingSceneSplits = null; state.bookCover = null; state.pendingBookCover = null; state.sceneAnalysisReport = ""; state.coverSearchAttemptedAt = null; state.deletedAutoSplitIds = []; state.pendingChapterSummaries = null; state.pendingAnchorsByAudio = null; state.sceneStyle = null; state.openSummaries = {};
+  state.pendingSceneImages = null; state.pendingSceneSplits = null; state.bookCover = null; state.pendingBookCover = null; state.sceneAnalysisReport = ""; state.sceneDetectionDone = false; state.sceneDetectionAt = null; state.coverSearchAttemptedAt = null; state.deletedAutoSplitIds = []; state.pendingChapterSummaries = null; state.pendingAnchorsByAudio = null; state.sceneStyle = null; state.openSummaries = {};
   resetBookmarks();
   state.search = { hits: [], pos: -1 };
   clearTracks();
@@ -30901,7 +31162,7 @@ $("pdfLinkInput").addEventListener("input", () => {
      staged PDF file, since the link is the latest choice. */
   if(state.draftPdfFile){
     state.draftPdfFile = null; state.draftPdfName = ""; state.draftPdfLocalKey = null;
-    state.currentBookId = null; state.pendingSceneImages = null; state.pendingSceneSplits = null; state.bookCover = null; state.pendingBookCover = null; state.sceneAnalysisReport = ""; state.coverSearchAttemptedAt = null; state.deletedAutoSplitIds = []; state.pendingChapterSummaries = null; state.pendingAnchorsByAudio = null; state.sceneStyle = null; state.openSummaries = {};
+    state.currentBookId = null; state.pendingSceneImages = null; state.pendingSceneSplits = null; state.bookCover = null; state.pendingBookCover = null; state.sceneAnalysisReport = ""; state.sceneDetectionDone = false; state.sceneDetectionAt = null; state.coverSearchAttemptedAt = null; state.deletedAutoSplitIds = []; state.pendingChapterSummaries = null; state.pendingAnchorsByAudio = null; state.sceneStyle = null; state.openSummaries = {};
   }
   updateSetupUI();
 });
@@ -30955,7 +31216,7 @@ window.addEventListener("drop", async e => {
 
 /* ================= sample chapter ================= */
 $("sampleBtn").addEventListener("click", () => {
-  state.currentBookId = null; state.pendingSceneImages = null; state.pendingSceneSplits = null; state.bookCover = null; state.pendingBookCover = null; state.sceneAnalysisReport = ""; state.coverSearchAttemptedAt = null; state.deletedAutoSplitIds = []; state.pendingChapterSummaries = null; state.pendingAnchorsByAudio = null; state.sceneStyle = null; state.openSummaries = {}; resetBookmarks();
+  state.currentBookId = null; state.pendingSceneImages = null; state.pendingSceneSplits = null; state.bookCover = null; state.pendingBookCover = null; state.sceneAnalysisReport = ""; state.sceneDetectionDone = false; state.sceneDetectionAt = null; state.coverSearchAttemptedAt = null; state.deletedAutoSplitIds = []; state.pendingChapterSummaries = null; state.pendingAnchorsByAudio = null; state.sceneStyle = null; state.openSummaries = {}; resetBookmarks();
   const paras = [
     { text: "Chapter I — Down the Rabbit-Hole", heading: true },
     { text: "Alice was beginning to get very tired of sitting by her sister on the bank, and of having nothing to do: once or twice she had peeped into the book her sister was reading, but it had no pictures or conversations in it, “and what is the use of a book,” thought Alice, “without pictures or conversations?”" },
