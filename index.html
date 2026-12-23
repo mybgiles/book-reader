@@ -359,6 +359,24 @@
   .scene-analysis .sbtns{ display:flex; gap:.4rem; flex-wrap:wrap;
     margin-top:.55rem; }
   .scene-analysis .sbtns .btn{ padding:.3rem .7rem; font-size:.82rem; }
+  .cover-picker{ margin-top:.7rem; border-top:1px solid var(--line);
+    padding-top:.7rem; }
+  .cover-picker-grid{ display:grid; gap:.6rem; margin-top:.6rem;
+    grid-template-columns:repeat(auto-fill,minmax(118px,1fr)); }
+  .cover-option{ border:1px solid var(--line); border-radius:10px;
+    padding:.5rem; background:var(--card); display:flex;
+    flex-direction:column; gap:.35rem; min-width:0; }
+  .cover-option img{ width:100%; aspect-ratio:2/3; object-fit:cover;
+    border-radius:6px; border:1px solid var(--line); background:var(--paper); }
+  .cover-option .co-title{ font-size:.78rem; font-weight:600;
+    color:var(--ink); line-height:1.3; overflow-wrap:anywhere; }
+  .cover-option .co-meta{ font-size:.72rem; color:var(--muted);
+    line-height:1.35; overflow-wrap:anywhere; flex:1 1 auto; }
+  .cover-option .btn{ padding:.3rem .5rem; font-size:.78rem; }
+  .style-adjusted-badge{ display:inline-block; font-size:.72rem;
+    font-weight:700; border:1px solid var(--accent); color:var(--accent);
+    border-radius:999px; padding:.05rem .5rem; margin-left:.35rem;
+    vertical-align:middle; }
   .catalog-cover{ width:44px; aspect-ratio:2/3; object-fit:cover;
     border-radius:5px; border:1px solid var(--line); flex:0 0 auto; }
   .scene-prompt{ margin-top:.6rem; }
@@ -1537,7 +1555,7 @@
       <div id="anchorList" style="margin-top:.8rem"></div>
     </div>
     <div class="panel" id="panel-scenes" hidden>
-      <p class="hint info-text" data-info-label="About chapter scenes"><strong>Chapter scenes.</strong> For each chapter you can generate an image, or upload/select your own image from this device instead. Generation first identifies, on this device, the main character covered in the chapter — weighting opening/POV presence, name and pronoun frequency, dialogue and action across the whole chapter — assumes any existing image for a chapter — especially one you uploaded — includes that chapter’s main character, identifies that character automatically (you never have to tag or describe anyone, and generation never pauses to ask), builds their appearance description from that image analysed on this device together with details found in the book text, then finds the scene most of the chapter takes place in and mines that part of the chapter text for its concrete description — who is present, where each person is (at the table in the foreground, in the background, across the room), what each person is doing, and the furniture, props, activity and lighting around them, in the chapter’s own words as far as they can be carried concisely (for example, two people at a kitchen table playing dominoes while a third listens in the background). The prompt sent to the image service follows one fixed shape with only concrete visual description: a composition lead (medium shot, eye level, the main character large in the foreground), the main character with that appearance description as the unmistakable main subject actively participating in the scene, the majority scene with those mined descriptive sentences, the concrete key elements (props and lighting) in the scene plus a line for each secondary or background character actually in it giving their placement, what they are doing, and their fixed appearance description, and a full Style description derived from your existing images (medium and brushwork, palette with hex values, lighting, contrast, saturation, colour temperature, detail, vignette and composition). Instructions meant for this app — matching your reference images, keeping a character identical, scene-only framing — are never sent as prompt text, since the service cannot see your images. The image is created with a free no-API-key service (Pollinations; an Openverse photo fallback is used only when no main character is identified, since a stock photo cannot show your character); that scene description and the character descriptors are sent to the service, so skip generation for private texts and upload your own image instead (uploads are never sent anywhere, and stay unchanged). A comprehensive negative prompt accompanies every generation (empty room/interior/landscape/street, no people, main character absent, tiny distant figure, hidden face, framed or held paintings, picture within picture, easel, gallery or museum wall, foreground objects presenting the scene, book and book pages, border, white margin, text and typography, dolls and figurines, deformed hands, blur, and black-and-white/grayscale/sepia/desaturated unless this book’s established style really is monochrome). The scene-only rules are acceptance criteria checked on the created image, not prompt text: before an image is accepted it is checked on this device for a person (face detection where the browser provides it, otherwise a face/skin-region check) and for a frame, border or margin presenting the scene. A rejected image is retried automatically with a simplified character-focused prompt and a new seed, up to three attempts; if all fail, the previous image — especially one you uploaded — is kept unchanged and the failure is reported instead of saving an empty or framed scene. Every created scene image is then shown to you first with <strong>Accept / Reject</strong>: it is only added, or replaces the existing image (including one you uploaded), if you accept it; rejecting can regenerate a different image — offered the same way — or discard it, keeping the existing image untouched. Generating all missing scene images offers each created image one at a time the same way. No title is added to the image itself; the chapter title stays in the player/reader overlay text instead. <strong>Show prompt</strong>, <strong>Copy prompt</strong> and hovering the chapter image all show the exact prompt and negative prompt. The current chapter’s image also shows at the bottom of the side panel while the side panel is open, on every tab (Audio, Pages, Sync, Scenes, Characters and Bookmarks), when it fits within a quarter of the side panel’s height — larger than that, it stays on the player controls instead, at the far left beside the three lines of playback controls, as it also does when the side panel is hidden. The player controls always span those three lines and set the player’s height; the image resizes to that height when it fits beside them and shrinks to the space left when it does not, never taking more than half the player width (half is a cap, not a target — it does not expand toward it) and never making the player taller. If it would take half or more of the width it falls back to the side panel while the side panel is open, and shrinks to fit in the player while the side panel is hidden so it stays visible. Hovering or focusing that image shows the prompt text used to create it, and clicking or tapping it opens it enlarged at 80% of the screen on a dimmed backdrop (close with the × button, a click on the backdrop, or Escape — playback keeps playing and its position does not change). If the image was uploaded, the AI-image icon on it offers to generate a replacement instead, showing the prompt that would be used, without opening the enlarged view. The notes icon in the player shows the chapter’s short auto summary; the placeholder for a chapter with no image yet follows the same rule. Images cached by an older version with the title baked into a bottom banner are cleaned automatically where that banner can be cropped off reliably; any that can’t be are marked in this tab for regeneration and are not used as the background, thumbnail or MP3 cover art until regenerated. Either way the image appears automatically as the background behind the reader text while that chapter is current — updating as you scroll or as playback moves between chapters, with a readability overlay so the text stays legible; adjust its opacity with the slider below or the Background slider in the top controls (the two stay in sync and your setting is remembered). A chapter with no image yet keeps the normal background. The image is also cached with the book’s catalog entry in this browser, and embedded as cover art when you download that track’s captioned MP3. <strong>Copy prompt</strong> copies that exact prompt and negative prompt so you can use them in another image tool. <strong>Style &amp; character consistency:</strong> new generated images follow the style of the images already created for the book, especially manually added ones. Existing images are analysed on this device only (dominant palette, brightness, contrast, saturation, colour temperature, detail, lighting and composition). When you have manually added images, they alone define the style — generated images are excluded from the profile so a bad generation cannot pull later images toward its look — and that style description is included in every new prompt. Recurring named characters are identified from the book text on this device, automatically. An existing image for a chapter is assumed to include that chapter’s main character and is automatically identified with them — no tagging or confirmation is ever asked. Their appearance description is created automatically by analysing the existing image on this device (the colours and regions of hair and beard, skin and clothing around the likely face) together with appearance details found in the book text (age, hair, beard, build, clothing, role) — for example “elderly man, full white beard, weathered face, blue work shirt” — and those concrete descriptors are what every prompt for chapters they appear in carries. If no image or description exists for a character yet, the description is built from the book text alone and recorded in the registry below so later images keep the same look. Your uploaded images are analysed only on this device and are never sent to any service for identification or description. Each chapter in the list below names its identified main character, whether a reference image exists for them, and the majority scene that will be staged. One per-book base seed anchors style and character consistency, while the actual seed varies by chapter, regeneration and retry attempt so a failed image is never simply reproduced. The free service used here takes a text prompt, a negative prompt and a seed only — it has no reference-image input this app can use without uploading your images, which this app never does, so your uploaded reference image itself is never sent; consistency comes from the concrete style and character descriptors in the prompt, not a guarantee of identical faces. The style profile and character descriptions are shown below if you want to view, edit or clear them — editing is optional and never required; your corrections are remembered with the book. <strong>Multiple scenes per chapter:</strong> right-click (or long-press on touch) a sentence in the reader text and choose <strong>Split scene here</strong> to start a new scene at that sentence — there is no limit on how many scenes a chapter can have. Each scene covers the text from its split point to the next split (or the chapter end), gets its own image (generate, upload, replace or remove it below), and its prompt is built from that scene's text segment only: the main character of that segment, the majority scene within it mined for who is present, foreground/background placement, what each person is doing and the props around them, the fixed character appearance descriptions, the book style and the negative prompt. During playback the reader background, the player thumbnail and the current scene marked below switch automatically (crossfading) as the highlight crosses a split, and scrolling switches them to the scene in view. Scenes are listed under their chapter in reading order with their start page and opening words; you can rename a scene, jump to its start, move its split point, or merge it back into the previous scene. To move a split, right-click (or long-press) the text it should sit beside in the reader and choose <strong>Move split before this text</strong> (the scene starts at that sentence) or <strong>Move split after this text</strong> (it starts at the next sentence) — the nearest split in the chapter moves, and the menu names the scene it belongs to; or use Move split below to pick a specific scene first, then right-click its new position. A move that would leave a scene empty or cross a neighbouring split is disabled in the menu with the reason. Moving a split keeps the existing scene images; the prompts for the two scenes it separates are rebuilt from their new text segments when next shown or regenerated. The player’s <strong>Scene &lt; &gt;</strong> buttons jump to the previous/next scene — split scenes included, across chapter boundaries — moving the highlight, bookmark and audio together, and are disabled in the first/last scene. Switching to the Scenes tab starts the list at the current chapter and scene — the current split scene within the chapter, marked Current and focused at the top of the list — so you don't have to scroll down to where you are. Splits, scene names, images and prompts are saved with the book's catalog entry and included in the catalog export backup; a chapter you never split stays a single scene exactly as before. A downloaded captioned MP3 uses the current scene's image as cover art when it belongs to that track's chapter, otherwise the chapter's first usable scene image. <strong>Automatic scene detection:</strong> when a PDF is analysed (when it is opened, or with <strong>Re-analyze PDF scenes</strong> above the scene list) each chapter is scanned for scene boundaries — scene-break markers such as *** or * * *, a blank line followed by a location or time shift, a dateline/location heading, a change of setting or character group, or a point-of-view shift — and a scene is created automatically at every boundary found, not just the majority scene. Auto-detected scenes are labelled with the reason they were detected; splits you added or moved yourself, and every existing scene image, are kept exactly as they are, and a scene you combined with its neighbour is not recreated by re-analysis. Each scene can be combined with the previous scene or with the next scene from its card (or the reader-text menu); combining keeps the first scene’s image, or the other scene’s image when the first has none. <strong>Book cover:</strong> PDF analysis also looks for the book’s cover — a cover page at the front of the PDF is stored as the book cover, and if the PDF has none, the cover is searched for by title and author (Open Library, then Google Books; only a title/author match is accepted, and the source is noted) and downloaded. Until a scene image is created and accepted, that scene’s image — in the list below, the player and the reader background — shows the book cover instead; the cover is never treated as a scene image for style or character identification, and generating or uploading a scene image replaces it for that scene only. The cover and the auto-detected splits are saved with the book’s catalog entry and included in the catalog export backup. <strong>Adjust framing / Crop to square</strong> on any scene with an image (or from the enlarged image view — click a scene image to enlarge it) opens the framing editor on the original image: pan and zoom it inside a square frame — panning can go past the image's own edge, with the portrait (9:16), landscape (16:9) and safe-zone guidelines inside the square — then <strong>Create square image</strong> renders that framed region as a new square image (up to 1024&times;1024) used as the scene's background, player thumbnail and MP3 cover art. The original image is kept with the scene: adjusting the framing again re-crops from the original, <strong>Restore original</strong> brings it back, and both the square image and its original are included in the catalog export backup.</p>
+      <p class="hint info-text" data-info-label="About chapter scenes"><strong>Chapter scenes.</strong> For each chapter you can generate an image, or upload/select your own image from this device instead. Generation first identifies, on this device, the main character covered in the chapter — weighting opening/POV presence, name and pronoun frequency, dialogue and action across the whole chapter — assumes any existing image for a chapter — especially one you uploaded — includes that chapter’s main character, identifies that character automatically (you never have to tag or describe anyone, and generation never pauses to ask), builds their appearance description from that image analysed on this device together with details found in the book text, then finds the scene most of the chapter takes place in and mines that part of the chapter text for its concrete description — who is present, where each person is (at the table in the foreground, in the background, across the room), what each person is doing, and the furniture, props, activity and lighting around them, in the chapter’s own words as far as they can be carried concisely (for example, two people at a kitchen table playing dominoes while a third listens in the background). The prompt sent to the image service follows one fixed shape with only concrete visual description: a composition lead (medium shot, eye level, the main character large in the foreground), the main character with that appearance description as the unmistakable main subject actively participating in the scene, the majority scene with those mined descriptive sentences, the concrete key elements (props and lighting) in the scene plus a line for each secondary or background character actually in it giving their placement, what they are doing, and their fixed appearance description, and a full Style description created from the book cover image (medium and brushwork, palette with hex values, lighting, contrast, saturation, colour temperature, detail, vignette and composition) unless you have adjusted the style instructions yourself. Instructions meant for this app — matching your reference images, keeping a character identical, scene-only framing — are never sent as prompt text, since the service cannot see your images. The image is created with a free no-API-key service (Pollinations; an Openverse photo fallback is used only when no main character is identified, since a stock photo cannot show your character); that scene description and the character descriptors are sent to the service, so skip generation for private texts and upload your own image instead (uploads are never sent anywhere, and stay unchanged). A comprehensive negative prompt accompanies every generation (empty room/interior/landscape/street, no people, main character absent, tiny distant figure, hidden face, framed or held paintings, picture within picture, easel, gallery or museum wall, foreground objects presenting the scene, book and book pages, border, white margin, text and typography, dolls and figurines, deformed hands, blur, and black-and-white/grayscale/sepia/desaturated unless this book’s established style really is monochrome). The scene-only rules are acceptance criteria checked on the created image, not prompt text: before an image is accepted it is checked on this device for a person (face detection where the browser provides it, otherwise a face/skin-region check) and for a frame, border or margin presenting the scene. A rejected image is retried automatically with a simplified character-focused prompt and a new seed, up to three attempts; if all fail, the previous image — especially one you uploaded — is kept unchanged and the failure is reported instead of saving an empty or framed scene. Every created scene image is then shown to you first with <strong>Accept / Reject</strong>: it is only added, or replaces the existing image (including one you uploaded), if you accept it; rejecting can regenerate a different image — offered the same way — or discard it, keeping the existing image untouched. Generating all missing scene images offers each created image one at a time the same way. No title is added to the image itself; the chapter title stays in the player/reader overlay text instead. <strong>Show prompt</strong>, <strong>Copy prompt</strong> and hovering the chapter image all show the exact prompt and negative prompt. The current chapter’s image also shows at the bottom of the side panel while the side panel is open, on every tab (Audio, Pages, Sync, Scenes, Characters and Bookmarks), when it fits within a quarter of the side panel’s height — larger than that, it stays on the player controls instead, at the far left beside the three lines of playback controls, as it also does when the side panel is hidden. The player controls always span those three lines and set the player’s height; the image resizes to that height when it fits beside them and shrinks to the space left when it does not, never taking more than half the player width (half is a cap, not a target — it does not expand toward it) and never making the player taller. If it would take half or more of the width it falls back to the side panel while the side panel is open, and shrinks to fit in the player while the side panel is hidden so it stays visible. Hovering or focusing that image shows the prompt text used to create it, and clicking or tapping it opens it enlarged at 80% of the screen on a dimmed backdrop (close with the × button, a click on the backdrop, or Escape — playback keeps playing and its position does not change). If the image was uploaded, the AI-image icon on it offers to generate a replacement instead, showing the prompt that would be used, without opening the enlarged view. The notes icon in the player shows the chapter’s short auto summary; the placeholder for a chapter with no image yet follows the same rule. Images cached by an older version with the title baked into a bottom banner are cleaned automatically where that banner can be cropped off reliably; any that can’t be are marked in this tab for regeneration and are not used as the background, thumbnail or MP3 cover art until regenerated. Either way the image appears automatically as the background behind the reader text while that chapter is current — updating as you scroll or as playback moves between chapters, with a readability overlay so the text stays legible; adjust its opacity with the slider below or the Background slider in the top controls (the two stay in sync and your setting is remembered). A chapter with no image yet keeps the normal background. The image is also cached with the book’s catalog entry in this browser, and embedded as cover art when you download that track’s captioned MP3. <strong>Copy prompt</strong> copies that exact prompt and negative prompt so you can use them in another image tool. <strong>Style &amp; character consistency:</strong> the style instructions for new generated images are created by analysing the book cover image on this device only (dominant palette, brightness, contrast, saturation, colour temperature, detail, lighting and composition; the centre of the cover is sampled so its title lettering does not dominate), and that style description is included in every new prompt. If you edit the style text below and save it, your adjusted instructions win and are marked “adjusted by you” — changing the cover then leaves them untouched until you use <strong>Reset style from cover</strong>. With no cover yet, the style is derived from the scene images already created for the book instead (manually added ones alone define it, so a bad generation cannot pull later images toward its look). Recurring named characters are identified from the book text on this device, automatically. An existing image for a chapter is assumed to include that chapter’s main character and is automatically identified with them — no tagging or confirmation is ever asked. Their appearance description is created automatically by analysing the existing image on this device (the colours and regions of hair and beard, skin and clothing around the likely face) together with appearance details found in the book text (age, hair, beard, build, clothing, role) — for example “elderly man, full white beard, weathered face, blue work shirt” — and those concrete descriptors are what every prompt for chapters they appear in carries. If no image or description exists for a character yet, the description is built from the book text alone and recorded in the registry below so later images keep the same look. Your uploaded images are analysed only on this device and are never sent to any service for identification or description. Each chapter in the list below names its identified main character, whether a reference image exists for them, and the majority scene that will be staged. One per-book base seed anchors style and character consistency, while the actual seed varies by chapter, regeneration and retry attempt so a failed image is never simply reproduced. The free service used here takes a text prompt, a negative prompt and a seed only — it has no reference-image input this app can use without uploading your images, which this app never does, so your uploaded reference image itself is never sent; consistency comes from the concrete style and character descriptors in the prompt, not a guarantee of identical faces. The style profile and character descriptions are shown below if you want to view, edit or clear them — editing is optional and never required; your corrections are remembered with the book. <strong>Multiple scenes per chapter:</strong> right-click (or long-press on touch) a sentence in the reader text and choose <strong>Split scene here</strong> to start a new scene at that sentence — there is no limit on how many scenes a chapter can have. Each scene covers the text from its split point to the next split (or the chapter end), gets its own image (generate, upload, replace or remove it below), and its prompt is built from that scene's text segment only: the main character of that segment, the majority scene within it mined for who is present, foreground/background placement, what each person is doing and the props around them, the fixed character appearance descriptions, the book style and the negative prompt. During playback the reader background, the player thumbnail and the current scene marked below switch automatically (crossfading) as the highlight crosses a split, and scrolling switches them to the scene in view. Scenes are listed under their chapter in reading order with their start page and opening words; you can rename a scene, jump to its start, move its split point, or merge it back into the previous scene. To move a split, right-click (or long-press) the text it should sit beside in the reader and choose <strong>Move split before this text</strong> (the scene starts at that sentence) or <strong>Move split after this text</strong> (it starts at the next sentence) — the nearest split in the chapter moves, and the menu names the scene it belongs to; or use Move split below to pick a specific scene first, then right-click its new position. A move that would leave a scene empty or cross a neighbouring split is disabled in the menu with the reason. Moving a split keeps the existing scene images; the prompts for the two scenes it separates are rebuilt from their new text segments when next shown or regenerated. The player’s <strong>Scene &lt; &gt;</strong> buttons jump to the previous/next scene — split scenes included, across chapter boundaries — moving the highlight, bookmark and audio together, and are disabled in the first/last scene. Switching to the Scenes tab starts the list at the current chapter and scene — the current split scene within the chapter, marked Current and focused at the top of the list — so you don't have to scroll down to where you are. Splits, scene names, images and prompts are saved with the book's catalog entry and included in the catalog export backup; a chapter you never split stays a single scene exactly as before. A downloaded captioned MP3 uses the current scene's image as cover art when it belongs to that track's chapter, otherwise the chapter's first usable scene image. <strong>Automatic scene detection:</strong> when a PDF is analysed (when it is opened, or with <strong>Re-analyze PDF scenes</strong> above the scene list) each chapter is scanned for scene boundaries — scene-break markers such as *** or * * *, a blank line followed by a location or time shift, a dateline/location heading, a change of setting or character group, or a point-of-view shift — and a scene is created automatically at every boundary found, not just the majority scene. Auto-detected scenes are labelled with the reason they were detected; splits you added or moved yourself, and every existing scene image, are kept exactly as they are, and a scene you combined with its neighbour is not recreated by re-analysis. Each scene can be combined with the previous scene or with the next scene from its card (or the reader-text menu); combining keeps the first scene’s image, or the other scene’s image when the first has none. <strong>Book cover:</strong> PDF analysis also looks for the book’s cover — a cover page at the front of the PDF is stored as the book cover, and if the PDF has none, the cover is searched for by title and author (Open Library, then Google Books; only a title/author match is accepted, and the source is noted) and downloaded. Until a scene image is created and accepted, that scene’s image — in the list below, the player and the reader background — shows the book cover instead; the cover is not a scene image and never feeds character identification, but its artwork creates the style instructions (above) unless you have adjusted them, and generating or uploading a scene image replaces it for that scene only. <strong>Change book cover</strong> searches Open Library and Google Books and suggests the different covers found — thumbnails with their source and edition (publisher/year where known) — for you to pick from, or you can upload your own cover image instead; picking or uploading a new cover re-derives the style instructions from it unless they are adjusted, and a cover you chose is kept when the PDF is reopened. The cover, the cover-derived style (and whether you adjusted it) and the auto-detected splits are saved with the book’s catalog entry and included in the catalog export backup. <strong>Adjust framing / Crop to square</strong> on any scene with an image (or from the enlarged image view — click a scene image to enlarge it) opens the framing editor on the original image: pan and zoom it inside a square frame — panning can go past the image's own edge, with the portrait (9:16), landscape (16:9) and safe-zone guidelines inside the square — then <strong>Create square image</strong> renders that framed region as a new square image (up to 1024&times;1024) used as the scene's background, player thumbnail and MP3 cover art. The original image is kept with the scene: adjusting the framing again re-crops from the original, <strong>Restore original</strong> brings it back, and both the square image and its original are included in the catalog export backup.</p>
       <div class="scene-bg-row">
         <label for="sceneIntensityScenes">Reader background opacity</label>
         <input id="sceneIntensityScenes" type="range" min="0" max="100" value="50" aria-label="Chapter background opacity">
@@ -2295,7 +2313,7 @@ const state = {
   pendingChapterSummaries: null,
   bookCover: null, pendingBookCover: null, sceneAnalysisReport: "",
   coverSearchAttemptedAt: null,
-  coverSearchBusy: false, deletedAutoSplitIds: [],
+  coverSearchBusy: false, coverPicker: null, deletedAutoSplitIds: [],
   pendingAnchorsByAudio: null,
   sceneStyle: null, globalCharacters: [], globalCharactersLoaded: false,
   deletedGlobalCharacters: [], deletedGlobalCharactersLoaded: false,
@@ -2689,8 +2707,9 @@ async function loadPdfData(data, opts){
     }catch(e){ extractedCover = null; }
     const storedCover = sanitizeBookCover(state.pendingBookCover);
     if(extractedCover &&
-       (!storedCover || storedCover.origin === "openlibrary" ||
-        storedCover.origin === "googlebooks"))
+       (!storedCover || (!storedCover.userChosen &&
+        (storedCover.origin === "openlibrary" ||
+         storedCover.origin === "googlebooks"))))
       state.bookCover = extractedCover;
     else
       state.bookCover = storedCover;
@@ -12359,6 +12378,12 @@ function normalizeSceneStyle(raw){
   });
   const removedCharacterRecords =
     Array.from(removedByKey.values()).slice(0, 200);
+  const userStyle = str(raw.userStyle, 1600);
+  const coverPalette = (Array.isArray(raw.coverPalette)
+    ? raw.coverPalette : []).slice(0, 6).map(p => {
+      if(!p || !/^#[0-9a-f]{6}$/i.test(String(p.hex || ""))) return null;
+      return { hex: String(p.hex).toLowerCase(), name: str(p.name, 40) };
+    }).filter(Boolean);
   return {
     version: 2,
     monochrome: !!raw.monochrome,
@@ -12367,7 +12392,17 @@ function normalizeSceneStyle(raw){
     excludedGenerated: Math.max(0, Math.round(+raw.excludedGenerated) || 0),
     seed: isFinite(seedNum) && seedNum > 0 ? seedNum % 1000000 : null,
     autoStyle: str(raw.autoStyle, 1600),
-    userStyle: str(raw.userStyle, 1600),
+    userStyle,
+    /* Style instructions created from the book cover image. They
+       are the style every prompt uses unless the user adjusted the
+       style text (userStyle / styleAdjusted), which always wins
+       until "Reset style from cover". */
+    coverStyle: str(raw.coverStyle, 1600),
+    coverPalette,
+    coverStyleFingerprint: str(raw.coverStyleFingerprint, 300),
+    coverStyleAt: raw.coverStyleAt || null,
+    styleAdjusted: !!raw.styleAdjusted || !!userStyle,
+    styleAdjustedAt: raw.styleAdjustedAt || null,
     palette,
     imageCount: Math.max(0, Math.round(+raw.imageCount) || 0),
     manualCount: Math.max(0, Math.round(+raw.manualCount) || 0),
@@ -13012,7 +13047,29 @@ function mergeSceneStyles(existingRaw, incomingRaw){
      String(incoming.narratorVoice.updatedAt || "") >
        String(merged.narratorVoice.updatedAt || "")))
     merged.narratorVoice = incoming.narratorVoice;
-  if(!merged.userStyle && incoming.userStyle) merged.userStyle = incoming.userStyle;
+  /* Adjusted style instructions and the cover-derived style merge
+     by their own timestamps, so an adjustment (or a reset back to
+     the cover) made in either copy survives the import. */
+  if(String(incoming.styleAdjustedAt || "") >
+       String(merged.styleAdjustedAt || "") ||
+     (!merged.styleAdjustedAt && incoming.styleAdjusted &&
+      !merged.styleAdjusted)){
+    merged.userStyle = incoming.userStyle;
+    merged.styleAdjusted = incoming.styleAdjusted;
+    merged.styleAdjustedAt = incoming.styleAdjustedAt;
+  }else if(!merged.userStyle && incoming.userStyle &&
+           !merged.styleAdjusted){
+    merged.userStyle = incoming.userStyle;
+    merged.styleAdjusted = true;
+  }
+  if(incoming.coverStyle &&
+     (String(incoming.coverStyleAt || "") >
+        String(merged.coverStyleAt || "") || !merged.coverStyle)){
+    merged.coverStyle = incoming.coverStyle;
+    merged.coverPalette = incoming.coverPalette;
+    merged.coverStyleFingerprint = incoming.coverStyleFingerprint;
+    merged.coverStyleAt = incoming.coverStyleAt;
+  }
   if(!merged.autoStyle && incoming.autoStyle){
     merged.autoStyle = incoming.autoStyle;
     merged.palette = incoming.palette;
@@ -13221,6 +13278,8 @@ function styleIsMonochrome(){
   const style = state.sceneStyle;
   if(style && style.userStyle)
     return /black[- ]and[- ]white|monochrome|grayscale|greyscale/i.test(style.userStyle);
+  if(style && style.coverStyle)
+    return /black[- ]and[- ]white|monochrome|grayscale|greyscale/i.test(style.coverStyle);
   return !!(style && style.monochrome);
 }
 function usableSceneImages(){
@@ -15781,9 +15840,114 @@ function sceneSeedFor(baseSeed, chapter, regen, attempt, salt){
 }
 function stylePromptText(){
   const style = state.sceneStyle;
-  const raw = style && (style.userStyle || style.autoStyle);
+  /* Adjusted instructions win; otherwise the style created from
+     the book cover image; scene-image-derived style is only the
+     fallback for a book with no cover yet. */
+  const raw = style && (style.userStyle || style.coverStyle ||
+                        style.autoStyle);
   if(raw) return cleanStyleText(raw);
   return defaultFullStyleText(!!(style && style.manualCount));
+}
+function styleIsAdjusted(style){
+  style = style || state.sceneStyle;
+  return !!(style && (style.styleAdjusted || style.userStyle));
+}
+function coverStyleFingerprintFor(cover){
+  if(!cover) return "";
+  return "cover-v1|" + (cover.origin || "") + "|" +
+    (cover.updatedAt || "") + "|" + cover.dataUrl.length + "|" +
+    cover.dataUrl.slice(-64);
+}
+/* Centre crop of the cover for style analysis, so the title/author
+   lettering at the top and bottom does not dominate the palette. */
+async function croppedCoverDataUrl(dataUrl){
+  const bytes = dataUrlToBytes(dataUrl);
+  const blob = new Blob([bytes.data], { type: bytes.mime });
+  let drawable = null, objectUrl = null;
+  try{
+    try{ drawable = await createImageBitmap(blob); }
+    catch(e){
+      objectUrl = URL.createObjectURL(blob);
+      drawable = await new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = () => reject(new Error("couldn’t decode the cover"));
+        img.src = objectUrl;
+      });
+    }
+    const srcW = drawable.width || drawable.naturalWidth;
+    const srcH = drawable.height || drawable.naturalHeight;
+    if(!srcW || !srcH) return dataUrl;
+    const x = Math.round(srcW * 0.06), y = Math.round(srcH * 0.16);
+    const w = Math.max(8, Math.round(srcW * 0.88));
+    const h = Math.max(8, Math.round(srcH * 0.68));
+    const canvas = document.createElement("canvas");
+    canvas.width = w; canvas.height = h;
+    canvas.getContext("2d").drawImage(drawable, x, y, w, h, 0, 0, w, h);
+    return canvas.toDataURL("image/jpeg", 0.88);
+  }finally{
+    if(drawable && drawable.close) drawable.close();
+    if(objectUrl) URL.revokeObjectURL(objectUrl);
+  }
+}
+/* Create the style instructions from the book cover image,
+   analysed on this device only. The derived text is always stored
+   (so Reset style from cover can use it), but adjusted instructions
+   keep winning until that reset. */
+async function deriveCoverStyle(opts){
+  opts = opts || {};
+  const cover = state.bookCover;
+  if(!cover || !isSafeSceneDataUrl(cover.dataUrl)) return null;
+  const style = getSceneStyle();
+  const fingerprint = coverStyleFingerprintFor(cover);
+  if(!opts.force && style.coverStyle &&
+     style.coverStyleFingerprint === fingerprint)
+    return style.coverStyle;
+  const gen = state.bookGen;
+  let sample = cover.dataUrl;
+  try{ sample = await croppedCoverDataUrl(cover.dataUrl); }
+  catch(e){ sample = cover.dataUrl; }
+  const stats = await analyzeSceneImage({ key: "book-cover" },
+    { dataUrl: sample, updatedAt: cover.updatedAt || fingerprint,
+      source: "Book cover" }).catch(() => null);
+  if(!stats || gen !== state.bookGen || state.bookCover !== cover)
+    return null;
+  const picked = [];
+  for(const bk of (stats.buckets || [])){
+    if(picked.length >= 5) break;
+    if(picked.some(p => Math.abs(p.r - bk.r) + Math.abs(p.g - bk.g) +
+                        Math.abs(p.b - bk.b) < 70)) continue;
+    picked.push(bk);
+  }
+  const palette = picked.map(c => ({
+    hex: rgbToHex(c.r, c.g, c.b), name: colorName(c.r, c.g, c.b) }));
+  const agg = { brightness: stats.brightness, contrast: stats.contrast,
+    saturation: stats.saturation, warmth: stats.warmth,
+    detail: stats.detail, centerEdge: stats.centerEdge,
+    /* scenes are not portrait book covers: near-square framing */
+    aspect: 1, palette };
+  const text = buildAutoStyleText(agg,
+    { total: 1, manual: 0, generated: 0 }, [], 0);
+  const changed = text !== style.coverStyle;
+  style.coverStyle = text;
+  style.coverPalette = palette;
+  style.coverStyleFingerprint = fingerprint;
+  style.coverStyleAt = new Date().toISOString();
+  if(!styleIsAdjusted(style)){
+    style.palette = palette;
+    style.monochrome = stats.saturation < 0.08;
+    style.fullColor = stats.saturation >= 0.1;
+  }
+  persistSceneStyle();
+  invalidateScenePrompts();
+  renderSceneStylePanel(true);
+  renderSceneAnalysis();
+  renderScenes();
+  if(opts.announce && changed)
+    toast(styleIsAdjusted(style)
+      ? "Style instructions re-derived from the new cover, but your adjusted style text is kept — use “Reset style from cover” in Style & character consistency to switch to it."
+      : "Style instructions created from the book cover image — new scene images will follow the cover’s look. Edit the style text in Style & character consistency to adjust them.");
+  return text;
 }
 /* Rebuild the auto style profile + character registry from the
    images and text currently in the book, preserving user edits,
@@ -15793,6 +15957,13 @@ async function refreshSceneStyleProfile(force){
   if(sceneStyleRefreshPromise && !force) return sceneStyleRefreshPromise;
   const run = (async () => {
     const style = getSceneStyle();
+    /* The cover creates the style instructions (unless adjusted):
+       derive them whenever the cover is new or changed, even if
+       the scene-image profile itself is already fresh. */
+    if(state.bookCover &&
+       style.coverStyleFingerprint !==
+         coverStyleFingerprintFor(state.bookCover))
+      await deriveCoverStyle().catch(() => null);
     const fingerprint = sceneStyleFingerprint();
     const textFingerprint = sceneTextFingerprint();
     const styleStale = force || style.fingerprint !== fingerprint || !style.autoStyle;
@@ -15980,10 +16151,25 @@ function renderSceneStylePanel(force){
     return;
   }
   const style = getSceneStyle();
-  const swatches = style.palette.map(p =>
+  const adjusted = styleIsAdjusted(style);
+  const coverDerived = !adjusted && !!style.coverStyle;
+  const swatchPalette = coverDerived && style.coverPalette.length
+    ? style.coverPalette : style.palette;
+  const swatches = swatchPalette.map(p =>
     '<span class="style-swatch" title="' + esc(p.name + " " + p.hex) +
     '" style="background:' + esc(p.hex) + '"></span>').join("");
-  const basis = style.imageCount
+  const basis = adjusted
+    ? "Adjusted by you — your style text below wins over the " +
+      "book cover" + (style.coverStyle
+        ? ", whose derived style is kept for “Reset style from cover”"
+        : "") + " and over the scene images"
+    : coverDerived
+    ? "Created from the book cover image" +
+      (state.bookCover && state.bookCover.source
+        ? " (" + state.bookCover.source + ")" : "") +
+      " — changing the cover re-derives these instructions; " +
+      "edit and save the text below to adjust them yourself"
+    : style.imageCount
     ? "Based on " + style.imageCount + " existing scene image" +
       (style.imageCount === 1 ? "" : "s") + " (" + style.manualCount +
       " manually added" +
@@ -16105,13 +16291,21 @@ function renderSceneStylePanel(force){
     (swatches ? '<div class="style-swatches" aria-label="Dominant palette">' +
       swatches + "</div>" : "") +
     '<label class="hint" style="display:block;margin:.4rem 0 .3rem" for="sceneStyleText">' +
-    "Style profile included in every new generation prompt" +
-    (style.userStyle ? " (edited by you)" : " (auto-derived)") + ":</label>" +
+    "Style instructions included in every new generation prompt" +
+    (adjusted ? " (adjusted by you)" : coverDerived
+      ? " (created from the book cover image)" : " (auto-derived)") +
+    ":</label>" +
+    (adjusted
+      ? '<span class="style-adjusted-badge">Adjusted by you</span>' : "") +
     '<textarea id="sceneStyleText" aria-label="Style profile text">' +
-    esc(style.userStyle || style.autoStyle || stylePromptText()) + "</textarea>" +
+    esc(style.userStyle || style.coverStyle || style.autoStyle ||
+        stylePromptText()) + "</textarea>" +
     '<div class="sbtns" style="margin:.45rem 0 .8rem">' +
     '<button class="btn" data-style-act="save-style">Save style text</button>' +
-    '<button class="btn" data-style-act="reset-style">Reset to auto style</button>' +
+    '<button class="btn" data-style-act="reset-style">' +
+    (state.bookCover ? "Reset style from cover"
+                     : "Reset to auto style") + "</button>" +
+    '<button class="btn" data-style-act="change-cover">Change book cover</button>' +
     '<button class="btn" data-style-act="rebuild">Rebuild from images &amp; text</button>' +
     '<button class="btn" data-style-act="rescan-characters">Rescan for new characters</button>' +
     '<button class="btn danger" data-style-act="clear">Clear saved profile</button>' +
@@ -16140,17 +16334,38 @@ async function handleSceneStyleAction(act, btn){
   const style = getSceneStyle();
   if(act === "save-style"){
     const text = ($("sceneStyleText").value || "").replace(/\s+/g, " ").trim();
-    style.userStyle = text && text !== style.autoStyle ? text.slice(0, 1600) : "";
+    const derived = style.coverStyle || style.autoStyle || "";
+    if(text && text !== derived){
+      style.userStyle = text.slice(0, 1600);
+      style.styleAdjusted = true;
+      style.styleAdjustedAt = new Date().toISOString();
+    }else{
+      style.userStyle = "";
+      style.styleAdjusted = false;
+      style.styleAdjustedAt = new Date().toISOString();
+    }
     invalidateScenePrompts(); persistSceneStyle();
-    renderSceneStylePanel(true); renderScenes();
+    renderSceneStylePanel(true); renderScenes(); renderSceneAnalysis();
     toast(style.userStyle
-      ? "Style text saved — new chapter images will follow it."
-      : "Style text matches the auto-derived profile.");
+      ? "Style instructions saved and marked adjusted by you — they win over the book cover, including if you change the cover, until you reset from the cover."
+      : "Style text matches the " +
+        (style.coverStyle ? "cover-derived instructions."
+                          : "auto-derived profile."));
   }else if(act === "reset-style"){
     style.userStyle = "";
+    style.styleAdjusted = false;
+    style.styleAdjustedAt = new Date().toISOString();
     invalidateScenePrompts(); persistSceneStyle();
-    renderSceneStylePanel(true); renderScenes();
-    toast("Style profile reset to the auto-derived text.");
+    if(state.bookCover)
+      await deriveCoverStyle({ force: true }).catch(() => null);
+    renderSceneStylePanel(true); renderScenes(); renderSceneAnalysis();
+    toast(state.bookCover
+      ? "Style instructions reset from the book cover image."
+      : "Style profile reset to the auto-derived text.");
+  }else if(act === "change-cover"){
+    openCoverPicker();
+    const box = $("sceneAnalysisBox");
+    if(box) box.scrollIntoView({ behavior: "smooth", block: "start" });
   }else if(act === "rebuild"){
     btn.disabled = true;
     await refreshSceneStyleProfile(true).catch(() => {});
@@ -16179,7 +16394,7 @@ async function handleSceneStyleAction(act, btn){
     invalidateScenePrompts(); persistSceneStyle();
     await refreshSceneStyleProfile(true).catch(() => {});
     renderSceneStylePanel(true); renderScenes(); renderCharacters(true);
-    toast("Saved style profile cleared and rebuilt fresh from the existing images and text. Uploaded character photos, age variations, shared characters and deleted-character choices were kept.");
+    toast("Saved style profile cleared and rebuilt fresh from the book cover and the existing images and text. Uploaded character photos, age variations, shared characters and deleted-character choices were kept.");
   }else if(act === "save-char"){
     const i = +btn.dataset.charIndex;
     const character = style.characters[i];
@@ -17424,7 +17639,10 @@ function analyzePdfScenes(opts){
    style or character identification. It comes from the PDF's cover
    page when there is one, otherwise from a title/author cover
    search (Open Library, then Google Books) that only accepts a
-   real title/author match, with the source noted. */
+   real title/author match, with the source noted. The cover also
+   creates the style instructions (deriveCoverStyle) unless the
+   user adjusted them, and "Change book cover" offers the different
+   covers found online (plus uploading your own) to pick from. */
 function sanitizeBookCover(raw){
   if(!raw || typeof raw !== "object" ||
      !isSafeSceneDataUrl(raw.dataUrl)) return null;
@@ -17438,6 +17656,12 @@ function sanitizeBookCover(raw){
     sourceUrl,
     title: String(raw.title || "").slice(0, 200),
     author: String(raw.author || "").slice(0, 200),
+    publisher: String(raw.publisher || "").slice(0, 160),
+    year: String(raw.year || "").slice(0, 20),
+    isbn: String(raw.isbn || "").slice(0, 30),
+    /* a cover the user picked/uploaded is never replaced by the
+       PDF's cover page or an automatic search on reopen */
+    userChosen: !!raw.userChosen,
     page: Math.max(0, Math.round(+raw.page) || 0),
     updatedAt: raw.updatedAt || null };
 }
@@ -17456,24 +17680,54 @@ function setBookCover(cover, opts){
   const saved = persistBookCover();
   renderScenes();
   applySceneBackgrounds();
-  if(opts.announce && state.bookCover)
-    toast("Book cover added (" +
-      (state.bookCover.source || "stored") +
-      ") — it is shown for scenes with no image yet, until their " +
-      "own image is created." +
-      (saved === null
-        ? " Save this book to your catalog to keep it." : ""));
+  renderSceneAnalysis();
+  if(state.bookCover){
+    /* the new cover creates the style instructions, unless the
+       user adjusted them — then the derived text is stored but
+       the adjusted text keeps winning */
+    const adjusted = styleIsAdjusted();
+    deriveCoverStyle({ announce: !!opts.announce })
+      .catch(() => null);
+    if(opts.announce)
+      toast("Book cover " + (opts.changed ? "changed" : "added") +
+        " (" + (state.bookCover.source || "stored") +
+        ") — it is shown for scenes with no image yet, until " +
+        "their own image is created. " +
+        (adjusted
+          ? "Your adjusted style instructions are kept."
+          : "The style instructions are being created from this " +
+            "cover image.") +
+        (saved === null
+          ? " Save this book to your catalog to keep it." : ""));
+  }
   return state.bookCover;
 }
 function removeBookCover(){
   if(!state.bookCover) return;
   recordDeletedItemForOpenBook("bookCover", "cover");
   state.bookCover = null;
+  state.coverPicker = null;
   persistBookCover();
+  /* the cover-derived style goes with the cover; adjusted
+     instructions are the user's and stay */
+  const style = state.sceneStyle;
+  if(style && (style.coverStyle || style.coverStyleFingerprint)){
+    style.coverStyle = "";
+    style.coverPalette = [];
+    style.coverStyleFingerprint = "";
+    style.coverStyleAt = new Date().toISOString();
+    persistSceneStyle();
+    invalidateScenePrompts();
+    renderSceneStylePanel(true);
+  }
   renderScenes();
   applySceneBackgrounds();
+  renderSceneAnalysis();
   toast("Book cover removed. Scenes with no image show the plain " +
-    "placeholder again; use “Find book cover online” to search again.");
+    "placeholder again, and the style instructions no longer come " +
+    "from a cover" + (styleIsAdjusted()
+      ? " (your adjusted style text is kept)" : "") +
+    "; use “Change book cover” to pick or upload one.");
 }
 function coverSearchOptedOut(){
   const book = state.catalog.find(b => b.id === state.currentBookId);
@@ -17610,10 +17864,115 @@ async function fetchCoverImageBlob(url){
   }
   return null;
 }
-/* Search Open Library, then Google Books, for this book's cover by
-   title/author. Only a candidate whose title (and author, when
-   known) really matches is downloaded; anything else leaves the
-   placeholder and says so, rather than showing a wrong book. */
+/* Search Open Library and Google Books for this book's covers by
+   title/author and return every candidate whose title (and author,
+   when known) really matches — different editions included, best
+   match first, each with its source and edition details. Used by
+   the automatic search (takes the best) and by "Change book
+   cover" (suggests them all for the user to pick from). */
+async function fetchCoverCandidates(title, author){
+  const candidates = [];
+  try{
+    const url = "https://openlibrary.org/search.json?title=" +
+      encodeURIComponent(title) +
+      (author ? "&author=" + encodeURIComponent(author) : "") +
+      "&fields=title,author_name,cover_i,key,first_publish_year," +
+      "publish_year,publisher,isbn&limit=24";
+    const data = JSON.parse(await fetchTextWithTimeout(url, 15000));
+    (data.docs || []).forEach(doc => {
+      if(!doc.cover_i) return;
+      const years = (doc.publish_year || [])
+        .filter(y => y > 1400 && y < 2100).sort();
+      candidates.push({
+        title: doc.title || "", authors: doc.author_name || [],
+        origin: "openlibrary", source: "Open Library",
+        credit: "Open Library",
+        publisher: (doc.publisher || [])[0] || "",
+        year: years.length ? String(years[years.length - 1])
+          : (doc.first_publish_year
+             ? String(doc.first_publish_year) : ""),
+        isbn: (doc.isbn || [])[0] || "",
+        sourceUrl: doc.key ? "https://openlibrary.org" + doc.key : "",
+        thumbUrl: "https://covers.openlibrary.org/b/id/" +
+          doc.cover_i + "-M.jpg",
+        imageUrl: "https://covers.openlibrary.org/b/id/" +
+          doc.cover_i + "-L.jpg" });
+    });
+  }catch(e){ /* Google Books may still answer */ }
+  try{
+    const query = "intitle:" + title +
+      (author ? " inauthor:" + author : "");
+    const url = "https://www.googleapis.com/books/v1/volumes?q=" +
+      encodeURIComponent(query) + "&maxResults=24&printType=books";
+    const data = JSON.parse(await fetchTextWithTimeout(url, 15000));
+    (data.items || []).forEach(item => {
+      const info = item.volumeInfo || {};
+      const links = info.imageLinks || {};
+      const image = links.thumbnail || links.smallThumbnail || "";
+      if(!image) return;
+      const isbn = (info.industryIdentifiers || [])
+        .map(x => x && x.identifier).filter(Boolean)[0] || "";
+      const thumb = image.replace(/^http:/, "https:")
+        .replace(/&edge=curl/, "");
+      candidates.push({
+        title: info.title || "", authors: info.authors || [],
+        origin: "googlebooks", source: "Google Books",
+        credit: "Google Books",
+        publisher: info.publisher || "",
+        year: String(info.publishedDate || "").slice(0, 4),
+        isbn,
+        sourceUrl: info.infoLink || info.canonicalVolumeLink || "",
+        thumbUrl: thumb,
+        imageUrl: thumb.replace(/([?&])zoom=\d+/, "$1zoom=0") });
+    });
+  }catch(e){ /* Open Library candidates may still serve */ }
+  const seen = new Set();
+  return candidates
+    .map(c => Object.assign(c, {
+      score: coverMatchScore(title, author, c.title, c.authors) }))
+    .filter(c => {
+      if(c.score <= 0 || seen.has(c.imageUrl)) return false;
+      seen.add(c.imageUrl);
+      return true;
+    })
+    .sort((a, b) => b.score - a.score);
+}
+function coverEditionLabel(c){
+  return [c.publisher, c.year,
+          c.isbn ? "ISBN " + c.isbn : ""]
+    .filter(Boolean).join(" · ");
+}
+/* Download one candidate cover and store it. Only a real portrait
+   cover image of some size is accepted, never a placeholder. */
+async function downloadCoverCandidate(candidate){
+  const blob = await fetchCoverImageBlob(candidate.imageUrl);
+  if(!blob) return null;
+  let width = 0, height = 0;
+  try{
+    const bitmap = await createImageBitmap(blob);
+    width = bitmap.width; height = bitmap.height;
+    if(bitmap.close) bitmap.close();
+  }catch(e){ return null; }
+  if(width < 80 || height < 100 ||
+     width / height < 0.35 || width / height > 1.15) return null;
+  const dataUrl = await blobToSceneDataUrl(blob, 900, 0.86)
+    .catch(() => null);
+  if(!dataUrl) return null;
+  return { dataUrl, origin: candidate.origin,
+    source: candidate.source + " cover" +
+      (coverEditionLabel(candidate)
+        ? " (" + coverEditionLabel(candidate) + ")" : ""),
+    credit: candidate.credit, sourceUrl: candidate.sourceUrl,
+    title: candidate.title,
+    author: (candidate.authors || []).join(", "),
+    publisher: candidate.publisher || "",
+    year: candidate.year || "", isbn: candidate.isbn || "",
+    page: 0, updatedAt: new Date().toISOString() };
+}
+/* Automatic cover search: take the best-matching cover. Only a
+   candidate whose title (and author, when known) really matches is
+   downloaded; anything else leaves the placeholder and says so,
+   rather than showing a wrong book. */
 async function searchBookCover(opts){
   opts = opts || {};
   if(state.coverSearchBusy || !state.bookOpen) return false;
@@ -17641,76 +18000,14 @@ async function searchBookCover(opts){
   }
   state.coverSearchBusy = true;
   renderSceneAnalysis();
-  const candidates = [];
   try{
-    try{
-      const url = "https://openlibrary.org/search.json?title=" +
-        encodeURIComponent(title) +
-        (author ? "&author=" + encodeURIComponent(author) : "") +
-        "&fields=title,author_name,cover_i,key&limit=12";
-      const data = JSON.parse(await fetchTextWithTimeout(url, 15000));
-      (data.docs || []).forEach(doc => {
-        if(!doc.cover_i) return;
-        candidates.push({
-          title: doc.title || "", authors: doc.author_name || [],
-          origin: "openlibrary", source: "Open Library cover search",
-          credit: "Open Library",
-          sourceUrl: doc.key
-            ? "https://openlibrary.org" + doc.key : "",
-          imageUrl: "https://covers.openlibrary.org/b/id/" +
-            doc.cover_i + "-L.jpg" });
-      });
-    }catch(e){ /* Google Books may still answer */ }
-    try{
-      const query = "intitle:" + title +
-        (author ? " inauthor:" + author : "");
-      const url = "https://www.googleapis.com/books/v1/volumes?q=" +
-        encodeURIComponent(query) + "&maxResults=12&printType=books";
-      const data = JSON.parse(await fetchTextWithTimeout(url, 15000));
-      (data.items || []).forEach(item => {
-        const info = item.volumeInfo || {};
-        const links = info.imageLinks || {};
-        const image = links.thumbnail || links.smallThumbnail || "";
-        if(!image) return;
-        candidates.push({
-          title: info.title || "", authors: info.authors || [],
-          origin: "googlebooks", source: "Google Books cover search",
-          credit: "Google Books",
-          sourceUrl: info.infoLink || info.canonicalVolumeLink || "",
-          imageUrl: image.replace(/^http:/, "https:")
-            .replace(/&edge=curl/, "") });
-      });
-    }catch(e){ /* Open Library candidates may still serve */ }
-    candidates.forEach(c => {
-      c.score = coverMatchScore(title, author, c.title, c.authors);
-    });
-    candidates.sort((a, b) => b.score - a.score);
+    const candidates = await fetchCoverCandidates(title, author);
     for(const candidate of candidates){
-      if(candidate.score <= 0) break;
       if(gen !== state.bookGen || !state.bookOpen) return false;
-      const blob = await fetchCoverImageBlob(candidate.imageUrl);
-      if(!blob) continue;
-      let width = 0, height = 0;
-      try{
-        const bitmap = await createImageBitmap(blob);
-        width = bitmap.width; height = bitmap.height;
-        if(bitmap.close) bitmap.close();
-      }catch(e){ continue; }
-      /* a real cover is a portrait image of some size, not a
-         placeholder or a banner */
-      if(width < 80 || height < 100 ||
-         width / height < 0.35 || width / height > 1.15) continue;
-      const dataUrl = await blobToSceneDataUrl(blob, 900, 0.86)
-        .catch(() => null);
-      if(!dataUrl || gen !== state.bookGen || !state.bookOpen)
+      const cover = await downloadCoverCandidate(candidate);
+      if(!cover || gen !== state.bookGen || !state.bookOpen)
         continue;
-      setBookCover({ dataUrl, origin: candidate.origin,
-        source: candidate.source, credit: candidate.credit,
-        sourceUrl: candidate.sourceUrl,
-        title: candidate.title,
-        author: (candidate.authors || []).join(", "),
-        page: 0, updatedAt: new Date().toISOString() },
-        { announce: true });
+      setBookCover(cover, { announce: true });
       renderSceneAnalysis();
       return true;
     }
@@ -17727,6 +18024,144 @@ async function searchBookCover(opts){
     state.coverSearchBusy = false;
     renderSceneAnalysis();
   }
+}
+/* ---- Change book cover: suggest the covers found online ---- */
+async function openCoverPicker(){
+  if(!state.chapters.length){
+    toast("Load a book first, then change its cover.");
+    return;
+  }
+  const title = String(state.title || "")
+    .replace(/\s*\(sample\)\s*$/i, "").trim();
+  const author = String(state.author || "").trim();
+  const picker = { busy: true, options: [], error: "",
+                   picking: -1, title, author };
+  state.coverPicker = picker;
+  renderSceneAnalysis();
+  if(!title || /^untitled/i.test(title)){
+    picker.busy = false;
+    picker.error = "No book title is known yet, so covers can’t " +
+      "be searched for — upload your own cover image below, or " +
+      "name the book in the setup and try again.";
+    renderSceneAnalysis();
+    return;
+  }
+  const gen = state.bookGen;
+  try{
+    const candidates = await fetchCoverCandidates(title, author);
+    if(state.coverPicker !== picker || gen !== state.bookGen)
+      return;
+    picker.options = candidates.slice(0, 18);
+    if(!picker.options.length)
+      picker.error = "No matching covers were found online for “" +
+        title + "”" + (author ? " by " + author : "") +
+        " (Open Library / Google Books title-and-author match). " +
+        "Upload your own cover image below instead.";
+  }catch(e){
+    if(state.coverPicker !== picker) return;
+    picker.error = "The cover search didn’t answer — check the " +
+      "connection and try again, or upload your own cover image below.";
+  }finally{
+    if(state.coverPicker === picker){
+      picker.busy = false;
+      renderSceneAnalysis();
+    }
+  }
+}
+async function pickCoverOption(index){
+  const picker = state.coverPicker;
+  const candidate = picker && picker.options[index];
+  if(!candidate || picker.picking >= 0) return;
+  picker.picking = index;
+  renderSceneAnalysis();
+  const gen = state.bookGen;
+  try{
+    const cover = await downloadCoverCandidate(candidate);
+    if(gen !== state.bookGen || !state.bookOpen) return;
+    if(!cover){
+      toast("That cover couldn’t be downloaded — try another option, or upload your own.");
+      return;
+    }
+    cover.userChosen = true;
+    state.coverPicker = null;
+    setBookCover(cover, { announce: true, changed: true });
+  }finally{
+    if(state.coverPicker === picker){
+      picker.picking = -1;
+      renderSceneAnalysis();
+    }
+  }
+}
+async function handleCoverUpload(file){
+  if(!file) return;
+  try{
+    const dataUrl = await blobToSceneDataUrl(file, 900, 0.86);
+    if(!isSafeSceneDataUrl(dataUrl))
+      throw new Error("that image couldn’t be stored as a cover");
+    state.coverPicker = null;
+    setBookCover({ dataUrl, origin: "upload",
+      source: "Uploaded by you", credit: "", sourceUrl: "",
+      title: state.title || "", author: state.author || "",
+      userChosen: true, page: 0,
+      updatedAt: new Date().toISOString() },
+      { announce: true, changed: true });
+  }catch(err){
+    toast("Couldn’t use that cover image: " +
+      (err && err.message ? err.message : err));
+  }
+}
+function coverPickerHtml(){
+  const picker = state.coverPicker;
+  if(!picker) return "";
+  const adjusted = styleIsAdjusted();
+  let inner = '<p class="scene-analysis-text"><strong>Change book ' +
+    "cover.</strong> " +
+    (picker.busy
+      ? "Searching Open Library and Google Books for covers of “" +
+        esc(picker.title) + "”" +
+        (picker.author ? " by " + esc(picker.author) : "") + "…"
+      : picker.options.length
+      ? "Covers found for “" + esc(picker.title) + "”" +
+        (picker.author ? " by " + esc(picker.author) : "") +
+        " — pick one to use it. " +
+        (adjusted
+          ? "Your adjusted style instructions will be kept."
+          : "The style instructions will be re-created from the " +
+            "cover you pick.")
+      : esc(picker.error)) + "</p>";
+  if(picker.options.length)
+    inner += '<div class="cover-picker-grid">' +
+      picker.options.map((c, i) => {
+        const edition = coverEditionLabel(c);
+        return '<div class="cover-option">' +
+          '<img alt="Cover option: ' + esc(c.title) +
+          (edition ? ", " + esc(edition) : "") + '" loading="lazy" ' +
+          'src="' + esc(c.thumbUrl) + '">' +
+          '<div class="co-title">' + esc(c.title) + "</div>" +
+          '<div class="co-meta">' +
+          esc((c.authors || []).join(", ")) +
+          (edition ? "<br>" + esc(edition) : "") +
+          "<br>" + esc(c.source) +
+          (c.sourceUrl
+            ? ' · <a href="' + esc(c.sourceUrl) +
+              '" target="_blank" rel="noopener">source</a>' : "") +
+          "</div>" +
+          '<button class="btn" data-analysis-act="pick-cover" ' +
+          'data-cover-index="' + i + '"' +
+          (picker.picking >= 0 ? " disabled" : "") + ">" +
+          (picker.picking === i ? "Downloading…"
+                                : "Use this cover") +
+          "</button></div>";
+      }).join("") + "</div>";
+  inner += '<div class="sbtns">' +
+    '<button class="btn" data-analysis-act="upload-cover">' +
+    "Upload your own cover image</button>" +
+    '<button class="btn" data-analysis-act="close-picker">' +
+    "Cancel</button>" +
+    '<input type="file" id="coverUploadInput" accept="image/*" ' +
+    'hidden aria-label="Upload your own book cover image">' +
+    "</div>";
+  return '<div class="cover-picker">' + inner + "</div>";
 }
 /* The Scenes-tab analysis box: what PDF analysis found, the book
    cover (and where it came from), re-analyze, and cover search. */
@@ -17753,7 +18188,15 @@ function renderSceneAnalysis(){
         ? ' · <a href="' + esc(cover.sourceUrl) +
           '" target="_blank" rel="noopener">source</a>' : "") +
       ". Shown for every scene with no image yet, until that " +
-      "scene’s own image is created and accepted."
+      "scene’s own image is created and accepted. " +
+      (styleIsAdjusted()
+        ? "Your adjusted style instructions win over this cover " +
+          "(Reset style from cover switches back)."
+        : state.sceneStyle && state.sceneStyle.coverStyle
+        ? "The style instructions for scene images are created " +
+          "from this cover image."
+        : "The style instructions for scene images will be " +
+          "created from this cover image.")
     : "<strong>No book cover yet.</strong> The PDF had no cover " +
       "page" + (state.coverSearchBusy
         ? "; searching Open Library / Google Books by title and author…"
@@ -17768,15 +18211,15 @@ function renderSceneAnalysis(){
     '<div class="sbtns">' +
     '<button class="btn" data-analysis-act="reanalyze">' +
     "Re-analyze PDF scenes</button>" +
-    '<button class="btn" data-analysis-act="find-cover"' +
+    '<button class="btn" data-analysis-act="change-cover"' +
     (state.coverSearchBusy ? " disabled" : "") + ">" +
     (state.coverSearchBusy ? "Searching for cover…"
-      : cover ? "Search again for cover"
-              : "Find book cover online") + "</button>" +
+      : cover ? "Change book cover"
+              : "Choose book cover") + "</button>" +
     (cover
       ? '<button class="btn danger" data-analysis-act="remove-cover">' +
         "Remove cover</button>" : "") +
-    "</div>";
+    "</div>" + coverPickerHtml();
 }
 function computeChapters(){
   const previous = {}, previousSummaries = {}, previousSplits = {};
@@ -19776,8 +20219,16 @@ $("sceneAnalysisBox").addEventListener("click", e => {
     }
     analyzePdfScenes({ report: true });
     if(!state.bookCover) searchBookCover({ announceFailure: true });
-  }else if(act === "find-cover"){
-    searchBookCover({ manual: true });
+  }else if(act === "change-cover" || act === "find-cover"){
+    openCoverPicker();
+  }else if(act === "pick-cover"){
+    pickCoverOption(+btn.dataset.coverIndex);
+  }else if(act === "close-picker"){
+    state.coverPicker = null;
+    renderSceneAnalysis();
+  }else if(act === "upload-cover"){
+    const input = $("coverUploadInput");
+    if(input) input.click();
   }else if(act === "remove-cover"){
     if(btn.dataset.confirm === "1") removeBookCover();
     else{
@@ -19785,6 +20236,13 @@ $("sceneAnalysisBox").addEventListener("click", e => {
       btn.textContent = "Confirm remove cover";
       setTimeout(() => renderSceneAnalysis(), 5000);
     }
+  }
+});
+$("sceneAnalysisBox").addEventListener("change", e => {
+  if(e.target && e.target.id === "coverUploadInput"){
+    const file = e.target.files && e.target.files[0];
+    e.target.value = "";
+    if(file) handleCoverUpload(file);
   }
 });
 $("generateAllScenesBtn").addEventListener("click", () => {
@@ -26554,8 +27012,13 @@ function catalogItemHtml(book){
       : "") +
     (Object.keys(book.chapterSummaries || {}).length ? " · chapter summaries cached" : "") +
     (book.sceneStyle && (book.sceneStyle.autoStyle ||
+      book.sceneStyle.coverStyle ||
       (book.sceneStyle.characters || []).length)
-      ? " · style/character profile cached" : "") +
+      ? " · style/character profile cached" +
+        (book.sceneStyle.styleAdjusted || book.sceneStyle.userStyle
+          ? " (style adjusted by you)"
+          : book.sceneStyle.coverStyle
+          ? " (style from book cover)" : "") : "") +
     (book.bookmarks && book.bookmarks.main && book.bookmarks.main.page
       ? " · resumes at page " + book.bookmarks.main.page : "") +
     ((book.sourceOrigins || []).length
@@ -28049,7 +28512,7 @@ function buildCatalogExport(catalog, opts){
       includes: ["book catalog entries and links",
                  "caption info and caption files (backup.captions, plus timed cues in captionsByAudio)",
                  "chapter/scene image info and image files (backup.images), plus split-scene definitions (sceneSplits: split points, scene names, anchor sentences, and whether each split was auto-detected by PDF analysis or added by hand, with no limit per chapter) so every scene's image and prompt restore to its part of the chapter",
-                 "the book cover (bookCover info plus the cover image file in backup.cover, with its source — PDF cover page, Open Library or Google Books) shown for scenes with no image yet",
+                 "the book cover (bookCover info plus the cover image file in backup.cover, with its source and edition — PDF cover page, Open Library, Google Books or your upload, and whether you chose it) shown for scenes with no image yet, plus the style instructions created from that cover and whether you adjusted them (in sceneStyle)",
                  "main/resume and manual bookmarks (bookmarks, mirrored in backup.bookmarks)",
                  "sync anchors (anchorsByAudio)",
                  "MP3 track/page ranges (trackMaps)",
