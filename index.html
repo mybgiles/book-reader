@@ -117,6 +117,61 @@
   .host-strip p{ margin:0; color:var(--muted); font-size:.92rem; line-height:1.5; }
   .sample-row{ margin-top:1.2rem; display:flex; gap:.6rem; flex-wrap:wrap; align-items:center; }
   .sample-row span{ color:var(--muted); font-size:.9rem; }
+  /* Drive links & admin: its own page, off the welcome/catalog page.
+     The welcome page keeps the hero, the Step 1/2/3 setup, the catalog
+     list and navigation buttons only; per-book source links, link
+     origins, per-file cloud state and admin panels live here. */
+  #adminPage{ max-width:980px; margin:1.5rem auto 0;
+    scroll-margin-top:calc(var(--top-panel-height,64px) + 12px); }
+  #adminPage .admin-book,#catalogStrip{
+    scroll-margin-top:calc(var(--top-panel-height,64px) + 12px); }
+  @media (max-width:700px){
+    #adminPage .admin-book,#catalogStrip{ scroll-margin-top:264px; } }
+  .admin-head h1:focus{ outline:none; }
+  #adminPage[hidden],#emptyState[hidden]{ display:none; }
+  .admin-head h1{ font-family:var(--serif); font-weight:600;
+    font-size:clamp(1.8rem,4.5vw,2.6rem); line-height:1.12;
+    margin:.8rem 0 .4rem; letter-spacing:-.01em; }
+  .admin-head h1 em{ font-style:italic; color:var(--accent); }
+  .admin-stats{ color:var(--muted); font-size:.95rem; line-height:1.55;
+    margin:0 0 1rem; }
+  .admin-stats strong{ color:var(--ink); }
+  .admin-actions{ display:flex; gap:.5rem; flex-wrap:wrap;
+    margin:0 0 1.2rem; }
+  .admin-section{ margin-top:1.6rem; }
+  .admin-section > h2{ font-family:var(--serif); font-size:1.45rem;
+    font-weight:600; margin:0 0 .3rem; }
+  .admin-book{ margin-top:1rem; }
+  .admin-book .catalog-item{ margin-bottom:.6rem; }
+  .source-panel{ border:1px solid var(--line); border-radius:12px;
+    background:var(--card); padding:.85rem 1rem; margin-bottom:.6rem; }
+  .source-panel h3{ font-family:var(--serif); font-size:1.08rem;
+    font-weight:600; margin:0 0 .5rem; }
+  .source-panel .hint{ color:var(--muted); font-size:.88rem;
+    line-height:1.5; margin:0 0 .6rem; }
+  .source-row{ display:flex; gap:.6rem; align-items:baseline;
+    flex-wrap:wrap; padding:.45rem 0;
+    border-top:1px solid var(--line); font-size:.88rem; }
+  .source-row:first-of-type{ border-top:none; }
+  .source-kind{ flex:none; font-size:.72rem; font-weight:700;
+    letter-spacing:.06em; text-transform:uppercase; color:var(--accent);
+    min-width:4.6em; }
+  .source-link{ flex:1 1 220px; min-width:0; word-break:break-all;
+    color:var(--ink); }
+  a.source-link{ color:var(--accent); font-weight:600; }
+  .source-meta{ flex:1 1 100%; color:var(--muted); font-size:.8rem;
+    line-height:1.45; word-break:break-word; }
+  .admin-back-row{ margin-top:1.8rem; }
+  /* Muse icon at the top: faded while Link to Muse is off, brighter
+     (accent) while it is on. Opens the Link to Muse page. */
+  #museTopBtn{ opacity:.45; filter:grayscale(.7); }
+  #museTopBtn:hover,#museTopBtn:focus-visible{ opacity:.8; filter:none; }
+  #museTopBtn.on{ opacity:1; filter:none; color:var(--accent);
+    border-color:var(--accent); background:var(--accent-soft); }
+  #musePage{ max-width:980px; margin:1.5rem auto 0;
+    scroll-margin-top:calc(var(--top-panel-height,64px) + 12px); }
+  #musePage[hidden]{ display:none; }
+  #musePage .muse-link{ margin-top:1.2rem; }
 
   /* ---------- sidebar ---------- */
   #sidebar{ width:330px; flex:none; position:sticky;
@@ -164,6 +219,10 @@
             display:inline-flex; align-items:center; justify-content:center;
             font-family:Georgia, "Times New Roman", serif; font-style:italic; font-weight:700; font-size:.78rem; line-height:1; }
   .info-toggle:hover, .info-toggle[aria-expanded="true"]{ color:var(--accent); }
+  /* Long-description sections: the header stays visible with the (i)
+     right next to it; the text itself only appears on click. */
+  .info-toggle-inline{ display:inline-flex; vertical-align:middle;
+            margin-left:.45rem; padding:.1rem; min-height:28px; }
   /* Six tabs in two rows of three, so Characters and Bookmarks stay
      fully readable in the narrow side panel instead of truncating. */
   .tabs{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); flex:none; border-bottom:1px solid var(--line); background:var(--card); z-index:2;
@@ -1523,6 +1582,8 @@
     <span class="live-page live-page-only" data-live-page-control></span>
     <button class="btn" id="catalogBtn"><svg><use href="#i-catalog"/></svg>Catalog</button>
     <button class="btn" id="charactersBtn" aria-label="Characters — shared character library and character photos"><svg><use href="#i-people"/></svg>Characters</button>
+    <button class="btn" id="importExportBtn" type="button" title="Import or export a catalog backup"><svg><use href="#i-upload"/></svg>Import / export</button>
+    <button class="btn" id="museTopBtn" type="button" aria-pressed="false" aria-label="Link to Muse — off. Open the Link to Muse page" title="Link to Muse — off"><svg aria-hidden="true"><use href="#i-sparkles"/></svg>Muse</button>
     <button class="btn" id="openPdfBtn"><svg><use href="#i-book"/></svg>Open PDF</button>
     <button class="btn" id="addAudioBtn"><svg><use href="#i-music"/></svg>Add MP3s</button>
     <button class="btn hide-sm" id="hostBtn"><svg><use href="#i-download"/></svg>Host it free</button>
@@ -1546,6 +1607,7 @@
     </div>
     <div class="sidebar-panels">
     <div class="panel" id="panel-tracks">
+      <h3 class="side-head">Audio</h3>
       <div id="mappingSummary" hidden></div>
       <p class="hint info-text" data-info-label="How tracks are matched">Each MP3 is mapped to a page range. The PDF is scanned for chapters (and prologue/epilogue); if the MP3 count matches, tracks map one-to-one to those sections. If it doesn’t — MP3s split mid-chapter, or several chapters per file — each MP3 is matched to the text in the background by listening to just its start and end, never the whole file. Adjusting a track’s pages by hand makes that range manual, and automatic matching will leave it alone.</p>
       <div id="trackList"><p class="hint">No audio yet. Add MP3 files and they will appear here.</p></div>
@@ -1569,6 +1631,7 @@
       <div id="pageList"></div>
     </div>
     <div class="panel" id="panel-sync" hidden>
+      <h3 class="side-head">Sync</h3>
       <p class="hint info-text" data-info-label="How caption sync works"><strong>Caption sync</strong> follows the actual spoken words. Each track is first checked for embedded timed captions/lyrics. If there are none, captions can be generated on this device with speech recognition — no server, no API key. That needs a speech model for the narration language (about 32–46 MB depending on language). It is <em>not</em> downloaded automatically: you’ll be asked first, can watch the download progress, or can install the model file manually instead. Once installed it is kept in this browser and reused — no re-download — where this browser context allows storage; if storage is blocked here (as in some embedded frames) you’ll be told before anything downloads, and the model will be kept in memory for that session only instead. Transcription runs here in your browser; long files take a while, so chapter-sized MP3s work best. Generated captions are cached with the book’s catalog entry. Each track’s <em>Download MP3</em> split button (in the Audio tab) offers <em>Original</em> — the uploaded or created file unchanged — or <em>Enhanced</em>, a copy with the scene image, timed captions (SYLT), plain lyrics (USLT) and the chapter summary embedded in the MP3 metadata.</p>
       <div class="trow" style="display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin-bottom:.6rem">
         <label for="captionLang" style="font-size:.85rem;font-weight:600;color:var(--muted)">Narration language</label>
@@ -1602,18 +1665,21 @@
       <p class="hint" id="captionStatus" style="margin-top:.8rem"></p>
       <div class="model-box" aria-label="Speech models">
         <h3>Speech models</h3>
+      <p class="hint info-text" data-info-label="About installed speech models" style="margin:.55rem 0 0">Installed models are stored in this browser on this device and reused for matching and caption generation — or, where persistent storage is blocked in this context, kept in memory for the session only and labelled as such. Remove one to free its space; you’ll be asked before it downloads again.</p>
         <p class="hint" id="modelStatusLine" style="margin-bottom:.4rem">Checking which speech models are installed in this browser…</p>
         <p class="storage-notice" id="storageNoticeModel" hidden></p>
         <div id="modelList"></div>
-        <p class="hint info-text" data-info-label="About installed speech models" style="margin:.55rem 0 0">Installed models are stored in this browser on this device and reused for matching and caption generation — or, where persistent storage is blocked in this context, kept in memory for the session only and labelled as such. Remove one to free its space; you’ll be asked before it downloads again.</p>
-      </div>
+        </div>
+      <h3 class="side-head">Automatic MP3 matching</h3>
       <p class="hint info-text" data-info-label="How automatic MP3 matching works"><strong>Automatic MP3 matching.</strong> When the MP3 count doesn’t match the chapters found in the PDF, each track without embedded captions is matched to the text in the background by transcribing only a short segment from its start and from its end (expanding a little if the opening is an intro or announcement) and finding that text in the PDF. The whole MP3 is <em>not</em> captioned for this — full captions happen only with the Generate captions button above. Matching uses the narration language selected here and its speech model; if that model isn’t installed you’ll be asked before anything downloads, and choosing “Not now” pauses matching (resume it from the Audio tab). Matching can be cancelled in the Audio tab, and its results are cached with the book’s catalog entry.</p>
       <hr style="border:none;border-top:1px solid var(--line);margin:1rem 0">
+      <h3 class="side-head">Sync anchors</h3>
       <p class="hint info-text" data-info-label="About sync anchors">Without captions, highlighting is estimated from how far through the audio you are, assuming a steady narration pace. If it drifts, turn on sync mode, then tap the sentence being read right now — that pins the audio to the text at that moment. Manual anchors also refine caption sync.</p>
       <button class="btn" id="syncModeBtn" aria-pressed="false"><svg><use href="#i-anchor"/></svg>Sync mode</button>
       <div id="anchorList" style="margin-top:.8rem"></div>
     </div>
     <div class="panel" id="panel-scenes" hidden>
+      <h3 class="side-head">Scenes</h3>
       <p class="hint info-text" data-info-label="About chapter scenes"><strong>Chapter scenes.</strong> For each chapter you can generate an image, or upload/select your own image from this device instead. Generation first identifies, on this device, the main character covered in the chapter — weighting opening/POV presence, name and pronoun frequency, dialogue and action across the whole chapter — assumes any existing image for a chapter — especially one you uploaded — includes that chapter’s main character, identifies that character automatically (you never have to tag or describe anyone, and generation never pauses to ask), builds their appearance description from that image analysed on this device together with details found in the book text, then finds the scene most of the chapter takes place in and mines that part of the chapter text for its concrete description — who is present, where each person is (at the table in the foreground, in the background, across the room), what each person is doing, and the furniture, props, activity and lighting around them, in the chapter’s own words as far as they can be carried concisely (for example, two people at a kitchen table playing dominoes while a third listens in the background). The prompt sent to the image service follows one fixed shape with only concrete visual description: a composition lead (medium shot, eye level, the main character large in the foreground), the main character with that appearance description as the unmistakable main subject actively participating in the scene, the majority scene with those mined descriptive sentences, the concrete key elements (props and lighting) in the scene plus a line for each secondary or background character actually in it giving their placement, what they are doing, and their fixed appearance description, and a full Style description created from the book cover image (medium and brushwork, palette with hex values, lighting, contrast, saturation, colour temperature, detail, vignette and composition) unless you have adjusted the style instructions yourself. Instructions meant for this app — matching your reference images, keeping a character identical, scene-only framing — are never sent as prompt text, since the service cannot see your images. The image is created with a free no-API-key service (Pollinations; an Openverse photo fallback is used only when no main character is identified, since a stock photo cannot show your character); that scene description and the character descriptors are sent to the service, so skip generation for private texts and upload your own image instead (uploads are never sent anywhere, and stay unchanged). A comprehensive negative prompt accompanies every generation (empty room/interior/landscape/street, no people, main character absent, tiny distant figure, hidden face, framed or held paintings, picture within picture, easel, gallery or museum wall, foreground objects presenting the scene, book and book pages, border, white margin, text and typography, dolls and figurines, deformed hands, blur, and black-and-white/grayscale/sepia/desaturated unless this book’s established style really is monochrome). The scene-only rules are acceptance criteria checked on the created image, not prompt text: before an image is accepted it is checked on this device for a person (face detection where the browser provides it, otherwise a face/skin-region check) and for a frame, border or margin presenting the scene. A rejected image is retried automatically with a simplified character-focused prompt and a new seed, up to three attempts; if all fail, the previous image — especially one you uploaded — is kept unchanged and the failure is reported instead of saving an empty or framed scene. Every created scene image is then shown to you first with <strong>Accept / Reject</strong>: it is only added, or replaces the existing image (including one you uploaded), if you accept it; rejecting can regenerate a different image — offered the same way — or discard it, keeping the existing image untouched. Generating all missing scene images offers each created image one at a time the same way. No title is added to the image itself; the chapter title stays in the player/reader overlay text instead. <strong>Show prompt</strong>, <strong>Copy prompt</strong> and hovering the chapter image all show the exact prompt and negative prompt. The current chapter’s image also shows at the bottom of the side panel while the side panel is open, on every tab (Audio, Pages, Sync, Scenes, Characters and Bookmarks), when it fits within a quarter of the side panel’s height — larger than that, it stays on the player controls instead, at the far left beside the three lines of playback controls, as it also does when the side panel is hidden. The player controls always span those three lines and set the player’s height; the image resizes to that height when it fits beside them and shrinks to the space left when it does not, never taking more than half the player width (half is a cap, not a target — it does not expand toward it) and never making the player taller. If it would take half or more of the width it falls back to the side panel while the side panel is open, and shrinks to fit in the player while the side panel is hidden so it stays visible. Hovering or focusing that image shows the prompt text used to create it, and clicking or tapping it opens it enlarged at 80% of the screen on a dimmed backdrop (close with the × button, a click on the backdrop, or Escape — playback keeps playing and its position does not change). If the image was uploaded, the AI-image icon on it offers to generate a replacement instead, showing the prompt that would be used, without opening the enlarged view. The notes icon in the player shows the chapter’s short auto summary; the placeholder for a chapter with no image yet follows the same rule. Images cached by an older version with the title baked into a bottom banner are cleaned automatically where that banner can be cropped off reliably; any that can’t be are marked in this tab for regeneration and are not used as the background, thumbnail or MP3 cover art until regenerated. Either way the image appears automatically as the background behind the reader text while that chapter is current — updating as you scroll or as playback moves between chapters, with a readability overlay so the text stays legible; adjust its opacity with the slider below or the Background slider in the top controls (the two stay in sync and your setting is remembered). A chapter with no image yet keeps the normal background. The image is also cached with the book’s catalog entry in this browser, and embedded as cover art when you download that track’s captioned MP3. <strong>Copy prompt</strong> copies that exact prompt and negative prompt so you can use them in another image tool. <strong>Style &amp; character consistency:</strong> the style instructions for new generated images are created by analysing the book cover image on this device only (dominant palette, brightness, contrast, saturation, colour temperature, detail, lighting and composition; the centre of the cover is sampled so its title lettering does not dominate), and that style description is included in every new prompt. If you edit the style text below and save it, your adjusted instructions win and are marked “adjusted by you” — changing the cover then leaves them untouched until you use <strong>Reset style from cover</strong>. With no cover yet, the style is derived from the scene images already created for the book instead (manually added ones alone define it, so a bad generation cannot pull later images toward its look). Recurring named characters are identified from the book text on this device, automatically. An existing image for a chapter is assumed to include that chapter’s main character and is automatically identified with them — no tagging or confirmation is ever asked. Their appearance description is created automatically by analysing the existing image on this device (the colours and regions of hair and beard, skin and clothing around the likely face) together with appearance details found in the book text (age, hair, beard, build, clothing, role) — for example “elderly man, full white beard, weathered face, blue work shirt” — and those concrete descriptors are what every prompt for chapters they appear in carries. If no image or description exists for a character yet, the description is built from the book text alone and recorded in the registry below so later images keep the same look. Your uploaded images are analysed only on this device and are never sent to any service for identification or description. Each chapter in the list below names its identified main character, whether a reference image exists for them, and the majority scene that will be staged. One per-book base seed anchors style and character consistency, while the actual seed varies by chapter, regeneration and retry attempt so a failed image is never simply reproduced. The free service used here takes a text prompt, a negative prompt and a seed only — it has no reference-image input this app can use without uploading your images, which this app never does, so your uploaded reference image itself is never sent; consistency comes from the concrete style and character descriptors in the prompt, not a guarantee of identical faces. The style profile and character descriptions are shown below if you want to view, edit or clear them — editing is optional and never required; your corrections are remembered with the book. <strong>Multiple scenes per chapter:</strong> right-click (or long-press on touch) a sentence in the reader text and choose <strong>Split scene here</strong> to start a new scene at that sentence — there is no limit on how many scenes a chapter can have. Each scene covers the text from its split point to the next split (or the chapter end), gets its own image (generate, upload, replace or remove it below), and its prompt is built from that scene's text segment only: the main character of that segment, the majority scene within it mined for who is present, foreground/background placement, what each person is doing and the props around them, the fixed character appearance descriptions, the book style and the negative prompt. During playback the reader background, the player thumbnail and the current scene marked below switch automatically (crossfading) as the highlight crosses a split, and scrolling switches them to the scene in view. Scenes are listed under their chapter in reading order with their start page and opening words; you can rename a scene, jump to its start, move its split point, or merge it back into the previous scene. To move a split, right-click (or long-press) the text it should sit beside in the reader and choose <strong>Move split before this text</strong> (the scene starts at that sentence) or <strong>Move split after this text</strong> (it starts at the next sentence) — the nearest split in the chapter moves, and the menu names the scene it belongs to; or use Move split below to pick a specific scene first, then right-click its new position. A move that would leave a scene empty or cross a neighbouring split is disabled in the menu with the reason. Moving a split keeps the existing scene images; the prompts for the two scenes it separates are rebuilt from their new text segments when next shown or regenerated. The player’s <strong>Scene &lt; &gt;</strong> buttons jump to the previous/next scene — split scenes included, across chapter boundaries: Forward from a chapter’s last scene advances to the first scene of the next chapter, and Back from a chapter’s first scene goes to the last scene of the previous chapter (the hidden-player Back/Forward in Scene (S) mode do the same) — moving the highlight, bookmark and audio together; hovering or focusing them shows the starting text of the scene they jump to, and at the first/last scene the hint says so instead. The player’s <strong>Page &lt; &gt;</strong> buttons likewise hint the page number and starting text of the page they jump to, and the hidden-player Back/Forward show the same hints in Scene (S) and Page (p) modes. Switching to the Scenes tab starts the list at the current chapter and scene — the current split scene within the chapter, marked Current and focused at the top of the list — so you don't have to scroll down to where you are. Splits, scene names, images and prompts are saved with the book's catalog entry and included in the catalog export backup; a chapter you never split stays a single scene exactly as before. A downloaded captioned MP3 uses the current scene's image as cover art when it belongs to that track's chapter, otherwise the chapter's first usable scene image. <strong>Automatic scene detection:</strong> scene detection from the PDF happens only once per book, the first time its PDF is opened. In that one pass each chapter is scanned for scene boundaries — scene-break markers such as *** or * * *, a blank line followed by a location or time shift, a dateline/location heading, a change of setting or character group, or a point-of-view shift — and a scene is created automatically at every boundary found, not just the majority scene. Auto-detected scenes are labelled with the reason they were detected; splits you added or moved yourself, and every existing scene image, are kept exactly as they are. After that one pass detection never runs again for the book — reopening it does not re-detect, and there is no re-analyze — so every later scene split is manual: split, combine or move scenes yourself, and a scene you combined with its neighbour stays combined. A book that already has auto-detected scenes counts as detected. Only a new book, or replacing a book’s PDF with a different one, allows detection once more. Each scene can be combined with the previous scene or with the next scene from its card (or the reader-text menu); combining keeps the first scene’s image, or the other scene’s image when the first has none. <strong>Book cover:</strong> PDF analysis also looks for the book’s cover — a cover page at the front of the PDF is stored as the book cover, and if the PDF has none, the cover is searched for by title and author (Open Library, then Google Books; only a title/author match is accepted, and the source is noted) and downloaded. Until a scene image is created and accepted, that scene’s image — in the list below, the player and the reader background — shows the book cover instead; the cover is not a scene image and never feeds character identification, but its artwork creates the style instructions (above) unless you have adjusted them, and generating or uploading a scene image replaces it for that scene only. <strong>Change book cover</strong> searches Open Library and Google Books and suggests the different covers found — thumbnails with their source and edition (publisher/year where known) — for you to pick from, or you can upload your own cover image instead; picking or uploading a new cover re-derives the style instructions from it unless they are adjusted, and a cover you chose is kept when the PDF is reopened. The cover, the cover-derived style (and whether you adjusted it), the auto-detected splits and the scene-detection-done flag with its date are saved with the book’s catalog entry and included in the catalog export backup, so a restored or merged book is never re-detected automatically. <strong>Adjust framing / Crop to square</strong> on any scene with an image (or from the enlarged image view — click a scene image to enlarge it) opens the framing editor on the original image: pan and zoom it inside a square frame — panning can go past the image's own edge, with the portrait (9:16), landscape (16:9) and safe-zone guidelines inside the square — then <strong>Create square image</strong> renders that framed region as a new square image (up to 1024&times;1024) used as the scene's background, player thumbnail and MP3 cover art. The original image is kept with the scene: adjusting the framing again re-crops from the original, <strong>Restore original</strong> brings it back, and both the square image and its original are included in the catalog export backup.</p>
       <div class="scene-bg-row">
         <label for="sceneIntensityScenes">Reader background opacity</label>
@@ -1624,7 +1690,8 @@
         <summary>Style &amp; character consistency</summary>
         <div id="sceneStyleBody"><p class="hint">Load a book and its style profile and recurring characters will appear here.</p></div>
       </details>
-      <p class="hint"><strong>Split a chapter into scenes:</strong> right-click (or long-press on touch) the sentence where a new scene starts in the reader text and choose <strong>Split scene here</strong>. A chapter can have as many scenes as you like — each scene gets its own image and prompt built from its part of the chapter only, and playback switches images as it crosses each split. To adjust an existing split, right-click the text it should sit beside and choose <strong>Move split before this text</strong> or <strong>Move split after this text</strong> — the menu names the scene whose split moves (the nearest split in the chapter). Rename, move, or combine a scene with the previous or next scene below.</p>
+      <h3 class="side-head">Split a chapter into scenes</h3>
+      <p class="hint info-text" data-info-label="How to split a chapter into scenes"><strong>Split a chapter into scenes:</strong> right-click (or long-press on touch) the sentence where a new scene starts in the reader text and choose <strong>Split scene here</strong>. A chapter can have as many scenes as you like — each scene gets its own image and prompt built from its part of the chapter only, and playback switches images as it crosses each split. To adjust an existing split, right-click the text it should sit beside and choose <strong>Move split before this text</strong> or <strong>Move split after this text</strong> — the menu names the scene whose split moves (the nearest split in the chapter). Rename, move, or combine a scene with the previous or next scene below.</p>
       <div class="scene-analysis" id="sceneAnalysisBox" aria-live="polite"></div>
       <button class="btn primary" id="generateAllScenesBtn">Generate all missing scene images</button>
       <button class="btn" id="askMuseAllScenesBtn" type="button" hidden>Ask your Muse for missing scene images</button>
@@ -1644,10 +1711,12 @@
         <button class="btn" id="rescanCharactersBtn" type="button"><svg aria-hidden="true"><use href="#i-search"/></svg>Rescan for new characters</button>
         <span class="characters-toolbar-note info-text" data-info-label="About this book’s character scan" id="characterScanNote">Names found by a rescan are never added silently — you tick the ones to import, including any you deleted before.</span>
       </div>
+      <h3 class="side-head">About characters</h3>
       <p class="hint info-text" data-info-label="About characters"><strong>Characters.</strong> Every character detected in the book is listed here as a card showing only name and picture: clicking or tapping the picture shows it full screen, and clicking the name or anywhere else on the card opens its details (click again to close it). Characters with images always show first — uploaded photos, then generated images, then characters with no image yet — whatever the sort, and the Sort by dropdown at the top of each list orders each of those groups by Frequency (number of references, most first; the default) or by Name (A–Z). The shared library on the main page and the shared-library section below each have their own Sort by dropdown, with references totalled across your catalog books where known, and each list remembers its own choice. Uploading, removing or generating an image re-sorts the list straight away, and an open card stays open. Similar names stay separate people (for example Old Bob and Bob Freemark are never merged, and a lone shared first name such as “Bob” is counted for neither), while other names for the same person are merged as aliases. Every card, here and in the main-page library, shows its Aliases list with an add box and a remove × on each alias; aliases are other names for the same person, so references to any of them count for that character, scene prompts and character detection treat them as the same character, and a rescan never lists an alias as a new character. Adding an alias that is already another character is refused — use Merge into… instead. Merge into… on a card here merges this character into another character already in this book: the merged character’s name and its existing aliases become aliases of the target in this book, their reference counts combine, and the merged card is removed, while the shared character stays in the library for other books (merging in the main-page library instead merges the shared characters in every book, after a confirmation). The target keeps its own image and description; if the target has no image and the merged character does, that image carries over, an uploaded photo being preferred over a generated image. Removing a merge alias afterwards lets a rescan offer that name again as a separate character, unticked and marked previously deleted. Upload a photo or image of a character and it is analysed on this device only — the likely face region and the colours of hair, beard, skin and clothing around it — and combined with the appearance description inferred from the book text; the photo itself is never sent anywhere. That combined description is the one used when creating chapter scene images, for the main character and for other characters in a scene. If no image is uploaded, a character image is created from the book description in the book’s established style (the scene itself, edge to edge — no frame, border or text): when you first open this tab, images for the three most-referenced characters without one are created automatically, one at a time so the free image service is not hammered, and every other character’s image is created on demand with its Generate button. Every generated character image is shown to you first with <strong>Accept / Reject</strong> and is only added, or replaces the existing image, if you accept it — including over an uploaded photo, with <strong>Generate AI image instead</strong> on the card; rejecting regenerates a different image, offered the same way, or discards it, keeping the existing image untouched. Clicking a character’s empty placeholder inside their open card (or its Upload photo button) opens the photo picker instead. Clicking the picture on a closed card shows it full screen and never expands the card, regenerates, uploads or deletes anything. Clicking the image inside an open card opens the framing editor, where you can pan and zoom the source image within its frame — panning can go past the image&rsquo;s own edge, so a subject right at the edge of the original can still be moved into the centre, with a chequered area where the frame is left empty — and save the framing, kept per character, or per age variation in this book, used wherever the card image is shown, and included in the catalog export. The editor overlays the centred portrait (9:16) and landscape (16:9) crop guidelines and the safe zone that survives both (each can be toggled, all shown by default), updating live as you pan and zoom so the face and main subject can be kept inside the safe zone with scenery filling the rest — and it never regenerates over the image; Regenerate and Enlarge are their own buttons on the open card. You can replace an uploaded image, or remove it to return to a generated image, and you can edit a description if you want — editing is optional. Characters live in a shared character library outside any single book, so a book series reuses the same character image and description in every book: a character first seen in one book appears in the next with the same image and description, matched by name and aliases (similar names are never guessed — if a match is wrong you can unlink it and link a different shared character instead). Each book can carry an age variation of a character — an age and appearance adjustment with its own variant description and variant image, generated from the shared description adjusted for that book’s age or uploaded as a variant photo — without changing the shared character or any other book; scene images in that book use the variation, other books use the shared base. Deleting a book does not delete shared characters. Delete on a character card here removes that character from this book only — the shared character stays in the library for other books — and the deletion is remembered for this book, so reopening it, rebuilding the profile or generating scenes never re-adds them. Rescan for new characters reads the book again and lists every name found that is not already in the list, with reference counts, as a tick-box list (Select all / Select none included); only ticked characters are imported, and characters deleted before appear marked as previously deleted and start unticked, so ticking one is how you bring them back. When a new PDF that has never been scanned before is opened, its characters are added automatically and linked into the shared library without prompting; once a book has been scanned, new names only arrive through that rescan list. Deleting a character from the main-page library instead removes the shared character everywhere — library and every book it appears in — after a confirmation, and that deletion is remembered too. Characters, descriptions and images are saved with the book’s catalog entry, the shared library is saved separately in this browser, and both — image files and all, including per-book age variations — are included in the catalog export backup. Generated images use the same free Pollinations service as chapter scenes, so the character description and style text are sent to it; skip generation for private texts and upload your own image instead.</p>
       <div id="characterList"><p class="hint">Load a book and its characters will appear here as cards showing name and picture — click a card for its details. Characters with images are shown first.</p></div>
     </div>
     <div class="panel" id="panel-bookmarks" hidden>
+      <h3 class="side-head">Bookmarks</h3>
       <p class="hint info-text" data-info-label="About bookmarks"><strong>Bookmarks.</strong> The main bookmark is first and follows your reading progress while the MP3 audio plays — track, audio time, page and sentence — and reopening the book resumes from it. Add your own bookmarks at the current position below or with the Bookmark button in the top controls; jump to one to seek the audio and scroll the text there, or delete it. Bookmarks are saved with the book’s catalog entry in this browser (or kept for this session only where storage is blocked, as labelled below).</p>
       <div class="bookmark-main">
         <div class="btitle"><svg><use href="#i-bookmark"/></svg>Main bookmark</div>
@@ -1727,8 +1796,9 @@
         <div class="catalog-head">
           <div>
             <h2>Your book catalog</h2>
-            <p class="info-text" data-info-label="About your book catalog">Save a book’s title with its PDF and audio — local files, links, or a mix (for example a local PDF with a Google Drive folder of MP3s). The catalog is saved in this browser on this device where storage is allowed (otherwise it is kept for the session only, with a warning below). Local PDF/MP3 files are stored here too. Each book and each of its files carries a cloud icon: an <strong>outline cloud</strong> means the file is accessed from the cloud when the book is opened and is not kept; a <strong>white-filled cloud</strong> means it was downloaded to local storage (click the outline cloud and choose the folder and filename in the file browser — the source name is the default — or, where no local storage is available, it is kept in this browser’s cache instead). Clicking a filled cloud removes the local copy and goes back to the cloud. Files added from a local source are used in place where they were found. <strong>Scan for files</strong> sets a default PDF folder and a default audio folder, scans them including subfolders, matches PDFs and MP3s by name, and adds or updates catalog entries with the files in place. <strong>Export catalog</strong> makes a complete backup: for every book it includes info about all captions, chapter images and bookmarks, the caption and image files themselves, sync anchors, track ranges, summaries, the style/character profile, per-book age variations, and the shared character library with its character images — so clearing the cache loses none of them. Only the local PDF/MP3 files themselves stay referenced by name; re-add them after importing and everything re-links.</p>
+            <p class="info-text" data-info-label="About your book catalog">Save a book’s title with its PDF and audio — local files, links, or a mix (for example a local PDF with a Google Drive folder of MP3s). The catalog is saved in this browser on this device where storage is allowed (otherwise it is kept for the session only, with a warning below). Local PDF/MP3 files are stored here too. Each book carries a cloud icon here, and each of its files carries one on the Drive links &amp; admin page: an <strong>outline cloud</strong> means the file is accessed from the cloud when the book is opened and is not kept; a <strong>white-filled cloud</strong> means it was downloaded to local storage (click the outline cloud and choose the folder and filename in the file browser — the source name is the default — or, where no local storage is available, it is kept in this browser’s cache instead). Clicking a filled cloud removes the local copy and goes back to the cloud. Files added from a local source are used in place where they were found. <strong>Scan for files</strong> sets a default PDF folder and a default audio folder, scans them including subfolders, matches PDFs and MP3s by name, and adds or updates catalog entries with the files in place. <strong>Export catalog</strong> makes a complete backup: for every book it includes info about all captions, chapter images and bookmarks, the caption and image files themselves, sync anchors, track ranges, summaries, the style/character profile, per-book age variations, and the shared character library with its character images — so clearing the cache loses none of them. Only the local PDF/MP3 files themselves stay referenced by name; re-add them after importing and everything re-links.</p>
           </div>
+          <button class="btn" id="adminPageBtn" type="button"><svg aria-hidden="true"><use href="#i-link"/></svg>Drive links &amp; admin</button>
           <button class="btn" id="scanFilesBtn" type="button"><svg aria-hidden="true"><use href="#i-search"/></svg>Scan for files</button>
           <button class="btn" id="museLinkHomeBtn" type="button">Link to Muse</button>
           <button class="btn primary" id="addBookBtn"><svg><use href="#i-catalog"/></svg>Add a book</button>
@@ -1741,7 +1811,7 @@
         <div class="catalog-head">
           <div>
             <h2>Characters</h2>
-            <p>Your shared character library, kept outside any single book so a series reuses the same character image and description in every book. Open it to upload, replace or remove a character photo, edit a description and its Aliases, merge one character into another, and see which books each character appears in. Each character is a card showing only name and picture — clicking the picture shows it full screen, clicking elsewhere on the card opens it, and clicking the image on the open card pans and zooms it within its frame; characters with images are always shown first, and a Sort by dropdown orders each group by frequency or name. While a book is open, the same characters are in the side panel’s <strong>Characters</strong> tab.</p>
+            <p class="info-text" data-info-label="About the shared character library">Your shared character library, kept outside any single book so a series reuses the same character image and description in every book. Open it to upload, replace or remove a character photo, edit a description and its Aliases, merge one character into another, and see which books each character appears in. Each character is a card showing only name and picture — clicking the picture shows it full screen, clicking elsewhere on the card opens it, and clicking the image on the open card pans and zooms it within its frame; characters with images are always shown first, and a Sort by dropdown orders each group by frequency or name. While a book is open, the same characters are in the side panel’s <strong>Characters</strong> tab.</p>
             <span id="charactersHomeSummary" aria-live="polite"></span>
           </div>
           <button class="btn primary" id="charactersHomeBtn"><svg><use href="#i-people"/></svg>Open Characters</button>
@@ -1768,6 +1838,55 @@
         </div>
         <span class="live-page live-page-only" data-live-page-control></span>
         <button class="btn" id="hostBtn2"><svg><use href="#i-download"/></svg>Download &amp; hosting steps</button>
+      </div>
+
+    </section>
+
+    <section id="adminPage" class="hero" hidden aria-label="Drive links and admin">
+      <button class="btn" id="adminBackBtn" type="button"><svg><use href="#i-arrow-left"/></svg>Back</button>
+      <div class="admin-head">
+        <h1 id="adminTitle" tabindex="-1">Drive links <em>&amp; admin.</em></h1>
+        <p class="admin-stats" id="adminStats" aria-live="polite"></p>
+      </div>
+      <div class="admin-actions">
+        <button class="btn" id="adminScanBtn" type="button"><svg aria-hidden="true"><use href="#i-search"/></svg>Scan for files</button>
+        <button class="btn" id="adminImportExportBtn" type="button"><svg aria-hidden="true"><use href="#i-upload"/></svg>Backups — import / export</button>
+        <button class="btn" id="adminMuseBtn" type="button">Link to Muse</button>
+        <button class="btn" id="adminAddBookBtn" type="button"><svg aria-hidden="true"><use href="#i-catalog"/></svg>Add a book</button>
+      </div>
+      <section class="admin-section" aria-label="Source links and link origins">
+        <h2>Source links &amp; link origins</h2>
+        <p class="info-text" data-info-label="About source links and link origins">Every file given by link is recorded here — the original Drive/source link, provider, resourcekey, filename, size and date added — and included in every catalog backup, so a lost PDF/MP3 can be re-downloaded from its origin instead of being embedded in the backup. The cloud icon beside each file shows whether it is accessed from the cloud when the book is opened (outline) or downloaded and kept (filled white); click it to change that. Use Edit to change a book&rsquo;s Drive PDF link, MP3 folder link or audio links.</p>
+        <div id="adminBookList"></div>
+      </section>
+      <div class="admin-back-row">
+        <button class="btn" id="adminBackBtn2" type="button"><svg><use href="#i-arrow-left"/></svg>Back to welcome &amp; catalog</button>
+      </div>
+    </section>
+
+    <section id="musePage" class="hero" hidden aria-label="Link to Muse">
+      <button class="btn" id="museBackBtn" type="button"><svg><use href="#i-arrow-left"/></svg>Back</button>
+      <div class="admin-head">
+        <h1 id="museTitle" tabindex="-1">Link to <em>your Muse.</em></h1>
+        <p class="admin-stats">Optional, off by default, and remembered on this device. Turn it on to ask your Muse for scene/character images, MP3 audio and book covers; turn it off and local generation carries on as before.</p>
+      </div>
+    <div class="repo-enroll muse-link" id="museLinkSection">
+      <p class="link-hint info-text" data-info-label="About linking to Muse" data-info-heading="#museTitle">Muse does not offer a public account API or sign-in for other apps, so this app can never log in to muse.ai for you &mdash; and it never sees or asks for your Muse password. Linking here instead turns on an enhanced, user-approved handoff: <strong>Ask your Muse</strong> buttons appear beside the local scene-image, character-image, create-audio and book-cover actions. Each one builds a ready-to-send request (the exact prompt, style instructions, character descriptions and voice map) and hands it to Muse for you to review and send. Your Muse publishes the finished result to the Book Reader Library / cloud backup, and <strong>Check Muse results</strong> here fetches that backup and offers the merge preview &mdash; nothing is applied until you confirm it, so a returned image is only added if you accept it. Unlink any time; local generation keeps working either way.</p>
+      <label class="muse-link-toggle" for="museLinkToggle"><input type="checkbox" id="museLinkToggle" aria-label="Link this app to my Muse account (enhanced generation via your Muse)"> Link this app to my Muse account (enhanced generation via your Muse)</label>
+      <p class="repo-enroll-status" id="museLinkStatus" aria-live="polite"></p>
+      <div class="mrow">
+        <button class="btn" id="museCheckResultsBtn" type="button">Check Muse results</button>
+        <a class="btn" id="museOpenLink" href="https://muse.ai" target="_blank" rel="noopener">Open Muse</a>
+        <button class="btn danger" id="museUnlinkBtn" type="button" hidden>Unlink</button>
+      </div>
+      <div id="musePendingWrap" hidden>
+        <p class="link-hint" style="margin:.9rem 0 0"><strong>Requests handed to Muse, awaiting results:</strong></p>
+        <ul class="muse-pending" id="musePendingList"></ul>
+        <button class="btn" id="museClearPendingBtn" type="button">Clear request list</button>
+      </div>
+    </div>
+      <div class="admin-back-row">
+        <button class="btn" id="museBackBtn2" type="button"><svg><use href="#i-arrow-left"/></svg>Back</button>
       </div>
     </section>
 
@@ -1854,7 +1973,7 @@
       <p>Your live hosted copies are already up — open one:</p>
       <div class="mrow" style="margin-top:0"><span class="live-page live-page-only" data-live-page-control></span></div>
     </div>
-    <div class="info-text" data-info-label="Hosting details">
+    <div class="info-text" data-info-label="Hosting details" data-info-heading="#hostTitle">
     <p>The app is one self-contained HTML file. It needs no server code, database or build step — the PDF text extraction and audio playback all happen in the visitor's browser, so any free static host works. Google Drive links need one workaround wherever the file lives: Google refuses to let a web page fetch Drive files directly, so downloads go through a public CORS relay (allorigins.hexlet.app first) — that works from a downloaded local HTML file just as it does hosted, and cloud PDFs/MP3s are accessed from the cloud when a book is opened and not kept (outline cloud in the catalog) unless you click the cloud to download them to local storage — or keep them in this browser’s cache where no local storage is available — which fills the cloud in white. The optional Netlify package adds a small <code>_redirects</code> file that also proxies Drive downloads through your own site as a fallback route (useful for audio seeking, but it spends your site’s bandwidth, so it is no longer the first choice):</p>
     <ol>
       <li><strong>Just the file (simplest)</strong> — download <code>book-reader.html</code> below and open it directly in Chrome or Edge. Drive links, reading, playback, chapter scenes and speech recognition all work that way; no hosting and no hosting bandwidth at all.</li>
@@ -1926,7 +2045,7 @@
         <button class="btn" type="button" id="catCancelBtn">Cancel</button>
       </div>
     </form>
-    <div class="mrow">
+    <div class="mrow" id="catalogImportExportRow">
       <button class="btn" id="catalogScanFilesBtn" type="button"><svg aria-hidden="true"><use href="#i-search"/></svg>Scan for files</button>
       <button class="btn" id="catalogExportBtn"><svg><use href="#i-download"/></svg>Export catalog</button>
       <button class="btn" id="catalogImportBtn">Import catalog</button>
@@ -1944,22 +2063,6 @@
       </div>
       <p class="repo-enroll-status" id="repoEnrollStatus" aria-live="polite"></p>
     </div>
-    <div class="repo-enroll muse-link" id="museLinkSection">
-      <h3>Link to Muse (optional)</h3>
-      <p class="link-hint">Muse does not offer a public account API or sign-in for other apps, so this app can never log in to muse.ai for you &mdash; and it never sees or asks for your Muse password. Linking here instead turns on an enhanced, user-approved handoff: <strong>Ask your Muse</strong> buttons appear beside the local scene-image, character-image, create-audio and book-cover actions. Each one builds a ready-to-send request (the exact prompt, style instructions, character descriptions and voice map) and hands it to Muse for you to review and send. Your Muse publishes the finished result to the Book Reader Library / cloud backup, and <strong>Check Muse results</strong> here fetches that backup and offers the merge preview &mdash; nothing is applied until you confirm it, so a returned image is only added if you accept it. Unlink any time; local generation keeps working either way.</p>
-      <label class="muse-link-toggle" for="museLinkToggle"><input type="checkbox" id="museLinkToggle" aria-label="Link this app to my Muse account (enhanced generation via your Muse)"> Link this app to my Muse account (enhanced generation via your Muse)</label>
-      <p class="repo-enroll-status" id="museLinkStatus" aria-live="polite"></p>
-      <div class="mrow">
-        <button class="btn" id="museCheckResultsBtn" type="button">Check Muse results</button>
-        <a class="btn" id="museOpenLink" href="https://muse.ai" target="_blank" rel="noopener">Open Muse</a>
-        <button class="btn danger" id="museUnlinkBtn" type="button" hidden>Unlink</button>
-      </div>
-      <div id="musePendingWrap" hidden>
-        <p class="link-hint" style="margin:.9rem 0 0"><strong>Requests handed to Muse, awaiting results:</strong></p>
-        <ul class="muse-pending" id="musePendingList"></ul>
-        <button class="btn" id="museClearPendingBtn" type="button">Clear request list</button>
-      </div>
-    </div>
   </div>
 </div>
 
@@ -1969,7 +2072,7 @@
       <h2 id="museRequestTitle">Ask your Muse</h2>
       <button class="icon-btn" id="museRequestCloseTop" aria-label="Cancel this Muse request"><svg><use href="#i-close"/></svg></button>
     </div>
-    <p id="museRequestIntro">Review the request below, then hand it to Muse and send it there. Nothing is sent until you do &mdash; this app never sees your Muse password. When your Muse has published the result to the Book Reader Library / cloud backup, use <strong>Check Muse results</strong> in the catalog to fetch it and accept or reject it in the merge preview.</p>
+    <p id="museRequestIntro">Review the request below, then hand it to Muse and send it there. Nothing is sent until you do &mdash; this app never sees your Muse password. When your Muse has published the result to the Book Reader Library / cloud backup, use <strong>Check Muse results</strong> on the Link to Muse page to fetch it and accept or reject it in the merge preview.</p>
     <textarea class="text-input" id="museRequestText" readonly aria-label="Muse request packet"></textarea>
     <div class="mrow">
       <button class="btn primary" id="museRequestSendBtn" type="button">Share / copy &amp; open Muse</button>
@@ -2514,6 +2617,8 @@ function buildBook(pagesData, title, author, outline){
   computeChapters();
   scheduleTrackMapping();
   $("emptyState").hidden = true;
+  if($("adminPage")) $("adminPage").hidden = true;
+  if($("musePage")) $("musePage").hidden = true;
   $("readerWrap").hidden = false;
   applySceneBackgrounds();   /* current chapter image behind the text */
   $("closeBookBtn").hidden = false;
@@ -6083,13 +6188,30 @@ function initInfoToggles(){
     const icon = document.createElement("span");
     icon.className = "info-i"; icon.setAttribute("aria-hidden", "true"); icon.textContent = "i";
     btn.appendChild(icon);
-    if(label){
-      const text = document.createElement("span");
-      text.textContent = label;
-      btn.appendChild(text);
+    /* Header stays visible with the (i) right next to it; the long
+       text only appears on click (collapsed by default). Sections
+       without a header keep the labelled (i) line as their header. */
+    let heading = el.dataset.infoHeading
+      ? document.querySelector(el.dataset.infoHeading) : null;
+    if(!heading){
+      const prev = el.previousElementSibling;
+      if(prev && /^H[1-6]$/.test(prev.tagName)) heading = prev;
+      else if(prev && prev.classList &&
+              prev.classList.contains("modal-head"))
+        heading = prev.querySelector("h1,h2,h3");
     }
     el.hidden = true;
-    el.before(btn);
+    if(heading){
+      btn.classList.add("info-toggle-inline");
+      heading.appendChild(btn);
+    }else{
+      if(label){
+        const text = document.createElement("span");
+        text.textContent = label;
+        btn.appendChild(text);
+      }
+      el.before(btn);
+    }
     btn.addEventListener("click", () => {
       const show = el.hidden;
       el.hidden = !show;
@@ -27553,7 +27675,7 @@ window.__BR_FILE_STORAGE_TEST__ = {
   matchScanGroups, scanCoreName, scanMatchScore, ensureFileExtension
 };
 
-function catalogItemHtml(book){
+function catalogItemHtml(book, detailed){
   const audioCount = book.audioLinks.length;
   const localCount = (book.localAudio || []).length;
   const captionCount = Object.keys(book.captionsByAudio || {}).length;
@@ -27607,6 +27729,18 @@ function catalogItemHtml(book){
           : " · local files kept for this session only in this context (" + fmtBytes(bookLocalBytes(book)) + ")"
         : " · local files used in place where they were found (" + fmtBytes(bookLocalBytes(book)) + ")"
       : "");
+  /* Welcome/catalog page: catalog + navigation only. The detailed
+     sub-line and per-file cloud list live on the Drive links & admin
+     page (and in the catalog dialog), not on the main page. */
+  const conciseSub = pdfPart + " · " +
+    (audioParts.length ? audioParts.join(" + ") : "no audio yet") +
+    (book.bookmarks && book.bookmarks.main && book.bookmarks.main.page
+      ? " · resumes at page " + book.bookmarks.main.page : "") +
+    (book.bookmarks && book.bookmarks.manual && book.bookmarks.manual.length
+      ? " · " + book.bookmarks.manual.length +
+        (book.bookmarks.manual.length === 1 ? " bookmark" : " bookmarks")
+      : "");
+  const shownSub = detailed ? sub : conciseSub;
   const deleting = state.pendingDeleteId === book.id;
   const aggregate = bookCloudAggregate(book);
   return '<div class="catalog-item">' +
@@ -27618,21 +27752,209 @@ function catalogItemHtml(book){
     '<div class="cmeta"><div class="catalog-title-row">' +
     (aggregate ? cloudToggleHtml(book, aggregate, true) : "") +
     '<div class="ctitle">' + esc(book.title) + '</div></div>' +
-    '<div class="csub">' + esc(sub) + '</div>' + catalogFilesHtml(book) +
+    '<div class="csub">' + esc(shownSub) + '</div>' +
+    (detailed ? catalogFilesHtml(book) : "") +
     '</div><div class="cbtns">' +
     '<button class="btn primary" data-cat-act="open" data-cat-id="' + esc(book.id) + '">Open</button>' +
     '<button class="btn" data-cat-act="edit" data-cat-id="' + esc(book.id) + '">Edit</button>' +
+    (detailed ? ""
+      : '<button class="btn" data-cat-act="admin" data-cat-id="' + esc(book.id) +
+        '">Drive links</button>') +
     '<button class="btn' + (deleting ? " danger" : "") + '" data-cat-act="delete" data-cat-id="' + esc(book.id) + '">' +
     (deleting ? "Confirm delete" : "Delete") + "</button></div></div>";
 }
 
 function renderCatalog(){
   const sorted = [...state.catalog].sort((a,b) => a.title.localeCompare(b.title, undefined, { sensitivity: "base" }));
-  const html = sorted.length
-    ? '<div class="catalog-list">' + sorted.map(catalogItemHtml).join("") + "</div>"
-    : '<p class="catalog-empty">No saved books yet. Add one with local PDF/MP3 files, links (Google Drive share links work), or a mix — and it will be waiting here next time you open this page in this browser.</p>';
-  $("catalogListHome").innerHTML = html;
-  $("catalogListModal").innerHTML = html;
+  const empty = '<p class="catalog-empty">No saved books yet. Add one with local PDF/MP3 files, links (Google Drive share links work), or a mix — and it will be waiting here next time you open this page in this browser.</p>';
+  $("catalogListHome").innerHTML = sorted.length
+    ? '<div class="catalog-list">' +
+      sorted.map(b => catalogItemHtml(b, false)).join("") + "</div>"
+    : empty;
+  $("catalogListModal").innerHTML = sorted.length
+    ? '<div class="catalog-list">' +
+      sorted.map(b => catalogItemHtml(b, true)).join("") + "</div>"
+    : empty;
+  renderAdminPage(sorted);
+}
+
+/* ================= Drive links & admin page =================
+   Its own page/view, off the welcome/catalog page: per-book Drive/
+   source links, link origins kept for re-download, per-file cloud
+   state and admin actions. The welcome page keeps the hero, the
+   Step 1/2/3 setup, the catalog list and navigation buttons.
+   Back returns to the welcome/catalog page. */
+let musePageReturn = "main";
+function showMusePage(){
+  const reader = $("readerWrap"), admin = $("adminPage");
+  musePageReturn = reader && !reader.hidden ? "reader"
+    : admin && !admin.hidden ? "admin" : "main";
+  $("emptyState").hidden = true;
+  if(admin) admin.hidden = true;
+  if(reader) reader.hidden = true;
+  $("musePage").hidden = false;
+  refreshMuseLinkUi();
+  window.scrollTo({ top: 0 });
+  const title = $("museTitle");
+  if(title) title.focus({ preventScroll: true });
+}
+function closeMusePage(){
+  $("musePage").hidden = true;
+  if(musePageReturn === "reader" && state.bookOpen){
+    $("readerWrap").hidden = false;
+    window.scrollTo({ top: 0 });
+  }else if(musePageReturn === "admin"){
+    showAdminPage();
+  }else{
+    showMainPage({ catalog: true, focusAdminBtn: false });
+    const btn = $("museTopBtn");
+    if(btn) btn.focus({ preventScroll: true });
+  }
+}
+function showMainPage(opts){
+  opts = opts || {};
+  const admin = $("adminPage");
+  if(admin) admin.hidden = true;
+  if($("musePage")) $("musePage").hidden = true;
+  if(!state.bookOpen) $("emptyState").hidden = false;
+  if(opts.catalog){
+    const strip = $("catalogStrip");
+    if(strip) strip.scrollIntoView({ behavior: "smooth", block: "start" });
+  }else if(opts.top !== false){
+    window.scrollTo({ top: 0 });
+  }
+  if(opts.focusAdminBtn){
+    const btn = $("adminPageBtn");
+    if(btn) btn.focus({ preventScroll: true });
+  }
+}
+function showAdminPage(bookId){
+  if(state.bookOpen){
+    toast("Close the current book first — Drive links & admin is on the welcome screen.");
+    return;
+  }
+  renderAdminPage();
+  $("emptyState").hidden = true;
+  if($("musePage")) $("musePage").hidden = true;
+  $("adminPage").hidden = false;
+  window.scrollTo({ top: 0 });
+  if(bookId){
+    const el = document.getElementById("admin-book-" + bookId);
+    if(el){
+      el.scrollIntoView({ block: "start" });
+      el.focus({ preventScroll: true });
+      return;
+    }
+  }
+  const title = $("adminTitle");
+  if(title) title.focus({ preventScroll: true });
+}
+/* Top Import button (and the admin-page equivalent): the catalog
+   dialog, scrolled to its import/export options. */
+function openImportExport(){
+  openCatalogModal();
+  const row = $("catalogImportExportRow");
+  if(row) row.scrollIntoView({ block: "center" });
+  const btn = $("catalogImportBtn");
+  if(btn) btn.focus({ preventScroll: true });
+}
+function sourceLinkRowHtml(kind, link, meta){
+  const text = String(link || "").trim();
+  const isWeb = /^https?:\/\//i.test(text);
+  return '<div class="source-row"><span class="source-kind">' +
+    esc(kind) + "</span>" +
+    (isWeb
+      ? '<a class="source-link" href="' + esc(text) +
+        '" target="_blank" rel="noopener">' + esc(text) + "</a>"
+      : '<span class="source-link">' + esc(text) + "</span>") +
+    (meta ? '<span class="source-meta">' + esc(meta) + "</span>" : "") +
+    "</div>";
+}
+function adminBookHtml(book){
+  const rows = [];
+  if(book.pdfLink) rows.push(sourceLinkRowHtml("PDF link", book.pdfLink));
+  if(book.localPdf) rows.push(sourceLinkRowHtml("Local PDF",
+    book.localPdf.name +
+    (book.localPdf.location ? " · " + book.localPdf.location : ""),
+    fmtBytes(book.localPdf.size || 0) + " · used in place where it was found"));
+  if(book.audioFolderLink)
+    rows.push(sourceLinkRowHtml("MP3 folder", book.audioFolderLink,
+      (book.audioFolderTracks || []).length
+        ? (book.audioFolderTracks || []).length +
+          " MP3s matched from the folder — captions and track ranges re-linked by filename"
+        : "MP3s inside are found automatically when the book is opened"));
+  (book.audioLinks || []).forEach((link, i) =>
+    rows.push(sourceLinkRowHtml("MP3 link " + (i + 1), link)));
+  (book.localAudio || []).forEach((m, i) =>
+    rows.push(sourceLinkRowHtml("Local MP3 " + (i + 1),
+      m.name + (m.location ? " · " + m.location : ""),
+      fmtBytes(m.size || 0) + " · used in place where it was found")));
+  const origins = normalizeSourceOrigins(book.sourceOrigins, book);
+  const originRows = origins.map(o => {
+    const meta = [o.provider || "web",
+      o.size ? fmtBytes(o.size) : "",
+      o.resourcekey ? "resourcekey kept" : "",
+      o.addedAt ? "added " + new Date(o.addedAt).toLocaleDateString() +
+        " " + new Date(o.addedAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : ""
+    ].filter(Boolean).join(" · ");
+    const kind = o.role === "pdf" ? "PDF"
+      : o.role === "audioFolder" ? "Folder" : "Audio";
+    return sourceLinkRowHtml(kind, o.fileName || o.link, meta) +
+      (o.fileName ? sourceLinkRowHtml("", o.link) : "");
+  }).join("");
+  return '<div class="admin-book" id="admin-book-' + esc(book.id) +
+    '" tabindex="-1">' + catalogItemHtml(book, true) +
+    '<div class="source-panel"><h3>Drive / source links</h3>' +
+    (rows.length ? rows.join("")
+      : '<p class="hint">No source links recorded for this book yet — Edit adds a Drive PDF link, an MP3 folder link or audio links.</p>') +
+    "</div>" +
+    '<div class="source-panel"><h3>Link origins kept for re-download (' +
+    origins.length + ")</h3>" +
+    '<p class="hint info-text" data-info-label="About link origins kept for re-download">Every file given by link is recorded here — origin link, provider, resourcekey, filename, size and date added — and included in every catalog backup, so a lost PDF/MP3 can be re-downloaded from its origin instead of being embedded in the backup.</p>' +
+    (originRows ||
+      '<p class="hint">No link origins yet. Paste a Drive/source link in Edit or in the welcome setup and it will be recorded here.</p>') +
+    "</div></div>";
+}
+function renderAdminPage(sorted){
+  const list = $("adminBookList"), stats = $("adminStats");
+  if(!list || !stats) return;
+  const books = sorted || [...(state.catalog || [])].sort((a, b) =>
+    a.title.localeCompare(b.title, undefined, { sensitivity: "base" }));
+  let characters = 0;
+  try{ characters = loadGlobalCharacters().length; }catch(e){}
+  const sceneImages = books.reduce((n, b) =>
+    n + Object.keys(b.sceneImages || {}).length, 0);
+  const captionTracks = books.reduce((n, b) =>
+    n + Object.keys(b.captionsByAudio || {}).length, 0);
+  const origins = books.reduce((n, b) =>
+    n + normalizeSourceOrigins(b.sourceOrigins, b).length, 0);
+  const resume = books.length === 1 && books[0].bookmarks &&
+    books[0].bookmarks.main && books[0].bookmarks.main.page
+    ? " · resumes page " + books[0].bookmarks.main.page : "";
+  stats.innerHTML = "<strong>" + books.length +
+    (books.length === 1 ? " book" : " books") + "</strong> · " +
+    characters + (characters === 1 ? " character" : " characters") +
+    " · " + sceneImages + " scene images · " + captionTracks +
+    " caption tracks · " + origins + " link origins" + resume +
+    ". Catalog, captions, characters, scenes and bookmarks are saved in this browser on this device — not in a server account.";
+  list.innerHTML = books.length
+    ? books.map(adminBookHtml).join("")
+    : '<p class="catalog-empty">No saved books yet. Set one up on the welcome screen or use Add a book — its Drive/source links and link origins will be kept here.</p>';
+  initInfoToggles();
+}
+function setupAdminPage(){
+  const on = (id, fn) => { const el = $(id); if(el) el.addEventListener("click", fn); };
+  on("adminPageBtn", () => showAdminPage());
+  const back = () => showMainPage({ catalog: true, focusAdminBtn: true });
+  on("adminBackBtn", back);
+  on("adminBackBtn2", back);
+  on("importExportBtn", openImportExport);
+  on("adminImportExportBtn", openImportExport);
+  on("adminScanBtn", () => openScanFiles());
+  on("adminAddBookBtn", () => { openCatalogModal({}); $("catTitle").focus(); });
+  on("adminMuseBtn", () => showMusePage());
+  const list = $("adminBookList");
+  if(list) list.addEventListener("click", handleCatalogClick);
 }
 
 function audioSourceMode(){
@@ -28079,6 +28401,7 @@ function handleCatalogClick(e){
     if(btn.dataset.catRole === "all") toggleBookCloud(book);
     else toggleCloudFile(book, btn.dataset.catRole, btn.dataset.catLink || "");
   }
+  else if(act === "admin") showAdminPage(book.id);
   else if(act === "open") openBook(book);
   else if(act === "edit") editBook(book);
   else if(act === "delete"){
@@ -31247,6 +31570,7 @@ function updateSetupUI(){
   $("setupSummary").innerHTML = summary;
 }
 function scrollSetupIntoView(){
+  if($("adminPage") && !$("adminPage").hidden) showMainPage({ top: false });
   const dz = $("dropzone");
   const r = dz.getBoundingClientRect();
   if(r.top < 0 || r.bottom > window.innerHeight)
@@ -31254,7 +31578,7 @@ function scrollSetupIntoView(){
 }
 function stagePdfFile(file){
   if(state.bookOpen){
-    toast("Close the current book first, then set up the next one on the main screen.");
+    toast("Close the current book first, then set up the next one on the welcome screen.");
     return;
   }
   if(!/\.pdf$/i.test(file.name) && file.type !== "application/pdf"){
@@ -31367,6 +31691,8 @@ function unloadBook(){
   disassembleSplitPanels();
   applySceneBackgrounds();   /* no book open: normal background */
   $("emptyState").hidden = false;
+  if($("adminPage")) $("adminPage").hidden = true;
+  if($("musePage")) $("musePage").hidden = true;
   setSidebarVisible(false);
   $("sidebar").hidden = true;
   $("searchWrap").classList.remove("on");
@@ -31438,7 +31764,7 @@ $("addAudioLinkBtn2").addEventListener("click", async () => {
 /* ================= file inputs & drag-drop ================= */
 const pdfInput = $("pdfInput"), audioInput = $("audioInput");
 ["openPdfBtn","openPdfBtn2"].forEach(id => $(id).addEventListener("click", () => {
-  if(state.bookOpen){ toast("Close the current book first, then set up the next one on the main screen."); return; }
+  if(state.bookOpen){ toast("Close the current book first, then set up the next one on the welcome screen."); return; }
   pdfInput.click();
 }));
 ["addAudioBtn","addAudioBtn2","addAudioBtn3"].forEach(id => $(id).addEventListener("click", () => audioInput.click()));
@@ -31467,7 +31793,7 @@ window.addEventListener("drop", async e => {
   const pdf = files.find(f => /\.pdf$/i.test(f.name) || f.type === "application/pdf");
   const audios = files.filter(f => f !== pdf);
   if(pdf && state.bookOpen)
-    toast("Close the current book first, then drop the next PDF on the main screen.");
+    toast("Close the current book first, then drop the next PDF on the welcome screen.");
   else if(pdf) stagePdfFile(pdf);
   if(audios.length) addAudioFiles(audios);
   if(!pdf && !audios.length) toast("Drop a PDF and MP3 files to add them to the setup.");
@@ -31509,6 +31835,8 @@ function buildStandaloneHtml(){
   q("#mappingSummary").hidden = true; q("#mappingSummary").innerHTML = "";
   q("#trackList").innerHTML = '<p class="hint">No audio yet. Add MP3 files and they will appear here.</p>';
   q("#emptyState").hidden = false; q("#readerWrap").hidden = true;
+  if(q("#adminPage")) q("#adminPage").hidden = true;
+  if(q("#musePage")) q("#musePage").hidden = true;
   q("#sidebar").hidden = true; q("#player").hidden = true;
   const miniModeBtn = q("#miniNavMode");
   if(miniModeBtn) miniModeBtn.textContent = "C";
@@ -31552,6 +31880,13 @@ function buildStandaloneHtml(){
   q("#globalCharacterList").innerHTML = "";
   q("#charactersHomeSummary").textContent = "";
   q("#catalogListHome").innerHTML = ""; q("#catalogListModal").innerHTML = "";
+  if(q("#adminBookList")) q("#adminBookList").innerHTML = "";
+  if(q("#adminStats")) q("#adminStats").textContent = "";
+  if(q("#musePendingList")) q("#musePendingList").innerHTML = "";
+  if(q("#musePendingWrap")) q("#musePendingWrap").hidden = true;
+  if(q("#museLinkStatus")) q("#museLinkStatus").textContent = "";
+  if(q("#museTopBtn")){ q("#museTopBtn").classList.remove("on");
+    q("#museTopBtn").setAttribute("aria-pressed", "false"); }
   q("#catFolderPreview").innerHTML = "";
   q("#catLocalPdfInfo").innerHTML = ""; q("#catLocalAudioInfo").textContent = "";
   q("#catLocalAudioList").innerHTML = "";
@@ -31839,7 +32174,7 @@ function setMuseLinkEnabled(enabled){
     ? "Linked to Muse (optional handoff). Ask your Muse " +
       "buttons now sit beside the local image, audio and cover " +
       "actions — you review and send each request in Muse, and " +
-      "Check Muse results in the catalog fetches what your Muse " +
+      "Check Muse results on the Link to Muse page fetches what your Muse " +
       "publishes back. This app never sees your Muse password."
     : "Unlinked from Muse. The Ask your Muse buttons are hidden; " +
       "local image, audio and cover generation work as before, " +
@@ -31874,6 +32209,18 @@ function refreshMuseLinkUi(){
   const homeBtn = $("museLinkHomeBtn");
   if(homeBtn) homeBtn.textContent = s.enabled
     ? "Muse linked — Check results" : "Link to Muse";
+  const adminBtn = $("adminMuseBtn");
+  if(adminBtn) adminBtn.textContent = s.enabled
+    ? "Muse linked — Check results" : "Link to Muse";
+  const topBtn = $("museTopBtn");
+  if(topBtn){
+    topBtn.classList.toggle("on", !!s.enabled);
+    topBtn.setAttribute("aria-pressed", s.enabled ? "true" : "false");
+    topBtn.setAttribute("aria-label", s.enabled
+      ? "Link to Muse — on. Open the Link to Muse page"
+      : "Link to Muse — off. Open the Link to Muse page");
+    topBtn.title = s.enabled ? "Link to Muse — on" : "Link to Muse — off";
+  }
   const unlink = $("museUnlinkBtn");
   if(unlink) unlink.hidden = !s.enabled;
   const allBtn = $("askMuseAllScenesBtn");
@@ -31912,12 +32259,12 @@ function setupMuseLink(){
       "published results.");
   });
   const homeBtn = $("museLinkHomeBtn");
-  if(homeBtn) homeBtn.addEventListener("click", () => {
-    openCatalogModal({});
-    const section = $("museLinkSection");
-    if(section) section.scrollIntoView({ block: "start" });
-    const t = $("museLinkToggle");
-    if(t) t.focus();
+  if(homeBtn) homeBtn.addEventListener("click", () => showMusePage());
+  const topBtn = $("museTopBtn");
+  if(topBtn) topBtn.addEventListener("click", () => showMusePage());
+  ["museBackBtn", "museBackBtn2"].forEach(id => {
+    const b = $(id);
+    if(b) b.addEventListener("click", () => closeMusePage());
   });
   const allBtn = $("askMuseAllScenesBtn");
   if(allBtn) allBtn.addEventListener("click", askMuseForMissingScenes);
@@ -32033,8 +32380,8 @@ function buildMusePacket(type, label, bodyLines, structured){
 }
 function openMuseRequest(packet){
   if(!museLinkEnabled()){
-    toast("Link to Muse is off — turn it on in the catalog " +
-      "(Link to Muse) to ask your Muse. Local creation " +
+    toast("Link to Muse is off — turn it on from the Muse " +
+      "icon at the top to ask your Muse. Local creation " +
       "still works.");
     return;
   }
@@ -32081,7 +32428,7 @@ async function sendMuseRequest(){
       recordMusePending(packet);
       closeMuseRequest();
       toast("Request handed off — review it in Muse and send " +
-        "it there. Then use Check Muse results in the catalog " +
+        "it there. Then use Check Muse results on the Link to Muse page " +
         "when your Muse says it is ready.");
       return;
     }catch(e){ /* fall through to share/clipboard */ }
@@ -32108,7 +32455,7 @@ async function sendMuseRequest(){
       recordMusePending(packet);
       closeMuseRequest();
       toast("Request shared — review it in Muse and send it " +
-        "there. Then use Check Muse results in the catalog " +
+        "there. Then use Check Muse results on the Link to Muse page " +
         "when your Muse says it is ready.");
       return;
     }catch(e){
@@ -32532,6 +32879,7 @@ setTimeout(checkForSpaceBackup, 600);
 setupRepoImport();
 setupMuseLink();
 setupScanFiles();
+setupAdminPage();
 /* A copy kept in this browser's cache by an older version shows as
    the filled cloud until clicked back to outline. */
 reconcileCloudCache().catch(() => {});
