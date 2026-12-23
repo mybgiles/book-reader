@@ -1476,8 +1476,14 @@
   .cat-form .mrow{ margin-top:1rem; }
   /* Device enrollment (APK only; unhidden by setupRepoImport in
      the native shell context, never on hosted copies). */
-  .repo-enroll{ border:1px solid var(--line); border-radius:14px;
+  .repo-enroll,.export-preview{ border:1px solid var(--line); border-radius:14px;
                 background:var(--paper); padding:1rem; margin-top:1rem; }
+  .export-preview h3{ font-family:var(--serif); margin:0 0 .4rem;
+                font-size:1.25rem; font-weight:600; }
+  .export-preview ul{ margin:.4rem 0; padding-left:1.2rem;
+                font-size:.88rem; line-height:1.45; }
+  .export-preview li{ margin:.25rem 0; overflow-wrap:anywhere; }
+  #exportDownloadLinks a{ display:inline-block; margin:.25rem .4rem .25rem 0; }
   .repo-enroll h3{ font-family:var(--serif); margin:0 0 .4rem;
                 font-size:1.25rem; font-weight:600; }
   .repo-enroll label{ display:block; font-size:.85rem; font-weight:700;
@@ -2080,11 +2086,22 @@
     </form>
     <div class="mrow" id="catalogImportExportRow">
       <button class="btn" id="catalogScanFilesBtn" type="button"><svg aria-hidden="true"><use href="#i-search"/></svg>Scan for files</button>
-      <button class="btn" id="catalogExportBtn"><svg><use href="#i-download"/></svg>Export catalog</button>
+      <button class="btn" id="catalogExportBtn" type="button" title="Backup JSON only: links, link origins and hashes; a PDF/MP3 file’s bytes are embedded only when it has no download link or the local copy differs from the link source"><svg><use href="#i-download"/></svg>Export backup only (.json)</button>
+      <button class="btn" id="catalogExportFilesBtn" type="button" title="Backup JSON plus the PDF and MP3 files themselves in a .zip (with a manifest of hashes and origins); if a zip cannot be made here, individual download links are offered instead"><svg><use href="#i-download"/></svg>Export backup with included files (.zip)</button>
       <button class="btn" id="catalogImportBtn">Import catalog</button>
       <button class="btn" id="catalogImportCloudBtn" type="button" hidden title="Fetch the latest cloud backup and merge it into this catalog"><svg aria-hidden="true"><use href="#i-cloud"/></svg><span>Import Cloud backup</span></button>
       <button class="btn" id="catalogImportRepoBtn" type="button" hidden title="Fetch the latest backup published to the repo and merge it into this catalog">Import from repo</button>
       <button class="btn" id="catalogClose">Close</button>
+    </div>
+    <div class="export-preview" id="exportPreview" hidden>
+      <h3 id="exportPreviewTitle">Export preview</h3>
+      <p class="link-hint" id="exportPreviewIntro"></p>
+      <div id="exportPreviewList"></div>
+      <div class="mrow">
+        <button class="btn primary" id="exportPreviewConfirm" type="button">Export</button>
+        <button class="btn" id="exportPreviewCancel" type="button">Cancel</button>
+      </div>
+      <div id="exportDownloadLinks"></div>
     </div>
     <div class="repo-enroll" id="repoEnrollSection" hidden>
       <h3>Device enrollment</h3>
@@ -2362,7 +2379,7 @@
 <input type="file" id="characterImageInput" accept="image/*" hidden>
 <input type="file" id="pdfInput" accept="application/pdf,.pdf" hidden>
 <input type="file" id="audioInput" accept="audio/*,.mp3,.m4a,.m4b,.wav,.ogg" multiple hidden>
-<input type="file" id="catalogImportInput" accept="application/json,.json" hidden>
+<input type="file" id="catalogImportInput" accept="application/json,.json,application/zip,.zip" hidden>
 <input type="file" id="catPdfFileInput" accept="application/pdf,.pdf" hidden>
 <input type="file" id="catAudioFileInput" accept="audio/*,.mp3,.m4a,.m4b,.wav,.ogg" multiple hidden>
 <input type="file" id="scanPdfDirInput" webkitdirectory hidden>
@@ -12940,16 +12957,113 @@ function portraitFrameStyle(portrait){
     ";transform:" + css.transform +
     ";transform-origin:" + css.transformOrigin + '"';
 }
+/* Reduced-image marker: when a storage-limited context (the Muse
+   Space, where IndexedDB/OPFS/Cache Storage may all be denied and
+   only localStorage's roughly 5 MB cap remains) cannot hold the
+   full-resolution catalog, embedded images are recompressed /
+   downscaled — or, as a last resort, replaced by placeholders —
+   and the record is marked reducedInThisContext with the original
+   image's hash/size and where the full backup lives. The marker
+   travels in exports, and merge treats a reduced copy as lower
+   authority than the full-resolution image it came from, so a
+   reduced copy can never overwrite the full one elsewhere. */
+function normalizeReducedImageInfo(raw){
+  if(!raw || typeof raw !== "object") return null;
+  const str = (v, n) => String(v == null ? "" : v).slice(0, n || 200);
+  const num = v => Math.max(0, Math.round(+v) || 0);
+  const src = (raw.sourceBackup && typeof raw.sourceBackup === "object")
+    ? raw.sourceBackup : {};
+  return {
+    originalHash: str(raw.originalHash, 80),
+    originalBytes: num(raw.originalBytes),
+    originalWidth: num(raw.originalWidth),
+    originalHeight: num(raw.originalHeight),
+    reducedWidth: num(raw.reducedWidth),
+    reducedHeight: num(raw.reducedHeight),
+    reducedBytes: num(raw.reducedBytes),
+    placeholder: !!raw.placeholder,
+    reducedAt: raw.reducedAt || null,
+    sourceBackup: {
+      kind: str(src.kind, 40) || "file",
+      name: str(src.name, 200),
+      size: num(src.size),
+      exportedAt: src.exportedAt || null,
+      url: /^https?:\/\/[^\s"'<>]+$/.test(src.url || "")
+        ? str(src.url, 500) : (src.url === "backups/latest.json"
+          ? src.url : "")
+    }
+  };
+}
+function reducedImageInfo(record){
+  return (record && typeof record === "object")
+    ? normalizeReducedImageInfo(record.reducedInThisContext) : null;
+}
+function isReducedImageRecord(record){
+  return !!reducedImageInfo(record);
+}
+function isPlaceholderImageRecord(record){
+  const info = reducedImageInfo(record);
+  return !!info && (info.placeholder ||
+    !isSafeSceneDataUrl(record && record.dataUrl));
+}
+function imageDataUrlHash(dataUrl){
+  const s = String(dataUrl || "");
+  return downloadCacheHash(s) + ":" + s.length;
+}
+/* Which side of a merge holds the authoritative image, when one
+   side is a reduced/placeholder copy: the full-resolution copy of
+   the same image always wins (a placeholder is an absence, and a
+   reduced copy of the very same original is lower authority).
+   A reduced copy of a *different* image (regenerated in the
+   limited context, so its originalHash differs) is not decided
+   here — timestamps decide, as for any other edit. Returns
+   "local", "incoming", or null when undecided. */
+function reducedImageAuthority(localVal, incomingVal){
+  const localInfo = reducedImageInfo(localVal);
+  const incomingInfo = reducedImageInfo(incomingVal);
+  if(!localInfo && !incomingInfo) return null;
+  const localFull = !localInfo &&
+    isSafeSceneDataUrl(localVal && localVal.dataUrl);
+  const incomingFull = !incomingInfo &&
+    isSafeSceneDataUrl(incomingVal && incomingVal.dataUrl);
+  if(localFull && incomingInfo &&
+     (isPlaceholderImageRecord(incomingVal) ||
+      incomingInfo.originalHash === imageDataUrlHash(localVal.dataUrl)))
+    return "local";
+  if(incomingFull && localInfo &&
+     (isPlaceholderImageRecord(localVal) ||
+      localInfo.originalHash === imageDataUrlHash(incomingVal.dataUrl)))
+    return "incoming";
+  return null;
+}
+/* Portrait choice under the same authority rule, for the character
+   merges: full-resolution beats a reduced/placeholder copy of the
+   same image; otherwise the caller's usual preference applies. */
+function preferredPortraitByAuthority(a, b){
+  const authority = reducedImageAuthority(a, b);
+  if(authority === "local") return a;
+  if(authority === "incoming") return b;
+  if(isPlaceholderImageRecord(a) &&
+     isSafeSceneDataUrl(b && b.dataUrl)) return b;
+  if(isPlaceholderImageRecord(b) &&
+     isSafeSceneDataUrl(a && a.dataUrl)) return a;
+  return null;
+}
+
 /* A character portrait (uploaded photo or generated image), stored
-   as a downscaled JPEG data URL exactly like a scene image. */
+   as a downscaled JPEG data URL exactly like a scene image. A
+   placeholder portrait (image dropped to fit a storage-limited
+   context) keeps its metadata and reduced marker with no data. */
 function normalizeCharacterPortrait(raw){
-  if(!raw || typeof raw !== "object" ||
-     !isSafeSceneDataUrl(raw.dataUrl)) return null;
+  if(!raw || typeof raw !== "object") return null;
+  const reduced = normalizeReducedImageInfo(raw.reducedInThisContext);
+  if(!isSafeSceneDataUrl(raw.dataUrl) &&
+     !(reduced && reduced.placeholder)) return null;
   const str = (v, n) => String(v == null ? "" : v)
     .replace(/\s+/g, " ").trim().slice(0, n);
   const seedNum = Math.round(+raw.seed);
-  return {
-    dataUrl: raw.dataUrl,
+  const portrait = {
+    dataUrl: isSafeSceneDataUrl(raw.dataUrl) ? raw.dataUrl : "",
     source: raw.source === "uploaded" ? "uploaded" : "generated",
     fileName: str(raw.fileName, 200),
     prompt: str(raw.prompt, 4000),
@@ -12960,6 +13074,8 @@ function normalizeCharacterPortrait(raw){
     frame: normalizePortraitFrame(raw.frame),
     updatedAt: raw.updatedAt || null
   };
+  if(reduced) portrait.reducedInThisContext = reduced;
+  return portrait;
 }
 /* This book's age variation of a shared character: an age label and
    appearance adjustment, the variant description built from the
@@ -13256,6 +13372,11 @@ function removeCharacterAliases(owner, field, names){
 function preferredCharacterPortrait(targetPortrait, sourcePortrait){
   if(!targetPortrait) return sourcePortrait || null;
   if(!sourcePortrait) return targetPortrait;
+  /* A full-resolution image beats a reduced/placeholder copy of
+     the same image, whichever side it is on. */
+  const byAuthority = preferredPortraitByAuthority(
+    targetPortrait, sourcePortrait);
+  if(byAuthority) return byAuthority;
   if(targetPortrait.source !== "uploaded" &&
      sourcePortrait.source === "uploaded") return sourcePortrait;
   return targetPortrait;
@@ -13915,6 +14036,11 @@ function mergeSceneStyles(existingRaw, incomingRaw){
     const pickPortrait = (a, b) => {
       if(!a) return b || null;
       if(!b) return a;
+      /* Full-resolution beats a reduced/placeholder copy of the
+         same image, so a slim-context export never overwrites
+         the full portrait here (and vice versa). */
+      const byAuthority = preferredPortraitByAuthority(a, b);
+      if(byAuthority) return byAuthority;
       if(a.source !== b.source) return a.source === "uploaded" ? a : b;
       return String(b.updatedAt || "") > String(a.updatedAt || "") ? b : a;
     };
@@ -13931,11 +14057,22 @@ function mergeSceneStyles(existingRaw, incomingRaw){
     }
     if(!cur.bookDescription && c.bookDescription)
       cur.bookDescription = c.bookDescription;
-    if(c.variation && cur !== c &&
-       (!cur.variation ||
-        String(c.variation.updatedAt || "") >
-          String(cur.variation.updatedAt || "")))
-      cur.variation = c.variation;
+    if(c.variation && cur !== c){
+      /* A full-resolution variation portrait replaces a
+         reduced/placeholder copy of the same image even when
+         timestamps tie; a reduced copy never replaces full. */
+      const variationAuthority = preferredPortraitByAuthority(
+        cur.variation && cur.variation.portrait,
+        c.variation.portrait);
+      if(!cur.variation ||
+         (c.variation.portrait &&
+          variationAuthority === c.variation.portrait) ||
+         (variationAuthority !==
+            (cur.variation && cur.variation.portrait) &&
+          String(c.variation.updatedAt || "") >
+            String(cur.variation.updatedAt || "")))
+        cur.variation = c.variation;
+    }
     if(!cur.globalId && c.globalId &&
        normWord(c.name) === normWord(cur.name))
       cur.globalId = c.globalId;
@@ -18571,6 +18708,17 @@ window.__BR_SCENE_TEST__ = {
   storeLocalBlobs, readLocalBlob, writeLargeJsonValue,
   readLargeJsonValue, hydrateLargeJson, loadCatalog,
   catalogStoragePersistent,
+  /* slim-fit localStorage + import, for fixture verification */
+  writeSlimLocalStorageValue, encodeSlimEnvelope,
+  decodeSlimEnvelope, isSlimJsonEnvelope, slimBudgetChars,
+  localStorageUsageChars, countReducedImages,
+  collectSlimImageRecords, reducedImageAuthority,
+  isReducedImageRecord, isPlaceholderImageRecord,
+  parseCatalogImport, applyCatalogImport, flushLargeJsonWrites,
+  setSlimSourceBackupHint, slimSourceBackupFor, openImportExport,
+  importCloudBackup, buildExportPlan, prepareExportFiles,
+  createZipBlob, readZipEntries, showExportPreview,
+  runCatalogExport,
   analyzePdfScenes, state
 };
 
@@ -18586,13 +18734,16 @@ window.__BR_SCENE_TEST__ = {
    user adjusted them, and "Change book cover" offers the different
    covers found online (plus uploading your own) to pick from. */
 function sanitizeBookCover(raw){
-  if(!raw || typeof raw !== "object" ||
-     !isSafeSceneDataUrl(raw.dataUrl)) return null;
+  if(!raw || typeof raw !== "object") return null;
+  const reduced = normalizeReducedImageInfo(raw.reducedInThisContext);
+  if(!isSafeSceneDataUrl(raw.dataUrl) &&
+     !(reduced && reduced.placeholder)) return null;
   const origin = ["pdf", "openlibrary", "googlebooks", "upload"]
     .includes(raw.origin) ? raw.origin : "pdf";
   const sourceUrl = /^https?:\/\/[^\s"'<>]+$/.test(raw.sourceUrl || "")
     ? String(raw.sourceUrl).slice(0, 500) : "";
-  return { dataUrl: raw.dataUrl, origin,
+  const cover = { dataUrl: isSafeSceneDataUrl(raw.dataUrl)
+      ? raw.dataUrl : "", origin,
     source: String(raw.source || "").slice(0, 160),
     credit: String(raw.credit || "").slice(0, 160),
     sourceUrl,
@@ -18606,6 +18757,8 @@ function sanitizeBookCover(raw){
     userChosen: !!raw.userChosen,
     page: Math.max(0, Math.round(+raw.page) || 0),
     updatedAt: raw.updatedAt || null };
+  if(reduced) cover.reducedInThisContext = reduced;
+  return cover;
 }
 function persistBookCover(){
   state.pendingBookCover = state.bookCover || null;
@@ -19877,9 +20030,13 @@ function isSafeSceneDataUrl(value){
    never carries its own original/squareCrop). Returns null when
    there is no usable image data. */
 function sanitizeSceneImageRecord(img, keepOriginal){
-  if(!img || !isSafeSceneDataUrl(img.dataUrl)) return null;
+  if(!img || typeof img !== "object") return null;
+  const reduced = normalizeReducedImageInfo(img.reducedInThisContext);
+  if(!isSafeSceneDataUrl(img.dataUrl) &&
+     !(reduced && reduced.placeholder)) return null;
   const record = {
-    dataUrl: img.dataUrl, prompt: String(img.prompt || ""),
+    dataUrl: isSafeSceneDataUrl(img.dataUrl) ? img.dataUrl : "",
+    prompt: String(img.prompt || ""),
     negativePrompt: String(img.negativePrompt || ""),
     mainCharacter: String(img.mainCharacter || ""),
     majorityScene: String(img.majorityScene || ""),
@@ -19892,6 +20049,7 @@ function sanitizeSceneImageRecord(img, keepOriginal){
     needsRegeneration: !!img.needsRegeneration,
     regen: Math.max(0, Math.round(+img.regen) || 0),
     updatedAt: img.updatedAt || null };
+  if(reduced) record.reducedInThisContext = reduced;
   if(keepOriginal){
     const crop = img.squareCrop;
     if(crop && typeof crop === "object"){
@@ -26288,13 +26446,19 @@ const storageState = {
   persistent: false, idbOk: false, localStorageOk: null, error: "",
   failedBackends: {}  /* name -> error message; skipped on re-probe */
 };
-/* Fallback order: host/server storage when the host provides it,
-   then IndexedDB, OPFS, Cache Storage, then localStorage for JSON
-   values, then memory/session only. Nothing in this chain may
-   hard-fail page load, the catalog, or opening a book. */
-const STORAGE_BACKEND_ORDER = ["server", "indexeddb", "opfs", "cache"];
+/* Fallback order, same in every environment (only the backend
+   behind the identical UI differs): APK-native local storage when
+   the native bridge offers it, then host/server storage (Library
+   Space), then IndexedDB, OPFS, Cache Storage, then slim-fit
+   localStorage for JSON values, then memory/session only. Each
+   candidate is error-checked by a round-trip probe and failures
+   fall through automatically to the next method. Nothing in this
+   chain may hard-fail page load, the catalog, or opening a book. */
+const STORAGE_BACKEND_ORDER =
+  ["native", "server", "indexeddb", "opfs", "cache"];
 function getStorageState(){ return storageState; }
 function storageBackendLabel(backend){
+  if(backend === "native") return "app local storage";
   if(backend === "server") return "server storage";
   if(backend === "indexeddb") return "IndexedDB";
   if(backend === "opfs") return "the Origin Private File System";
@@ -26326,9 +26490,12 @@ function readJsonStorage(key, fallback){
   try{
     const value = JSON.parse(raw);
     /* A pointer marker means the real value is in IndexedDB/OPFS and
-       arrives via hydration; hand back the fallback meanwhile without
+       arrives via hydration; a slim envelope means it is gzip/base85
+       encoded for localStorage and likewise arrives via hydration
+       (decoding is async). Hand back the fallback meanwhile without
        caching it as if it were the stored value. */
-    if(isLargeJsonKey(key) && isLargeJsonMarker(value)) return fallback;
+    if(isLargeJsonKey(key) && (isLargeJsonMarker(value) ||
+       isSlimJsonEnvelope(value))) return fallback;
     sessionJsonCache[key] = value;
     return value;
   }catch(e){ return fallback; }
@@ -26531,11 +26698,134 @@ const serverBackend = {
     await adapter.delete(keys);
   }
 };
+/* APK-native local storage, when the shell codes it into the
+   native layer (processing locally, no external service). Bridge
+   contract for the APK/iPad shell — implement these natively
+   rather than relying on a hosted service where reasonable:
+     storagePut(key, base64, mime, callbackId)    -> {ok:true}
+     storageGet(key, callbackId) -> {base64, mime} | null
+     storageDelete(key, callbackId)               -> {ok:true}
+   (aliases putStorageItem/getStorageItem/deleteStorageItem).
+   The shell answers via window.__brNativeCallbacks[callbackId]
+   or by returning the JSON string/object directly. Absent these
+   methods the candidate is skipped and the chain falls through
+   to hosted/web storage automatically. The same detection
+   pattern applies to other native capabilities (image
+   resize/compress, audio encode/split, TTS/record, caption/model
+   processing, share/intents): detect, error-check, fall through. */
+let nativeStorageCallbackSeq = 0;
+function nativeStorageBridge(){
+  try{
+    const bridge = window.BookReaderNative || null;
+    if(!bridge) return null;
+    const has = names => names.some(
+      n => typeof bridge[n] === "function");
+    if(has(["storagePut", "putStorageItem"]) &&
+       has(["storageGet", "getStorageItem"]) &&
+       has(["storageDelete", "deleteStorageItem"]))
+      return bridge;
+  }catch(e){ /* no native shell */ }
+  return null;
+}
+function callNativeStorage(methodNames, args){
+  let bridge = null;
+  try{ bridge = window.BookReaderNative || null; }catch(e){}
+  if(!bridge || !methodNames.some(
+       n => typeof bridge[n] === "function"))
+    return Promise.reject(new Error(
+      "App local storage is not available here."));
+  const method = methodNames.find(
+    n => typeof bridge[n] === "function");
+  return new Promise((resolve, reject) => {
+    const id = "brstore" + (++nativeStorageCallbackSeq) +
+      Date.now().toString(36);
+    let settled = false;
+    const finish = (fn, value) => {
+      if(settled) return;
+      settled = true;
+      try{ delete window.__brNativeCallbacks[id]; }catch(e){}
+      fn(value);
+    };
+    const timer = setTimeout(() =>
+      finish(reject, new Error("App local storage did not answer.")),
+      30000);
+    window.__brNativeCallbacks = window.__brNativeCallbacks || {};
+    window.__brNativeCallbacks[id] = result => {
+      clearTimeout(timer);
+      let value = result;
+      if(typeof value === "string"){
+        try{ value = JSON.parse(value); }catch(e){}
+      }
+      if(value && value.error)
+        finish(reject, new Error(String(value.error)));
+      else finish(resolve, value);
+    };
+    try{
+      const returned = bridge[method].apply(
+        bridge, (args || []).concat([id]));
+      if(returned !== undefined && returned !== null &&
+         typeof returned !== "boolean"){
+        clearTimeout(timer);
+        let value = returned;
+        if(typeof value === "string"){
+          try{ value = JSON.parse(value); }catch(e){}
+        }
+        if(value && value.error)
+          finish(reject, new Error(String(value.error)));
+        else finish(resolve, value);
+      }else if(returned === false){
+        clearTimeout(timer);
+        finish(reject, new Error(
+          "App local storage refused the request."));
+      }
+    }catch(e){
+      clearTimeout(timer);
+      finish(reject, e);
+    }
+  });
+}
+const nativeBackend = {
+  async put(entries){
+    for(const en of entries){
+      const bytes = new Uint8Array(await en.blob.arrayBuffer());
+      let bin = "";
+      for(let i = 0; i < bytes.length; i += 32768)
+        bin += String.fromCharCode.apply(
+          null, bytes.subarray(i, i + 32768));
+      await callNativeStorage(
+        ["storagePut", "putStorageItem"],
+        [en.key, btoa(bin),
+         en.blob.type || "application/octet-stream"]);
+    }
+  },
+  async get(key){
+    const result = await callNativeStorage(
+      ["storageGet", "getStorageItem"], [key]);
+    if(!result || !result.base64) return null;
+    const bin = atob(String(result.base64));
+    const bytes = new Uint8Array(bin.length);
+    for(let i = 0; i < bin.length; i++)
+      bytes[i] = bin.charCodeAt(i);
+    return new Blob([bytes],
+      { type: result.mime || "application/octet-stream" });
+  },
+  async delete(keys){
+    for(const k of keys)
+      await callNativeStorage(
+        ["storageDelete", "deleteStorageItem"], [k]);
+  }
+};
 function blobBackend(name){
-  return name === "server" ? serverBackend
+  return name === "native" ? nativeBackend
+       : name === "server" ? serverBackend
        : name === "indexeddb" ? idbBackend
        : name === "opfs" ? opfsBackend
        : name === "cache" ? cacheBackend : null;
+}
+function blobBackendAvailable(name){
+  if(name === "native") return !!nativeStorageBridge();
+  if(name === "server") return !!serverStorageAdapter();
+  return !!blobBackend(name);
 }
 
 /* Probe up front: can this context store anything permanently?
@@ -26566,7 +26856,7 @@ function probeStorage(){
       const probeBlob = new Blob(["ok"], { type: "text/plain" });
       for(const name of STORAGE_BACKEND_ORDER){
         if(storageState.failedBackends[name]) continue;
-        if(name === "server" && !serverStorageAdapter()) continue;
+        if(!blobBackendAvailable(name)) continue;
         try{
           const backend = blobBackend(name);
           await withStorageTimeout((async () => {
@@ -26655,7 +26945,7 @@ function storageNoticeText(){
     parts.push("IndexedDB is blocked in this browser context, so the catalog (with its chapter images and captions), speech models and local book files are stored using " +
       storageBackendLabel(storageState.backend) + " in this browser instead — they will still be here next time.");
   if(!storageState.persistent && storageState.localStorageOk)
-    parts.push("This browser context blocks IndexedDB and the other large-storage options, so the catalog and settings are saved in this browser’s local cache (localStorage) instead and will still be here next time. Speech models and local PDF/MP3 files are kept in memory for this session only. Opening the downloaded single HTML file directly in Chrome or Edge, or hosting it on a normal site (GitHub Pages, Netlify or Cloudflare Pages), gives IndexedDB storage with a far larger quota.");
+    parts.push("This browser context blocks IndexedDB, OPFS and Cache Storage, so the catalog and settings are saved in this browser’s local cache (localStorage, capped at roughly 5 MB) instead and will still be here next time. If the catalog is too large for that cap, captions and text are gzip-compressed and embedded scene/character/cover images are recompressed and downscaled here (marked as reduced copies) so the import still succeeds with captions, scenes, bookmarks and links complete; the full-resolution backup remains in your exported file / GitHub latest.json, and the hosted copy, APK and Library Space keep full-resolution images. Speech models and local PDF/MP3 files are kept in memory for this session only.");
   else if(!storageState.persistent)
     parts.push("Persistent storage is blocked in this browser context (IndexedDB is denied here, as happens in some embedded frames), and no alternative is available, so the catalog, speech models and local PDF/MP3 files are kept in memory for this session only — export a catalog backup before closing. Opening the downloaded single HTML file directly in Chrome or Edge, or hosting it on a normal site (GitHub Pages, Netlify or Cloudflare Pages), gives IndexedDB storage with a far larger quota.");
   else if(storageState.localStorageOk === false)
@@ -26745,7 +27035,7 @@ async function readLocalBlob(key){
   }
   for(const name of STORAGE_BACKEND_ORDER){
     if(tried.has(name) || storageState.failedBackends[name]) continue;
-    if(name === "server" && !serverStorageAdapter()) continue;
+    if(!blobBackendAvailable(name)) continue;
     try{
       const blob = await withStorageTimeout(
         blobBackend(name).get(key), 2000, storageBackendLabel(name));
@@ -26769,7 +27059,7 @@ async function deleteLocalBlobs(keys){
   await probeStorage().catch(() => {});
   for(const name of STORAGE_BACKEND_ORDER){
     if(storageState.failedBackends[name]) continue;
-    if(name === "server" && !serverStorageAdapter()) continue;
+    if(!blobBackendAvailable(name)) continue;
     try{
       await withStorageTimeout(blobBackend(name).delete(list),
         4000, storageBackendLabel(name));
@@ -27040,19 +27330,23 @@ async function writeLargeJsonValue(key, value){
       if(!storageState.persistent) break;
     }
   }
-  try{
-    localStorage.setItem(key, JSON.stringify(value));
-    storageState.localStorageOk = true;
-    storageState.lastJsonError = null;
-    return Object.assign({ persisted: true,
-      backend: "localStorage" }, stats);
-  }catch(e){
-    storageState.localStorageOk = false;
-    storageState.lastJsonError = e;
-    return Object.assign({ persisted: false,
-      backend: "memory", error: lastError && isQuotaError(lastError)
-        ? lastError : e }, stats);
+  /* No blob backend (or every one failed): slim-fit into
+     localStorage — gzip captions/text, progressively reduce
+     embedded images, placeholders last — instead of refusing a
+     catalog larger than the roughly 5 MB cap. */
+  if(storageState.localStorageOk !== false){
+    const slimResult = await writeSlimLocalStorageValue(
+      key, value, stats);
+    if(slimResult.persisted || slimResult.optionalCache)
+      return slimResult;
+    if(lastError && isQuotaError(lastError) &&
+       !isQuotaError(slimResult.error))
+      slimResult.error = lastError;
+    return slimResult;
   }
+  return Object.assign({ persisted: false,
+    backend: "memory", error: lastError ||
+      new Error("no permanent storage is available here") }, stats);
 }
 async function readLargeJsonFromBackend(backendName, key){
   const backend = blobBackend(backendName);
@@ -27089,7 +27383,7 @@ async function readLargeJsonValue(key){
     if(!blobBackend(name)) continue;
     if(name !== storageState.backend &&
        storageState.failedBackends[name]) continue;
-    if(name === "server" && !serverStorageAdapter()) continue;
+    if(!blobBackendAvailable(name)) continue;
     try{
       const stored = await withStorageTimeout(
         readLargeJsonFromBackend(name, key),
@@ -27131,12 +27425,15 @@ function largeJsonFailureMessage(key, result){
   const sizeNote = sizes ? " (" + sizes + ")" : "";
   if(result && isQuotaError(result.error)){
     if(result.backend === "memory" || result.backend === "localStorage")
-      return "This browser context has no IndexedDB/OPFS storage, so " +
-        "the " + largeJsonLabel(key) + sizeNote + " had to fit " +
-        "localStorage’s roughly 5 MB per-origin cap — and it doesn’t. " +
-        "It is kept for this session only: export a catalog backup " +
-        "before closing, or open this page where IndexedDB is " +
-        "available (a normal hosted copy, not an embedded frame).";
+      return "This browser context has no IndexedDB/OPFS/Cache " +
+        "storage, and even after gzip-compressing captions/text " +
+        "and reducing images to placeholders, the " +
+        largeJsonLabel(key) + sizeNote + " does not fit " +
+        "localStorage’s roughly 5 MB per-origin cap here. It is " +
+        "kept for this session only — nothing was dropped: " +
+        "export a catalog backup before closing, or use the " +
+        "hosted copy, APK or Library Space where full storage " +
+        "is available.";
     return "This browser ran out of storage room for the " +
       largeJsonLabel(key) + sizeNote + " in " +
       storageBackendLabel(result.backend) + ". It is kept for this " +
@@ -27160,6 +27457,516 @@ async function storageEstimateText(){
   }catch(e){ /* estimate is a nicety, never a blocker */ }
   return "";
 }
+/* ================= slim-fit localStorage store =================
+   Last-resort permanent home when no blob backend is available
+   (the Muse Space context: IndexedDB, OPFS and Cache Storage all
+   denied, only localStorage's roughly 5 MB per-origin cap left).
+   A full catalog backup (8.6 MB: scene/character/cover JPEGs plus
+   captions) cannot fit that cap as plain JSON, so instead of
+   refusing the import this store slim-fits it, automatically:
+     1. captions/text/metadata are gzip-compressed
+        (CompressionStream) and base85-encoded, split into the
+        same metadata/images/captions/data parts as the blob store;
+     2. if that still does not fit, embedded scene, character and
+        cover images are progressively recompressed/downscaled
+        (aspect and framing metadata kept) until the stored total
+        is within budget;
+     3. if even that cannot fit, images become placeholders
+        (prompt/metadata/marker kept, re-importable) rather than
+        the import failing. Captions, scenes, bookmarks, anchors,
+        links/link origins, characters and the scene-detection
+        flag are never dropped to make room.
+   Every reduced/placeholder image is marked reducedInThisContext
+   (original hash/size, reduced size, source backup reference), so
+   export/merge treats it as lower authority and never overwrites
+   a full-resolution image in the hosted copy, APK or Library.
+   The same buttons and flow run in every environment; only the
+   storage backend behind them differs. */
+const SLIM_TOTAL_BUDGET_CHARS = 4300000;
+const SLIM_IMAGE_STEPS = [
+  { maxDim: 1024, quality: 0.74 }, { maxDim: 896, quality: 0.68 },
+  { maxDim: 768, quality: 0.62 }, { maxDim: 640, quality: 0.56 },
+  { maxDim: 512, quality: 0.5 }, { maxDim: 384, quality: 0.44 },
+  { maxDim: 320, quality: 0.4 }, { maxDim: 256, quality: 0.36 }
+];
+let slimSourceBackupHint = null;
+const slimPartCache = new Map();
+function isSlimJsonEnvelope(value){
+  return !!value && typeof value === "object" &&
+    value.__brSlim === 1 && value.parts &&
+    typeof value.parts === "object";
+}
+function setSlimSourceBackupHint(hint){
+  slimSourceBackupHint = hint || null;
+}
+function slimSourceBackupFor(file, parsed){
+  const name = String((file && file.name) || "");
+  const size = Math.round(+(file && file.size)) || 0;
+  const exportedAt = (parsed && parsed.exportedAt) || null;
+  if(/latest\.json|cloud backup/i.test(name))
+    return { kind: "github-latest", name: "backups/latest.json",
+             size, exportedAt, url: "backups/latest.json" };
+  if(/repo backup/i.test(name))
+    return { kind: "repo", name: "repo backup", size, exportedAt,
+             url: "" };
+  return { kind: "file", name: name || "catalog backup file",
+           size, exportedAt, url: "" };
+}
+const BASE85_ALPHABET =
+  "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz" +
+  "!#$%&()*+,-./:;<=>?@[]^_{|}~";
+const BASE85_VALUES = (() => {
+  const map = {};
+  for(let i = 0; i < BASE85_ALPHABET.length; i++)
+    map[BASE85_ALPHABET[i]] = i;
+  return map;
+})();
+function bytesToBase85(bytes){
+  let out = "";
+  for(let i = 0; i < bytes.length; i += 4){
+    const chunk = bytes.subarray(i, i + 4);
+    let value = 0;
+    for(let j = 0; j < 4; j++)
+      value = value * 256 + (chunk[j] || 0);
+    let encoded = "";
+    for(let j = 0; j < 5; j++){
+      encoded = BASE85_ALPHABET[value % 85] + encoded;
+      value = Math.floor(value / 85);
+    }
+    out += chunk.length === 4 ? encoded
+                               : encoded.slice(0, chunk.length + 1);
+  }
+  return out;
+}
+function base85ToBytes(text, byteLength){
+  const out = new Uint8Array(byteLength);
+  let pos = 0;
+  for(let i = 0; i < text.length && pos < byteLength; i += 5){
+    const chunk = text.slice(i, i + 5);
+    let value = 0;
+    for(let j = 0; j < 5; j++){
+      const digit = j < chunk.length
+        ? BASE85_VALUES[chunk[j]] : 84;
+      if(digit == null) throw new Error("stored data is damaged");
+      value = value * 85 + digit;
+    }
+    const take = Math.min(4, byteLength - pos);
+    const bytes = [Math.floor(value / 16777216) % 256,
+      Math.floor(value / 65536) % 256,
+      Math.floor(value / 256) % 256, value % 256];
+    for(let j = 0; j < take; j++) out[pos++] = bytes[j];
+  }
+  if(pos !== byteLength) throw new Error("stored data is damaged");
+  return out;
+}
+async function gzipBytes(bytes){
+  if(typeof CompressionStream === "undefined") return null;
+  try{
+    const stream = new Blob([bytes]).stream()
+      .pipeThrough(new CompressionStream("gzip"));
+    return new Uint8Array(await new Response(stream).arrayBuffer());
+  }catch(e){ return null; }
+}
+async function gunzipBytes(bytes){
+  if(typeof DecompressionStream === "undefined")
+    throw new Error("gzip decompression is not available here");
+  const stream = new Blob([bytes]).stream()
+    .pipeThrough(new DecompressionStream("gzip"));
+  return new Uint8Array(await new Response(stream).arrayBuffer());
+}
+/* One part (metadata/images/captions/data) -> stored text. Parts
+   are cached by content hash so a bookmark-only save does not
+   re-gzip the captions and images every time. */
+async function encodeSlimPart(name, text){
+  const cacheKey = name + ":" + downloadCacheHash(text) +
+    ":" + text.length;
+  const cached = slimPartCache.get(cacheKey);
+  if(cached) return cached;
+  const raw = new TextEncoder().encode(text);
+  const gz = raw.length > 2048 ? await gzipBytes(raw) : null;
+  const encoded = gz && gz.length < raw.length
+    ? { enc: "gzip85", len: gz.length, data: bytesToBase85(gz) }
+    : { enc: "raw85", len: raw.length, data: bytesToBase85(raw) };
+  if(slimPartCache.size > 12) slimPartCache.clear();
+  slimPartCache.set(cacheKey, encoded);
+  return encoded;
+}
+async function decodeSlimPart(part){
+  const bytes = base85ToBytes(String(part.data || ""),
+    Math.round(+part.len) || 0);
+  const raw = part.enc === "gzip85" ? await gunzipBytes(bytes)
+                                    : bytes;
+  return new TextDecoder().decode(raw);
+}
+async function encodeSlimEnvelope(key, value, info){
+  const split = splitLargeJsonValue(key, value);
+  const partTexts = { metadata: JSON.stringify(split.metadata) };
+  ["images", "captions", "data"].forEach(name => {
+    if(Object.keys(split[name]).length)
+      partTexts[name] = JSON.stringify(split[name]);
+  });
+  const parts = {};
+  for(const name of Object.keys(partTexts))
+    parts[name] = await encodeSlimPart(name, partTexts[name]);
+  const envelope = { __brSlim: 1, v: 1, key,
+    savedAt: new Date().toISOString(),
+    originalBytes: info.originalBytes || 0,
+    reducedImages: info.reducedImages || 0,
+    placeholderImages: info.placeholderImages || 0,
+    parts };
+  let text = JSON.stringify(envelope);
+  envelope.storedChars = text.length;
+  text = JSON.stringify(envelope);
+  return { text, storedChars: text.length };
+}
+async function decodeSlimEnvelope(envelope){
+  const split = { metadata: null, images: {}, captions: {}, data: {} };
+  for(const name of Object.keys(envelope.parts || {})){
+    const text = await decodeSlimPart(envelope.parts[name]);
+    split[name] = JSON.parse(text);
+  }
+  return joinLargeJsonValue(split);
+}
+function localStorageUsageChars(exceptKey){
+  let total = 0;
+  try{
+    for(let i = 0; i < localStorage.length; i++){
+      const k = localStorage.key(i);
+      if(!k || k === exceptKey) continue;
+      const v = localStorage.getItem(k);
+      total += k.length + (v ? v.length : 0);
+    }
+  }catch(e){ /* usage is an estimate for budgeting */ }
+  return total;
+}
+function slimBudgetChars(key){
+  const other = localStorageUsageChars(key);
+  let reserve = 0;
+  try{
+    if(key === CATALOG_KEY &&
+       !localStorage.getItem("bookReader.characters.v1"))
+      reserve = 500000;
+  }catch(e){}
+  const cap = key === CATALOG_KEY ? 3900000
+    : key === "bookReader.characters.v1" ? 1500000 : 700000;
+  return Math.max(350000,
+    Math.min(cap, SLIM_TOTAL_BUDGET_CHARS - other - reserve));
+}
+/* Every embedded image record in a large value: scene images
+   (and their retained originals), the book cover, book/variation
+   portraits and shared-library portraits. Records are mutated in
+   place so the open book, catalog and library all see the same
+   reduced copy that was stored. */
+function collectSlimImageRecords(value){
+  const records = [], seen = new Set();
+  const walk = v => {
+    if(!v || typeof v !== "object" || seen.has(v)) return;
+    seen.add(v);
+    if(typeof v.dataUrl === "string" &&
+       (isSafeSceneDataUrl(v.dataUrl) ||
+        isPlaceholderImageRecord(v)))
+      records.push(v);
+    if(Array.isArray(v)) v.forEach(walk);
+    else Object.keys(v).forEach(k => walk(v[k]));
+  };
+  walk(value);
+  return records;
+}
+function dataUrlByteLength(dataUrl){
+  const comma = String(dataUrl || "").indexOf(",");
+  if(comma < 0) return 0;
+  return base64ByteLength(String(dataUrl).slice(comma + 1));
+}
+async function decodeImageDataUrl(dataUrl){
+  const bytes = dataUrlToBytes(dataUrl);
+  const blob = new Blob([bytes.data], { type: bytes.mime });
+  try{
+    const bitmap = await createImageBitmap(blob);
+    return { drawable: bitmap,
+             width: bitmap.width, height: bitmap.height,
+             close: () => { if(bitmap.close) bitmap.close(); } };
+  }catch(e){ /* fall through to the <img> decoder */ }
+  const url = URL.createObjectURL(blob);
+  try{
+    const img = new Image();
+    await new Promise((resolve, reject) => {
+      img.onload = resolve;
+      img.onerror = () => reject(new Error("couldn’t decode image"));
+      img.src = url;
+    });
+    return { drawable: img, width: img.naturalWidth,
+             height: img.naturalHeight, close: () => {} };
+  }finally{ URL.revokeObjectURL(url); }
+}
+/* APK-native image resize/compress, when the shell codes it
+   locally: resizeImage(base64, mime, maxDim, quality, callbackId)
+   -> {base64, mime, width, height, originalWidth, originalHeight}.
+   Detected and error-checked; any failure falls through to the
+   web-local canvas path automatically. */
+async function tryNativeResizeImage(source, step){
+  let bridge = null;
+  try{ bridge = window.BookReaderNative || null; }catch(e){}
+  if(!bridge || (typeof bridge.resizeImage !== "function" &&
+     typeof bridge.compressImage !== "function")) return null;
+  const comma = source.indexOf(",");
+  const mime = source.slice(5, source.indexOf(";"));
+  const result = await callNativeStorage(
+    ["resizeImage", "compressImage"],
+    [source.slice(comma + 1), mime, step.maxDim, step.quality])
+    .catch(() => null);
+  if(!result || !result.base64) return null;
+  const dataUrl = "data:" + (result.mime || "image/jpeg") +
+    ";base64," + result.base64;
+  if(!isSafeSceneDataUrl(dataUrl)) return null;
+  return { dataUrl,
+           width: Math.round(+result.width) || 0,
+           height: Math.round(+result.height) || 0,
+           originalWidth: Math.round(+result.originalWidth) || 0,
+           originalHeight: Math.round(+result.originalHeight) || 0 };
+}
+/* Recompress/downscale one image, preserving aspect ratio. The
+   record's framing (portrait frame, squareCrop) is untouched.
+   Returns true when the record now holds a smaller image. */
+async function reduceImageRecord(record, step, originals){
+  const source = originals.get(record) || record.dataUrl;
+  if(!isSafeSceneDataUrl(source)) return false;
+  const native = await tryNativeResizeImage(source, step)
+    .catch(() => null);
+  if(native && (!isSafeSceneDataUrl(record.dataUrl) ||
+      native.dataUrl.length < record.dataUrl.length)){
+    const prior = normalizeReducedImageInfo(
+      record.reducedInThisContext);
+    record.dataUrl = native.dataUrl;
+    record.reducedInThisContext = {
+      originalHash: prior && prior.originalHash
+        ? prior.originalHash : imageDataUrlHash(source),
+      originalBytes: prior && prior.originalBytes
+        ? prior.originalBytes : dataUrlByteLength(source),
+      originalWidth: prior && prior.originalWidth
+        ? prior.originalWidth : native.originalWidth,
+      originalHeight: prior && prior.originalHeight
+        ? prior.originalHeight : native.originalHeight,
+      reducedWidth: native.width, reducedHeight: native.height,
+      reducedBytes: dataUrlByteLength(native.dataUrl),
+      placeholder: false,
+      reducedAt: new Date().toISOString(),
+      sourceBackup: (prior && prior.sourceBackup &&
+          prior.sourceBackup.name)
+        ? prior.sourceBackup
+        : (slimSourceBackupHint ||
+           { kind: "this-context",
+             name: "full-resolution original reduced to fit " +
+                   "this browser context",
+             size: 0, exportedAt: null, url: "" })
+    };
+    return true;
+  }
+  let decoded = null;
+  try{
+    decoded = await decodeImageDataUrl(source);
+    const scale = Math.min(1, step.maxDim / decoded.width,
+      step.maxDim / decoded.height);
+    const width = Math.max(1, Math.round(decoded.width * scale));
+    const height = Math.max(1, Math.round(decoded.height * scale));
+    const canvas = document.createElement("canvas");
+    canvas.width = width; canvas.height = height;
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, width, height);
+    ctx.drawImage(decoded.drawable, 0, 0, width, height);
+    const reducedUrl = canvas.toDataURL("image/jpeg", step.quality);
+    if(!isSafeSceneDataUrl(reducedUrl) ||
+       (isSafeSceneDataUrl(record.dataUrl) &&
+        reducedUrl.length >= record.dataUrl.length))
+      return false;
+    const prior = normalizeReducedImageInfo(
+      record.reducedInThisContext);
+    record.dataUrl = reducedUrl;
+    record.reducedInThisContext = {
+      originalHash: prior && prior.originalHash
+        ? prior.originalHash : imageDataUrlHash(source),
+      originalBytes: prior && prior.originalBytes
+        ? prior.originalBytes : dataUrlByteLength(source),
+      originalWidth: prior && prior.originalWidth
+        ? prior.originalWidth : decoded.width,
+      originalHeight: prior && prior.originalHeight
+        ? prior.originalHeight : decoded.height,
+      reducedWidth: width, reducedHeight: height,
+      reducedBytes: dataUrlByteLength(reducedUrl),
+      placeholder: false,
+      reducedAt: new Date().toISOString(),
+      sourceBackup: (prior && prior.sourceBackup &&
+          prior.sourceBackup.name)
+        ? prior.sourceBackup
+        : (slimSourceBackupHint ||
+           { kind: "this-context",
+             name: "full-resolution original reduced to fit " +
+                   "this browser context",
+             size: 0, exportedAt: null, url: "" })
+    };
+    return true;
+  }catch(e){
+    return false;
+  }finally{
+    if(decoded) decoded.close();
+  }
+}
+function placeholderImageRecord(record, originals){
+  const source = originals.get(record) || record.dataUrl;
+  const prior = normalizeReducedImageInfo(record.reducedInThisContext);
+  record.dataUrl = "";
+  record.reducedInThisContext = {
+    originalHash: prior && prior.originalHash
+      ? prior.originalHash
+      : (isSafeSceneDataUrl(source) ? imageDataUrlHash(source) : ""),
+    originalBytes: prior && prior.originalBytes
+      ? prior.originalBytes : dataUrlByteLength(source),
+    originalWidth: prior ? prior.originalWidth : 0,
+    originalHeight: prior ? prior.originalHeight : 0,
+    reducedWidth: 0, reducedHeight: 0, reducedBytes: 0,
+    placeholder: true,
+    reducedAt: new Date().toISOString(),
+    sourceBackup: (prior && prior.sourceBackup &&
+        prior.sourceBackup.name)
+      ? prior.sourceBackup
+      : (slimSourceBackupHint ||
+         { kind: "this-context",
+           name: "full-resolution original held in the backup file",
+           size: 0, exportedAt: null, url: "" })
+  };
+}
+function countReducedImages(value){
+  const records = collectSlimImageRecords(value);
+  return {
+    reducedImages: records.filter(r => isReducedImageRecord(r) &&
+      !isPlaceholderImageRecord(r)).length,
+    placeholderImages: records.filter(
+      r => isPlaceholderImageRecord(r)).length
+  };
+}
+/* Write a large value into localStorage, slim-fitting as needed.
+   Never throws for quota: returns a result describing what was
+   stored (plain, gzip envelope, reduced-image envelope, or
+   placeholder envelope), or persisted:false when even metadata +
+   captions cannot fit — the caller keeps the value in memory for
+   the session and says so, instead of failing the import. */
+async function writeSlimLocalStorageValue(key, value, stats){
+  stats = stats || {};
+  const plainText = JSON.stringify(value);
+  const originalBytes = textBytes(plainText);
+  const isOptionalCache = key === CAPTION_CACHE_KEY ||
+    key === "bookReader.trackMaps.v1";
+  let budget = slimBudgetChars(key);
+  /* Standalone caption/track caches duplicate what the catalog
+     already holds; in a storage-limited context they only persist
+     when they fit in the room the catalog leaves. */
+  if(isOptionalCache &&
+     plainText.length > Math.max(0,
+       SLIM_TOTAL_BUDGET_CHARS - localStorageUsageChars(key))){
+    try{ localStorage.removeItem(key); }catch(e){}
+    return Object.assign({ persisted: false, backend: "memory",
+      optionalCache: true, storedChars: 0,
+      slim: { mode: "session-cache" } }, stats);
+  }
+  const tryStore = text => {
+    localStorage.setItem(key, text);
+    storageState.localStorageOk = true;
+    storageState.lastJsonError = null;
+  };
+  const resultFor = (mode, storedChars) => {
+    const counts = countReducedImages(value);
+    return Object.assign({ persisted: true,
+      backend: "localStorage", storedChars,
+      reducedImages: counts.reducedImages,
+      placeholderImages: counts.placeholderImages,
+      slim: { mode, storedChars, originalBytes,
+              reducedImages: counts.reducedImages,
+              placeholderImages: counts.placeholderImages } },
+      stats);
+  };
+  let lastError = null;
+  /* 1. Plain JSON when it fits the budget. On a real quota error
+        (some browsers count UTF-16, halving the usable chars)
+        fall through to the compressed/reduced ladder with a
+        smaller budget instead of failing. */
+  if(plainText.length <= budget){
+    try{
+      tryStore(plainText);
+      return resultFor("plain", plainText.length);
+    }catch(e){
+      lastError = e;
+      if(!isQuotaError(e)){
+        storageState.localStorageOk = false;
+        storageState.lastJsonError = e;
+        return Object.assign({ persisted: false,
+          backend: "memory", error: e }, stats);
+      }
+      budget = Math.floor(plainText.length * 0.72);
+      freeStandaloneCachesForSlim(key);
+    }
+  }
+  /* 2. Gzip envelope, then progressively reduced images, then
+        placeholders. Each attempt that hits the real quota
+        shrinks the budget and continues down the ladder. */
+  const records = collectSlimImageRecords(value)
+    .filter(r => isSafeSceneDataUrl(r.dataUrl));
+  const originals = new Map(records.map(r => [r, r.dataUrl]));
+  const attempts = [{ step: null }].concat(
+    SLIM_IMAGE_STEPS.map(step => ({ step })),
+    [{ placeholder: true }]);
+  for(const attempt of attempts){
+    if(attempt.placeholder){
+      records.forEach(r => placeholderImageRecord(r, originals));
+    }else if(attempt.step){
+      for(const record of records)
+        await reduceImageRecord(record, attempt.step, originals);
+    }
+    const counts = countReducedImages(value);
+    let encoded;
+    try{
+      encoded = await encodeSlimEnvelope(key, value,
+        { originalBytes,
+          reducedImages: counts.reducedImages,
+          placeholderImages: counts.placeholderImages });
+    }catch(e){
+      lastError = e;
+      continue;
+    }
+    if(encoded.storedChars > budget && !attempt.placeholder)
+      continue;
+    try{
+      tryStore(encoded.text);
+      return resultFor(attempt.placeholder ? "placeholder"
+        : counts.reducedImages ? "reduced-images" : "gzip",
+        encoded.storedChars);
+    }catch(e){
+      lastError = e;
+      if(!isQuotaError(e)) break;
+      budget = Math.floor(encoded.storedChars * 0.72);
+      freeStandaloneCachesForSlim(key);
+      /* The stored copy is still the previous value (setItem is
+         atomic per key); keep reducing and retry. */
+    }
+  }
+  storageState.lastJsonError = lastError;
+  const counts = countReducedImages(value);
+  return Object.assign({ persisted: false, backend: "memory",
+    error: lastError || new Error("localStorage quota exceeded"),
+    storedChars: 0,
+    reducedImages: counts.reducedImages,
+    placeholderImages: counts.placeholderImages,
+    slim: { mode: "session-only", storedChars: 0, originalBytes,
+            reducedImages: counts.reducedImages,
+            placeholderImages: counts.placeholderImages } }, stats);
+}
+/* The standalone caches are a bonus copy; freeing them gives the
+   catalog itself room in a storage-limited context. */
+function freeStandaloneCachesForSlim(exceptKey){
+  [CAPTION_CACHE_KEY, "bookReader.trackMaps.v1"].forEach(k => {
+    if(k === exceptKey) return;
+    try{ localStorage.removeItem(k); }catch(e){}
+  });
+}
 function scheduleLargeJsonWrite(key, delay){
   const q = largeJsonQueue(key);
   if(q.writing || q.timer) return;
@@ -27178,23 +27985,50 @@ function queueLargeJsonWrite(key, delay){
   if(!largeJsonState.keyHydrated[key])
     largeJsonState.dirtyBeforeHydration.add(key);
   if(storageState.probed && !storageState.persistent){
-    /* No blob backend: localStorage is the only permanent home, so
-       try it now and answer truthfully, as before. */
-    if(q.timer){ clearTimeout(q.timer); q.timer = null; }
-    q.dirty = false;
-    try{
-      localStorage.setItem(key,
-        JSON.stringify(sessionJsonCache[key]));
-      storageState.localStorageOk = true;
-      storageState.lastJsonError = null;
-      q.lastResult = { persisted: true, backend: "localStorage" };
+    /* No blob backend: localStorage is the only permanent home.
+       Small values are written synchronously and answered
+       truthfully; large ones go through the async slim-fit store
+       (gzip + progressive image reduction) instead of hitting
+       the roughly 5 MB cap and failing. */
+    let plainText = null;
+    try{ plainText = JSON.stringify(sessionJsonCache[key]); }
+    catch(e){ plainText = null; }
+    /* Standalone caches duplicate the catalog: they only persist
+       within the total slim budget the catalog leaves behind. */
+    if((key === CAPTION_CACHE_KEY ||
+        key === "bookReader.trackMaps.v1") && plainText != null &&
+       plainText.length > Math.max(0,
+         SLIM_TOTAL_BUDGET_CHARS - localStorageUsageChars(key))){
+      if(q.timer){ clearTimeout(q.timer); q.timer = null; }
+      q.dirty = false;
+      try{ localStorage.removeItem(key); }catch(e){}
+      q.lastResult = { persisted: false, backend: "memory",
+                       optionalCache: true, storedChars: 0 };
       return true;
-    }catch(e){
-      storageState.localStorageOk = false;
-      storageState.lastJsonError = e;
-      q.lastResult = { persisted: false, backend: "memory", error: e };
-      return false;
     }
+    if(plainText != null && plainText.length <= 700000){
+      if(q.timer){ clearTimeout(q.timer); q.timer = null; }
+      q.dirty = false;
+      try{
+        localStorage.setItem(key, plainText);
+        storageState.localStorageOk = true;
+        storageState.lastJsonError = null;
+        q.lastResult = { persisted: true, backend: "localStorage",
+                         storedChars: plainText.length };
+        return true;
+      }catch(e){
+        if(!isQuotaError(e)){
+          storageState.localStorageOk = false;
+          storageState.lastJsonError = e;
+          q.lastResult = { persisted: false, backend: "memory",
+                           error: e };
+          return false;
+        }
+        q.dirty = true; /* quota: slim-fit asynchronously below */
+      }
+    }
+    scheduleLargeJsonWrite(key, delay);
+    return true;
   }
   scheduleLargeJsonWrite(key, delay);
   return true;
@@ -27214,7 +28048,33 @@ async function runLargeJsonWrite(key){
       q.lastResult = result;
       if(result.persisted){
         largeJsonState.warned.delete(key);
-      }else if(!largeJsonState.warned.has(key) &&
+        /* Tell the user once when images were reduced to fit this
+           context (import shows its own fuller message). */
+        if(result.slim && (result.reducedImages ||
+             result.placeholderImages) &&
+           !largeJsonState.suppressWarnings){
+          largeJsonState.slimNotified =
+            largeJsonState.slimNotified || new Set();
+          if(!largeJsonState.slimNotified.has(key)){
+            largeJsonState.slimNotified.add(key);
+            toast("Saved in reduced-image mode in this " +
+              "Space/browser context: " +
+              (result.placeholderImages
+                ? result.placeholderImages +
+                  " image(s) are placeholders here"
+                : result.reducedImages +
+                  " image(s) were recompressed/downscaled") +
+              " so the " + largeJsonLabel(key) + " fits " +
+              "localStorage (" +
+              fmtBytes(result.storedChars || 0) +
+              " stored). Captions, scenes and bookmarks are " +
+              "complete; full-resolution images remain in your " +
+              "backup file / GitHub latest.json and in the " +
+              "hosted, APK and Library copies.");
+          }
+        }
+      }else if(!result.optionalCache &&
+               !largeJsonState.warned.has(key) &&
                !largeJsonState.suppressWarnings){
         largeJsonState.warned.add(key);
         toast(largeJsonFailureMessage(key, result));
@@ -27312,24 +28172,47 @@ function hydrateLargeJson(){
                 .catch(() => null)
             : null;
           let legacyRaw = null, legacyValue = null;
-          let legacyIsMarker = false;
+          let legacyIsMarker = false, legacyIsSlim = false;
+          let legacySavedAt = null;
           try{ legacyRaw = localStorage.getItem(key); }catch(e){}
           if(legacyRaw != null){
             try{
               legacyValue = JSON.parse(legacyRaw);
               legacyIsMarker = isLargeJsonMarker(legacyValue);
-            }catch(e){}
+              if(isSlimJsonEnvelope(legacyValue)){
+                /* Slim-fit localStorage copy: decode the gzip/
+                   base85 parts back into the full value (images
+                   stay reduced/placeholder, as marked). */
+                legacyIsSlim = true;
+                legacySavedAt = legacyValue.savedAt || null;
+                legacyValue = await decodeSlimEnvelope(legacyValue);
+              }
+            }catch(e){
+              if(legacyIsSlim){
+                legacyValue = null;
+                toast("The stored " + largeJsonLabel(key) +
+                  " in this browser could not be decoded (" +
+                  (e && e.message ? e.message : e) +
+                  "). It has been left untouched — import a " +
+                  "catalog backup to restore it here.");
+              }
+            }
           }
           const dirty = largeJsonState.dirtyBeforeHydration.has(key);
           if(stored){
             /* A real (non-marker) localStorage value that differs
                from the stored copy was written after migration by an
                older version: it is the newer one, so keep it and
-               migrate it over the stored copy. */
+               migrate it over the stored copy. A slim copy is
+               newer only when its savedAt beats the backend
+               manifest's. */
             const legacyIsNewer = !dirty && legacyRaw != null &&
               !legacyIsMarker && legacyValue != null &&
-              downloadCacheHash(legacyRaw) !==
-                stored.manifest.contentHash;
+              (legacyIsSlim
+                ? String(legacySavedAt || "") >
+                    String(stored.manifest.savedAt || "")
+                : downloadCacheHash(legacyRaw) !==
+                    stored.manifest.contentHash);
             if(legacyIsNewer){
               sessionJsonCache[key] = legacyValue;
               largeJsonState.keyHydrated[key] = true;
@@ -27357,11 +28240,27 @@ function hydrateLargeJson(){
             largeJsonState.keyHydrated[key] = true;
             if(legacyRaw != null && !legacyIsMarker &&
                legacyValue != null){
-              /* Migrate the existing localStorage value into
-                 IndexedDB/OPFS so it is no longer under the
-                 localStorage cap. */
-              if(!dirty) sessionJsonCache[key] = legacyValue;
-              queueLargeJsonWrite(key, 0);
+              let value = legacyValue;
+              if(dirty && Object.prototype.hasOwnProperty
+                   .call(sessionJsonCache, key))
+                value = mergeLargeJsonValues(legacyValue,
+                  sessionJsonCache[key]);
+              const changed =
+                JSON.stringify(sessionJsonCache[key] || null) !==
+                JSON.stringify(value);
+              sessionJsonCache[key] = value;
+              if(changed && key === CATALOG_KEY)
+                catalogChanged = true;
+              if(changed && key === "bookReader.characters.v1")
+                charactersChanged = true;
+              /* Migrate a plain/slim localStorage value into a
+                 blob backend when one is available; with no
+                 backend, a plain value that is too large is
+                 slim-fitted, and a slim value stays as stored. */
+              if(backend || dirty ||
+                 (!legacyIsSlim &&
+                  legacyRaw.length > slimBudgetChars(key)))
+                queueLargeJsonWrite(key, 0);
             }
           }
         }else{
@@ -27410,6 +28309,7 @@ function localFileMeta(raw){
            uri: String(raw.uri || ""), path: String(raw.path || ""),
            location: String(raw.location || ""),
            sourceLink: String(raw.sourceLink || ""),
+           hash: String(raw.hash || ""),
            origin: String(raw.origin || "") };
 }
 function bookLocalKeys(book){
@@ -27574,6 +28474,11 @@ function mergeContentHash(value){
       const out = {};
       Object.keys(v).sort().forEach(k => {
         if(k === "updatedAt" || k === "addedAt") return;
+        /* A reduced-image marker (when/where it was reduced) is
+           provenance, not content: two reduced copies of the same
+           image must not read as a conflict over it. The dataUrl
+           itself still distinguishes reduced from full. */
+        if(k === "reducedInThisContext") return;
         out[k] = strip(v[k]);
       });
       return out;
@@ -29050,12 +29955,25 @@ function showAdminPage(bookId){
 /* Top Import button (and the admin-page equivalent): the catalog
    dialog, scrolled to its import/export options. */
 function openImportExport(focus){
-  openCatalogModal();
-  const row = $("catalogImportExportRow");
-  if(row) row.scrollIntoView({ block: "center" });
-  const btn = $(focus === "export"
-    ? "catalogExportBtn" : "catalogImportBtn");
-  if(btn) btn.focus({ preventScroll: true });
+  try{
+    openCatalogModal();
+    const row = $("catalogImportExportRow");
+    if(row) row.scrollIntoView({ block: "center" });
+    const btn = $(focus === "export"
+      ? "catalogExportBtn" : "catalogImportBtn");
+    if(btn) btn.focus({ preventScroll: true });
+    setStatus(focus === "export"
+      ? "Backups: Export catalog saves a complete backup file; " +
+        "Import catalog merges one back in."
+      : "Import: choose Import catalog for a backup file, or " +
+        "Import Cloud backup for the latest cloud backup. " +
+        "Nothing is applied until you confirm the merge preview.");
+  }catch(e){
+    const msg = "Couldn’t open the import/export options (" +
+      (e && e.message ? e.message : e) + "). Try the Catalog " +
+      "button, then Import catalog.";
+    toast(msg); setStatus(msg);
+  }
 }
 /* Combined header strip: counts + Open book / Drive links / Backups /
    Import-merge / Audio live inside the Book Reader header at the top
@@ -30345,13 +31263,10 @@ function localFileReferencesFor(book){
 /* Character portrait <-> embedded backup file, same shape as the
    chapter image files in backup.images. */
 function exportPortraitFile(portrait, stem){
-  if(!portrait || !isSafeSceneDataUrl(portrait.dataUrl)) return null;
-  const comma = portrait.dataUrl.indexOf(",");
-  const mimeType = portrait.dataUrl.slice(5, portrait.dataUrl.indexOf(";"));
-  const data = portrait.dataUrl.slice(comma + 1);
-  const ext = mimeType === "image/png" ? "png" : mimeType === "image/gif" ? "gif"
-            : mimeType === "image/webp" ? "webp" : "jpg";
-  return {
+  if(!portrait) return null;
+  const reduced = normalizeReducedImageInfo(
+    portrait.reducedInThisContext);
+  const base = {
     source: portrait.source || "generated",
     originalFileName: portrait.fileName || "",
     prompt: portrait.prompt || "",
@@ -30359,18 +31274,50 @@ function exportPortraitFile(portrait, stem){
     seed: portrait.seed || null, regen: portrait.regen || 0,
     description: portrait.description || "",
     frame: normalizePortraitFrame(portrait.frame),
-    updatedAt: portrait.updatedAt || null,
+    updatedAt: portrait.updatedAt || null
+  };
+  if(reduced) base.reducedInThisContext = reduced;
+  if(!isSafeSceneDataUrl(portrait.dataUrl)){
+    /* Placeholder: metadata and the reduced marker travel, with
+       no image bytes, so a later full backup can restore it and
+       this export can never overwrite a full portrait. */
+    return (reduced && reduced.placeholder)
+      ? Object.assign(base, { placeholder: true, file: null })
+      : null;
+  }
+  const comma = portrait.dataUrl.indexOf(",");
+  const mimeType = portrait.dataUrl.slice(5, portrait.dataUrl.indexOf(";"));
+  const data = portrait.dataUrl.slice(comma + 1);
+  const ext = mimeType === "image/png" ? "png" : mimeType === "image/gif" ? "gif"
+            : mimeType === "image/webp" ? "webp" : "jpg";
+  return Object.assign(base, {
     file: { fileName: safeFileStem(portrait.fileName, stem) + "." + ext,
             mimeType, size: base64ByteLength(data),
             encoding: "base64", data }
-  };
+  });
 }
 function restorePortraitFile(entry){
   if(!entry || typeof entry !== "object") return null;
   if(isSafeSceneDataUrl(entry.dataUrl))
     return normalizeCharacterPortrait(entry);
   const file = entry.file;
-  if(!file) return null;
+  if(!file){
+    /* Placeholder portrait from a storage-limited export. */
+    const reduced = normalizeReducedImageInfo(
+      entry.reducedInThisContext);
+    if(reduced && reduced.placeholder)
+      return normalizeCharacterPortrait({
+        dataUrl: "", source: entry.source,
+        fileName: entry.originalFileName || "",
+        prompt: entry.prompt || "",
+        negativePrompt: entry.negativePrompt || "",
+        seed: entry.seed || null, regen: entry.regen || 0,
+        description: entry.description || "",
+        frame: normalizePortraitFrame(entry.frame),
+        updatedAt: entry.updatedAt || null,
+        reducedInThisContext: reduced });
+    return null;
+  }
   const mime = String(file.mimeType || "");
   if(!/^image\/(jpeg|png|gif|webp)$/.test(mime) ||
      !isBase64Data(file.data) ||
@@ -30386,10 +31333,11 @@ function restorePortraitFile(entry){
     seed: entry.seed || null, regen: entry.regen || 0,
     description: entry.description || "",
     frame: normalizePortraitFrame(entry.frame),
-    updatedAt: entry.updatedAt || null
+    updatedAt: entry.updatedAt || null,
+    reducedInThisContext: entry.reducedInThisContext || null
   });
 }
-function exportBookBackup(book, extraCaptions){
+function exportBookBackup(book, extraCaptions, includedFiles){
   const captionsByAudio = {};
   Object.keys(book.captionsByAudio || {}).forEach(k => {
     const c = captionCuesArray(book.captionsByAudio[k]);
@@ -30418,12 +31366,20 @@ function exportBookBackup(book, extraCaptions){
     };
   });
   const imageFiles = [], sceneImageInfo = {};
+  let reducedImageCount = 0, placeholderImageCount = 0;
   Object.keys(book.sceneImages || {}).sort().forEach(chapterKey => {
     const img = book.sceneImages[chapterKey];
-    if(!img || !isSafeSceneDataUrl(img.dataUrl)) return;
-    const comma = img.dataUrl.indexOf(",");
-    const mimeType = img.dataUrl.slice(5, img.dataUrl.indexOf(";"));
-    const data = img.dataUrl.slice(comma + 1);
+    if(!img) return;
+    const reduced = normalizeReducedImageInfo(img.reducedInThisContext);
+    const placeholder = !isSafeSceneDataUrl(img.dataUrl) &&
+      reduced && reduced.placeholder;
+    if(!isSafeSceneDataUrl(img.dataUrl) && !placeholder) return;
+    if(reduced) reducedImageCount++;
+    if(placeholder) placeholderImageCount++;
+    const comma = placeholder ? -1 : img.dataUrl.indexOf(",");
+    const mimeType = placeholder ? "image/jpeg"
+      : img.dataUrl.slice(5, img.dataUrl.indexOf(";"));
+    const data = placeholder ? "" : img.dataUrl.slice(comma + 1);
     const ext = mimeType === "image/png" ? "png" : mimeType === "image/gif" ? "gif"
               : mimeType === "image/webp" ? "webp" : "jpg";
     const fileName = safeFileStem(img.fileName, safeFileStem(chapterKey, "chapter-image")) +
@@ -30440,6 +31396,8 @@ function exportBookBackup(book, extraCaptions){
       needsRegeneration: !!img.needsRegeneration,
       updatedAt: img.updatedAt || null
     };
+    if(reduced) info.reducedInThisContext = reduced;
+    if(placeholder) info.placeholder = true;
     /* A square-cropped image also carries its framing and the
        retained original image (embedded as its own file), so an
        imported backup can re-crop from the original and Restore
@@ -30449,11 +31407,14 @@ function exportBookBackup(book, extraCaptions){
         frame: normalizePortraitFrame(img.squareCrop.frame) ||
           { scale: 1, x: 50, y: 50 },
         createdAt: img.squareCrop.createdAt || null };
-    if(img.original && isSafeSceneDataUrl(img.original.dataUrl)){
+    if(img.original && (isSafeSceneDataUrl(img.original.dataUrl) ||
+        isPlaceholderImageRecord(img.original))){
       const orig = img.original;
-      const oComma = orig.dataUrl.indexOf(",");
-      const oMime = orig.dataUrl.slice(5, orig.dataUrl.indexOf(";"));
-      const oData = orig.dataUrl.slice(oComma + 1);
+      const origPlaceholder = !isSafeSceneDataUrl(orig.dataUrl);
+      const oComma = origPlaceholder ? -1 : orig.dataUrl.indexOf(",");
+      const oMime = origPlaceholder ? "image/jpeg"
+        : orig.dataUrl.slice(5, orig.dataUrl.indexOf(";"));
+      const oData = origPlaceholder ? "" : orig.dataUrl.slice(oComma + 1);
       const oExt = oMime === "image/png" ? "png" : oMime === "image/gif" ? "gif"
                  : oMime === "image/webp" ? "webp" : "jpg";
       info.original = {
@@ -30469,23 +31430,30 @@ function exportBookBackup(book, extraCaptions){
         titleText: orig.titleText || "",
         needsRegeneration: !!orig.needsRegeneration,
         updatedAt: orig.updatedAt || null,
-        file: { fileName: safeFileStem(orig.fileName,
-                  safeFileStem(chapterKey, "chapter-image")) +
-                  "-original." + oExt,
-                mimeType: oMime, size: base64ByteLength(oData),
-                encoding: "base64", data: oData }
+        file: origPlaceholder ? null
+          : { fileName: safeFileStem(orig.fileName,
+                    safeFileStem(chapterKey, "chapter-image")) +
+                    "-original." + oExt,
+                  mimeType: oMime, size: base64ByteLength(oData),
+                  encoding: "base64", data: oData }
       };
+      const origReduced = normalizeReducedImageInfo(
+        orig.reducedInThisContext);
+      if(origReduced) info.original.reducedInThisContext = origReduced;
+      if(origPlaceholder) info.original.placeholder = true;
     }
     imageFiles.push(Object.assign({}, info, {
-      file: { fileName, mimeType, size: base64ByteLength(data),
-              encoding: "base64", data }
+      file: placeholder ? null
+        : { fileName, mimeType, size: base64ByteLength(data),
+                encoding: "base64", data }
     }));
     /* Metadata mirror without the bytes — the image file itself is in
        backup.images above (one copy only, to keep the backup lean). */
     sceneImageInfo[chapterKey] = Object.assign({}, info, {
       fileName: img.fileName || "",
-      file: { fileName, mimeType, size: base64ByteLength(data),
-              encoding: "base64", dataIn: "backup.images" }
+      file: placeholder ? null
+        : { fileName, mimeType, size: base64ByteLength(data),
+                encoding: "base64", dataIn: "backup.images" }
     });
   });
   /* Book cover: info mirror at top level, image file embedded once
@@ -30493,9 +31461,15 @@ function exportBookBackup(book, extraCaptions){
   let coverInfo = null, coverFile = null;
   const cover = sanitizeBookCover(book.bookCover);
   if(cover){
-    const comma = cover.dataUrl.indexOf(",");
-    const mimeType = cover.dataUrl.slice(5, cover.dataUrl.indexOf(";"));
-    const data = cover.dataUrl.slice(comma + 1);
+    const coverPlaceholder = !isSafeSceneDataUrl(cover.dataUrl);
+    const coverReduced = normalizeReducedImageInfo(
+      cover.reducedInThisContext);
+    if(coverReduced) reducedImageCount++;
+    if(coverPlaceholder) placeholderImageCount++;
+    const comma = coverPlaceholder ? -1 : cover.dataUrl.indexOf(",");
+    const mimeType = coverPlaceholder ? "image/jpeg"
+      : cover.dataUrl.slice(5, cover.dataUrl.indexOf(";"));
+    const data = coverPlaceholder ? "" : cover.dataUrl.slice(comma + 1);
     const ext = mimeType === "image/png" ? "png"
       : mimeType === "image/gif" ? "gif"
       : mimeType === "image/webp" ? "webp" : "jpg";
@@ -30504,15 +31478,41 @@ function exportBookBackup(book, extraCaptions){
     coverInfo = { origin: cover.origin, source: cover.source,
       credit: cover.credit, sourceUrl: cover.sourceUrl,
       title: cover.title, author: cover.author, page: cover.page,
+      publisher: cover.publisher, year: cover.year, isbn: cover.isbn,
+      userChosen: cover.userChosen,
       updatedAt: cover.updatedAt,
-      file: { fileName, mimeType, size: base64ByteLength(data),
-              encoding: "base64", dataIn: "backup.cover" } };
+      file: coverPlaceholder ? null
+        : { fileName, mimeType, size: base64ByteLength(data),
+                encoding: "base64", dataIn: "backup.cover" } };
+    if(coverReduced) coverInfo.reducedInThisContext = coverReduced;
+    if(coverPlaceholder) coverInfo.placeholder = true;
     coverFile = Object.assign({}, coverInfo, {
-      file: { fileName, mimeType, size: base64ByteLength(data),
-              encoding: "base64", data } });
+      file: coverPlaceholder ? null
+        : { fileName, mimeType, size: base64ByteLength(data),
+                encoding: "base64", data } });
   }
   const bookmarks = cloneBookmarks(book.bookmarks);
   const localFileReferences = localFileReferencesFor(book);
+  /* PDF/MP3 bytes embedded in this backup only when the file is
+     not available from the web by download link, or the local
+     copy differs from the link source (hash/size mismatch).
+     includedFiles is prepared by the export flow, which reads the
+     local bytes and marks each with its inclusion reason. */
+  const embeddedFiles = (includedFiles || []).filter(f =>
+    f && f.file && f.file.data);
+  embeddedFiles.forEach(f => {
+    const ref = localFileReferences.find(r =>
+      r.role === f.role && (r.key === f.key ||
+        r.name.toLowerCase() === String(f.name || "").toLowerCase()));
+    if(ref){
+      ref.included = true;
+      ref.inclusionReason = f.reason || "";
+      ref.hash = f.hash || "";
+      ref.note = "File bytes are embedded in backup.includedFiles " +
+        "because " + (f.reason || "it is not available by link") +
+        ". Importing restores the file itself and re-links it.";
+    }
+  });
   /* Characters for this book: info about every character, the
      shared-library link, and this book's age variation with its
      variant image file embedded. A linked character's shared image
@@ -30532,7 +31532,9 @@ function exportBookBackup(book, extraCaptions){
           safeFileStem(c.name, "character")) : null;
     [variationPortrait, ownPortrait].forEach(pf => {
       if(pf){ characterImageCount++;
-              characterEmbeddedBytes += pf.file.size; }
+              if(pf.file) characterEmbeddedBytes += pf.file.size;
+              if(pf.reducedInThisContext) reducedImageCount++;
+              if(pf.placeholder) placeholderImageCount++; }
     });
     characterFiles.push({
       name: c.name, aliases: c.aliases || [],
@@ -30630,7 +31632,8 @@ function exportBookBackup(book, extraCaptions){
       fileStorage: normalizeFileStorage(book.fileStorage, book),
       sourceOrigins,
       deletedItems: normalizeDeletedItems(book.deletedItems),
-      localFileReferences
+      localFileReferences,
+      includedFiles: embeddedFiles
     }
   };
   return { exported, counts: {
@@ -30645,9 +31648,16 @@ function exportBookBackup(book, extraCaptions){
     bookmarks: (bookmarks.main ? 1 : 0) + bookmarks.manual.length,
     localFileReferences: localFileReferences.length,
     sourceOrigins: sourceOrigins.length,
+    reducedImages: reducedImageCount,
+    placeholderImages: placeholderImageCount,
+    includedFiles: embeddedFiles.length,
+    includedFileBytes: embeddedFiles.reduce(
+      (a, f) => a + (f.file.size || 0), 0),
     embeddedBytes: captionFiles.reduce((a, c) => a + c.file.size, 0) +
-                   imageFiles.reduce((a, c) => a + c.file.size, 0) +
-                   (coverFile ? coverFile.file.size : 0) +
+                   imageFiles.reduce((a, c) =>
+                     a + (c.file ? c.file.size : 0), 0) +
+                   (coverFile && coverFile.file
+                     ? coverFile.file.size : 0) +
                    characterEmbeddedBytes
   } };
 }
@@ -30659,10 +31669,13 @@ function buildCatalogExport(catalog, opts){
                    deletedSharedCharacters: 0, deletedBookCharacters: 0,
                    bookmarks: 0, localFileBooks: 0, localFileReferences: 0,
                    sourceOrigins: 0, deletedBooks: 0,
+                   reducedImages: 0, placeholderImages: 0,
+                   includedFiles: 0, includedFileBytes: 0,
                    embeddedBytes: 0 };
   const books = (catalog || []).map(book => {
     const extra = (opts.standaloneCaptionsByBookId || {})[book.id] || null;
-    const { exported, counts } = exportBookBackup(book, extra);
+    const included = (opts.includedFilesByBookId || {})[book.id] || null;
+    const { exported, counts } = exportBookBackup(book, extra, included);
     totals.books++;
     totals.captionTracks += counts.captionTracks;
     totals.captionCues += counts.captionCues;
@@ -30676,7 +31689,12 @@ function buildCatalogExport(catalog, opts){
     totals.bookmarks += counts.bookmarks;
     totals.localFileReferences += counts.localFileReferences;
     totals.sourceOrigins += counts.sourceOrigins || 0;
-    totals.embeddedBytes += counts.embeddedBytes;
+    totals.reducedImages += counts.reducedImages || 0;
+    totals.placeholderImages += counts.placeholderImages || 0;
+    totals.includedFiles += counts.includedFiles || 0;
+    totals.includedFileBytes += counts.includedFileBytes || 0;
+    totals.embeddedBytes += counts.embeddedBytes +
+      (counts.includedFileBytes || 0);
     if(counts.localFileReferences) totals.localFileBooks++;
     return exported;
   });
@@ -30690,7 +31708,9 @@ function buildCatalogExport(catalog, opts){
       safeFileStem(g.name, "character"));
     if(portrait){
       totals.characterImages++;
-      totals.embeddedBytes += portrait.file.size;
+      if(portrait.file) totals.embeddedBytes += portrait.file.size;
+      if(portrait.reducedInThisContext) totals.reducedImages++;
+      if(portrait.placeholder) totals.placeholderImages++;
     }
     totals.sharedCharacters++;
     return {
@@ -30743,7 +31763,7 @@ function buildCatalogExport(catalog, opts){
                  "source-link provenance (sourceOrigins per book): the original link each PDF/MP3/folder was given by, with provider, Drive id and resourcekey, filename/size when known, and when it was added — so a lost file can be re-downloaded from its origin instead of the original being kept in the backup",
                  "deletion tombstones (deletedBooks, and deletedItems per book) with deletion times, so merging this backup into another copy honours deletions newer than the item's last edit there and never resurrects them from an older backup",
                  "the optional Link to Muse setting (museLink: on/off and when it was changed — no Muse credentials exist in this app, so none are exported; pending Muse requests stay on the device that sent them)"],
-      localFiles: "Local PDF/MP3 files themselves are NOT included. They are referenced by name, size and type in localFileReferences; their captions, images, bookmarks and anchors ARE included. Where a file was given by link, its origin is recorded in sourceOrigins (and on the reference itself) so it can be re-downloaded from that link after importing — the book then opens from the link. Files with no recorded origin are re-added by editing the book (same name and size re-links everything).",
+      localFiles: "A PDF/MP3 file’s bytes are embedded in this backup (backup.includedFiles, marked with the reason) ONLY when the file is not available from the web by download link, or the local copy differs from the link source (hash/size mismatch). Files available by link are referenced by name, size, hash and origin in localFileReferences/sourceOrigins and re-downloaded from their link after importing. Export backup with included files (.zip) additionally carries the PDF and MP3 files themselves plus a manifest with hashes and origins. GitHub backups/latest.json remains this backup-only JSON.",
       merge: "Importing merges item by item (stable ids + updatedAt/content hash): additions from both sides are kept, the newer copy of an item wins, deletions apply only when newer than the local edit, and true conflicts are listed for a choice before anything is applied — local changes are never lost silently. This makes it safe to bounce between the Space, the hosted single-file copy, and offline copies via exported backups.",
       counts: totals
     },
@@ -30770,16 +31790,27 @@ function restoreImportedBook(raw){
       if(record) sceneImages[k] = record;
     });
   (Array.isArray(backup.images) ? backup.images : []).forEach(entry => {
-    if(!entry || !entry.chapterKey || !entry.file) return;
-    const file = entry.file;
+    if(!entry || !entry.chapterKey) return;
+    const entryReduced = normalizeReducedImageInfo(
+      entry.reducedInThisContext);
+    const entryPlaceholder = !entry.file && entryReduced &&
+      entryReduced.placeholder;
+    if(!entry.file && !entryPlaceholder) return;
+    const file = entry.file || {};
     const mime = String(file.mimeType || "");
-    if(!/^image\/(jpeg|png|gif|webp)$/.test(mime) || !isBase64Data(file.data) ||
-       (file.size != null && +file.size !== base64ByteLength(file.data))){
+    if(!entryPlaceholder &&
+       (!/^image\/(jpeg|png|gif|webp)$/.test(mime) ||
+        !isBase64Data(file.data) ||
+        (file.size != null &&
+         +file.size !== base64ByteLength(file.data)))){
       skippedImages++;
       return;
     }
-    const dataUrl = "data:" + mime + ";base64," + file.data;
-    if(!isSafeSceneDataUrl(dataUrl)){ skippedImages++; return; }
+    const dataUrl = entryPlaceholder ? ""
+      : "data:" + mime + ";base64," + file.data;
+    if(!entryPlaceholder && !isSafeSceneDataUrl(dataUrl)){
+      skippedImages++; return;
+    }
     const restored = {
       dataUrl, prompt: entry.prompt || "",
       negativePrompt: entry.negativePrompt || "",
@@ -30793,37 +31824,49 @@ function restoreImportedBook(raw){
       needsRegeneration: !!entry.needsRegeneration,
       regen: entry.regen || 0, updatedAt: entry.updatedAt || null
     };
+    if(entryReduced) restored.reducedInThisContext = entryReduced;
     if(entry.squareCrop && typeof entry.squareCrop === "object")
       restored.squareCrop = {
         frame: normalizePortraitFrame(entry.squareCrop.frame) ||
           { scale: 1, x: 50, y: 50 },
         createdAt: entry.squareCrop.createdAt || null };
     const origEntry = entry.original;
-    if(origEntry && origEntry.file &&
-       /^image\/(jpeg|png|gif|webp)$/.test(
-         String(origEntry.file.mimeType || "")) &&
-       isBase64Data(origEntry.file.data) &&
-       (origEntry.file.size == null ||
-        +origEntry.file.size ===
-          base64ByteLength(origEntry.file.data))){
-      const origUrl = "data:" + origEntry.file.mimeType +
-        ";base64," + origEntry.file.data;
-      if(isSafeSceneDataUrl(origUrl))
-        restored.original = {
-          dataUrl: origUrl, prompt: origEntry.prompt || "",
-          negativePrompt: origEntry.negativePrompt || "",
-          mainCharacter: origEntry.mainCharacter || "",
-          majorityScene: origEntry.majorityScene || "",
-          seed: origEntry.seed || null,
-          source: origEntry.source || "",
-          credit: origEntry.credit || "",
-          fileName: origEntry.originalFileName || "",
-          textFree: !!origEntry.textFree,
-          titleBearing: !!origEntry.titleBearing,
-          titleText: origEntry.titleText || "",
-          needsRegeneration: !!origEntry.needsRegeneration,
-          regen: origEntry.regen || 0,
-          updatedAt: origEntry.updatedAt || null };
+    if(origEntry){
+      const origReduced = normalizeReducedImageInfo(
+        origEntry.reducedInThisContext);
+      const origPlaceholder = !origEntry.file && origReduced &&
+        origReduced.placeholder;
+      const origFileOk = origEntry.file &&
+        /^image\/(jpeg|png|gif|webp)$/.test(
+          String(origEntry.file.mimeType || "")) &&
+        isBase64Data(origEntry.file.data) &&
+        (origEntry.file.size == null ||
+         +origEntry.file.size ===
+           base64ByteLength(origEntry.file.data));
+      if(origPlaceholder || origFileOk){
+        const origUrl = origPlaceholder ? ""
+          : "data:" + origEntry.file.mimeType +
+            ";base64," + origEntry.file.data;
+        if(origPlaceholder || isSafeSceneDataUrl(origUrl)){
+          restored.original = {
+            dataUrl: origUrl, prompt: origEntry.prompt || "",
+            negativePrompt: origEntry.negativePrompt || "",
+            mainCharacter: origEntry.mainCharacter || "",
+            majorityScene: origEntry.majorityScene || "",
+            seed: origEntry.seed || null,
+            source: origEntry.source || "",
+            credit: origEntry.credit || "",
+            fileName: origEntry.originalFileName || "",
+            textFree: !!origEntry.textFree,
+            titleBearing: !!origEntry.titleBearing,
+            titleText: origEntry.titleText || "",
+            needsRegeneration: !!origEntry.needsRegeneration,
+            regen: origEntry.regen || 0,
+            updatedAt: origEntry.updatedAt || null };
+          if(origReduced)
+            restored.original.reducedInThisContext = origReduced;
+        }
+      }
     }
     sceneImages[entry.chapterKey] = restored;
     restoredImages++;
@@ -30833,6 +31876,10 @@ function restoreImportedBook(raw){
      carried directly by an older/direct catalog copy */
   book.bookCover = sanitizeBookCover(raw.bookCover);
   const coverEntry = backup.cover;
+  if(coverEntry && !coverEntry.file){
+    const placeholderCover = sanitizeBookCover(coverEntry);
+    if(placeholderCover) book.bookCover = placeholderCover;
+  }
   if(coverEntry && coverEntry.file &&
      /^image\/(jpeg|png|gif|webp)$/.test(
        String(coverEntry.file.mimeType || "")) &&
@@ -31069,6 +32116,25 @@ function parseCatalogImport(data){
   const rawBooks = Array.isArray(data) ? data
                  : (data && Array.isArray(data.books) ? data.books : []);
   const books = rawBooks.map(restoreImportedBook).filter(Boolean);
+  /* PDF/MP3 bytes embedded because the file had no download link
+     or differed from the link source: carried through so import
+     can store and re-link the actual files. */
+  const includedFiles = [];
+  rawBooks.forEach(raw => {
+    const list = raw && raw.backup &&
+      Array.isArray(raw.backup.includedFiles)
+      ? raw.backup.includedFiles : [];
+    list.forEach(f => {
+      if(f && f.file && isBase64Data(f.file.data))
+        includedFiles.push({ bookId: String(raw.id || ""),
+          role: f.role || "", key: f.key || "",
+          name: f.name || f.file.fileName || "",
+          size: f.size || f.file.size || 0,
+          hash: f.hash || "", reason: f.reason || "",
+          mimeType: f.file.mimeType || "",
+          base64: f.file.data });
+    });
+  });
   const characterLibrary = (data &&
       Array.isArray(data.characterLibrary) ? data.characterLibrary : [])
     .map(entry => {
@@ -31085,9 +32151,11 @@ function parseCatalogImport(data){
   const deletedBooks = normalizeDeletedBooks(
     data && Array.isArray(data.deletedBooks) ? data.deletedBooks : []);
   return { books, characterLibrary, deletedCharacterLibrary, deletedBooks,
+           includedFiles,
            museLink: (data && data.museLink &&
                       typeof data.museLink === "object")
              ? data.museLink : null,
+           exportedAt: (data && data.exportedAt) || null,
            version: (data && data.version) || 1 };
 }
 /* Merge an imported shared character library into the current one:
@@ -31144,11 +32212,17 @@ function mergeGlobalCharacterLibrary(existingLibrary, incomingLibrary){
       .filter(a => !cur.removedAliases.some(x =>
         normWord(x) === normWord(a)));
     if(incoming.portrait && (!cur.portrait ||
-        (incoming.portrait.source === "uploaded" &&
-         cur.portrait.source !== "uploaded") ||
-        (incoming.portrait.source === cur.portrait.source &&
-         String(incoming.portrait.updatedAt || "") >
-           String(cur.portrait.updatedAt || "")))){
+        /* full-resolution beats a reduced/placeholder copy of
+           the same portrait; a reduced copy never replaces full */
+        preferredPortraitByAuthority(cur.portrait,
+          incoming.portrait) === incoming.portrait ||
+        (preferredPortraitByAuthority(cur.portrait,
+           incoming.portrait) !== cur.portrait &&
+         ((incoming.portrait.source === "uploaded" &&
+           cur.portrait.source !== "uploaded") ||
+          (incoming.portrait.source === cur.portrait.source &&
+           String(incoming.portrait.updatedAt || "") >
+             String(cur.portrait.updatedAt || "")))))){
       cur.portrait = incoming.portrait;
       images++;
       if(incoming.portrait.source === "uploaded"){
@@ -31396,6 +32470,26 @@ function mergeCatalogImport(existingCatalog, incomingBooks, incomingLibrary, inc
       report.unchanged++;
       return false;
     }
+    /* Reduced-image authority: a full-resolution image always
+       beats a reduced/placeholder copy of the same image, in
+       either direction and regardless of timestamps — so merging
+       a slim-context export back into a hosted/APK/Library copy
+       never overwrites its full-resolution images, and importing
+       the full backup here restores them over reduced copies. */
+    const imageAuthority = reducedImageAuthority(localVal, incomingVal);
+    if(imageAuthority === "local"){
+      report.keptLocal.push(label(book, kindLabel + " " + key +
+        " (full-resolution copy kept — the backup copy was " +
+        "reduced for a storage-limited context)"));
+      return false;
+    }
+    if(imageAuthority === "incoming"){
+      apply(incomingVal);
+      report.updated.push(label(book, kindLabel + " " + key +
+        " (full-resolution image restored over the reduced " +
+        "copy kept here)"));
+      return true;
+    }
     if(mergeTs(incomingTs) > mergeTs(localTs)){
       apply(incomingVal);
       report.updated.push(label(book, kindLabel + " " + key +
@@ -31406,6 +32500,25 @@ function mergeCatalogImport(existingCatalog, incomingBooks, incomingLibrary, inc
       report.keptLocal.push(label(book, kindLabel + " " + key +
         " (your copy is newer — kept)"));
       return false;
+    }
+    /* Equal/unknown timestamps: a reduced copy is lower authority
+       than a full-resolution image, never a conflict to resolve. */
+    if(isReducedImageRecord(incomingVal) &&
+       isSafeSceneDataUrl(localVal && localVal.dataUrl) &&
+       !isReducedImageRecord(localVal)){
+      report.keptLocal.push(label(book, kindLabel + " " + key +
+        " (full-resolution copy kept — the backup copy was " +
+        "reduced for a storage-limited context)"));
+      return false;
+    }
+    if(isReducedImageRecord(localVal) &&
+       isSafeSceneDataUrl(incomingVal && incomingVal.dataUrl) &&
+       !isReducedImageRecord(incomingVal)){
+      apply(incomingVal);
+      report.updated.push(label(book, kindLabel + " " + key +
+        " (full-resolution image restored over the reduced " +
+        "copy kept here)"));
+      return true;
     }
     const id = book.id + "|" + kindLabel + "|" + key;
     const choice = choices[id] === "incoming" ? "incoming" : "local";
@@ -31819,45 +32932,549 @@ function standaloneCaptionsForCatalog(){
   });
   return byBookId;
 }
-$("catalogExportBtn").addEventListener("click", () => {
-  if(!state.catalog.length){ toast("The catalog is empty — add a book first."); return; }
-  flushOpenBookToCatalog();
-  const payloadObject = buildCatalogExport(state.catalog, {
-    standaloneCaptionsByBookId: standaloneCaptionsForCatalog()
+/* ================= export: backup only / with files =================
+   Two export options, identical in every environment:
+   (1) Export backup only (.json) — links, link origins and hashes;
+       a PDF/MP3 file’s bytes are embedded ONLY when it is not
+       available from the web by download link, or the local copy
+       differs from the link source (hash/size mismatch), marked
+       with the reason. Images/captions travel as before. This is
+       also the GitHub backups/latest.json format.
+   (2) Export backup with included files (.zip) — backup.json +
+       the PDF and MP3 files + manifest.json (hashes/origins/
+       inclusion reasons). The ZIP writer/reader below works
+       offline in this single file (store method; deflate entries
+       are read via DecompressionStream). An APK-native zip bridge
+       is tried first when the shell offers one, then the
+       web-local writer; if a zip cannot be made/downloaded here,
+       a popup page (or in-page list) offers an individual
+       download link for the JSON, the PDF and each MP3.
+   Per-file inclusion reason and size are shown before exporting.
+   Import accepts both .json and .zip. */
+async function fileHashHex(bytes){
+  try{
+    if(window.crypto && crypto.subtle && crypto.subtle.digest){
+      const digest = await crypto.subtle.digest("SHA-256", bytes);
+      return Array.from(new Uint8Array(digest))
+        .map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+  }catch(e){ /* fall through to the local hash */ }
+  let bin = "";
+  const view = new Uint8Array(bytes);
+  for(let i = 0; i < view.length; i += 32768)
+    bin += String.fromCharCode.apply(null, view.subarray(i, i + 32768));
+  return "fnv:" + downloadCacheHash(bin) + ":" + view.length;
+}
+function exportOriginFor(book, role, name, link){
+  const origins = normalizeSourceOrigins(book.sourceOrigins, book);
+  return origins.find(o => link && o.link === link) ||
+    origins.find(o => o.role === role && o.fileName && name &&
+      o.fileName.toLowerCase() === String(name).toLowerCase()) ||
+    (role === "pdf" ? origins.find(o => o.role === "pdf") : null) ||
+    null;
+}
+/* One row per PDF/MP3 in the catalog, with the inclusion decision
+   and reason for the chosen export mode. Availability is checked
+   in order: local storage/device file, direct download link,
+   download via API service (Drive folder/file/resourcekey/docs
+   export origins), server storage, browser cache, session memory
+   — the first source that can supply the object wins, and the
+   reason names it. */
+function buildExportPlan(mode){
+  const rows = [];
+  state.catalog.forEach(book => {
+    catalogFileEntries(book).forEach(entry => {
+      const meta = entry.meta || null;
+      const link = entry.link ||
+        (meta && meta.sourceLink) || "";
+      const origin = exportOriginFor(book, entry.role,
+        entry.name, link);
+      const downloadLink = link || (origin && origin.link) || "";
+      const size = (meta && meta.size) || entry.entry &&
+        entry.entry.size || (origin && origin.size) || 0;
+      let include = false, reason = "";
+      if(mode === "files"){
+        include = !!(meta || downloadLink);
+        reason = meta
+          ? "included in the zip from the local copy"
+          : downloadLink
+            ? "included in the zip by downloading from its link " +
+              "(if that fails it stays link-only in the manifest)"
+            : "no local file and no download link — nothing to include";
+      }else if(meta && !downloadLink){
+        include = true;
+        reason = "no download link — local bytes embedded in the backup";
+      }else if(meta && downloadLink){
+        const sizeMismatch = origin && origin.size && meta.size &&
+          +origin.size !== +meta.size &&
+          meta.origin !== "downloaded";
+        if(sizeMismatch){
+          include = true;
+          reason = "local copy differs from the link source " +
+            "(size " + fmtBytes(meta.size) + " vs link " +
+            fmtBytes(origin.size) + ") — local bytes embedded";
+        }else{
+          include = false;
+          reason = "available by download link and the local copy " +
+            "matches the link source — bytes not embedded";
+        }
+      }else if(downloadLink){
+        include = false;
+        reason = "available by download link — bytes not embedded";
+      }else{
+        include = false;
+        reason = "no local file and no download link — nothing to embed";
+      }
+      rows.push({ bookId: book.id, bookTitle: book.title,
+        role: entry.role, name: entry.name, size,
+        key: meta ? meta.key : "", meta, link: downloadLink,
+        origin, include, reason });
+    });
   });
-  const payload = JSON.stringify(payloadObject, null, 2);
-  const blob = new Blob([payload], { type: "application/json" });
+  return rows;
+}
+const CRC32_TABLE = (() => {
+  const table = new Int32Array(256);
+  for(let n = 0; n < 256; n++){
+    let c = n;
+    for(let k = 0; k < 8; k++)
+      c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+    table[n] = c;
+  }
+  return table;
+})();
+function crc32(bytes){
+  let crc = -1;
+  for(let i = 0; i < bytes.length; i++)
+    crc = (crc >>> 8) ^ CRC32_TABLE[(crc ^ bytes[i]) & 0xff];
+  return (crc ^ -1) >>> 0;
+}
+/* Offline ZIP writer (store method, no compression needed for
+   already-compressed PDF/MP3/JPEG payloads). */
+function createZipBlob(entries){
+  const encoder = new TextEncoder();
+  const chunks = [], central = [];
+  let offset = 0;
+  const now = new Date();
+  const dosTime = ((now.getHours() & 31) << 11) |
+    ((now.getMinutes() & 63) << 5) | ((now.getSeconds() >> 1) & 31);
+  const dosDate = (((Math.max(1980, now.getFullYear()) - 1980) & 127) << 9) |
+    (((now.getMonth() + 1) & 15) << 5) | (now.getDate() & 31);
+  entries.forEach(entry => {
+    const nameBytes = encoder.encode(entry.name);
+    const data = entry.bytes instanceof Uint8Array
+      ? entry.bytes : new Uint8Array(entry.bytes);
+    const crc = crc32(data);
+    const local = new DataView(new ArrayBuffer(30));
+    local.setUint32(0, 0x04034b50, true);
+    local.setUint16(4, 20, true);
+    local.setUint16(6, 0x0800, true); /* UTF-8 names */
+    local.setUint16(8, 0, true);      /* store */
+    local.setUint16(10, dosTime, true);
+    local.setUint16(12, dosDate, true);
+    local.setUint32(14, crc, true);
+    local.setUint32(18, data.length, true);
+    local.setUint32(22, data.length, true);
+    local.setUint16(26, nameBytes.length, true);
+    local.setUint16(28, 0, true);
+    chunks.push(new Uint8Array(local.buffer), nameBytes, data);
+    const cen = new DataView(new ArrayBuffer(46));
+    cen.setUint32(0, 0x02014b50, true);
+    cen.setUint16(4, 20, true);
+    cen.setUint16(6, 20, true);
+    cen.setUint16(8, 0x0800, true);
+    cen.setUint16(10, 0, true);
+    cen.setUint16(12, dosTime, true);
+    cen.setUint16(14, dosDate, true);
+    cen.setUint32(16, crc, true);
+    cen.setUint32(20, data.length, true);
+    cen.setUint32(24, data.length, true);
+    cen.setUint16(28, nameBytes.length, true);
+    cen.setUint32(42, offset, true);
+    central.push(new Uint8Array(cen.buffer), nameBytes);
+    offset += 30 + nameBytes.length + data.length;
+  });
+  const centralSize = central.reduce((n, c) => n + c.length, 0);
+  const end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054b50, true);
+  end.setUint16(8, entries.length, true);
+  end.setUint16(10, entries.length, true);
+  end.setUint32(12, centralSize, true);
+  end.setUint32(16, offset, true);
+  return new Blob(chunks.concat(central, [new Uint8Array(end.buffer)]),
+    { type: "application/zip" });
+}
+/* Offline ZIP reader: store entries directly, deflate entries via
+   DecompressionStream. An APK-native extractZip bridge is tried
+   first when offered; failures fall through to this reader. */
+async function readZipEntries(arrayBuffer){
+  const bytes = new Uint8Array(arrayBuffer);
+  const view = new DataView(arrayBuffer);
+  let eocd = -1;
+  for(let i = bytes.length - 22; i >= 0 && i >= bytes.length - 66000; i--){
+    if(view.getUint32(i, true) === 0x06054b50){ eocd = i; break; }
+  }
+  if(eocd < 0) throw new Error("not a readable .zip file");
+  const count = view.getUint16(eocd + 10, true);
+  let pos = view.getUint32(eocd + 16, true);
+  const decoder = new TextDecoder();
+  const entries = [];
+  for(let n = 0; n < count; n++){
+    if(view.getUint32(pos, true) !== 0x02014b50)
+      throw new Error("zip directory is damaged");
+    const method = view.getUint16(pos + 10, true);
+    const compSize = view.getUint32(pos + 20, true);
+    const nameLen = view.getUint16(pos + 28, true);
+    const extraLen = view.getUint16(pos + 30, true);
+    const commentLen = view.getUint16(pos + 32, true);
+    const localPos = view.getUint32(pos + 42, true);
+    const name = decoder.decode(
+      bytes.subarray(pos + 46, pos + 46 + nameLen));
+    const localNameLen = view.getUint16(localPos + 26, true);
+    const localExtraLen = view.getUint16(localPos + 28, true);
+    const dataStart = localPos + 30 + localNameLen + localExtraLen;
+    const comp = bytes.subarray(dataStart, dataStart + compSize);
+    let data;
+    if(method === 0){
+      data = comp.slice();
+    }else if(method === 8){
+      if(typeof DecompressionStream === "undefined")
+        throw new Error("this browser cannot inflate zip entries");
+      const stream = new Blob([comp]).stream()
+        .pipeThrough(new DecompressionStream("deflate-raw"));
+      data = new Uint8Array(await new Response(stream).arrayBuffer());
+    }else{
+      throw new Error("unsupported zip compression method " + method);
+    }
+    entries.push({ name, bytes: data });
+    pos += 46 + nameLen + extraLen + commentLen;
+  }
+  return entries;
+}
+async function tryNativeZip(entries){
+  let bridge = null;
+  try{ bridge = window.BookReaderNative || null; }catch(e){}
+  if(!bridge || typeof bridge.createZip !== "function") return null;
+  const payload = entries.map(en => ({
+    name: en.name,
+    base64: bytesToBase64Chunk(en.bytes instanceof Uint8Array
+      ? en.bytes : new Uint8Array(en.bytes)) }));
+  const result = await callNativeStorage(["createZip"],
+    [JSON.stringify(payload)]).catch(() => null);
+  if(!result || !result.base64) return null;
+  const bin = atob(String(result.base64));
+  const bytes = new Uint8Array(bin.length);
+  for(let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new Blob([bytes], { type: "application/zip" });
+}
+async function tryNativeUnzip(arrayBuffer){
+  let bridge = null;
+  try{ bridge = window.BookReaderNative || null; }catch(e){}
+  if(!bridge || typeof bridge.extractZip !== "function") return null;
+  const result = await callNativeStorage(["extractZip"],
+    [bytesToBase64Chunk(new Uint8Array(arrayBuffer))])
+    .catch(() => null);
+  if(!result || !Array.isArray(result.files)) return null;
+  return result.files.map(f => {
+    const bin = atob(String(f.base64 || ""));
+    const bytes = new Uint8Array(bin.length);
+    for(let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return { name: String(f.name || ""), bytes };
+  });
+}
+/* Read the bytes for plan rows that will be included, checking
+   sources in order and naming the one used: local storage/device
+   file first, then direct download link / Drive API resolution,
+   then browser cache/session. A row whose bytes cannot be
+   obtained stays link-only and says why in the manifest. */
+async function prepareExportFiles(plan, mode){
+  const byBookId = {}, zipFiles = [], manifestFiles = [];
+  for(const row of plan){
+    const manifestRow = { bookId: row.bookId,
+      bookTitle: row.bookTitle, role: row.role, name: row.name,
+      size: row.size || 0, key: row.key || "",
+      link: row.link || "",
+      origin: row.origin ? {
+        provider: row.origin.provider || "",
+        driveId: row.origin.driveId || "",
+        resourcekey: row.origin.resourcekey || "",
+        fileName: row.origin.fileName || "",
+        size: row.origin.size || null,
+        hash: row.origin.hash || "" } : null,
+      included: false, reason: row.reason, source: "" };
+    manifestFiles.push(manifestRow);
+    if(!row.include) continue;
+    let blob = null, source = "";
+    if(row.meta){
+      const file = await readLocalFile(row.meta).catch(() => null);
+      if(file){ blob = file; source = "local storage/device file"; }
+    }
+    if(!blob && row.link){
+      try{
+        const bytes = await fetchCloudBytes(row.link, row.role,
+          row.name);
+        if(bytes && bytes.length){
+          blob = new Blob([bytes],
+            { type: row.role === "pdf"
+              ? "application/pdf" : "audio/mpeg" });
+          source = "download link";
+        }
+      }catch(e){ /* fall through: stays link-only, reason below */ }
+    }
+    if(!blob){
+      manifestRow.reason = row.reason +
+        " — but the bytes could not be obtained here (no readable " +
+        "local copy and the link did not download), so this file " +
+        "stays link-only in the backup";
+      continue;
+    }
+    const bytes = new Uint8Array(await blob.arrayBuffer());
+    const hash = await fileHashHex(bytes);
+    /* Hash check against the link source: a mismatch means the
+       local copy differs and must be embedded even in the
+       backup-only JSON; a match confirms the bytes stay out. */
+    if(mode === "backup" && row.origin && row.origin.hash &&
+       /^[0-9a-f]{64}$/i.test(row.origin.hash)){
+      if(hash.toLowerCase() !== row.origin.hash.toLowerCase()){
+        row.reason = "local copy differs from the link source " +
+          "(hash mismatch) — local bytes embedded";
+        manifestRow.reason = row.reason;
+      }else if(/^available by download link/.test(row.reason)){
+        manifestRow.included = false;
+        manifestRow.source = source;
+        manifestRow.size = bytes.length;
+        manifestRow.hash = hash;
+        manifestRow.hashAlgorithm = "sha256";
+        manifestRow.reason = "available by download link and the " +
+          "local copy hash matches the link source — bytes not " +
+          "embedded";
+        continue;
+      }
+    }
+    manifestRow.included = true;
+    manifestRow.source = source;
+    manifestRow.size = bytes.length;
+    manifestRow.hash = hash;
+    manifestRow.hashAlgorithm = hash.startsWith("fnv:")
+      ? "fnv-local" : "sha256";
+    if(mode === "backup"){
+      byBookId[row.bookId] = byBookId[row.bookId] || [];
+      byBookId[row.bookId].push({ role: row.role, key: row.key,
+        name: row.name, size: bytes.length, hash,
+        hashAlgorithm: manifestRow.hashAlgorithm,
+        reason: row.reason, source, link: row.link || "",
+        file: { fileName: row.name,
+          mimeType: blob.type || (row.role === "pdf"
+            ? "application/pdf" : "audio/mpeg"),
+          size: bytes.length, encoding: "base64",
+          data: bytesToBase64Chunk(bytes) } });
+    }else{
+      const folder = safeFileStem(row.bookTitle, "book");
+      const path = folder + "/" + row.name;
+      manifestRow.path = path;
+      zipFiles.push({ name: path, bytes,
+        downloadName: row.name,
+        mimeType: blob.type || (row.role === "pdf"
+          ? "application/pdf" : "audio/mpeg") });
+    }
+  }
+  return { byBookId, zipFiles, manifestFiles };
+}
+function downloadBlob(blob, name){
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
-  a.href = url; a.download = "book-catalog.json"; a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 4000);
-  const c = payloadObject.exportInfo.counts;
-  const sizeNote = "Exported " + fmtBytes(blob.size) + " — " + c.books +
-    (c.books === 1 ? " book, " : " books, ") + c.captionTracks +
-    " caption track" + (c.captionTracks === 1 ? "" : "s") + " (" +
-    c.captionCues + " cues), " + c.images + " scene image" +
-    (c.images === 1 ? "" : "s") + ", " + (c.characterImages || 0) +
-    " character image" + (c.characterImages === 1 ? "" : "s") +
-    " (" + (c.sharedCharacters || 0) + " shared character" +
-    (c.sharedCharacters === 1 ? "" : "s") + " in the library) and " +
-    c.bookmarks + " bookmark" +
-    (c.bookmarks === 1 ? "" : "s") +
-    ", with the caption and image files embedded, so clearing the cache loses none of them.";
-  const largeNote = blob.size > 40 * 1048576
-    ? " That is a very large backup file — keep it somewhere with room, and note some browsers may struggle to import a file this size."
-    : blob.size > 10 * 1048576
-      ? " That is a large backup file, mostly chapter images."
+  a.href = url; a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 8000);
+  return url;
+}
+/* Fallback when a zip cannot be made or downloaded here: a popup
+   page with an individual download link for the JSON, the PDF
+   and each MP3 (in-page list when the popup is blocked). */
+function offerIndividualDownloads(items){
+  const links = items.map(item => ({
+    name: item.name,
+    url: URL.createObjectURL(item.blob) }));
+  let popup = null;
+  try{ popup = window.open("", "_blank"); }catch(e){}
+  if(popup && popup.document){
+    popup.document.write("<!doctype html><title>Book Reader " +
+      "backup downloads</title><h1>Book Reader backup downloads" +
+      "</h1><p>Download each file, then import the .json (or " +
+      "keep the files together) in Book Reader.</p><ul>" +
+      links.map(l => '<li><a href="' + l.url + '" download="' +
+        l.name.replace(/"/g, "") + '">' + l.name + "</a></li>")
+        .join("") + "</ul>");
+    popup.document.close();
+    return "popup";
+  }
+  const box = $("exportDownloadLinks");
+  if(box){
+    box.innerHTML = "<p class=\"link-hint\">A zip could not be " +
+      "made here, so download each file individually:</p>" +
+      links.map(l => '<a class="btn" href="' + l.url +
+        '" download="' + esc(l.name) + '">' + esc(l.name) +
+        "</a>").join("");
+  }
+  return "in-page";
+}
+let pendingExportMode = null;
+function showExportPreview(mode){
+  if(!state.catalog.length){
+    toast("The catalog is empty — add a book first.");
+    return;
+  }
+  try{
+    flushOpenBookToCatalog();
+    pendingExportMode = mode;
+    const plan = buildExportPlan(mode);
+    const panel = $("exportPreview");
+    $("exportPreviewTitle").textContent = mode === "files"
+      ? "Export backup with included files (.zip)"
+      : "Export backup only (.json)";
+    $("exportPreviewIntro").textContent = mode === "files"
+      ? "The zip contains backup.json, manifest.json (hashes, " +
+        "origins and inclusion reasons) and the PDF/MP3 files " +
+        "below marked included. If a zip cannot be made here, " +
+        "individual download links are offered instead."
+      : "Links, link origins and hashes are included; a PDF/MP3 " +
+        "file’s bytes are embedded only when it has no download " +
+        "link or the local copy differs from the link source. " +
+        "This is also the GitHub backups/latest.json format.";
+    $("exportPreviewList").innerHTML = plan.length
+      ? "<ul>" + plan.map(row => "<li><strong>" +
+          esc(row.bookTitle) + "</strong> — " +
+          (row.role === "pdf" ? "PDF" : "MP3") + " " +
+          esc(row.name) + " (" + fmtBytes(row.size || 0) + "): " +
+          (row.include ? "<strong>included</strong> — "
+                       : "not included — ") +
+          esc(row.reason) + "</li>").join("") + "</ul>"
+      : "<p class=\"link-hint\">No PDF/MP3 files in the catalog; " +
+        "the backup contains catalog, captions, images and " +
+        "bookmarks.</p>";
+    $("exportDownloadLinks").innerHTML = "";
+    panel.hidden = false;
+    panel.scrollIntoView({ block: "center" });
+    $("exportPreviewConfirm").focus({ preventScroll: true });
+  }catch(e){
+    const msg = "Couldn’t prepare the export preview (" +
+      (e && e.message ? e.message : e) + ").";
+    toast(msg); setStatus(msg);
+  }
+}
+async function runCatalogExport(mode){
+  const confirmBtn = $("exportPreviewConfirm");
+  if(confirmBtn) confirmBtn.disabled = true;
+  toast(mode === "files"
+    ? "Preparing the backup zip — reading the PDF/MP3 files…"
+    : "Preparing the backup JSON…");
+  try{
+    flushOpenBookToCatalog();
+    const plan = buildExportPlan(mode);
+    /* Backup-only mode still reads local bytes for rows marked
+       included (no link / differing), and hash-checks the rest
+       when an origin hash is known. */
+    const hashCheckPlan = mode === "backup"
+      ? plan.map(row => row.origin && row.origin.hash && row.meta
+          ? Object.assign({}, row, { include: true }) : row)
+      : plan;
+    const prepared = await prepareExportFiles(hashCheckPlan, mode);
+    const payloadObject = buildCatalogExport(state.catalog, {
+      standaloneCaptionsByBookId: standaloneCaptionsForCatalog(),
+      includedFilesByBookId: prepared.byBookId
+    });
+    const payload = JSON.stringify(payloadObject, null, 2);
+    const c = payloadObject.exportInfo.counts;
+    const reducedNote = (c.reducedImages || c.placeholderImages)
+      ? " Note: " + (c.placeholderImages
+          ? c.placeholderImages + " image(s) are placeholders"
+          : c.reducedImages + " image(s) are reduced copies") +
+        " made to fit this Space/browser context — merging this " +
+        "export elsewhere will not overwrite full-resolution " +
+        "images there."
       : "";
-  const localNote = c.localFileBooks
-    ? " " + c.localFileBooks + (c.localFileBooks === 1 ? " book uses" : " books use") +
-      " local PDF/MP3 files: those files themselves are referenced by name only (not included), " +
-      "but their captions, images and bookmarks are in the backup — re-add the files after importing to re-link them."
-    : "";
-  const unsavedNote = state.bookOpen && !state.currentBookId
-    ? " The book currently open is not in your catalog, so it is not in this backup — save it to the catalog first."
-    : "";
-  toast(sizeNote + largeNote + localNote + unsavedNote);
-  if(blob.size > 10 * 1048576) setStatus(sizeNote + largeNote + localNote);
+    const includedNote = c.includedFiles
+      ? " " + c.includedFiles + " PDF/MP3 file(s) embedded " +
+        "(" + fmtBytes(c.includedFileBytes) + ") because they " +
+        "have no download link or differ from the link source."
+      : "";
+    if(mode === "backup"){
+      const blob = new Blob([payload],
+        { type: "application/json" });
+      downloadBlob(blob, "book-catalog.json");
+      const msg = "Exported backup only: " + fmtBytes(blob.size) +
+        " — " + c.books + " book(s), " + c.captionTracks +
+        " caption track(s), " + c.images + " scene image(s), " +
+        (c.characterImages || 0) + " character image(s) and " +
+        c.bookmarks + " bookmark(s)." + includedNote + reducedNote;
+      toast(msg); setStatus(msg);
+      return;
+    }
+    const manifest = { app: "book-reader", kind: "backup-with-files",
+      exportedAt: new Date().toISOString(),
+      backupFile: "backup.json",
+      files: prepared.manifestFiles,
+      counts: c };
+    const entries = [
+      { name: "backup.json",
+        bytes: new TextEncoder().encode(payload) },
+      { name: "manifest.json",
+        bytes: new TextEncoder().encode(
+          JSON.stringify(manifest, null, 2)) }
+    ].concat(prepared.zipFiles);
+    let zipBlob = await tryNativeZip(entries).catch(() => null);
+    let zipSource = zipBlob ? "app native zip" : "";
+    if(!zipBlob){
+      try{
+        zipBlob = createZipBlob(entries);
+        zipSource = "offline zip writer in this page";
+      }catch(e){ zipBlob = null; }
+    }
+    if(zipBlob){
+      downloadBlob(zipBlob, "book-catalog-backup.zip");
+      const msg = "Exported backup with included files: " +
+        fmtBytes(zipBlob.size) + " zip (" + zipSource + ") — " +
+        "backup.json, manifest.json and " +
+        prepared.zipFiles.length + " PDF/MP3 file(s)." +
+        reducedNote;
+      toast(msg); setStatus(msg);
+    }else{
+      const items = [{ name: "book-catalog.json",
+        blob: new Blob([payload], { type: "application/json" }) }]
+        .concat(prepared.zipFiles.map(f => ({
+          name: f.downloadName,
+          blob: new Blob([f.bytes], { type: f.mimeType }) })));
+      const where = offerIndividualDownloads(items);
+      const msg = "A zip could not be made in this context, so " +
+        "individual download links are ready " +
+        (where === "popup" ? "in the popup page" : "below") +
+        ": the backup JSON, the PDF and each MP3." + reducedNote;
+      toast(msg); setStatus(msg);
+    }
+  }catch(e){
+    const msg = "Export failed (" +
+      (e && e.message ? e.message : e) +
+      "). Nothing was changed — try Export backup only (.json).";
+    toast(msg); setStatus(msg);
+  }finally{
+    if(confirmBtn) confirmBtn.disabled = false;
+  }
+}
+$("catalogExportBtn").addEventListener("click",
+  () => showExportPreview("backup"));
+$("catalogExportFilesBtn").addEventListener("click",
+  () => showExportPreview("files"));
+$("exportPreviewCancel").addEventListener("click", () => {
+  $("exportPreview").hidden = true;
+  pendingExportMode = null;
+  toast("Export cancelled — nothing was downloaded.");
+});
+$("exportPreviewConfirm").addEventListener("click", async () => {
+  if(!pendingExportMode){
+    toast("Choose Export backup only (.json) or Export backup " +
+      "with included files (.zip) first.");
+    return;
+  }
+  await runCatalogExport(pendingExportMode);
 });
 /* On load, the hosted single-file copy (GitHub Pages / local site)
    checks for a Space backup published beside it at
@@ -32021,7 +33638,11 @@ $("mergeBackdrop").addEventListener("click", e => {
   if(e.target === $("mergeBackdrop")) closeMergePreview();
 });
 $("mergeApplyBtn").addEventListener("click", async () => {
-  if(!pendingCatalogImport) return;
+  if(!pendingCatalogImport){
+    toast("No import is waiting — choose Import catalog or " +
+      "Import Cloud backup first.");
+    return;
+  }
   const pending = pendingCatalogImport;
   const choices = {};
   pending.report.conflicts.forEach((c, i) => {
@@ -32032,46 +33653,151 @@ $("mergeApplyBtn").addEventListener("click", async () => {
   const autoFingerprint = pending.autoFingerprint;
   pendingCatalogImport = null;
   $("mergeBackdrop").classList.remove("on");
-  const applied = await applyCatalogImport(pending.file,
-    pending.parsed, choices);
+  toast("Importing the backup — merging and storing the " +
+    "catalog…");
+  let applied = false;
+  try{
+    applied = await applyCatalogImport(pending.file,
+      pending.parsed, choices);
+  }catch(err){
+    const msg = "Import failed (" +
+      (err && err.message ? err.message : err) +
+      "). Your existing catalog is unchanged — try Import " +
+      "catalog again, or Import Cloud backup.";
+    toast(msg); setStatus(msg);
+    return;
+  }
   if(autoFingerprint && applied){
     recordAutoBackupHandled(autoFingerprint, "applied");
     markCloudImportOffered("space-backup-applied");
   }
 });
-$("catalogImportBtn").addEventListener("click", () => $("catalogImportInput").click());
+$("catalogImportBtn").addEventListener("click", () => {
+  toast("Choose the catalog backup (.json) to import — you’ll " +
+    "see a merge preview before anything is applied.");
+  try{
+    $("catalogImportInput").click();
+  }catch(err){
+    const msg = "Couldn’t open the file picker here (" +
+      (err && err.message ? err.message : err) +
+      "). Try Import Cloud backup instead.";
+    toast(msg); setStatus(msg);
+  }
+});
+$("catalogImportInput").addEventListener("cancel", () => {
+  toast("Import cancelled — no backup file was chosen, and " +
+    "nothing was changed.");
+});
 $("catalogImportInput").addEventListener("change", async () => {
   const file = $("catalogImportInput").files[0];
   $("catalogImportInput").value = "";
-  if(!file) return;
-  let data;
-  try{
-    data = JSON.parse(await file.text());
-  }catch(err){
-    toast("Couldn’t import that file — it should be a book-catalog.json exported from this app.");
+  if(!file){
+    toast("Import cancelled — no backup file was chosen, and " +
+      "nothing was changed.");
     return;
   }
-  const parsed = parseCatalogImport(data);
+  toast("Reading " + file.name + " (" + fmtBytes(file.size) +
+    ") — preparing the merge preview…");
+  let data, zipFiles = [];
+  try{
+    const buffer = await file.arrayBuffer();
+    const magic = new Uint8Array(buffer.slice(0, 2));
+    const isZip = /\.zip$/i.test(file.name) ||
+      file.type === "application/zip" ||
+      (magic[0] === 0x50 && magic[1] === 0x4b);
+    if(isZip){
+      /* APK-native unzip first when offered, then the offline
+         zip reader in this page. */
+      const entries = await tryNativeUnzip(buffer)
+        .catch(() => null) || await readZipEntries(buffer);
+      const backupEntry = entries.find(e =>
+        /(^|\/)backup\.json$/i.test(e.name)) ||
+        entries.find(e => /\.json$/i.test(e.name) &&
+          !/manifest\.json$/i.test(e.name));
+      if(!backupEntry)
+        throw new Error("no backup.json found in that zip");
+      data = JSON.parse(new TextDecoder().decode(backupEntry.bytes));
+      let manifest = null;
+      const manifestEntry = entries.find(e =>
+        /(^|\/)manifest\.json$/i.test(e.name));
+      if(manifestEntry){
+        try{ manifest = JSON.parse(
+          new TextDecoder().decode(manifestEntry.bytes)); }
+        catch(e){ manifest = null; }
+      }
+      const manifestByPath = {};
+      ((manifest && manifest.files) || []).forEach(f => {
+        if(f.path) manifestByPath[f.path] = f;
+      });
+      zipFiles = entries.filter(e =>
+        e !== backupEntry && e !== manifestEntry &&
+        /\.(pdf|mp3|m4a|m4b|ogg|opus|flac|aac|wav)$/i.test(e.name))
+        .map(e => {
+          const mf = manifestByPath[e.name] || {};
+          return { bookId: mf.bookId || "",
+            role: mf.role || (/\.pdf$/i.test(e.name)
+              ? "pdf" : "audio"),
+            key: mf.key || "",
+            name: mf.name || e.name.split("/").pop(),
+            size: e.bytes.length, hash: mf.hash || "",
+            reason: mf.reason || "included in the backup zip",
+            mimeType: /\.pdf$/i.test(e.name)
+              ? "application/pdf" : "audio/mpeg",
+            bytes: e.bytes };
+        });
+      toast("Zip backup read: backup.json plus " +
+        zipFiles.length + " PDF/MP3 file(s) — preparing the " +
+        "merge preview…");
+    }else{
+      data = JSON.parse(new TextDecoder().decode(buffer));
+    }
+  }catch(err){
+    const msg = "Couldn’t import that file (" +
+      (err && err.message ? err.message : err) +
+      ") — it should be a book-catalog.json or a backup .zip " +
+      "exported from this app. Nothing was changed.";
+    toast(msg); setStatus(msg);
+    return;
+  }
+  let parsed;
+  try{
+    parsed = parseCatalogImport(data);
+    parsed.zipFiles = zipFiles;
+  }catch(err){
+    const msg = "Couldn’t read that backup (" +
+      (err && err.message ? err.message : err) +
+      "). Nothing was changed.";
+    toast(msg); setStatus(msg);
+    return;
+  }
   if(!parsed.books.length && !parsed.deletedBooks.length){
     toast("No books found in that file."); return;
   }
   /* Preview first: run the merge on copies and show exactly what
      would be added, updated, kept local, deleted, or conflicted.
      Nothing is applied until Merge import is pressed. */
-  flushOpenBookToCatalog();
-  const preview = mergeCatalogImport(state.catalog, parsed.books,
-    parsed.characterLibrary, parsed.deletedCharacterLibrary,
-    { incomingDeletedBooks: parsed.deletedBooks });
-  pendingCatalogImport = { file, parsed, report: preview.report };
-  $("mergeTitle").textContent = "Import backup — merge preview";
-  $("mergeIntro").textContent = "Nothing is changed yet. Items are " +
-    "merged one by one: additions from both sides are kept, the newer " +
-    "copy of an item wins, and anything that changed on both sides " +
-    "with no clear newer copy is listed as a conflict for you to " +
-    "choose. Your local copy is kept unless you choose the imported one.";
-  $("mergeReport").innerHTML = renderMergeReport(preview.report);
-  $("mergeBackdrop").classList.add("on");
-  $("mergeApplyBtn").focus();
+  try{
+    flushOpenBookToCatalog();
+    const preview = mergeCatalogImport(state.catalog, parsed.books,
+      parsed.characterLibrary, parsed.deletedCharacterLibrary,
+      { incomingDeletedBooks: parsed.deletedBooks });
+    pendingCatalogImport = { file, parsed, report: preview.report };
+    $("mergeTitle").textContent = "Import backup — merge preview";
+    $("mergeIntro").textContent = "Nothing is changed yet. Items are " +
+      "merged one by one: additions from both sides are kept, the newer " +
+      "copy of an item wins, and anything that changed on both sides " +
+      "with no clear newer copy is listed as a conflict for you to " +
+      "choose. Your local copy is kept unless you choose the imported one.";
+    $("mergeReport").innerHTML = renderMergeReport(preview.report);
+    $("mergeBackdrop").classList.add("on");
+    $("mergeApplyBtn").focus();
+  }catch(err){
+    const msg = "Couldn’t prepare the import preview (" +
+      (err && err.message ? err.message : err) +
+      "). Nothing was changed — try Import catalog again, or " +
+      "Import Cloud backup.";
+    toast(msg); setStatus(msg);
+  }
 });
 /* ================= repo backup import (APK only) =================
    In the Android app the latest published backup can be fetched
@@ -32382,7 +34108,11 @@ let repoImportBusy = false;
    as the cloud backup the user asked for. */
 async function importFromRepo(opts){
   const cloud = !!(opts && opts.cloud);
-  if(repoImportBusy) return;
+  if(repoImportBusy){
+    toast("An import is already being fetched — wait for the " +
+      "merge preview, then confirm or cancel it.");
+    return;
+  }
   if(!isApkContext()){
     toast(cloud
       ? "Import Cloud backup from the repo is only available in the app."
@@ -32566,8 +34296,12 @@ function cloudImportOffered(){
             readJsonStorage(REPO_IMPORT_PROMPT_KEY, null));
 }
 function refreshCloudImportButton(){
+  /* Same buttons in every environment: Import Cloud backup is
+     always shown beside Import catalog (Space, Library, hosted,
+     standalone, APK). Where no cloud backup is reachable the
+     click answers with a plain error toast, never silence. */
   const btn = $("catalogImportCloudBtn");
-  if(btn) btn.hidden = !cloudImportOffered();
+  if(btn) btn.hidden = false;
 }
 function markCloudImportOffered(source){
   if(!readJsonStorage(CLOUD_IMPORT_OFFERED_KEY, null))
@@ -32578,7 +34312,11 @@ function markCloudImportOffered(source){
 }
 let cloudImportBusy = false;
 async function importCloudBackup(){
-  if(cloudImportBusy || repoImportBusy) return;
+  if(cloudImportBusy || repoImportBusy){
+    toast("An import is already being fetched — wait for the " +
+      "merge preview, then confirm or cancel it.");
+    return;
+  }
   /* In the app the cloud backup is the enrolled repo source. */
   if(isApkContext()){ importFromRepo({ cloud: true }); return; }
   if(pendingCatalogImport){
@@ -32670,6 +34408,57 @@ async function importCloudBackup(){
 $("catalogImportCloudBtn").addEventListener("click",
   importCloudBackup);
 
+/* Plain reduced-mode wording for a slim-fit import: what was
+   reduced, that everything else is complete, and where the
+   full-resolution backup remains. */
+function slimImportNote(catalogResult, libraryResult, file){
+  const results = [catalogResult, libraryResult].filter(Boolean);
+  const reduced = results.reduce(
+    (n, r) => n + (r.reducedImages || 0), 0);
+  const placeholders = results.reduce(
+    (n, r) => n + (r.placeholderImages || 0), 0);
+  const slimStored = results.some(r => r.slim &&
+    r.slim.mode && r.slim.mode !== "plain");
+  if(!reduced && !placeholders && !slimStored) return "";
+  const source = slimSourceBackupFor(file, null);
+  const fullWhere = source.kind === "github-latest"
+    ? "the full backup remains in GitHub backups/latest.json"
+    : source.kind === "repo"
+      ? "the full backup remains in the repo backup"
+      : "the full backup remains in the file you imported (" +
+        source.name + ")";
+  if(placeholders)
+    return " Import succeeded in reduced-image mode in this " +
+      "Space/browser context: this context has no IndexedDB/" +
+      "OPFS/Cache storage and localStorage is capped at roughly " +
+      "5 MB, so " + placeholders + " image(s) are placeholders " +
+      "here (prompts and metadata kept, re-importable) and " +
+      "captions were gzip-compressed to fit. Captions, scenes, " +
+      "bookmarks, links/link origins, characters and the " +
+      "scene-detection flag are complete — nothing was dropped. " +
+      "The full-resolution images remain in " +
+      (source.kind === "github-latest"
+        ? "GitHub backups/latest.json"
+        : "your backup file") +
+      "; the hosted copy, APK and Library Space keep " +
+      "full-resolution images, and merging this reduced copy " +
+      "back will not overwrite them there.";
+  if(reduced)
+    return " Import succeeded in reduced-image mode in this " +
+      "Space/browser context: this context has no IndexedDB/" +
+      "OPFS/Cache storage and localStorage is capped at roughly " +
+      "5 MB, so " + reduced + " scene/character/cover image(s) " +
+      "were recompressed/downscaled here and captions were " +
+      "gzip-compressed to fit. Captions, scenes, bookmarks, " +
+      "links/link origins, characters and the scene-detection " +
+      "flag are complete. " +
+      fullWhere.charAt(0).toUpperCase() + fullWhere.slice(1) +
+      "; the hosted copy, APK and Library Space keep " +
+      "full-resolution images, and merging this reduced copy " +
+      "back will not overwrite them there.";
+  return " Captions/text were gzip-compressed to fit this " +
+    "context’s localStorage cap; images are full-resolution.";
+}
 async function applyCatalogImport(file, parsed, choices){
   /* Merge against the stored catalog, not a pre-hydration shell. */
   await hydrateLargeJson().catch(() => {});
@@ -32684,6 +34473,54 @@ async function applyCatalogImport(file, parsed, choices){
   const merged = mergeCatalogImport(snapshot, incoming,
     incomingLibrary, incomingDeleted,
     { choices, incomingDeletedBooks: parsed.deletedBooks });
+  /* Included PDF/MP3 files (embedded in the JSON because they had
+     no link or differed, or carried in the .zip): store them
+     through the availability fallback chain (app native storage,
+     server, IndexedDB, OPFS, Cache Storage, session memory) and
+     re-link them to their catalog references by key/name. */
+  const includedToStore = []
+    .concat(parsed.includedFiles || [], parsed.zipFiles || []);
+  if(includedToStore.length){
+    const entries = [];
+    includedToStore.forEach(f => {
+      const book = merged.catalog.find(b => b.id === f.bookId) ||
+        merged.catalog.find(b =>
+          (b.localPdf && b.localPdf.name === f.name) ||
+          (b.localAudio || []).some(m => m.name === f.name));
+      if(!book) return;
+      const meta = f.role === "pdf"
+        ? book.localPdf
+        : (book.localAudio || []).find(m =>
+            m.key === f.key || m.name === f.name);
+      const key = (meta && meta.key) || f.key;
+      if(!key) return;
+      let bytes = f.bytes || null;
+      if(!bytes && f.base64){
+        const bin = atob(f.base64);
+        bytes = new Uint8Array(bin.length);
+        for(let i = 0; i < bin.length; i++)
+          bytes[i] = bin.charCodeAt(i);
+      }
+      if(!bytes) return;
+      entries.push({ key,
+        blob: blobToFile(new Blob([bytes],
+          { type: f.mimeType || (f.role === "pdf"
+            ? "application/pdf" : "audio/mpeg") }),
+          { name: f.name, type: f.mimeType || "" }) });
+      if(meta){
+        meta.size = bytes.length;
+        if(f.hash) meta.hash = f.hash;
+      }
+    });
+    if(entries.length){
+      const stored = await storeLocalBlobs(entries)
+        .catch(() => ({ persistent: false, backend: "memory" }));
+      toast("Stored " + entries.length + " included PDF/MP3 " +
+        "file(s) from the backup in " +
+        storageBackendLabel(stored.backend) +
+        (stored.persistent ? "." : " for this session only."));
+    }
+  }
   /* Local references whose files are actually in this browser (same
      browser re-import) are not missing after all. */
   for(const book of merged.catalog){
@@ -32696,6 +34533,11 @@ async function applyCatalogImport(file, parsed, choices){
     }
   }
   state.catalog = merged.catalog;
+  /* If this context can only slim-fit into localStorage, reduced
+     images are marked with this backup as their full-resolution
+     source (the file, or GitHub backups/latest.json for a cloud
+     import), so they never overwrite full images elsewhere. */
+  setSlimSourceBackupHint(slimSourceBackupFor(file, parsed));
   if(merged.characterLibrary){
     state.globalCharacters = merged.characterLibrary;
     state.globalCharactersLoaded = true;
@@ -32718,11 +34560,21 @@ async function applyCatalogImport(file, parsed, choices){
      write result before calling the import done. */
   const flushResults = await flushLargeJsonWrites(
     [CATALOG_KEY, GLOBAL_CHARACTERS_KEY]);
+  setSlimSourceBackupHint(null);
   const catalogResult = flushResults[CATALOG_KEY];
   const libraryResult = flushResults[GLOBAL_CHARACTERS_KEY];
   const persisted = !!(catalogResult && catalogResult.persisted);
+  /* Roll back only when a real blob backend (native/server/
+     IndexedDB/OPFS/Cache) ran out of room. In a localStorage-only
+     context the slim-fit store has already gzip-compressed
+     captions/text and reduced images (placeholders last); if
+     even that cannot fit, the import still succeeds for this
+     session with a plain warning below — never a hard fail and
+     never silently dropped captions or scenes. */
   const quotaFailure = [catalogResult, libraryResult]
-    .find(r => r && !r.persisted && isQuotaError(r.error));
+    .find(r => r && !r.persisted && isQuotaError(r.error) &&
+      ["native", "server", "indexeddb", "opfs", "cache"]
+        .includes(r.backend));
   if(quotaFailure){
     /* Nothing is half-imported: put the previous catalog back exactly
        as it was, in memory and in storage. (A failed chunked write
@@ -32741,13 +34593,8 @@ async function applyCatalogImport(file, parsed, choices){
     await flushLargeJsonWrites(
       [CATALOG_KEY, GLOBAL_CHARACTERS_KEY]).catch(() => {});
     renderCatalog();
-    const where = quotaFailure.backend === "memory" ||
-        quotaFailure.backend === "localStorage"
-      ? "this browser context has no IndexedDB/OPFS storage, so the " +
-        "catalog fell back to localStorage, which is capped at " +
-        "roughly 5 MB per site"
-      : "this browser ran out of room in " +
-        storageBackendLabel(quotaFailure.backend);
+    const where = "this browser ran out of room in " +
+      storageBackendLabel(quotaFailure.backend);
     const msg = "Import stopped: " + where + ". The restored " +
       largeJsonLabel(quotaFailure === libraryResult
         ? GLOBAL_CHARACTERS_KEY : CATALOG_KEY) + " needs " +
@@ -32836,12 +34683,25 @@ async function applyCatalogImport(file, parsed, choices){
         " and re-add those files (same name and size) to re-link their restored captions, images and bookmarks."
       : "") +
     (currentUpdated ? " Reopen the current book to use its restored captions and images." : "") +
+    slimImportNote(catalogResult, libraryResult, file) +
     (persisted
       ? " Stored in " + storageBackendLabel(catalogResult.backend) +
-        " (" + largeJsonSizesText(catalogResult) + ")."
+        " (" + largeJsonSizesText(catalogResult) +
+        (catalogResult.storedChars
+          ? "; " + fmtBytes((catalogResult.storedChars || 0) +
+              ((libraryResult && libraryResult.storedChars) || 0)) +
+            " stored in total"
+          : "") + ")."
       : " Permanent storage is blocked in this context, so the imported catalog is kept for this session only — export it before closing, or import it in the downloaded/hosted copy where IndexedDB is available.");
   toast(msg);
-  if(merged.localReferenceBooks || !persisted) setStatus(msg);
+  if(merged.localReferenceBooks || !persisted ||
+     (catalogResult && catalogResult.slim &&
+      (catalogResult.reducedImages ||
+       catalogResult.placeholderImages)) ||
+     (libraryResult && libraryResult.slim &&
+      (libraryResult.reducedImages ||
+       libraryResult.placeholderImages)))
+    setStatus(msg);
   return true;
 }
 
