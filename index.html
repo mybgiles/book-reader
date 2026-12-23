@@ -343,6 +343,32 @@
   .scene-thumb-btn .scene-thumb{ margin:0; }
   .scene-thumb-btn:focus-visible{ outline:2px solid var(--accent);
                    outline-offset:2px; }
+  .scene-thumb-wrap{ position:relative; margin-bottom:.55rem; }
+  .scene-thumb-wrap .scene-thumb-btn{ margin:0; }
+  .scene-thumb-placeholder{ margin:0; border:1px dashed var(--line);
+                   background:var(--paper2); color:var(--muted);
+                   display:flex; flex-direction:column; align-items:center;
+                   justify-content:center; gap:.35rem; font-size:.85rem;
+                   font-weight:600; }
+  .scene-thumb-placeholder svg{ width:34px; height:34px; }
+  /* A scene with no usable image of its own (the book cover is only
+     a placeholder) carries its two ways to get one right on the
+     image area: AI creates one (offered for accept/reject before
+     anything is saved), + uploads an existing image. */
+  .scene-image-actions{ position:absolute; top:.5rem; right:.5rem;
+                   z-index:2; display:flex; gap:.4rem; }
+  .scene-image-action{ height:38px; min-height:38px; border-radius:999px;
+                   border:1px solid var(--line); padding:0 .7rem;
+                   background:color-mix(in srgb, var(--card) 94%, transparent);
+                   color:var(--accent); display:inline-flex;
+                   align-items:center; justify-content:center; gap:.3rem;
+                   font-family:var(--sans); font-size:.85rem; font-weight:700;
+                   box-shadow:0 2px 8px rgba(0,0,0,.18); cursor:pointer; }
+  .scene-image-action svg{ width:17px; height:17px; }
+  .scene-image-action.plus{ width:38px; padding:0; }
+  .scene-image-action.plus svg{ width:19px; height:19px; }
+  .scene-image-action:hover,.scene-image-action:focus-visible{
+                   border-color:var(--accent); }
   .scene-item{ border:1px solid var(--line); border-radius:12px; padding:.7rem .8rem; margin-bottom:.6rem; background:var(--paper); }
   .scene-item .stitle{ font-family:var(--serif); font-weight:600; font-size:1rem; line-height:1.3; }
   .scene-item .smeta{ font-size:.8rem; color:var(--muted); margin:.2rem 0 .5rem; line-height:1.45; }
@@ -894,32 +920,42 @@
      Exact pixel size is set by sizePlayerChapterImage; the rules
      below are only the pre-script fallback. A neutral book-icon
      placeholder stands in when the chapter has no usable image
-     yet. Hover/tap/focus shows the prompt; an uploaded image also
-     gets an AI-image button suggesting a generated replacement. */
+     yet. Hover/tap/focus shows the prompt. A scene with no usable
+     image of its own (cover placeholder included) gets an AI button
+     to create one and a + button to upload an existing image; an
+     uploaded image keeps its AI-image button suggesting a generated
+     replacement. */
   #playerThumbSlot{ grid-row:1 / span 3; display:flex; align-items:center;
            margin-right:.8rem; min-width:0; }
   #playerThumbSlot:empty{ display:none; margin-right:0; }
   #playerThumbSlot .player-thumb{ height:auto; width:min(15rem, 40vw);
            aspect-ratio:16/9; max-height:9.5rem; border-radius:14px; }
   #playerThumbSlot .player-thumb > svg{ width:34px; height:34px; }
-  #playerThumbSlot .chapter-ai-btn{ width:36px; height:36px; min-height:36px;
-           top:7px; right:7px; }
-  #playerThumbSlot .chapter-ai-btn svg{ width:19px; height:19px; }
+  #playerThumbSlot .chapter-ai-btn,#playerThumbSlot .chapter-upload-btn{
+           width:36px; height:36px; min-height:36px; top:7px; right:7px; }
+  #playerThumbSlot .chapter-upload-btn{ right:47px; }
+  #playerThumbSlot .chapter-ai-btn svg,#playerThumbSlot .chapter-upload-btn svg{
+           width:19px; height:19px; }
   .player-thumb{ position:relative; width:56px; height:56px; flex:none; border-radius:12px; overflow:hidden;
                  border:1px solid var(--line); background:var(--paper2); color:var(--muted);
                  display:flex; align-items:center; justify-content:center; cursor:pointer; }
   .player-thumb:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
   .player-thumb img{ width:100%; height:100%; object-fit:cover; display:block; }
   .player-thumb > svg{ width:24px; height:24px; }
-  .chapter-ai-btn{ position:absolute; top:4px; right:4px; z-index:3; width:30px; height:30px;
+  .chapter-ai-btn,.chapter-upload-btn{ position:absolute; top:4px; right:4px; z-index:3; width:30px; height:30px;
                  min-height:30px; border-radius:50%; border:1px solid var(--line);
                  background:color-mix(in srgb, var(--card) 92%, transparent); color:var(--accent);
                  display:inline-flex; align-items:center; justify-content:center; padding:0;
                  box-shadow:0 2px 8px rgba(0,0,0,.18); }
-  .chapter-ai-btn svg{ width:17px; height:17px; }
-  .chapter-ai-btn:hover,.chapter-ai-btn:focus-visible{ border-color:var(--accent); }
-  .sidebar-image-slot .chapter-ai-btn{ width:38px; height:38px; min-height:38px; top:8px; right:8px; }
-  .sidebar-image-slot .chapter-ai-btn svg{ width:20px; height:20px; }
+  .chapter-ai-btn svg,.chapter-upload-btn svg{ width:17px; height:17px; }
+  .chapter-upload-btn{ right:38px; }
+  .chapter-ai-btn:hover,.chapter-ai-btn:focus-visible,
+  .chapter-upload-btn:hover,.chapter-upload-btn:focus-visible{ border-color:var(--accent); }
+  .sidebar-image-slot .chapter-ai-btn,.sidebar-image-slot .chapter-upload-btn{
+                 width:38px; height:38px; min-height:38px; top:8px; right:8px; }
+  .sidebar-image-slot .chapter-upload-btn{ right:54px; }
+  .sidebar-image-slot .chapter-ai-btn svg,.sidebar-image-slot .chapter-upload-btn svg{
+                 width:20px; height:20px; }
   /* Previous/Next for scenes, pages, chapters and audio files:
      compact icon groups in their own player row, wrapping on phones. */
   .player-nav{ display:flex; align-items:center; gap:.35rem .9rem; flex-wrap:nowrap;
@@ -974,8 +1010,9 @@
     #scrub{ height:30px; }
     #playerThumbSlot{ margin-right:.55rem; }
     #playerThumbSlot .player-thumb{ border-radius:10px; }
-    #playerThumbSlot .chapter-ai-btn{ width:28px; height:28px; min-height:28px;
-             top:4px; right:4px; }
+    #playerThumbSlot .chapter-ai-btn,#playerThumbSlot .chapter-upload-btn{
+             width:28px; height:28px; min-height:28px; top:4px; right:4px; }
+    #playerThumbSlot .chapter-upload-btn{ right:36px; }
     .sidebar-image-slot .player-thumb{ aspect-ratio:21/9; }
     #player{ padding-left:.7rem; padding-right:.7rem; } }
 
@@ -1429,6 +1466,7 @@
   <symbol id="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></symbol>
   <symbol id="i-external" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6M10 14L21 3"/></symbol>
   <symbol id="i-notes" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h13a1 1 0 0 1 1 1v17l-3.5-2.2L12 21l-3.5-2.2L5 21z"/><path d="M8.5 8h7M8.5 12h7"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></symbol>
   <symbol id="i-sparkles" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.7 4.6L18 9.3l-4.3 1.7L12 15.6l-1.7-4.6L6 9.3l4.3-1.7z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></symbol>
   <symbol id="i-page" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h6M9 17h6"/></symbol>
   <symbol id="i-chev-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5L8 12l6.5 7"/></symbol>
@@ -1735,7 +1773,7 @@
 
 <footer id="player" hidden>
   <div class="player-inner">
-      <div id="playerThumbSlot"><div class="player-thumb" id="playerThumb" tabindex="0" role="button" aria-label="Chapter image — click to enlarge; hover or focus shows the prompt used to create it" title="Chapter image — click to enlarge"><img id="playerThumbImg" alt="" hidden><svg id="playerThumbPlaceholder" aria-hidden="true"><use href="#i-book"/></svg><span class="chapter-image-caption" id="playerThumbCaption"></span><button type="button" class="chapter-ai-btn" id="chapterImageAiBtn" hidden aria-label="Generate an AI image for this chapter instead of the uploaded image" title="Generate AI chapter image"><svg aria-hidden="true"><use href="#i-sparkles"/></svg></button></div></div>
+      <div id="playerThumbSlot"><div class="player-thumb" id="playerThumb" tabindex="0" role="button" aria-label="Chapter image — click to enlarge; hover or focus shows the prompt used to create it" title="Chapter image — click to enlarge"><img id="playerThumbImg" alt="" hidden><svg id="playerThumbPlaceholder" aria-hidden="true"><use href="#i-book"/></svg><span class="chapter-image-caption" id="playerThumbCaption"></span><button type="button" class="chapter-ai-btn" id="chapterImageAiBtn" hidden aria-label="Generate an AI image for this chapter instead of the uploaded image" title="Generate AI chapter image"><svg aria-hidden="true"><use href="#i-sparkles"/></svg></button><button type="button" class="chapter-upload-btn" id="chapterImageUploadBtn" hidden aria-label="Upload an existing image for this scene" title="Upload an existing image for this scene"><svg aria-hidden="true"><use href="#i-plus"/></svg></button></div></div>
     <div class="player-top">
       <button class="icon-btn" id="back15Btn" aria-label="Back 15 seconds"><svg><use href="#i-back15"/></svg></button>
       <button class="icon-btn" id="playBtn" aria-label="Play"><svg><use id="playIcon" href="#i-play"/></svg></button>
@@ -18335,8 +18373,18 @@ function updatePlayerThumbnail(chapter, scene){
         : "Scene image for " + shownTitle)
     : "";
   const thumb = $("playerThumb"), aiBtn = $("chapterImageAiBtn");
+  const uploadBtn = $("chapterImageUploadBtn");
   const uploaded = chapterImageIsUploaded(shown);
-  if(aiBtn) aiBtn.hidden = !uploaded;
+  /* No usable image of the scene's own — the book cover standing in
+     counts as no image — so offer both ways to give it one right on
+     the thumbnail: AI to create one, + to upload an existing image.
+     An uploaded image keeps only its existing AI replacement button;
+     a generated image keeps the scene card's replace/regenerate
+     controls and gets no overlay buttons here. */
+  const noOwnImage = !!shown && !isUsableSceneImage(shown);
+  if(thumb) thumb.dataset.sceneKey = shown ? shown.key : "";
+  if(aiBtn) aiBtn.hidden = !(uploaded || noOwnImage);
+  if(uploadBtn) uploadBtn.hidden = !noOwnImage;
   if(thumb){
     thumb.setAttribute("aria-label", shown
       ? "Chapter image for " + shownTitle +
@@ -18353,16 +18401,26 @@ function updatePlayerThumbnail(chapter, scene){
     thumb.title = uploaded
       ? "Uploaded chapter image — click to enlarge, hover for the AI prompt, or use the AI icon to generate one"
       : showingCover
-        ? "Book cover shown until this scene’s image is created — click to enlarge, hover to see the scene prompt"
+        ? "Book cover shown until this scene’s image is created — use the AI button to create one or + to upload an existing image; click to enlarge, hover to see the scene prompt"
         : isUsableSceneImage(shown)
         ? "Chapter image — click to enlarge, hover to see its prompt"
+        : shown
+        ? "No scene image yet — use the AI button to create one or + to upload an existing image; hover to see the scene prompt"
         : "Chapter image — hover to see its prompt";
   }
   if(aiBtn && shown){
-    aiBtn.setAttribute("aria-label",
-      "Generate an AI image for " + shownTitle +
-      " instead of the uploaded image");
-    aiBtn.title = "Generate AI chapter image (hover to see the prompt)";
+    aiBtn.setAttribute("aria-label", uploaded
+      ? "Generate an AI image for " + shownTitle +
+        " instead of the uploaded image"
+      : "Create an AI image for " + shownTitle);
+    aiBtn.title = uploaded
+      ? "Generate AI chapter image (hover to see the prompt)"
+      : "Create an AI image for this scene";
+  }
+  if(uploadBtn && shown){
+    uploadBtn.setAttribute("aria-label",
+      "Upload an existing image for " + shownTitle);
+    uploadBtn.title = "Upload an existing image for this scene";
   }
   const promptPop = $("chapterImagePromptPopover");
   if(promptPop && !promptPop.hidden) fillChapterImageText(false);
@@ -18534,9 +18592,15 @@ function scheduleHidePopover(pop){
 }
 function fillChapterImageText(confirmMode){
   const pop = $("chapterImagePromptPopover");
-  const chapter = currentChapter();
-  const scene = currentScene() ||
-    (chapter && chapter.scenes && chapter.scenes[0]) || chapter;
+  /* the thumbnail may show a scene the reader scrolled to rather
+     than the playback scene; describe (and act on) that scene */
+  const displayed = findSceneByKey(
+    ($("playerThumb") || {}).dataset &&
+    $("playerThumb").dataset.sceneKey);
+  const scene = displayed || currentScene() ||
+    ((currentChapter() || {}).scenes &&
+     currentChapter().scenes[0]) || currentChapter();
+  const chapter = (scene && chapterOfScene(scene)) || currentChapter();
   if(!pop || !chapter || !scene || !state.bookOpen){ if(pop) pop.hidden = true; return; }
   const multi = chapter.scenes && chapter.scenes.length > 1;
   const uploaded = chapterImageIsUploaded(scene);
@@ -18623,6 +18687,9 @@ function fillCliffNotes(){
 }
 (function initHoverPopovers(){
   const thumb = $("playerThumb"), aiBtn = $("chapterImageAiBtn");
+  const uploadBtn = $("chapterImageUploadBtn");
+  const displayedScene = () =>
+    findSceneByKey(thumb.dataset.sceneKey) || currentScene();
   const cliffBtn = $("cliffNotesBtn");
   const promptPop = $("chapterImagePromptPopover");
   const cliffPop = $("cliffNotesPopover");
@@ -18648,7 +18715,7 @@ function fillCliffNotes(){
   const openLightbox = () => {
     lightboxReturnFocus = thumb;
     const chapter = currentChapter();
-    const scene = currentScene() ||
+    const scene = displayedScene() ||
       (chapter && chapter.scenes && chapter.scenes[0]) || chapter;
     const display = sceneDisplayImage(scene);
     if(!lightbox || !scene || !display) return false;
@@ -18727,11 +18794,15 @@ function fillCliffNotes(){
   });
   thumb.addEventListener("click", e => {
     if(aiBtn && aiBtn.contains(e.target)) return;
+    if(uploadBtn && uploadBtn.contains(e.target)) return;
     if(openLightbox()) return;
     if(popoverPinned === promptPop && !promptPop.hidden) hidePopover(promptPop, true);
     else openImageText(true);
   });
   thumb.addEventListener("keydown", e => {
+    /* the AI / + buttons inside the thumbnail keep their own
+       keyboard activation */
+    if(e.target !== thumb) return;
     if(e.key === "Enter" || e.key === " "){
       e.preventDefault(); e.stopPropagation();
       if(openLightbox()) return;
@@ -18741,10 +18812,26 @@ function fillCliffNotes(){
   });
   if(aiBtn) aiBtn.addEventListener("click", e => {
     e.stopPropagation();
-    const scene = currentScene();
+    const scene = displayedScene();
     if(!scene) return;
-    aiConfirmChapterKey = scene.key;
-    openImageText(true, true);
+    if(chapterImageIsUploaded(scene)){
+      /* replacing an upload still asks first, as before */
+      aiConfirmChapterKey = scene.key;
+      openImageText(true, true);
+      return;
+    }
+    /* no image yet: create one straight away — the result is
+       offered for accept/reject before anything is saved */
+    hidePopover(promptPop, true);
+    generateScenes([scene], !!scene.image);
+  });
+  if(uploadBtn) uploadBtn.addEventListener("click", e => {
+    e.stopPropagation();
+    const scene = displayedScene();
+    if(!scene) return;
+    hidePopover(promptPop, true);
+    sceneUploadChapterKey = scene.key;
+    $("sceneImageInput").click();
   });
   cliffBtn.addEventListener("click", () => {
     if(popoverPinned === cliffPop && !cliffPop.hidden) hidePopover(cliffPop, true);
@@ -18973,27 +19060,57 @@ function sceneMainLineHtml(scene, multi){
     : "<br>Main character: none identified in " +
       (multi ? "this scene" : "this chapter");
 }
+/* The two ways to give a scene an image, shown on its image area
+   whenever it has no usable image of its own — the book cover
+   standing in counts as no image. AI creates one (offered for
+   accept/reject before anything is saved, via the same generate
+   action as the button below); + uploads an existing image. A
+   scene that already has a usable image keeps the replace /
+   regenerate controls below and gets no overlay buttons. */
+function sceneImageActionsHtml(scene, title){
+  if(isUsableSceneImage(scene)) return "";
+  return '<div class="scene-image-actions">' +
+    '<button type="button" class="scene-image-action" ' +
+    'data-scene-act="generate" data-scene-key="' + esc(scene.key) +
+    '" aria-label="Create an AI image for ' + esc(title) +
+    '" title="Create an AI image for this scene">' +
+    '<svg aria-hidden="true"><use href="#i-sparkles"/></svg>AI</button>' +
+    '<button type="button" class="scene-image-action plus" ' +
+    'data-scene-act="upload" data-scene-key="' + esc(scene.key) +
+    '" aria-label="Upload an existing image for ' + esc(title) +
+    '" title="Upload an existing image for this scene">' +
+    '<svg aria-hidden="true"><use href="#i-plus"/></svg></button></div>';
+}
 /* Scene image thumbnail: clicking it enlarges the image (the
    enlarged view also offers Adjust framing / Crop to square). */
 function sceneThumbHtml(scene, title){
+  const actions = sceneImageActionsHtml(scene, title);
   if(scene.image && isSafeSceneDataUrl(scene.image.dataUrl))
-    return '<button type="button" class="scene-thumb-btn" ' +
+    return '<div class="scene-thumb-wrap">' +
+      '<button type="button" class="scene-thumb-btn" ' +
       'data-scene-act="enlarge" data-scene-key="' + esc(scene.key) +
       '" aria-label="Enlarge scene image for ' + esc(title) +
       '" title="Click to enlarge — framing / square crop is in the enlarged view">' +
       '<img class="scene-thumb" alt="Scene image for ' + esc(title) +
-      '" src="' + esc(scene.image.dataUrl) + '"></button>';
+      '" src="' + esc(scene.image.dataUrl) + '"></button>' +
+      actions + "</div>";
   /* no scene image yet: the book cover stands in for it */
   const display = sceneDisplayImage(scene);
-  if(!display) return "";
-  return '<button type="button" class="scene-thumb-btn" ' +
+  if(!display)
+    return '<div class="scene-thumb-wrap">' +
+      '<div class="scene-thumb scene-thumb-placeholder" role="img" ' +
+      'aria-label="No scene image yet for ' + esc(title) + '">' +
+      '<svg aria-hidden="true"><use href="#i-book"/></svg>' +
+      "<span>No scene image yet</span></div>" + actions + "</div>";
+  return '<div class="scene-thumb-wrap">' +
+    '<button type="button" class="scene-thumb-btn" ' +
     'data-scene-act="enlarge" data-scene-key="' + esc(scene.key) +
     '" aria-label="Enlarge book cover shown for ' + esc(title) +
     ' until its scene image is created" ' +
     'title="Book cover shown until this scene’s image is created — click to enlarge">' +
     '<img class="scene-thumb" alt="Book cover shown for ' +
     esc(title) + ' until its scene image is created" src="' +
-    esc(display.dataUrl) + '"></button>';
+    esc(display.dataUrl) + '"></button>' + actions + "</div>";
 }
 function sceneImageMetaText(scene){
   if(scene.image)
@@ -30960,6 +31077,9 @@ function buildStandaloneHtml(){
   }
   const aiBtn = q("#chapterImageAiBtn");
   if(aiBtn) aiBtn.hidden = true;
+  const uploadBtn = q("#chapterImageUploadBtn");
+  if(uploadBtn) uploadBtn.hidden = true;
+  if(thumbEl) thumbEl.removeAttribute("data-scene-key");
   const cliffBtn = q("#cliffNotesBtn");
   if(cliffBtn) cliffBtn.setAttribute("aria-expanded", "false");
   if(thumbEl){
