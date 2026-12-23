@@ -1127,10 +1127,17 @@
   }
 
   /* ---------- modal / toast / status ---------- */
-  #modalBackdrop,#catalogBackdrop,#modelBackdrop,#charactersBackdrop,#mergeBackdrop,#repoImportBackdrop{ position:fixed; inset:0; background:rgba(20,16,8,.55); z-index:80; display:none; align-items:center; justify-content:center; padding:1rem; }
+  #modalBackdrop,#catalogBackdrop,#modelBackdrop,#charactersBackdrop,#mergeBackdrop,#repoImportBackdrop,#generatedImageBackdrop{ position:fixed; inset:0; background:rgba(20,16,8,.55); z-index:80; display:none; align-items:center; justify-content:center; padding:1rem; }
   #modelBackdrop{ z-index:85; }
   #repoImportBackdrop{ z-index:86; }
-  #modalBackdrop.on,#catalogBackdrop.on,#modelBackdrop.on,#charactersBackdrop.on,#mergeBackdrop.on,#repoImportBackdrop.on{ display:flex; }
+  /* Accept/reject offer for a generated image: above every other
+     dialog, since generation waits on the choice. */
+  #generatedImageBackdrop{ z-index:96; }
+  #modalBackdrop.on,#catalogBackdrop.on,#modelBackdrop.on,#charactersBackdrop.on,#mergeBackdrop.on,#repoImportBackdrop.on,#generatedImageBackdrop.on{ display:flex; }
+  .generated-image-compare{ display:flex; gap:1rem; flex-wrap:wrap; margin-top:.8rem; }
+  .generated-image-compare figure{ margin:0; flex:1 1 220px; min-width:0; }
+  .generated-image-compare img{ width:100%; max-height:52vh; object-fit:contain; border-radius:12px; border:1px solid var(--line); background:var(--paper); display:block; }
+  .generated-image-compare figcaption{ font-size:.85rem; color:var(--muted); margin-top:.4rem; line-height:1.45; }
   .merge-report{ max-height:52vh; overflow:auto; text-align:left; }
   .merge-report h3{ margin:1rem 0 .35rem; font-size:.95rem; }
   .merge-report ul{ margin:.2rem 0 .6rem; padding-left:1.2rem; }
@@ -1313,6 +1320,7 @@
   <symbol id="i-people" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><path d="M16 5.2a3.5 3.5 0 0 1 0 5.9M17.5 14.9c2.1.7 3.5 2.5 3.5 5.1"/></symbol>
   <symbol id="i-upload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></symbol>
   <symbol id="i-catalog" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M12 6v7M8.5 9.5h7"/></symbol>
+  <symbol id="i-cloud" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/><path d="M12 11v5.5m0 0L9.8 14.3M12 16.5l2.2-2.2"/></symbol>
 </defs></svg>
 
 <div id="readerBg" aria-hidden="true">
@@ -1424,7 +1432,7 @@
       <div id="anchorList" style="margin-top:.8rem"></div>
     </div>
     <div class="panel" id="panel-scenes" hidden>
-      <p class="hint info-text" data-info-label="About chapter scenes"><strong>Chapter scenes.</strong> For each chapter you can generate an image, or upload/select your own image from this device instead. Generation first identifies, on this device, the main character covered in the chapter — weighting opening/POV presence, name and pronoun frequency, dialogue and action across the whole chapter — assumes any existing image for a chapter — especially one you uploaded — includes that chapter’s main character, identifies that character automatically (you never have to tag or describe anyone, and generation never pauses to ask), builds their appearance description from that image analysed on this device together with details found in the book text, then finds the scene most of the chapter takes place in and mines that part of the chapter text for its concrete description — who is present, where each person is (at the table in the foreground, in the background, across the room), what each person is doing, and the furniture, props, activity and lighting around them, in the chapter’s own words as far as they can be carried concisely (for example, two people at a kitchen table playing dominoes while a third listens in the background). The prompt sent to the image service follows one fixed shape with only concrete visual description: a composition lead (medium shot, eye level, the main character large in the foreground), the main character with that appearance description as the unmistakable main subject actively participating in the scene, the majority scene with those mined descriptive sentences, the concrete key elements (props and lighting) in the scene plus a line for each secondary or background character actually in it giving their placement, what they are doing, and their fixed appearance description, and a full Style description derived from your existing images (medium and brushwork, palette with hex values, lighting, contrast, saturation, colour temperature, detail, vignette and composition). Instructions meant for this app — matching your reference images, keeping a character identical, scene-only framing — are never sent as prompt text, since the service cannot see your images. The image is created with a free no-API-key service (Pollinations; an Openverse photo fallback is used only when no main character is identified, since a stock photo cannot show your character); that scene description and the character descriptors are sent to the service, so skip generation for private texts and upload your own image instead (uploads are never sent anywhere, and stay unchanged). A comprehensive negative prompt accompanies every generation (empty room/interior/landscape/street, no people, main character absent, tiny distant figure, hidden face, framed or held paintings, picture within picture, easel, gallery or museum wall, foreground objects presenting the scene, book and book pages, border, white margin, text and typography, dolls and figurines, deformed hands, blur, and black-and-white/grayscale/sepia/desaturated unless this book’s established style really is monochrome). The scene-only rules are acceptance criteria checked on the created image, not prompt text: before an image is accepted it is checked on this device for a person (face detection where the browser provides it, otherwise a face/skin-region check) and for a frame, border or margin presenting the scene. A rejected image is retried automatically with a simplified character-focused prompt and a new seed, up to three attempts; if all fail, the previous image — especially one you uploaded — is kept unchanged and the failure is reported instead of saving an empty or framed scene. No title is added to the image itself; the chapter title stays in the player/reader overlay text instead. <strong>Show prompt</strong>, <strong>Copy prompt</strong> and hovering the chapter image all show the exact prompt and negative prompt. The current chapter’s image also shows at the bottom of the side panel while the side panel is open, on every tab (Audio, Pages, Sync, Scenes, Characters and Bookmarks), when it fits within a quarter of the side panel’s height — larger than that, it stays on the player controls instead, at the far left beside the three lines of playback controls, as it also does when the side panel is hidden. The player controls always span those three lines and set the player’s height; the image resizes to that height when it fits beside them and shrinks to the space left when it does not, never taking more than half the player width (half is a cap, not a target — it does not expand toward it) and never making the player taller. If it would take half or more of the width it falls back to the side panel while the side panel is open, and shrinks to fit in the player while the side panel is hidden so it stays visible. Hovering or focusing that image shows the prompt text used to create it, and clicking or tapping it opens it enlarged at 80% of the screen on a dimmed backdrop (close with the × button, a click on the backdrop, or Escape — playback keeps playing and its position does not change). If the image was uploaded, the AI-image icon on it offers to generate a replacement instead, showing the prompt that would be used, without opening the enlarged view. The notes icon in the player shows the chapter’s short auto summary; the placeholder for a chapter with no image yet follows the same rule. Images cached by an older version with the title baked into a bottom banner are cleaned automatically where that banner can be cropped off reliably; any that can’t be are marked in this tab for regeneration and are not used as the background, thumbnail or MP3 cover art until regenerated. Either way the image appears automatically as the background behind the reader text while that chapter is current — updating as you scroll or as playback moves between chapters, with a readability overlay so the text stays legible; adjust its opacity with the slider below or the Background slider in the top controls (the two stay in sync and your setting is remembered). A chapter with no image yet keeps the normal background. The image is also cached with the book’s catalog entry in this browser, and embedded as cover art when you download that track’s captioned MP3. <strong>Copy prompt</strong> copies that exact prompt and negative prompt so you can use them in another image tool. <strong>Style &amp; character consistency:</strong> new generated images follow the style of the images already created for the book, especially manually added ones. Existing images are analysed on this device only (dominant palette, brightness, contrast, saturation, colour temperature, detail, lighting and composition). When you have manually added images, they alone define the style — generated images are excluded from the profile so a bad generation cannot pull later images toward its look — and that style description is included in every new prompt. Recurring named characters are identified from the book text on this device, automatically. An existing image for a chapter is assumed to include that chapter’s main character and is automatically identified with them — no tagging or confirmation is ever asked. Their appearance description is created automatically by analysing the existing image on this device (the colours and regions of hair and beard, skin and clothing around the likely face) together with appearance details found in the book text (age, hair, beard, build, clothing, role) — for example “elderly man, full white beard, weathered face, blue work shirt” — and those concrete descriptors are what every prompt for chapters they appear in carries. If no image or description exists for a character yet, the description is built from the book text alone and recorded in the registry below so later images keep the same look. Your uploaded images are analysed only on this device and are never sent to any service for identification or description. Each chapter in the list below names its identified main character, whether a reference image exists for them, and the majority scene that will be staged. One per-book base seed anchors style and character consistency, while the actual seed varies by chapter, regeneration and retry attempt so a failed image is never simply reproduced. The free service used here takes a text prompt, a negative prompt and a seed only — it has no reference-image input this app can use without uploading your images, which this app never does, so your uploaded reference image itself is never sent; consistency comes from the concrete style and character descriptors in the prompt, not a guarantee of identical faces. The style profile and character descriptions are shown below if you want to view, edit or clear them — editing is optional and never required; your corrections are remembered with the book. <strong>Multiple scenes per chapter:</strong> right-click (or long-press on touch) a sentence in the reader text and choose <strong>Split scene here</strong> to start a new scene at that sentence — there is no limit on how many scenes a chapter can have. Each scene covers the text from its split point to the next split (or the chapter end), gets its own image (generate, upload, replace or remove it below), and its prompt is built from that scene's text segment only: the main character of that segment, the majority scene within it mined for who is present, foreground/background placement, what each person is doing and the props around them, the fixed character appearance descriptions, the book style and the negative prompt. During playback the reader background, the player thumbnail and the current scene marked below switch automatically (crossfading) as the highlight crosses a split, and scrolling switches them to the scene in view. Scenes are listed under their chapter in reading order with their start page and opening words; you can rename a scene, jump to its start, move its split point, or merge it back into the previous scene. To move a split, right-click (or long-press) the text it should sit beside in the reader and choose <strong>Move split before this text</strong> (the scene starts at that sentence) or <strong>Move split after this text</strong> (it starts at the next sentence) — the nearest split in the chapter moves, and the menu names the scene it belongs to; or use Move split below to pick a specific scene first, then right-click its new position. A move that would leave a scene empty or cross a neighbouring split is disabled in the menu with the reason. Moving a split keeps the existing scene images; the prompts for the two scenes it separates are rebuilt from their new text segments when next shown or regenerated. Switching to the Scenes tab starts the list at the current chapter and scene — the current split scene within the chapter, marked Current and focused at the top of the list — so you don't have to scroll down to where you are. Splits, scene names, images and prompts are saved with the book's catalog entry and included in the catalog export backup; a chapter you never split stays a single scene exactly as before. A downloaded captioned MP3 uses the current scene's image as cover art when it belongs to that track's chapter, otherwise the chapter's first usable scene image. <strong>Adjust framing / Crop to square</strong> on any scene with an image (or from the enlarged image view — click a scene image to enlarge it) opens the framing editor on the original image: pan and zoom it inside a square frame — panning can go past the image's own edge, with the portrait (9:16), landscape (16:9) and safe-zone guidelines inside the square — then <strong>Create square image</strong> renders that framed region as a new square image (up to 1024&times;1024) used as the scene's background, player thumbnail and MP3 cover art. The original image is kept with the scene: adjusting the framing again re-crops from the original, <strong>Restore original</strong> brings it back, and both the square image and its original are included in the catalog export backup.</p>
+      <p class="hint info-text" data-info-label="About chapter scenes"><strong>Chapter scenes.</strong> For each chapter you can generate an image, or upload/select your own image from this device instead. Generation first identifies, on this device, the main character covered in the chapter — weighting opening/POV presence, name and pronoun frequency, dialogue and action across the whole chapter — assumes any existing image for a chapter — especially one you uploaded — includes that chapter’s main character, identifies that character automatically (you never have to tag or describe anyone, and generation never pauses to ask), builds their appearance description from that image analysed on this device together with details found in the book text, then finds the scene most of the chapter takes place in and mines that part of the chapter text for its concrete description — who is present, where each person is (at the table in the foreground, in the background, across the room), what each person is doing, and the furniture, props, activity and lighting around them, in the chapter’s own words as far as they can be carried concisely (for example, two people at a kitchen table playing dominoes while a third listens in the background). The prompt sent to the image service follows one fixed shape with only concrete visual description: a composition lead (medium shot, eye level, the main character large in the foreground), the main character with that appearance description as the unmistakable main subject actively participating in the scene, the majority scene with those mined descriptive sentences, the concrete key elements (props and lighting) in the scene plus a line for each secondary or background character actually in it giving their placement, what they are doing, and their fixed appearance description, and a full Style description derived from your existing images (medium and brushwork, palette with hex values, lighting, contrast, saturation, colour temperature, detail, vignette and composition). Instructions meant for this app — matching your reference images, keeping a character identical, scene-only framing — are never sent as prompt text, since the service cannot see your images. The image is created with a free no-API-key service (Pollinations; an Openverse photo fallback is used only when no main character is identified, since a stock photo cannot show your character); that scene description and the character descriptors are sent to the service, so skip generation for private texts and upload your own image instead (uploads are never sent anywhere, and stay unchanged). A comprehensive negative prompt accompanies every generation (empty room/interior/landscape/street, no people, main character absent, tiny distant figure, hidden face, framed or held paintings, picture within picture, easel, gallery or museum wall, foreground objects presenting the scene, book and book pages, border, white margin, text and typography, dolls and figurines, deformed hands, blur, and black-and-white/grayscale/sepia/desaturated unless this book’s established style really is monochrome). The scene-only rules are acceptance criteria checked on the created image, not prompt text: before an image is accepted it is checked on this device for a person (face detection where the browser provides it, otherwise a face/skin-region check) and for a frame, border or margin presenting the scene. A rejected image is retried automatically with a simplified character-focused prompt and a new seed, up to three attempts; if all fail, the previous image — especially one you uploaded — is kept unchanged and the failure is reported instead of saving an empty or framed scene. Every created scene image is then shown to you first with <strong>Accept / Reject</strong>: it is only added, or replaces the existing image (including one you uploaded), if you accept it; rejecting can regenerate a different image — offered the same way — or discard it, keeping the existing image untouched. Generating all missing scene images offers each created image one at a time the same way. No title is added to the image itself; the chapter title stays in the player/reader overlay text instead. <strong>Show prompt</strong>, <strong>Copy prompt</strong> and hovering the chapter image all show the exact prompt and negative prompt. The current chapter’s image also shows at the bottom of the side panel while the side panel is open, on every tab (Audio, Pages, Sync, Scenes, Characters and Bookmarks), when it fits within a quarter of the side panel’s height — larger than that, it stays on the player controls instead, at the far left beside the three lines of playback controls, as it also does when the side panel is hidden. The player controls always span those three lines and set the player’s height; the image resizes to that height when it fits beside them and shrinks to the space left when it does not, never taking more than half the player width (half is a cap, not a target — it does not expand toward it) and never making the player taller. If it would take half or more of the width it falls back to the side panel while the side panel is open, and shrinks to fit in the player while the side panel is hidden so it stays visible. Hovering or focusing that image shows the prompt text used to create it, and clicking or tapping it opens it enlarged at 80% of the screen on a dimmed backdrop (close with the × button, a click on the backdrop, or Escape — playback keeps playing and its position does not change). If the image was uploaded, the AI-image icon on it offers to generate a replacement instead, showing the prompt that would be used, without opening the enlarged view. The notes icon in the player shows the chapter’s short auto summary; the placeholder for a chapter with no image yet follows the same rule. Images cached by an older version with the title baked into a bottom banner are cleaned automatically where that banner can be cropped off reliably; any that can’t be are marked in this tab for regeneration and are not used as the background, thumbnail or MP3 cover art until regenerated. Either way the image appears automatically as the background behind the reader text while that chapter is current — updating as you scroll or as playback moves between chapters, with a readability overlay so the text stays legible; adjust its opacity with the slider below or the Background slider in the top controls (the two stay in sync and your setting is remembered). A chapter with no image yet keeps the normal background. The image is also cached with the book’s catalog entry in this browser, and embedded as cover art when you download that track’s captioned MP3. <strong>Copy prompt</strong> copies that exact prompt and negative prompt so you can use them in another image tool. <strong>Style &amp; character consistency:</strong> new generated images follow the style of the images already created for the book, especially manually added ones. Existing images are analysed on this device only (dominant palette, brightness, contrast, saturation, colour temperature, detail, lighting and composition). When you have manually added images, they alone define the style — generated images are excluded from the profile so a bad generation cannot pull later images toward its look — and that style description is included in every new prompt. Recurring named characters are identified from the book text on this device, automatically. An existing image for a chapter is assumed to include that chapter’s main character and is automatically identified with them — no tagging or confirmation is ever asked. Their appearance description is created automatically by analysing the existing image on this device (the colours and regions of hair and beard, skin and clothing around the likely face) together with appearance details found in the book text (age, hair, beard, build, clothing, role) — for example “elderly man, full white beard, weathered face, blue work shirt” — and those concrete descriptors are what every prompt for chapters they appear in carries. If no image or description exists for a character yet, the description is built from the book text alone and recorded in the registry below so later images keep the same look. Your uploaded images are analysed only on this device and are never sent to any service for identification or description. Each chapter in the list below names its identified main character, whether a reference image exists for them, and the majority scene that will be staged. One per-book base seed anchors style and character consistency, while the actual seed varies by chapter, regeneration and retry attempt so a failed image is never simply reproduced. The free service used here takes a text prompt, a negative prompt and a seed only — it has no reference-image input this app can use without uploading your images, which this app never does, so your uploaded reference image itself is never sent; consistency comes from the concrete style and character descriptors in the prompt, not a guarantee of identical faces. The style profile and character descriptions are shown below if you want to view, edit or clear them — editing is optional and never required; your corrections are remembered with the book. <strong>Multiple scenes per chapter:</strong> right-click (or long-press on touch) a sentence in the reader text and choose <strong>Split scene here</strong> to start a new scene at that sentence — there is no limit on how many scenes a chapter can have. Each scene covers the text from its split point to the next split (or the chapter end), gets its own image (generate, upload, replace or remove it below), and its prompt is built from that scene's text segment only: the main character of that segment, the majority scene within it mined for who is present, foreground/background placement, what each person is doing and the props around them, the fixed character appearance descriptions, the book style and the negative prompt. During playback the reader background, the player thumbnail and the current scene marked below switch automatically (crossfading) as the highlight crosses a split, and scrolling switches them to the scene in view. Scenes are listed under their chapter in reading order with their start page and opening words; you can rename a scene, jump to its start, move its split point, or merge it back into the previous scene. To move a split, right-click (or long-press) the text it should sit beside in the reader and choose <strong>Move split before this text</strong> (the scene starts at that sentence) or <strong>Move split after this text</strong> (it starts at the next sentence) — the nearest split in the chapter moves, and the menu names the scene it belongs to; or use Move split below to pick a specific scene first, then right-click its new position. A move that would leave a scene empty or cross a neighbouring split is disabled in the menu with the reason. Moving a split keeps the existing scene images; the prompts for the two scenes it separates are rebuilt from their new text segments when next shown or regenerated. Switching to the Scenes tab starts the list at the current chapter and scene — the current split scene within the chapter, marked Current and focused at the top of the list — so you don't have to scroll down to where you are. Splits, scene names, images and prompts are saved with the book's catalog entry and included in the catalog export backup; a chapter you never split stays a single scene exactly as before. A downloaded captioned MP3 uses the current scene's image as cover art when it belongs to that track's chapter, otherwise the chapter's first usable scene image. <strong>Adjust framing / Crop to square</strong> on any scene with an image (or from the enlarged image view — click a scene image to enlarge it) opens the framing editor on the original image: pan and zoom it inside a square frame — panning can go past the image's own edge, with the portrait (9:16), landscape (16:9) and safe-zone guidelines inside the square — then <strong>Create square image</strong> renders that framed region as a new square image (up to 1024&times;1024) used as the scene's background, player thumbnail and MP3 cover art. The original image is kept with the scene: adjusting the framing again re-crops from the original, <strong>Restore original</strong> brings it back, and both the square image and its original are included in the catalog export backup.</p>
       <div class="scene-bg-row">
         <label for="sceneIntensityScenes">Reader background opacity</label>
         <input id="sceneIntensityScenes" type="range" min="0" max="100" value="50" aria-label="Chapter background opacity">
@@ -1452,7 +1460,7 @@
         <button class="btn" id="rescanCharactersBtn" type="button"><svg aria-hidden="true"><use href="#i-search"/></svg>Rescan for new characters</button>
         <span class="characters-toolbar-note info-text" data-info-label="About this book’s character scan" id="characterScanNote">Names found by a rescan are never added silently — you tick the ones to import, including any you deleted before.</span>
       </div>
-      <p class="hint info-text" data-info-label="About characters"><strong>Characters.</strong> Every character detected in the book is listed here as a card showing only name and picture: clicking or tapping the picture shows it full screen, and clicking the name or anywhere else on the card opens its details (click again to close it). Characters with images always show first — uploaded photos, then generated images, then characters with no image yet — whatever the sort, and the Sort by dropdown at the top of each list orders each of those groups by Frequency (number of references, most first; the default) or by Name (A–Z). The shared library on the main page and the shared-library section below each have their own Sort by dropdown, with references totalled across your catalog books where known, and each list remembers its own choice. Uploading, removing or generating an image re-sorts the list straight away, and an open card stays open. Similar names stay separate people (for example Old Bob and Bob Freemark are never merged, and a lone shared first name such as “Bob” is counted for neither), while other names for the same person are merged as aliases. Every card, here and in the main-page library, shows its Aliases list with an add box and a remove × on each alias; aliases are other names for the same person, so references to any of them count for that character, scene prompts and character detection treat them as the same character, and a rescan never lists an alias as a new character. Adding an alias that is already another character is refused — use Merge into… instead. Merge into… on a card here merges this character into another character already in this book: the merged character’s name and its existing aliases become aliases of the target in this book, their reference counts combine, and the merged card is removed, while the shared character stays in the library for other books (merging in the main-page library instead merges the shared characters in every book, after a confirmation). The target keeps its own image and description; if the target has no image and the merged character does, that image carries over, an uploaded photo being preferred over a generated image. Removing a merge alias afterwards lets a rescan offer that name again as a separate character, unticked and marked previously deleted. Upload a photo or image of a character and it is analysed on this device only — the likely face region and the colours of hair, beard, skin and clothing around it — and combined with the appearance description inferred from the book text; the photo itself is never sent anywhere. That combined description is the one used when creating chapter scene images, for the main character and for other characters in a scene. If no image is uploaded, a character image is created from the book description in the book’s established style (the scene itself, edge to edge — no frame, border or text): when you first open this tab, images for the three most-referenced characters without one are created automatically, one at a time so the free image service is not hammered, and every other character’s image is created on demand with its Generate button; clicking a character’s empty placeholder inside their open card (or its Upload photo button) opens the photo picker instead. Clicking the picture on a closed card shows it full screen and never expands the card, regenerates, uploads or deletes anything. Clicking the image inside an open card opens the framing editor, where you can pan and zoom the source image within its frame — panning can go past the image&rsquo;s own edge, so a subject right at the edge of the original can still be moved into the centre, with a chequered area where the frame is left empty — and save the framing, kept per character, or per age variation in this book, used wherever the card image is shown, and included in the catalog export. The editor overlays the centred portrait (9:16) and landscape (16:9) crop guidelines and the safe zone that survives both (each can be toggled, all shown by default), updating live as you pan and zoom so the face and main subject can be kept inside the safe zone with scenery filling the rest — and it never regenerates over the image; Regenerate and Enlarge are their own buttons on the open card. You can replace an uploaded image, or remove it to return to a generated image, and you can edit a description if you want — editing is optional. Characters live in a shared character library outside any single book, so a book series reuses the same character image and description in every book: a character first seen in one book appears in the next with the same image and description, matched by name and aliases (similar names are never guessed — if a match is wrong you can unlink it and link a different shared character instead). Each book can carry an age variation of a character — an age and appearance adjustment with its own variant description and variant image, generated from the shared description adjusted for that book’s age or uploaded as a variant photo — without changing the shared character or any other book; scene images in that book use the variation, other books use the shared base. Deleting a book does not delete shared characters. Delete on a character card here removes that character from this book only — the shared character stays in the library for other books — and the deletion is remembered for this book, so reopening it, rebuilding the profile or generating scenes never re-adds them. Rescan for new characters reads the book again and lists every name found that is not already in the list, with reference counts, as a tick-box list (Select all / Select none included); only ticked characters are imported, and characters deleted before appear marked as previously deleted and start unticked, so ticking one is how you bring them back. When a new PDF that has never been scanned before is opened, its characters are added automatically and linked into the shared library without prompting; once a book has been scanned, new names only arrive through that rescan list. Deleting a character from the main-page library instead removes the shared character everywhere — library and every book it appears in — after a confirmation, and that deletion is remembered too. Characters, descriptions and images are saved with the book’s catalog entry, the shared library is saved separately in this browser, and both — image files and all, including per-book age variations — are included in the catalog export backup. Generated images use the same free Pollinations service as chapter scenes, so the character description and style text are sent to it; skip generation for private texts and upload your own image instead.</p>
+      <p class="hint info-text" data-info-label="About characters"><strong>Characters.</strong> Every character detected in the book is listed here as a card showing only name and picture: clicking or tapping the picture shows it full screen, and clicking the name or anywhere else on the card opens its details (click again to close it). Characters with images always show first — uploaded photos, then generated images, then characters with no image yet — whatever the sort, and the Sort by dropdown at the top of each list orders each of those groups by Frequency (number of references, most first; the default) or by Name (A–Z). The shared library on the main page and the shared-library section below each have their own Sort by dropdown, with references totalled across your catalog books where known, and each list remembers its own choice. Uploading, removing or generating an image re-sorts the list straight away, and an open card stays open. Similar names stay separate people (for example Old Bob and Bob Freemark are never merged, and a lone shared first name such as “Bob” is counted for neither), while other names for the same person are merged as aliases. Every card, here and in the main-page library, shows its Aliases list with an add box and a remove × on each alias; aliases are other names for the same person, so references to any of them count for that character, scene prompts and character detection treat them as the same character, and a rescan never lists an alias as a new character. Adding an alias that is already another character is refused — use Merge into… instead. Merge into… on a card here merges this character into another character already in this book: the merged character’s name and its existing aliases become aliases of the target in this book, their reference counts combine, and the merged card is removed, while the shared character stays in the library for other books (merging in the main-page library instead merges the shared characters in every book, after a confirmation). The target keeps its own image and description; if the target has no image and the merged character does, that image carries over, an uploaded photo being preferred over a generated image. Removing a merge alias afterwards lets a rescan offer that name again as a separate character, unticked and marked previously deleted. Upload a photo or image of a character and it is analysed on this device only — the likely face region and the colours of hair, beard, skin and clothing around it — and combined with the appearance description inferred from the book text; the photo itself is never sent anywhere. That combined description is the one used when creating chapter scene images, for the main character and for other characters in a scene. If no image is uploaded, a character image is created from the book description in the book’s established style (the scene itself, edge to edge — no frame, border or text): when you first open this tab, images for the three most-referenced characters without one are created automatically, one at a time so the free image service is not hammered, and every other character’s image is created on demand with its Generate button. Every generated character image is shown to you first with <strong>Accept / Reject</strong> and is only added, or replaces the existing image, if you accept it — including over an uploaded photo, with <strong>Generate AI image instead</strong> on the card; rejecting regenerates a different image, offered the same way, or discards it, keeping the existing image untouched. Clicking a character’s empty placeholder inside their open card (or its Upload photo button) opens the photo picker instead. Clicking the picture on a closed card shows it full screen and never expands the card, regenerates, uploads or deletes anything. Clicking the image inside an open card opens the framing editor, where you can pan and zoom the source image within its frame — panning can go past the image&rsquo;s own edge, so a subject right at the edge of the original can still be moved into the centre, with a chequered area where the frame is left empty — and save the framing, kept per character, or per age variation in this book, used wherever the card image is shown, and included in the catalog export. The editor overlays the centred portrait (9:16) and landscape (16:9) crop guidelines and the safe zone that survives both (each can be toggled, all shown by default), updating live as you pan and zoom so the face and main subject can be kept inside the safe zone with scenery filling the rest — and it never regenerates over the image; Regenerate and Enlarge are their own buttons on the open card. You can replace an uploaded image, or remove it to return to a generated image, and you can edit a description if you want — editing is optional. Characters live in a shared character library outside any single book, so a book series reuses the same character image and description in every book: a character first seen in one book appears in the next with the same image and description, matched by name and aliases (similar names are never guessed — if a match is wrong you can unlink it and link a different shared character instead). Each book can carry an age variation of a character — an age and appearance adjustment with its own variant description and variant image, generated from the shared description adjusted for that book’s age or uploaded as a variant photo — without changing the shared character or any other book; scene images in that book use the variation, other books use the shared base. Deleting a book does not delete shared characters. Delete on a character card here removes that character from this book only — the shared character stays in the library for other books — and the deletion is remembered for this book, so reopening it, rebuilding the profile or generating scenes never re-adds them. Rescan for new characters reads the book again and lists every name found that is not already in the list, with reference counts, as a tick-box list (Select all / Select none included); only ticked characters are imported, and characters deleted before appear marked as previously deleted and start unticked, so ticking one is how you bring them back. When a new PDF that has never been scanned before is opened, its characters are added automatically and linked into the shared library without prompting; once a book has been scanned, new names only arrive through that rescan list. Deleting a character from the main-page library instead removes the shared character everywhere — library and every book it appears in — after a confirmation, and that deletion is remembered too. Characters, descriptions and images are saved with the book’s catalog entry, the shared library is saved separately in this browser, and both — image files and all, including per-book age variations — are included in the catalog export backup. Generated images use the same free Pollinations service as chapter scenes, so the character description and style text are sent to it; skip generation for private texts and upload your own image instead.</p>
       <div id="characterList"><p class="hint">Load a book and its characters will appear here as cards showing name and picture — click a card for its details. Characters with images are shown first.</p></div>
     </div>
     <div class="panel" id="panel-bookmarks" hidden>
@@ -1670,7 +1678,7 @@
     <pre id="redirectsText">/drive-download  https://drive.usercontent.google.com/download  200
 /drive-folder  https://drive.google.com/embeddedfolderview  200
 /drive-doc-export/:id  https://docs.google.com/document/d/:id/export  200</pre>
-    <p>You can also just open the downloaded file directly in Chrome or Edge (from a folder or USB stick) — reading, playback, chapter scenes and speech recognition all work that way too; an internet connection is still needed for the libraries, fonts, links and any model download. It fetches the PDF.js text-extraction library and fonts from the internet, plus any PDF/audio links you paste. Your book catalog is saved in each browser separately; use Export in the catalog to carry it to your hosted copy. Export catalog makes a complete backup — catalog entries, links, all caption/image/character/bookmark info, the caption and image files themselves, anchors, track ranges, summaries, style/character profiles, per-book age variations and the shared character library. Every source given by link also has its origin recorded (the original link, provider, Drive id/resourcekey, filename and date added), so a lost file can be re-downloaded from its origin instead of being kept in the backup. Importing merges item by item with a preview — additions from both sides are kept, newer items win, conflicts are yours to choose, and local changes are never lost silently — so you can bounce between the Space, this hosted copy, and offline copies. On load, this page also checks for a Space backup published beside it at backups/latest.json and offers the same merge preview if it differs from this copy; exporting here and importing back into the Space works the other way. Books saved with local PDF/MP3 files keep those files in that browser’s storage only: the backup references them by name (their captions, images and bookmarks are included), and re-adding them after import re-links everything.</p>
+    <p>You can also just open the downloaded file directly in Chrome or Edge (from a folder or USB stick) — reading, playback, chapter scenes and speech recognition all work that way too; an internet connection is still needed for the libraries, fonts, links and any model download. It fetches the PDF.js text-extraction library and fonts from the internet, plus any PDF/audio links you paste. Your book catalog is saved in each browser separately; use Export in the catalog to carry it to your hosted copy. Export catalog makes a complete backup — catalog entries, links, all caption/image/character/bookmark info, the caption and image files themselves, anchors, track ranges, summaries, style/character profiles, per-book age variations and the shared character library. Every source given by link also has its origin recorded (the original link, provider, Drive id/resourcekey, filename and date added), so a lost file can be re-downloaded from its origin instead of being kept in the backup. Importing merges item by item with a preview — additions from both sides are kept, newer items win, conflicts are yours to choose, and local changes are never lost silently — so you can bounce between the Space, this hosted copy, and offline copies. On load, this page also checks for a Space backup published beside it at backups/latest.json and offers the same merge preview if it differs from this copy; after that offer, an Import Cloud backup button (cloud icon) beside Import catalog in the Catalog fetches the latest cloud backup on demand with the same merge preview, whether the offer was applied or dismissed. Exporting here and importing back into the Space works the other way. Books saved with local PDF/MP3 files keep those files in that browser’s storage only: the backup references them by name (their captions, images and bookmarks are included), and re-adding them after import re-links everything.</p>
     <p>You can also link straight to a book by adding parameters to the page address, for example <code>?title=My+Book&amp;pdf=DRIVE_PDF_LINK&amp;audio=DRIVE_MP3_LINK</code> (repeat <code>audio</code> for more chapters, or pass one Drive folder link as <code>audio</code>, and URL-encode each link).</p>
     </div>
     <div class="mrow">
@@ -1733,6 +1741,7 @@
     <div class="mrow">
       <button class="btn" id="catalogExportBtn"><svg><use href="#i-download"/></svg>Export catalog</button>
       <button class="btn" id="catalogImportBtn">Import catalog</button>
+      <button class="btn" id="catalogImportCloudBtn" type="button" hidden title="Fetch the latest cloud backup and merge it into this catalog"><svg aria-hidden="true"><use href="#i-cloud"/></svg><span>Import Cloud backup</span></button>
       <button class="btn" id="catalogImportRepoBtn" type="button" hidden title="Fetch the latest backup published to the repo and merge it into this catalog">Import from repo</button>
       <button class="btn" id="catalogClose">Close</button>
     </div>
@@ -1774,6 +1783,30 @@
     <div class="mrow">
       <button class="btn primary" id="repoImportYesBtn" type="button">Import</button>
       <button class="btn" id="repoImportNoBtn" type="button">Not now</button>
+    </div>
+  </div>
+</div>
+
+<div id="generatedImageBackdrop" role="dialog" aria-modal="true" aria-labelledby="generatedImageTitle">
+  <div class="modal wide">
+    <div class="modal-head">
+      <h2 id="generatedImageTitle">Generated image — accept it?</h2>
+    </div>
+    <p id="generatedImageIntro"></p>
+    <div class="generated-image-compare">
+      <figure id="generatedImageCurrentFig" hidden>
+        <img id="generatedImageCurrent" alt="">
+        <figcaption id="generatedImageCurrentCaption">Current image — kept if you reject</figcaption>
+      </figure>
+      <figure>
+        <img id="generatedImageNew" alt="">
+        <figcaption id="generatedImageNewCaption">Generated image — not saved yet</figcaption>
+      </figure>
+    </div>
+    <div class="mrow">
+      <button class="btn primary" id="generatedImageAcceptBtn" type="button">Accept image</button>
+      <button class="btn" id="generatedImageRegenBtn" type="button">Reject — regenerate</button>
+      <button class="btn" id="generatedImageDiscardBtn" type="button">Reject — discard</button>
     </div>
   </div>
 </div>
@@ -16589,6 +16622,95 @@ async function verifyGeneratedSceneImage(chapter, dataUrl){
   if(!stats) return { ok: false, reason: "the image could not be checked" };
   return sceneImagePersonCheck(stats);
 }
+/* ---- generated image accept/reject offer ----
+   Every AI-generated image (scene or character) is shown to the
+   user first and is only added — or replaces the existing
+   image, including one the user uploaded — if they accept it.
+   Rejecting either regenerates a different candidate (shown
+   again the same way) or discards it, keeping the existing
+   image untouched; Escape and a backdrop click discard.
+   Generation waits for the choice, and offers are serialized
+   so a scene and a character finishing together queue up
+   instead of stacking dialogs. Resolves "accept",
+   "regenerate", or "discard". */
+let generatedImageOfferChain = Promise.resolve();
+let generatedImageOfferResolve = null;
+let generatedImageOfferReturnFocus = null;
+function offerGeneratedImage(opts){
+  const run = () => showGeneratedImageOffer(opts || {});
+  const result = generatedImageOfferChain.then(run, run);
+  generatedImageOfferChain = result.then(() => {}, () => {});
+  return result;
+}
+function showGeneratedImageOffer(opts){
+  return new Promise(resolve => {
+    generatedImageOfferResolve = resolve;
+    generatedImageOfferReturnFocus = document.activeElement;
+    $("generatedImageTitle").textContent =
+      opts.title || "Generated image — accept it?";
+    $("generatedImageIntro").textContent = opts.intro || "";
+    const currentFig = $("generatedImageCurrentFig");
+    if(opts.currentDataUrl){
+      $("generatedImageCurrent").src = opts.currentDataUrl;
+      $("generatedImageCurrent").alt =
+        opts.currentAlt || "Current image";
+      $("generatedImageCurrentCaption").textContent =
+        opts.currentCaption ||
+        "Current image — kept if you reject";
+      currentFig.hidden = false;
+    }else{
+      $("generatedImageCurrent").removeAttribute("src");
+      currentFig.hidden = true;
+    }
+    $("generatedImageNew").src = opts.dataUrl;
+    $("generatedImageNew").alt =
+      opts.alt || "Generated image, not saved yet";
+    $("generatedImageNewCaption").textContent =
+      opts.newCaption || "Generated image — not saved yet";
+    $("generatedImageBackdrop").classList.add("on");
+    $("generatedImageAcceptBtn").focus();
+  });
+}
+function settleGeneratedImageOffer(choice){
+  if(!generatedImageOfferResolve) return;
+  const resolve = generatedImageOfferResolve;
+  generatedImageOfferResolve = null;
+  $("generatedImageBackdrop").classList.remove("on");
+  /* Drop the candidate from the DOM so a rejected image is not
+     kept around (or mistaken for the saved one). */
+  $("generatedImageNew").removeAttribute("src");
+  $("generatedImageCurrent").removeAttribute("src");
+  const back = generatedImageOfferReturnFocus;
+  generatedImageOfferReturnFocus = null;
+  if(back && back.isConnected && back.focus) back.focus();
+  resolve(choice);
+}
+$("generatedImageAcceptBtn").addEventListener("click",
+  () => settleGeneratedImageOffer("accept"));
+$("generatedImageRegenBtn").addEventListener("click",
+  () => settleGeneratedImageOffer("regenerate"));
+$("generatedImageDiscardBtn").addEventListener("click",
+  () => settleGeneratedImageOffer("discard"));
+$("generatedImageBackdrop").addEventListener("click", e => {
+  if(e.target === $("generatedImageBackdrop"))
+    settleGeneratedImageOffer("discard");
+});
+/* While the offer is open it owns the keyboard: Escape discards
+   (without also closing dialogs behind it), and playback keys
+   do not act behind the modal. Capture phase so this runs
+   before the page's other key handlers. */
+document.addEventListener("keydown", e => {
+  if(!$("generatedImageBackdrop").classList.contains("on")) return;
+  if(e.key === "Escape"){
+    e.preventDefault();
+    e.stopPropagation();
+    settleGeneratedImageOffer("discard");
+  }else if(e.code === "Space" || e.key === "ArrowLeft" ||
+           e.key === "ArrowRight" ||
+           e.key.toLowerCase() === "f"){
+    e.stopPropagation();
+  }
+}, true);
 async function generateScenes(chapters, regenerate){
   if(state.sceneJob){ toast("Scene generation is already running — cancel it first if you want to start over."); return; }
   const list = (chapters || []).filter(Boolean);
@@ -16597,7 +16719,7 @@ async function generateScenes(chapters, regenerate){
   state.sceneJob = job;
   $("generateAllScenesBtn").disabled = true;
   $("sceneProgress").hidden = false;
-  let done = 0;
+  let done = 0, discarded = 0;
   try{
     for(let i = 0; i < list.length; i++){
       const chapter = list[i];
@@ -16646,66 +16768,131 @@ async function generateScenes(chapters, regenerate){
       chapter.prompt = deriveSceneText(chapter);
       renderScenes();
       try{
-        /* Verify on-device that the generated image actually shows
-           a person before accepting it. An empty/framed landscape
-           is retried with a simplified character-focused prompt
-           and a new seed; if every attempt fails, the previous
-           image (especially a manually uploaded reference) is kept
-           and the failure is reported plainly — an empty scene
-           never replaces it. */
-        const maxAttempts = 3;
-        let accepted = null, lastReason = "";
-        for(let attempt = 0; attempt < maxAttempts; attempt++){
-          if(job.cancelled) throw { cancelled: true };
-          const seed = sceneSeedFor(baseSeed, chapter, regen, attempt,
-                                    seedSalt);
-          const prompt = attempt === 0 ? chapter.prompt
-                                       : simplifiedSceneText(chapter);
-          chapter.sceneStatus = (attempt
-            ? "That image was rejected (" + lastReason +
-              ") — retrying with a character-focused prompt, attempt " +
-              (attempt + 1) + " of " + maxAttempts + "…"
-            : "Generating…") +
-            (mainInfo.main ? " main character: " + mainInfo.main.name : "");
-          renderScenes();
-          const img = await fetchSceneImage(chapter, seed, job, label => {
-            $("sceneProgressLabel").textContent = label;
-            $("sceneProgressBar").style.width = Math.round((i + 0.5) / list.length * 100) + "%";
-          }, prompt);
-          if(job.cancelled) throw { cancelled: true };
-          chapter.sceneStatus = "Checking the image shows " +
-            (mainInfo.main ? mainInfo.main.name : "a person") + "…";
-          renderScenes();
-          const check = await verifyGeneratedSceneImage(chapter,
-                                                        img.dataUrl);
-          if(check.ok){
-            accepted = { img, seed, prompt, attempt };
+        /* Each candidate is verified on-device, then shown to the
+           user with Accept / Reject before anything is saved:
+           accepting adds it (replacing the existing image,
+           including an uploaded one), rejecting either generates
+           a different candidate to offer again or discards it,
+           keeping the existing image untouched. */
+        let offerRound = 0;
+        while(true){
+          /* Verify on-device that the generated image actually
+             shows a person before offering it. An empty/framed
+             landscape is retried with a simplified
+             character-focused prompt and a new seed; if every
+             attempt fails, the previous image (especially a
+             manually uploaded reference) is kept and the failure
+             is reported plainly — an empty scene never replaces
+             it. */
+          const maxAttempts = 3;
+          let accepted = null, lastReason = "";
+          for(let attempt = 0; attempt < maxAttempts; attempt++){
+            if(job.cancelled) throw { cancelled: true };
+            const seed = sceneSeedFor(baseSeed, chapter, regen,
+              attempt, seedSalt + offerRound * 104729);
+            const prompt = attempt === 0 ? chapter.prompt
+                                         : simplifiedSceneText(chapter);
+            chapter.sceneStatus = (attempt
+              ? "That image was rejected (" + lastReason +
+                ") — retrying with a character-focused prompt, attempt " +
+                (attempt + 1) + " of " + maxAttempts + "…"
+              : offerRound
+              ? "Generating a different image…"
+              : "Generating…") +
+              (mainInfo.main ? " main character: " + mainInfo.main.name : "");
+            renderScenes();
+            const img = await fetchSceneImage(chapter, seed, job, label => {
+              $("sceneProgressLabel").textContent = label;
+              $("sceneProgressBar").style.width = Math.round((i + 0.5) / list.length * 100) + "%";
+            }, prompt);
+            if(job.cancelled) throw { cancelled: true };
+            chapter.sceneStatus = "Checking the image shows " +
+              (mainInfo.main ? mainInfo.main.name : "a person") + "…";
+            renderScenes();
+            const check = await verifyGeneratedSceneImage(chapter,
+                                                          img.dataUrl);
+            if(check.ok){
+              accepted = { img, seed, prompt, attempt };
+              break;
+            }
+            lastReason = check.reason;
+          }
+          if(!accepted){
+            chapter.image = previousImage;
+            syncChapterSceneMirror(chapterOfScene(chapter));
+            chapter.sceneStatus = "";
+            chapter.sceneError = "Generation failed: after " + maxAttempts +
+              " attempts the image service kept returning an image " +
+              "that failed the scene check (" + lastReason + ")" +
+              (mainInfo.main ? " instead of " + mainInfo.main.name +
+                " in the scene itself" : "") +
+              ". " + (previousImage
+                ? (previousWasUpload
+                    ? "Your uploaded image was kept unchanged."
+                    : "The previous image was kept unchanged.")
+                : "No image was saved for this chapter.") +
+              " Try Regenerate again — each attempt uses a new seed.";
+            toast("Couldn’t generate a scene" +
+              (mainInfo.main ? " with " + mainInfo.main.name : "") +
+              " in it for “" + chapter.title + "” — " +
+              (previousImage ? "the previous image was kept." :
+                               "no image was saved.") +
+              " See the Scenes tab.");
             break;
           }
-          lastReason = check.reason;
-        }
-        if(!accepted){
-          chapter.image = previousImage;
-          syncChapterSceneMirror(chapterOfScene(chapter));
-          chapter.sceneStatus = "";
-          chapter.sceneError = "Generation failed: after " + maxAttempts +
-            " attempts the image service kept returning an image " +
-            "that failed the scene check (" + lastReason + ")" +
-            (mainInfo.main ? " instead of " + mainInfo.main.name +
-              " in the scene itself" : "") +
-            ". " + (previousImage
-              ? (previousWasUpload
-                  ? "Your uploaded image was kept unchanged."
-                  : "The previous image was kept unchanged.")
-              : "No image was saved for this chapter.") +
-            " Try Regenerate again — each attempt uses a new seed.";
-          toast("Couldn’t generate a scene" +
-            (mainInfo.main ? " with " + mainInfo.main.name : "") +
-            " in it for “" + chapter.title + "” — " +
-            (previousImage ? "the previous image was kept." :
-                             "no image was saved.") +
-            " See the Scenes tab.");
-        }else{
+          if(job.cancelled) throw { cancelled: true };
+          chapter.sceneStatus =
+            "Generated image ready — accept or reject it…";
+          renderScenes();
+          $("sceneProgressLabel").textContent =
+            "Generated image for “" + chapter.title +
+            "” is ready — accept or reject it to continue…";
+          const isPhoto = /Openverse/.test(accepted.img.source || "");
+          const choice = await offerGeneratedImage({
+            title: "Generated scene — accept it?",
+            intro: "Here’s the " +
+              (isPhoto ? "photo found" : "generated scene") +
+              " for “" + chapter.title + "”. " +
+              (previousImage
+                ? "It has not replaced " +
+                  (previousWasUpload ? "your uploaded image"
+                                     : "the current image") +
+                  " yet — accept it to use it instead, or reject " +
+                  "it and " +
+                  (previousWasUpload ? "your uploaded image"
+                                     : "the current image") +
+                  " stays exactly as it is."
+                : "Accept it to add it to this scene, or reject " +
+                  "it and no image will be saved for this scene."),
+            dataUrl: accepted.img.dataUrl,
+            alt: "Generated scene image for " + chapter.title +
+              ", not saved yet",
+            newCaption: (isPhoto
+              ? "Photo found via Openverse"
+              : "Generated image") + " — not saved yet",
+            currentDataUrl: previousImage
+              ? previousImage.dataUrl : null,
+            currentAlt: "Current image for " + chapter.title,
+            currentCaption: (previousWasUpload
+              ? "Your uploaded image"
+              : "Current image") + " — kept if you reject"
+          });
+          if(job.cancelled) throw { cancelled: true };
+          if(choice === "regenerate"){
+            offerRound++;
+            continue;
+          }
+          if(choice !== "accept"){
+            discarded++;
+            chapter.sceneStatus = "";
+            toast("Generated scene for “" + chapter.title +
+              "” discarded — " + (previousImage
+                ? (previousWasUpload
+                    ? "your uploaded image was kept unchanged."
+                    : "the previous image was kept unchanged.")
+                : "no image was saved for this scene."));
+            break;
+          }
           chapter.image = { dataUrl: accepted.img.dataUrl,
                             prompt: accepted.prompt,
                             negativePrompt: chapter.negativePrompt || "",
@@ -16720,6 +16907,7 @@ async function generateScenes(chapters, regenerate){
           syncChapterSceneMirror(chapterOfScene(chapter));
           cacheSceneImage(chapter);
           done++;
+          break;
         }
       }catch(err){
         chapter.sceneStatus = "";
@@ -16739,9 +16927,13 @@ async function generateScenes(chapters, regenerate){
     $("sceneProgress").hidden = true;
     renderScenes(); applySceneBackgrounds();
   }
-  if(done) toast(done + (done === 1 ? " scene image" : " scene images") + " ready behind the text.");
+  if(done) toast(done + (done === 1 ? " scene image" : " scene images") + " ready behind the text." +
+    (discarded ? " " + discarded + (discarded === 1
+      ? " generated image was" : " generated images were") +
+      " discarded, keeping the existing image." : ""));
   return done;
 }
+
 $("generateAllScenesBtn").addEventListener("click", () => {
   if(!state.chapters.length){ toast("Load a book first, then generate scene images."); return; }
   const targets = allScenes().filter(scene =>
@@ -17880,7 +18072,10 @@ function characterCardHtml(entry, allEntries){
     (variation
       ? '<button class="btn" data-char-act="generate" data-char-name="' +
         esc(name) + '">' +
-        (variation.portrait && variation.portrait.source === "generated"
+        (variation.portrait && variation.portrait.source === "uploaded"
+          ? "Generate variant AI image instead"
+          : variation.portrait &&
+            variation.portrait.source === "generated"
           ? "Regenerate variant image" : "Generate variant image") +
         "</button>" +
         '<button class="btn danger" data-char-act="remove-variation" ' +
@@ -17949,7 +18144,9 @@ function characterCardHtml(entry, allEntries){
     ? "Click the image to pan and zoom it within its frame. " +
       (entry.variation
         ? "Replace variant photo changes this book’s age-variation image only; the shared character is unchanged."
-        : "Replace photo updates the shared image and description for every book.")
+        : "Replace photo updates the shared image and description for every book.") +
+      " Generate AI image instead shows you the created image " +
+      "first — your uploaded photo is only replaced if you accept it."
     : generated
     ? "Click the image to pan and zoom it within its frame, use Regenerate below for a new image, or upload a photo to use your own image instead."
     : sharedShown
@@ -18084,14 +18281,15 @@ function characterCardHtml(entry, allEntries){
         "description.</p>" : "") +
     editHtml +
     '<div class="sbtns">' +
-    (!uploaded
-      ? '<button class="btn" data-char-act="generate" data-char-name="' +
-        esc(name) + '">' + (generated
-          ? (entry.variation ? "Regenerate variant image"
-                             : "Regenerate image")
-          : (entry.variation ? "Generate variant image"
-                             : "Generate image")) + "</button>"
-      : "") +
+    '<button class="btn" data-char-act="generate" data-char-name="' +
+    esc(name) + '">' + (uploaded
+      ? (entry.variation ? "Generate variant AI image instead"
+                         : "Generate AI image instead")
+      : generated
+      ? (entry.variation ? "Regenerate variant image"
+                         : "Regenerate image")
+      : (entry.variation ? "Generate variant image"
+                         : "Generate image")) + "</button>" +
     (portrait
       ? '<button class="btn" data-char-act="enlarge" data-char-name="' +
         esc(name) + '">Enlarge</button>' +
@@ -20177,13 +20375,9 @@ function queueCharacterPortrait(name, opts){
   opts = opts || {};
   const entry = characterEntryByName(name);
   if(!entry) return;
-  const ownPortrait = entryOwnPortrait(entry);
-  if(ownPortrait && ownPortrait.source === "uploaded"){
-    toast(name + " uses your uploaded image — clicking it enlarges " +
-      "it instead of regenerating. Remove the uploaded image to " +
-      "return to a generated one.");
-    return;
-  }
+  /* Generating over an uploaded photo is allowed: the created
+     image is offered first with Accept / Reject, and the
+     uploaded photo is only replaced if the user accepts it. */
   if(characterUiState.queue.some(j => j.name === name) ||
      characterUiState.status[name]) return;
   characterUiState.error[name] = "";
@@ -20213,16 +20407,8 @@ async function generateCharacterPortrait(job){
   const gen = state.bookGen;
   let entry = characterEntryByName(name);
   if(!entry){ characterUiState.status[name] = ""; return; }
-  const ownPortrait0 = entryOwnPortrait(entry);
-  if(ownPortrait0 && ownPortrait0.source === "uploaded"){
-    characterUiState.status[name] = "";
-    return;
-  }
   ensureCharacterDescription(entry);
   entry = characterEntryByName(name) || entry;
-  const record = entry.record;
-  const variation = record.variation;
-  const global = globalCharacterById(record.globalId);
   const previousPortrait = entryOwnPortrait(entry);
   const regen = (previousPortrait && previousPortrait.regen
     ? previousPortrait.regen : 0) + (job.regenerate ? 1 : 0);
@@ -20233,11 +20419,77 @@ async function generateCharacterPortrait(job){
   const seedSalt = job.regenerate ? (Date.now() % 90000) + 1 : 0;
   const negative = deriveNegativeText();
   const maxAttempts = 3;
-  let lastReason = "";
+  const cancelled = () => characterUiState.cancelNames.has(name) ||
+    gen !== state.bookGen;
   try{
-    for(let attempt = 0; attempt < maxAttempts; attempt++){
-      if(characterUiState.cancelNames.has(name) ||
-         gen !== state.bookGen){
+    /* Each candidate is verified on-device, then shown to the
+       user with Accept / Reject before anything is saved:
+       accepting adds it (replacing the existing image,
+       including an uploaded photo), rejecting either generates
+       a different candidate to offer again or discards it,
+       keeping the existing image untouched. */
+    let offerRound = 0;
+    while(true){
+      let lastReason = "", candidate = null;
+      for(let attempt = 0; attempt < maxAttempts; attempt++){
+        if(cancelled()){
+          characterUiState.cancelNames.delete(name);
+          characterUiState.status[name] = "";
+          characterUiState.error[name] =
+            "Image generation cancelled for " + name + ".";
+          renderCharacters(true);
+          return;
+        }
+        const seed = (baseSeed + (nameHash % 100000) +
+          regen * 7919 + attempt * 15485863 + seedSalt +
+          offerRound * 104729) % 1000000 || 1;
+        const prompt = characterPortraitPrompt(entry, attempt > 0);
+        characterUiState.status[name] = (attempt
+          ? "That image was rejected (" + lastReason +
+            ") — retrying, attempt " + (attempt + 1) + " of " +
+            maxAttempts + "…"
+          : offerRound
+          ? "Generating a different image of " + name + "…"
+          : "Generating an image of " + name + "…");
+        renderCharacters(true);
+        const url = "https://image.pollinations.ai/prompt/" +
+          encodeURIComponent(prompt) +
+          "?width=1024&height=1024&seed=" + seed +
+          "&nologo=true&model=flux&enhance=false&negative_prompt=" +
+          encodeURIComponent(negative);
+        const blob = await fetchImageBlob(url, 120000);
+        if(gen !== state.bookGen) return;
+        const dataUrl = await blobToSceneDataUrl(blob, 768, 0.82);
+        characterUiState.status[name] =
+          "Checking the image shows " + name + "…";
+        renderCharacters(true);
+        const stats = await analyzeSceneImage(
+          { key: "character-portrait:" + normWord(name) },
+          { dataUrl, updatedAt: "verify-" + Date.now() + "-" +
+            Math.random().toString(36).slice(2, 8) }).catch(() => null);
+        const check = stats ? sceneImagePersonCheck(stats)
+          : { ok: false, reason: "the image could not be checked" };
+        if(!check.ok){ lastReason = check.reason; continue; }
+        candidate = { dataUrl, prompt, seed };
+        break;
+      }
+      if(!candidate){
+        characterUiState.status[name] = "";
+        characterUiState.error[name] =
+          "Generation failed: after " + maxAttempts + " attempts the " +
+          "image service kept returning an image that failed the check (" +
+          lastReason + ") instead of " + name + " in the scene itself. " +
+          (previousPortrait
+            ? "The previous image was kept unchanged. "
+            : "No image was saved. ") +
+          "Try Generate again — each attempt uses a new seed — or upload a photo instead.";
+        renderCharacters(true);
+        if(!job.auto)
+          toast("Couldn’t generate an image of " + name +
+            " — see the Characters tab.");
+        return;
+      }
+      if(cancelled()){
         characterUiState.cancelNames.delete(name);
         characterUiState.status[name] = "";
         characterUiState.error[name] =
@@ -20245,51 +20497,82 @@ async function generateCharacterPortrait(job){
         renderCharacters(true);
         return;
       }
-      const seed = (baseSeed + (nameHash % 100000) +
-        regen * 7919 + attempt * 15485863 + seedSalt) % 1000000 || 1;
-      const prompt = characterPortraitPrompt(entry, attempt > 0);
-      characterUiState.status[name] = (attempt
-        ? "That image was rejected (" + lastReason +
-          ") — retrying, attempt " + (attempt + 1) + " of " +
-          maxAttempts + "…"
-        : "Generating an image of " + name + "…");
-      renderCharacters(true);
-      const url = "https://image.pollinations.ai/prompt/" +
-        encodeURIComponent(prompt) +
-        "?width=1024&height=1024&seed=" + seed +
-        "&nologo=true&model=flux&enhance=false&negative_prompt=" +
-        encodeURIComponent(negative);
-      const blob = await fetchImageBlob(url, 120000);
-      if(gen !== state.bookGen) return;
-      const dataUrl = await blobToSceneDataUrl(blob, 768, 0.82);
+      /* Offer against the image that is current right now — it
+         may have changed (e.g. a photo uploaded) while the
+         candidate was being generated. */
+      const freshEntry = characterEntryByName(name) || entry;
+      const currentPortrait = entryOwnPortrait(freshEntry);
+      const currentWasUpload = !!(currentPortrait &&
+        currentPortrait.source === "uploaded");
+      const variation = freshEntry.record.variation;
       characterUiState.status[name] =
-        "Checking the image shows " + name + "…";
+        "Generated image of " + name +
+        " ready — accept or reject it…";
       renderCharacters(true);
-      const stats = await analyzeSceneImage(
-        { key: "character-portrait:" + normWord(name) },
-        { dataUrl, updatedAt: "verify-" + Date.now() + "-" +
-          Math.random().toString(36).slice(2, 8) }).catch(() => null);
-      const check = stats ? sceneImagePersonCheck(stats)
-        : { ok: false, reason: "the image could not be checked" };
-      if(!check.ok){ lastReason = check.reason; continue; }
-      const freshEntry = characterEntryByName(name);
-      const freshOwn = freshEntry && entryOwnPortrait(freshEntry);
-      if(freshOwn && freshOwn.source === "uploaded"){
+      const choice = await offerGeneratedImage({
+        title: "Generated image of " + name + " — accept it?",
+        intro: "Here’s the generated image of " + name +
+          (variation ? " for this book’s age variation" : "") +
+          ". " + (currentPortrait
+            ? "It has not replaced " +
+              (currentWasUpload ? "your uploaded photo"
+                                : "the current image") +
+              " yet — accept it to use it instead, or reject " +
+              "it and " +
+              (currentWasUpload ? "your uploaded photo"
+                                : "the current image") +
+              " stays exactly as it is."
+            : "Accept it to add it as " + name + "’s image, or " +
+              "reject it and no image will be saved."),
+        dataUrl: candidate.dataUrl,
+        alt: "Generated image of " + name + ", not saved yet",
+        newCaption: "Generated image — not saved yet",
+        currentDataUrl: currentPortrait
+          ? currentPortrait.dataUrl : null,
+        currentAlt: "Current image of " + name,
+        currentCaption: (currentWasUpload
+          ? "Your uploaded photo"
+          : "Current image") + " — kept if you reject"
+      });
+      if(gen !== state.bookGen) return;
+      if(choice === "regenerate"){
+        offerRound++;
+        continue;
+      }
+      if(choice !== "accept"){
         characterUiState.status[name] = "";
+        characterUiState.error[name] = "";
         renderCharacters(true);
-        toast("Kept your uploaded photo of " + name +
-          " — the generated image was discarded instead of replacing it.");
+        toast("Generated image of " + name + " discarded — " +
+          (currentPortrait
+            ? (currentWasUpload
+                ? "your uploaded photo was kept unchanged."
+                : "the previous image was kept unchanged.")
+            : "no image was saved."));
         return;
       }
+      /* Accepted: only now is the image added / the existing
+         one (uploaded included) replaced, on the freshest
+         record for this character. */
+      const acceptEntry = characterEntryByName(name);
+      if(!acceptEntry){
+        characterUiState.status[name] = "";
+        renderCharacters(true);
+        return;
+      }
+      const record = acceptEntry.record;
+      const acceptVariation = record.variation;
+      const global = globalCharacterById(record.globalId);
       const portrait = {
-        dataUrl, source: "generated", fileName: "",
-        prompt, negativePrompt: negative, seed, regen,
-        description: entry.description,
+        dataUrl: candidate.dataUrl, source: "generated",
+        fileName: "", prompt: candidate.prompt,
+        negativePrompt: negative, seed: candidate.seed, regen,
+        description: acceptEntry.description,
         updatedAt: new Date().toISOString()
       };
-      if(variation){
-        variation.portrait = portrait;
-        variation.updatedAt = portrait.updatedAt;
+      if(acceptVariation){
+        acceptVariation.portrait = portrait;
+        acceptVariation.updatedAt = portrait.updatedAt;
       }else if(global){
         global.portrait = portrait;
         global.updatedAt = portrait.updatedAt;
@@ -20305,26 +20588,14 @@ async function generateCharacterPortrait(job){
       renderScenes(); renderCharacters(true);
       if(!job.auto)
         toast("Image of " + name + " ready" +
-          (variation
+          (acceptVariation
             ? " for this book’s age variation."
             : " — it is now the shared image for " + name +
               " in every book.") +
-          " Click it to regenerate.");
+          " Regenerate on the card creates a new one, shown " +
+          "to you before it replaces this one.");
       return;
     }
-    characterUiState.status[name] = "";
-    characterUiState.error[name] =
-      "Generation failed: after " + maxAttempts + " attempts the " +
-      "image service kept returning an image that failed the check (" +
-      lastReason + ") instead of " + name + " in the scene itself. " +
-      (previousPortrait
-        ? "The previous image was kept unchanged. "
-        : "No image was saved. ") +
-      "Try Generate again — each attempt uses a new seed — or upload a photo instead.";
-    renderCharacters(true);
-    if(!job.auto)
-      toast("Couldn’t generate an image of " + name +
-        " — see the Characters tab.");
   }catch(err){
     characterUiState.status[name] = "";
     characterUiState.error[name] =
@@ -20339,6 +20610,7 @@ async function generateCharacterPortrait(job){
         " — see the Characters tab.");
   }
 }
+
 /* Enlarged character image. From a collapsed card's picture it
    is the whole image full screen; the Enlarge button on an open
    card keeps the 80% view. Close with the × button, a click on
@@ -21203,8 +21475,10 @@ $("characterList").addEventListener("click", e => {
     openCharacterLightbox(entry, btn);
   }else if(act === "generate"){
     const own = entryOwnPortrait(entry);
-    queueCharacterPortrait(name,
-      { regenerate: !!(own && own.source === "generated") });
+    /* Regenerating over any existing image — uploaded included —
+       steps the seed; the created image is offered with
+       Accept / Reject before it replaces anything. */
+    queueCharacterPortrait(name, { regenerate: !!own });
   }else if(act === "cancel-generate"){
     characterUiState.queue = characterUiState.queue
       .filter(j => j.name !== name);
@@ -22427,6 +22701,9 @@ function resetCatalogForm(prefill){
 
 function openCatalogModal(prefill){
   if(prefill !== undefined) resetCatalogForm(prefill);
+  /* Import Cloud backup shows beside Import once a backup
+     import has been offered (see markCloudImportOffered). */
+  refreshCloudImportButton();
   renderCatalog();
   $("catalogBackdrop").classList.add("on");
   probeStorage().then(() => { updateStorageNotices(); });
@@ -24631,6 +24908,7 @@ async function checkForSpaceBackup(){
     if(decision.action !== "prompt"){
       if(decision.fingerprint && decision.reason === "nothing new")
         recordAutoBackupHandled(decision.fingerprint, "no-changes");
+      refreshCloudImportButton();
       return;
     }
     if(pendingCatalogImport) return;
@@ -24661,6 +24939,11 @@ async function checkForSpaceBackup(){
     $("mergeReport").innerHTML =
       renderMergeReport(decision.preview.report);
     $("mergeBackdrop").classList.add("on");
+    /* The backup has now been offered: from here on the catalog
+       keeps an Import Cloud backup button beside Import, so the
+       cloud backup can be fetched again on demand even after
+       this offer is dismissed or applied. */
+    markCloudImportOffered("space-backup-offer");
     $("mergeApplyBtn").focus();
   }catch(e){ /* offline or blocked: ignore gracefully */ }
 }
@@ -24705,9 +24988,11 @@ function renderMergeReport(report){
 }
 function closeMergePreview(){
   $("mergeBackdrop").classList.remove("on");
-  if(pendingCatalogImport && pendingCatalogImport.autoFingerprint)
+  if(pendingCatalogImport && pendingCatalogImport.autoFingerprint){
     recordAutoBackupHandled(pendingCatalogImport.autoFingerprint,
       "dismissed");
+    markCloudImportOffered("space-backup-dismissed");
+  }
   pendingCatalogImport = null;
 }
 $("mergeCancelBtn").addEventListener("click", closeMergePreview);
@@ -24729,8 +25014,10 @@ $("mergeApplyBtn").addEventListener("click", async () => {
   $("mergeBackdrop").classList.remove("on");
   const applied = await applyCatalogImport(pending.file,
     pending.parsed, choices);
-  if(autoFingerprint && applied)
+  if(autoFingerprint && applied){
     recordAutoBackupHandled(autoFingerprint, "applied");
+    markCloudImportOffered("space-backup-applied");
+  }
 });
 $("catalogImportBtn").addEventListener("click", () => $("catalogImportInput").click());
 $("catalogImportInput").addEventListener("change", async () => {
@@ -25070,16 +25357,28 @@ async function refreshEnrollmentStatus(){
   }
 }
 let repoImportBusy = false;
-async function importFromRepo(){
+/* opts.cloud: invoked from the catalog's Import Cloud backup
+   button — same enrolled repo source and merge flow, labelled
+   as the cloud backup the user asked for. */
+async function importFromRepo(opts){
+  const cloud = !!(opts && opts.cloud);
   if(repoImportBusy) return;
   if(!isApkContext()){
-    toast("Import from repo is only available in the app.");
+    toast(cloud
+      ? "Import Cloud backup from the repo is only available in the app."
+      : "Import from repo is only available in the app.");
     return;
   }
   repoImportBusy = true;
-  const btn = $("catalogImportRepoBtn");
-  const label = btn ? btn.textContent : "";
-  if(btn){ btn.disabled = true; btn.textContent = "Fetching from repo…"; }
+  const btn = cloud ? $("catalogImportCloudBtn")
+                    : $("catalogImportRepoBtn");
+  const labelEl = btn ? (btn.querySelector("span") || btn) : null;
+  const label = labelEl ? labelEl.textContent : "";
+  if(btn){
+    btn.disabled = true;
+    if(labelEl) labelEl.textContent = cloud
+      ? "Fetching cloud backup…" : "Fetching from repo…";
+  }
   try{
     const url = await repoSourceUrl();
     const res = await fetch(url, { cache: "no-store" });
@@ -25093,7 +25392,8 @@ async function importFromRepo(){
       throw new Error("the repo backup belongs to a different app");
     const parsed = parseCatalogImport(data);
     if(!parsed.books.length && !parsed.deletedBooks.length){
-      toast("No books found in the repo backup.");
+      toast(cloud ? "No books found in the cloud backup."
+                  : "No books found in the repo backup.");
       return;
     }
     /* Same merge preview/conflict flow as a manual file import:
@@ -25105,13 +25405,17 @@ async function importFromRepo(){
       parsed.characterLibrary, parsed.deletedCharacterLibrary,
       { incomingDeletedBooks: parsed.deletedBooks });
     pendingCatalogImport = {
-      file: { name: "repo backup", size: text.length },
+      file: { name: cloud ? "cloud backup" : "repo backup",
+              size: text.length },
       parsed, report: preview.report };
     const when = data.exportedAt
       ? new Date(data.exportedAt).toLocaleString() : null;
-    $("mergeTitle").textContent = "Import from repo — merge preview";
+    $("mergeTitle").textContent = cloud
+      ? "Import Cloud backup — merge preview"
+      : "Import from repo — merge preview";
     $("mergeIntro").textContent =
-      "Fetched the latest backup from the repo" +
+      (cloud ? "Fetched the latest cloud backup from the repo"
+             : "Fetched the latest backup from the repo") +
       (when ? " (exported " + when + ")" : "") +
       ". Nothing is changed yet: items are merged one by one, your " +
       "local details stay intact, only new or newer items from the " +
@@ -25126,17 +25430,23 @@ async function importFromRepo(){
     if(/enroll/i.test(msg)){
       /* Enrollment problems are not connection problems: say so
          plainly and point at the enrollment section. */
-      toast("Couldn’t import from the repo — " + msg +
+      toast((cloud ? "Couldn’t import the cloud backup — "
+                   : "Couldn’t import from the repo — ") + msg +
         " Nothing was changed.");
       refreshEnrollmentStatus();
     }else{
-      toast("Couldn’t import from the repo (" + msg +
-        "). Check the connection and try Import from repo again — " +
-        "nothing was changed.");
+      toast((cloud ? "Couldn’t import the cloud backup ("
+                   : "Couldn’t import from the repo (") + msg +
+        "). Check the connection and try " +
+        (cloud ? "Import Cloud backup" : "Import from repo") +
+        " again — nothing was changed.");
     }
   }finally{
     repoImportBusy = false;
-    if(btn){ btn.disabled = false; btn.textContent = label; }
+    if(btn){
+      btn.disabled = false;
+      if(labelEl) labelEl.textContent = label;
+    }
   }
 }
 /* First run in the app on this device: ask once, remember the
@@ -25152,6 +25462,7 @@ function recordRepoImportAnswer(answer){
 }
 function answerRepoImportPrompt(answer){
   recordRepoImportAnswer(answer);
+  markCloudImportOffered("repo-import-answered");
   $("repoImportBackdrop").classList.remove("on");
   if(answer !== "import") return;
   if(hasRepoEnrollment()){ importFromRepo(); return; }
@@ -25177,6 +25488,9 @@ function maybeAskRepoImport(retries){
     return;
   }
   $("repoImportBackdrop").classList.add("on");
+  /* The import has been offered: the catalog's Import Cloud
+     backup button appears from here on. */
+  markCloudImportOffered("repo-import-offer");
   $("repoImportYesBtn").focus();
 }
 function setupRepoImport(){
@@ -25188,7 +25502,8 @@ function setupRepoImport(){
   if(section) section.hidden = false;
   refreshEnrollmentStatus();
 }
-$("catalogImportRepoBtn").addEventListener("click", importFromRepo);
+$("catalogImportRepoBtn").addEventListener("click",
+  () => importFromRepo());
 $("repoEnrollBtn").addEventListener("click", enrollThisDevice);
 $("repoEnrollCode").addEventListener("keydown", e => {
   if(e.key === "Enter"){ e.preventDefault(); enrollThisDevice(); }
@@ -25205,6 +25520,135 @@ document.addEventListener("keydown", e => {
   if(e.key === "Escape" && $("repoImportBackdrop").classList.contains("on"))
     answerRepoImportPrompt("not-now");
 });
+
+/* ================= Import Cloud backup (catalog) =================
+   A cloud-icon button beside Import catalog, for fetching the
+   cloud backup on demand instead of importing a file by hand.
+   It appears only after a backup import has been offered once —
+   the hosted copy's Space-backup merge offer on load, or the
+   app's first-run repo import prompt — and stays available from
+   then on, including after that offer is dismissed or applied.
+   Offers handled before this button existed count too (the
+   handled-backup / answered-prompt records below), so it shows
+   straight away for anyone already offered an import. Before
+   the first offer it stays hidden, so the offer itself remains
+   the one clear path in.
+
+   Hosted copies fetch the same backups/latest.json the load-time
+   check uses; the app fetches through the enrolled repo source
+   (importFromRepo above). Either way the same merge-import
+   preview/conflict flow runs and nothing is applied until the
+   user confirms. */
+const CLOUD_IMPORT_OFFERED_KEY = "bookReader.cloudImportOffered.v1";
+function cloudImportOffered(){
+  return !!(readJsonStorage(CLOUD_IMPORT_OFFERED_KEY, null) ||
+            readJsonStorage(AUTO_BACKUP_KEY, null) ||
+            readJsonStorage(REPO_IMPORT_PROMPT_KEY, null));
+}
+function refreshCloudImportButton(){
+  const btn = $("catalogImportCloudBtn");
+  if(btn) btn.hidden = !cloudImportOffered();
+}
+function markCloudImportOffered(source){
+  if(!readJsonStorage(CLOUD_IMPORT_OFFERED_KEY, null))
+    writeJsonStorage(CLOUD_IMPORT_OFFERED_KEY,
+      { source: source || "offer",
+        offeredAt: new Date().toISOString() });
+  refreshCloudImportButton();
+}
+let cloudImportBusy = false;
+async function importCloudBackup(){
+  if(cloudImportBusy || repoImportBusy) return;
+  /* In the app the cloud backup is the enrolled repo source. */
+  if(isApkContext()){ importFromRepo({ cloud: true }); return; }
+  if(pendingCatalogImport){
+    toast("Finish or cancel the current import preview first — " +
+      "then Import Cloud backup can fetch the latest cloud backup.");
+    return;
+  }
+  cloudImportBusy = true;
+  const btn = $("catalogImportCloudBtn");
+  const labelEl = btn ? (btn.querySelector("span") || btn) : null;
+  const label = labelEl ? labelEl.textContent : "";
+  if(btn){
+    btn.disabled = true;
+    if(labelEl) labelEl.textContent = "Fetching cloud backup…";
+  }
+  try{
+    if(location.protocol === "file:")
+      throw new Error("the cloud backup can’t be fetched from a " +
+        "local file — open the hosted copy of this page, then " +
+        "use Import Cloud backup in the catalog");
+    const res = await fetch("backups/latest.json",
+      { cache: "no-store" });
+    if(!res || !res.ok)
+      throw new Error("HTTP " + (res ? res.status : "no response") +
+        " — no cloud backup was found beside this page " +
+        "(backups/latest.json)");
+    const text = await res.text();
+    let data;
+    try{ data = JSON.parse(text); }
+    catch(e){
+      throw new Error("the cloud backup was not readable JSON");
+    }
+    if(data && data.app && data.app !== "book-reader")
+      throw new Error("the cloud backup belongs to a different app");
+    const parsed = parseCatalogImport(data);
+    if(!parsed.books.length && !parsed.deletedBooks.length){
+      toast("No books found in the cloud backup.");
+      return;
+    }
+    /* Same merge preview/conflict flow as the load-time offer
+       and a manual file import: nothing is applied until Merge
+       import is pressed, local details stay intact, only new or
+       newer items are added or updated, and conflicts ask which
+       side is the authority. The fingerprint marks this backup
+       handled on apply/dismiss, so it is not offered again on
+       the next load. */
+    flushOpenBookToCatalog();
+    const preview = mergeCatalogImport(state.catalog, parsed.books,
+      parsed.characterLibrary, parsed.deletedCharacterLibrary,
+      { incomingDeletedBooks: parsed.deletedBooks });
+    pendingCatalogImport = {
+      file: { name: "cloud backup (backups/latest.json)",
+              size: text.length },
+      parsed, report: preview.report,
+      autoFingerprint: autoBackupFingerprint(text) };
+    const when = data.exportedAt
+      ? new Date(data.exportedAt).toLocaleString() : null;
+    $("mergeTitle").textContent =
+      "Import Cloud backup — merge preview";
+    $("mergeIntro").textContent =
+      "Fetched the latest cloud backup" +
+      (when ? " (exported " + when + ")" : "") +
+      ". Nothing is changed yet: items are merged one by one, " +
+      "your local details stay intact, only new or newer items " +
+      "from the backup are added or updated, and anything " +
+      "changed on both sides is listed below for you to choose " +
+      "which side is the authority. Cancel leaves everything " +
+      "as it is.";
+    $("mergeReport").innerHTML = renderMergeReport(preview.report);
+    $("mergeBackdrop").classList.add("on");
+    $("mergeApplyBtn").focus();
+  }catch(err){
+    const msg = err && err.message ? err.message : "fetch failed";
+    if(/local file/.test(msg))
+      toast("Couldn’t import the cloud backup — " + msg +
+        ". Nothing was changed.");
+    else
+      toast("Couldn’t import the cloud backup (" + msg +
+        "). Check the connection and try Import Cloud backup " +
+        "again — nothing was changed.");
+  }finally{
+    cloudImportBusy = false;
+    if(btn){
+      btn.disabled = false;
+      if(labelEl) labelEl.textContent = label;
+    }
+  }
+}
+$("catalogImportCloudBtn").addEventListener("click",
+  importCloudBackup);
 
 async function applyCatalogImport(file, parsed, choices){
   const incoming = parsed.books;
@@ -25921,6 +26365,9 @@ setTimeout(checkForSpaceBackup, 600);
    repo. Hosted/local copies skip both. */
 setupRepoImport();
 setTimeout(maybeAskRepoImport, 900);
+/* Import Cloud backup in the catalog, once an import has been
+   offered on this device/browser (hidden before the first offer). */
+refreshCloudImportButton();
 </script>
 </body>
 </html>
