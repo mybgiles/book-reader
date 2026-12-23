@@ -69,11 +69,36 @@
   .icon-btn svg{ width:19px; height:19px; }
   .icon-btn[aria-pressed="true"]{ background:var(--accent-soft); border-color:var(--accent); }
 
-  /* ---------- top bar ---------- */
-  #topPanel{ position:sticky; top:0; z-index:65; display:flex; flex-direction:column;
+  /* ---------- top bar / Book Reader header ---------- */
+  /* The header (title, tab buttons, and the combined counts +
+     Open book / Drive links / Backups / Import-merge / Audio strip)
+     sits at the very top and scrolls away with the page; a floating
+     up-arrow returns to it once it is off-screen. Only while reading
+     (split panels) does the top bar stay pinned, as reader chrome. */
+  #topPanel{ position:static; z-index:65; display:flex; flex-direction:column;
            background:color-mix(in srgb, var(--paper) 88%, transparent); backdrop-filter:blur(10px);
            border-bottom:1px solid var(--line);
            transition:transform .35s ease, opacity .3s ease; }
+  body.split-panels #topPanel{ position:sticky; top:0; }
+  .header-strip{ display:flex; align-items:center; gap:.5rem; flex-wrap:wrap;
+           padding:0 1rem .65rem; }
+  .header-counts{ flex:1 1 260px; color:var(--muted); font-size:.9rem;
+           line-height:1.45; }
+  .header-counts strong{ color:var(--ink); }
+  body.split-panels .header-strip{ display:none; }
+  #headerReturnBtn{ position:fixed; right:1rem; z-index:64;
+           bottom:calc(1rem + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+           width:48px; height:48px; border-radius:50%;
+           display:inline-flex; align-items:center; justify-content:center;
+           border:1px solid var(--line); background:var(--card);
+           color:var(--ink); box-shadow:0 6px 20px rgba(20,16,8,.22);
+           cursor:pointer; }
+  #headerReturnBtn[hidden]{ display:none !important; }
+  #headerReturnBtn svg{ width:22px; height:22px; transform:rotate(180deg); }
+  #headerReturnBtn:hover,#headerReturnBtn:focus-visible{
+           border-color:var(--accent); color:var(--accent); }
+  @media (prefers-reduced-motion: reduce){
+    #topPanel{ transition:none; } }
   #topbar{ display:flex; align-items:center; gap:1rem; flex-wrap:wrap;
            padding:.6rem 1rem; }
   .book-meta{ min-width:0; flex:1 1 220px; }
@@ -121,12 +146,11 @@
      The welcome page keeps the hero, the Step 1/2/3 setup, the catalog
      list and navigation buttons only; per-book source links, link
      origins, per-file cloud state and admin panels live here. */
+  /* The header scrolls away off-reader, so anchored sections only
+     need a small breathing margin, not header clearance. */
   #adminPage{ max-width:980px; margin:1.5rem auto 0;
-    scroll-margin-top:calc(var(--top-panel-height,64px) + 12px); }
-  #adminPage .admin-book,#catalogStrip{
-    scroll-margin-top:calc(var(--top-panel-height,64px) + 12px); }
-  @media (max-width:700px){
-    #adminPage .admin-book,#catalogStrip{ scroll-margin-top:264px; } }
+    scroll-margin-top:12px; }
+  #adminPage .admin-book,#catalogStrip{ scroll-margin-top:12px; }
   .admin-head h1:focus{ outline:none; }
   #adminPage[hidden],#emptyState[hidden]{ display:none; }
   .admin-head h1{ font-family:var(--serif); font-weight:600;
@@ -169,7 +193,7 @@
   #museTopBtn.on{ opacity:1; filter:none; color:var(--accent);
     border-color:var(--accent); background:var(--accent-soft); }
   #musePage{ max-width:980px; margin:1.5rem auto 0;
-    scroll-margin-top:calc(var(--top-panel-height,64px) + 12px); }
+    scroll-margin-top:12px; }
   #musePage[hidden]{ display:none; }
   #musePage .muse-link{ margin-top:1.2rem; }
 
@@ -1582,14 +1606,23 @@
     <span class="live-page live-page-only" data-live-page-control></span>
     <button class="btn" id="catalogBtn"><svg><use href="#i-catalog"/></svg>Catalog</button>
     <button class="btn" id="charactersBtn" aria-label="Characters — shared character library and character photos"><svg><use href="#i-people"/></svg>Characters</button>
-    <button class="btn" id="importExportBtn" type="button" title="Import or export a catalog backup"><svg><use href="#i-upload"/></svg>Import / export</button>
+    <button class="btn" id="importExportBtn" type="button" title="Import or export a catalog backup"><svg><use href="#i-upload"/></svg>Import</button>
     <button class="btn" id="museTopBtn" type="button" aria-pressed="false" aria-label="Link to Muse — off. Open the Link to Muse page" title="Link to Muse — off"><svg aria-hidden="true"><use href="#i-sparkles"/></svg>Muse</button>
     <button class="btn" id="openPdfBtn"><svg><use href="#i-book"/></svg>Open PDF</button>
     <button class="btn" id="addAudioBtn"><svg><use href="#i-music"/></svg>Add MP3s</button>
     <button class="btn hide-sm" id="hostBtn"><svg><use href="#i-download"/></svg>Host it free</button>
   </div>
 </header>
+<div class="header-strip" id="headerStrip">
+  <span class="header-counts" id="headerCounts" aria-live="polite"></span>
+  <button class="btn primary" id="headerOpenBookBtn" type="button">Open book</button>
+  <button class="btn" id="headerDriveLinksBtn" type="button">Drive links</button>
+  <button class="btn" id="headerBackupsBtn" type="button">Backups</button>
+  <button class="btn" id="headerImportMergeBtn" type="button">Import / merge</button>
+  <button class="btn" id="headerAudioBtn" type="button">Audio</button>
 </div>
+</div>
+<button type="button" id="headerReturnBtn" hidden aria-label="Back to the top — Book Reader header and buttons" title="Back to the top — Book Reader header and buttons"><svg aria-hidden="true"><use href="#i-collapse"/></svg></button>
 <button type="button" class="panel-indicator" id="topPanelIndicator" aria-controls="topPanel" aria-expanded="true" aria-label="Hide top controls" title="Hide top controls"><svg aria-hidden="true"><use href="#i-collapse"/></svg></button>
 <button type="button" class="panel-indicator" id="sidePanelIndicator" aria-controls="sidebar" aria-expanded="false" aria-label="Show side panel" title="Show side panel"><svg aria-hidden="true"><use href="#i-collapse"/></svg></button>
 <button type="button" class="panel-indicator" id="playerIndicator" aria-controls="player" aria-expanded="true" aria-label="Hide player controls" title="Hide player controls"><svg aria-hidden="true"><use href="#i-collapse"/></svg></button>
@@ -1796,7 +1829,7 @@
         <div class="catalog-head">
           <div>
             <h2>Your book catalog</h2>
-            <p class="info-text" data-info-label="About your book catalog">Save a book’s title with its PDF and audio — local files, links, or a mix (for example a local PDF with a Google Drive folder of MP3s). The catalog is saved in this browser on this device where storage is allowed (otherwise it is kept for the session only, with a warning below). Local PDF/MP3 files are stored here too. Each book carries a cloud icon here, and each of its files carries one on the Drive links &amp; admin page: an <strong>outline cloud</strong> means the file is accessed from the cloud when the book is opened and is not kept; a <strong>white-filled cloud</strong> means it was downloaded to local storage (click the outline cloud and choose the folder and filename in the file browser — the source name is the default — or, where no local storage is available, it is kept in this browser’s cache instead). Clicking a filled cloud removes the local copy and goes back to the cloud. Files added from a local source are used in place where they were found. <strong>Scan for files</strong> sets a default PDF folder and a default audio folder, scans them including subfolders, matches PDFs and MP3s by name, and adds or updates catalog entries with the files in place. <strong>Export catalog</strong> makes a complete backup: for every book it includes info about all captions, chapter images and bookmarks, the caption and image files themselves, sync anchors, track ranges, summaries, the style/character profile, per-book age variations, and the shared character library with its character images — so clearing the cache loses none of them. Only the local PDF/MP3 files themselves stay referenced by name; re-add them after importing and everything re-links.</p>
+            <p class="info-text" data-info-label="About your book catalog">Save a book’s title with its PDF and audio — local files, links, or a mix (for example a local PDF with a Google Drive folder of MP3s). The catalog is saved in this browser on this device in IndexedDB (metadata, chapter images and captions stored separately, so it is not limited by localStorage’s roughly 5 MB cap; where IndexedDB is blocked it falls back to other browser storage, and only where no storage is allowed is it kept for the session only, with a warning below). Local PDF/MP3 files are stored here too. Each book carries a cloud icon here, and each of its files carries one on the Drive links &amp; admin page: an <strong>outline cloud</strong> means the file is accessed from the cloud when the book is opened and is not kept; a <strong>white-filled cloud</strong> means it was downloaded to local storage (click the outline cloud and choose the folder and filename in the file browser — the source name is the default — or, where no local storage is available, it is kept in this browser’s cache instead). Clicking a filled cloud removes the local copy and goes back to the cloud. Files added from a local source are used in place where they were found. <strong>Scan for files</strong> sets a default PDF folder and a default audio folder, scans them including subfolders, matches PDFs and MP3s by name, and adds or updates catalog entries with the files in place. <strong>Export catalog</strong> makes a complete backup: for every book it includes info about all captions, chapter images and bookmarks, the caption and image files themselves, sync anchors, track ranges, summaries, the style/character profile, per-book age variations, and the shared character library with its character images — so clearing the cache loses none of them. Only the local PDF/MP3 files themselves stay referenced by name; re-add them after importing and everything re-links.</p>
           </div>
           <button class="btn" id="adminPageBtn" type="button"><svg aria-hidden="true"><use href="#i-link"/></svg>Drive links &amp; admin</button>
           <button class="btn" id="scanFilesBtn" type="button"><svg aria-hidden="true"><use href="#i-search"/></svg>Scan for files</button>
@@ -2003,7 +2036,7 @@
       <h2 id="catalogTitle">Book catalog</h2>
       <button class="icon-btn" id="catalogCloseTop" aria-label="Close catalog and return to the main screen"><svg><use href="#i-close"/></svg></button>
     </div>
-    <p class="info-text" data-info-label="About the book catalog">Saved in this browser on this device where storage is allowed, so your books are here when you come back; where storage is blocked in this context, everything is kept for the session only and labelled as such. Each book needs a title and a PDF — a local file, a link, or both (the local file is used when present). For the audio, add local MP3 files, one link per MP3, a single Google Drive folder link, or a mix. Export catalog is a complete backup: every book’s captions, chapter images, characters and bookmarks (info and the caption/image files themselves), anchors, track ranges, summaries, style/character profile, per-book age variations and the shared character library. Local PDF/MP3 files themselves are stored in this browser only and are referenced by name in the backup — re-add them after importing to re-link their restored captions, images and bookmarks. In Google Drive, set General access to “Anyone with the link” before copying a link.</p>
+    <p class="info-text" data-info-label="About the book catalog">Saved in this browser on this device in IndexedDB where storage is allowed (chapter images and captions stored separately from the catalog metadata, so large catalogs are not stopped by localStorage’s roughly 5 MB cap), so your books are here when you come back; where storage is blocked in this context, everything is kept for the session only and labelled as such. Each book needs a title and a PDF — a local file, a link, or both (the local file is used when present). For the audio, add local MP3 files, one link per MP3, a single Google Drive folder link, or a mix. Export catalog is a complete backup: every book’s captions, chapter images, characters and bookmarks (info and the caption/image files themselves), anchors, track ranges, summaries, style/character profile, per-book age variations and the shared character library. Local PDF/MP3 files themselves are stored in this browser only and are referenced by name in the backup — re-add them after importing to re-link their restored captions, images and bookmarks. In Google Drive, set General access to “Anyone with the link” before copying a link.</p>
     <p class="storage-notice" id="storageNoticeCatalogModal" hidden></p>
     <div id="catalogListModal"></div>
     <form class="cat-form" id="catalogForm">
@@ -5499,7 +5532,7 @@ function updateBookmarkStorageNote(){
   if(!state.bookOpen){ el.textContent = ""; return; }
   const book = state.catalog.find(b => b.id === state.currentBookId);
   el.textContent = book
-    ? (storageState.localStorageOk === false
+    ? (!catalogStoragePersistent()
         ? "Bookmarks are kept for this session only here — permanent storage is blocked in this context. Export the catalog before closing to keep them."
         : "Bookmarks are saved with this book’s catalog entry in this browser.")
     : "This book isn’t in your catalog yet, so its bookmarks are kept for this session only. Save it to your catalog to keep them with the book.";
@@ -5604,7 +5637,7 @@ function addManualBookmark(){
   toast("Bookmark added at " + bookmarkTitle(pos) +
     (pos.page ? ", page " + pos.page : "") +
     (pos.time != null ? ", " + fmtTime(pos.time) : "") +
-    (book && storageState.localStorageOk !== false ? "." : " — kept for this session only (see the Bookmarks tab)."));
+    (book && catalogStoragePersistent() ? "." : " — kept for this session only (see the Bookmarks tab)."));
 }
 function deleteManualBookmark(id){
   const before = state.bookmarks.manual.length;
@@ -5802,6 +5835,7 @@ function assembleSplitPanels(){
   document.body.classList.remove("chrome-top-hidden");
   updateTopPanelHeight();
   syncPanelIndicators();
+  updateHeaderReturnBtn();
   if(topChromeApi) topChromeApi.schedule();
 }
 function disassembleSplitPanels(){
@@ -5813,6 +5847,7 @@ function disassembleSplitPanels(){
                                  "chrome-top-hidden", "chrome-bottom-hidden");
   updateTopPanelHeight();
   syncPanelIndicators();
+  updateHeaderReturnBtn();
 }
 (function initPanelIndicators(){
   const topBtn = $("topPanelIndicator");
@@ -8640,7 +8675,7 @@ async function transcribeTrack(track, job, progress){
   const ok = applyTrackCaptions(track, { source: "generated", lang, cues }, "generated");
   if(!ok) throw new Error("captions were generated but couldn’t be stored");
   cacheTrackCaptions(track);
-  const sessionNote = storageState.localStorageOk === false
+  const sessionNote = !catalogStoragePersistent()
     ? " They are kept for this session only, since permanent storage is blocked here."
     : "";
   return track.alignment
@@ -21028,7 +21063,10 @@ function saveGlobalCharacters(){
     state.globalCharacters);
   if(!persisted && !globalCharactersSessionWarned){
     globalCharactersSessionWarned = true;
-    toast("The shared character library can’t be saved permanently in this browser context (storage is blocked or full), so it is kept for this session only. Export a catalog backup — it includes the character library — before closing.");
+    toast(largeJsonFailureMessage(GLOBAL_CHARACTERS_KEY,
+      largeJsonQueue(GLOBAL_CHARACTERS_KEY).lastResult) +
+      " Export a catalog backup — it includes the character " +
+      "library — before closing.");
   }
   return persisted;
 }
@@ -25824,9 +25862,17 @@ $("sceneIntensityScenes").addEventListener("input", e => setSceneIntensity(+e.ta
 
 /* ================= storage (with graceful degradation) ================= */
 /* Saved in this browser so the app stays a single static file that can be
-   hosted free anywhere. Catalog entries (title, links, cached captions,
-   scenes and match results) live in localStorage; local PDF/MP3 files and
-   speech models are large blobs kept in IndexedDB where available.
+   hosted free anywhere. The catalog (with its embedded chapter/character
+   images and captions), the shared character library and the caption /
+   track-match caches are large JSON values: they are split into metadata,
+   image and caption parts and stored chunked in IndexedDB (OPFS, then
+   Cache Storage, as fallbacks) — NOT as one localStorage JSON string,
+   because localStorage is capped at roughly 5 MB per origin (the limit a
+   5.1 MB catalog backup import hit on GitHub Pages) while IndexedDB's
+   quota is far larger. localStorage keeps only a tiny pointer marker for
+   those keys, plus the small settings. A catalog left in localStorage by
+   an older version is migrated into IndexedDB on load. Local PDF/MP3
+   files and speech models are large blobs kept the same way.
 
    Some contexts deny IndexedDB outright — notably sandboxed/embedded
    frames ("access to the Indexed Database API is denied in this
@@ -25848,7 +25894,30 @@ let fileDbPromise = null;
 
 const sessionBlobs = new Map();      /* key -> Blob kept in memory this session */
 const sessionOnlyKeys = new Set();   /* keys known NOT to be stored permanently */
-const sessionJsonCache = {};         /* localStorage mirrors, kept in memory */
+const sessionJsonCache = {};         /* stored JSON mirrors, kept in memory */
+/* Large JSON values (catalog, character library, caption/track caches)
+   live in the blob backend below, split and chunked; see the large-JSON
+   store further down. This tracks their hydration/write queues. */
+const largeJsonState = {
+  hydrated: false, hydrating: null, keyHydrated: {},
+  queues: {}, dirtyBeforeHydration: new Set(), warned: new Set()
+};
+function isLargeJsonKey(key){
+  return key === CATALOG_KEY || key === CAPTION_CACHE_KEY ||
+    key === "bookReader.characters.v1" ||
+    key === "bookReader.trackMaps.v1";
+}
+function isLargeJsonMarker(value){
+  return !!value && typeof value === "object" &&
+    value.__brLargeJson === 2;
+}
+/* The catalog's permanent home is IndexedDB/OPFS/Cache Storage when
+   available, localStorage only as a fallback — so "session only"
+   applies only when neither works. */
+function catalogStoragePersistent(){
+  return storageState.persistent ||
+    storageState.localStorageOk !== false;
+}
 const storageState = {
   probed: false, probing: null,
   backend: "memory",                 /* indexeddb | opfs | cache | memory */
@@ -25858,6 +25927,7 @@ function storageBackendLabel(backend){
   if(backend === "indexeddb") return "IndexedDB";
   if(backend === "opfs") return "the Origin Private File System";
   if(backend === "cache") return "Cache Storage";
+  if(backend === "localStorage") return "localStorage";
   return "memory (this session only)";
 }
 function isQuotaError(e){
@@ -25883,14 +25953,24 @@ function readJsonStorage(key, fallback){
   if(raw == null) return fallback;
   try{
     const value = JSON.parse(raw);
+    /* A pointer marker means the real value is in IndexedDB/OPFS and
+       arrives via hydration; hand back the fallback meanwhile without
+       caching it as if it were the stored value. */
+    if(isLargeJsonKey(key) && isLargeJsonMarker(value)) return fallback;
     sessionJsonCache[key] = value;
     return value;
   }catch(e){ return fallback; }
 }
-/* Always keeps the value in memory for this session; returns true only
-   when it was also written permanently to localStorage. */
+/* Always keeps the value in memory for this session. Small values are
+   written to localStorage synchronously and this returns true only when
+   that succeeded. Large values (catalog, characters, caption/track
+   caches) are queued for the chunked IndexedDB/OPFS store instead —
+   never one big localStorage string — and this returns whether a
+   permanent home is expected; flushLargeJsonWrites() awaits the real
+   result where the caller must know (catalog import). */
 function writeJsonStorage(key, value){
   sessionJsonCache[key] = value;
+  if(isLargeJsonKey(key)) return queueLargeJsonWrite(key);
   try{
     localStorage.setItem(key, JSON.stringify(value));
     storageState.localStorageOk = true;
@@ -26087,7 +26167,12 @@ function probeStorage(){
       storageState.idbOk = false;
     }
     storageState.probed = true;
+    if(storageState.persistent) requestPersistentStorage();
     updateStorageNotices();
+    /* Load/migrate the catalog & friends from IndexedDB/OPFS now that
+       the backend is known (fire-and-forget: hydration awaits this
+       probe, so awaiting it here would deadlock). */
+    hydrateLargeJson().catch(() => {});
     return storageState;
   })();
   return storageState.probing;
@@ -26097,12 +26182,13 @@ function storageNoticeText(){
   if(!storageState.probed) return "";
   const parts = [];
   if(!storageState.idbOk && storageState.persistent)
-    parts.push("IndexedDB is blocked in this browser context, so speech models and local book files are stored using " +
+    parts.push("IndexedDB is blocked in this browser context, so the catalog (with its chapter images and captions), speech models and local book files are stored using " +
       storageBackendLabel(storageState.backend) + " in this browser instead — they will still be here next time.");
   if(!storageState.persistent)
-    parts.push("Persistent file storage is blocked in this browser context (IndexedDB is denied here, as happens in some embedded frames), and no alternative storage is available. Speech models and local PDF/MP3 files will be kept in memory for this session only and will need to be downloaded or added again next session. Opening the downloaded single HTML file directly in Chrome or Edge, or hosting it on a normal site (GitHub Pages, Netlify or Cloudflare Pages), should allow permanent storage.");
-  if(storageState.localStorageOk === false)
-    parts.push("The catalog, cached captions, chapter scenes and MP3 match results also can’t be saved permanently here — they work for this session only. Export the catalog before closing if you want to keep it.");
+    parts.push("Persistent storage is blocked in this browser context (IndexedDB is denied here, as happens in some embedded frames), and no alternative is available. Speech models and local PDF/MP3 files will be kept in memory for this session only and will need to be downloaded or added again next session. The catalog, cached captions, chapter scenes and MP3 match results fall back to localStorage, which is capped at roughly 5 MB per site — a catalog with many chapter images or captions may not fit and would then be session-only too. Opening the downloaded single HTML file directly in Chrome or Edge, or hosting it on a normal site (GitHub Pages, Netlify or Cloudflare Pages), gives IndexedDB storage with a far larger quota.");
+  else if(storageState.localStorageOk === false)
+    parts.push("Small settings can’t be saved in localStorage here, but the catalog, chapter images and captions are stored in " +
+      storageBackendLabel(storageState.backend) + " and will still be here next time.");
   return parts.join(" ");
 }
 function updateStorageNotices(){
@@ -26189,6 +26275,536 @@ function requestPersistentStorage(){
   try{
     if(navigator.storage && navigator.storage.persist) navigator.storage.persist();
   }catch(e){ /* best effort only */ }
+}
+
+/* ================= large JSON store (catalog & friends) =================
+   The catalog, shared character library and caption/track caches can
+   each grow past localStorage's roughly 5 MB per-origin cap once chapter
+   images and captions are embedded — that cap, not a lack of device
+   space, is what stopped a 5.1 MB backup import on GitHub Pages. So
+   these values are stored in the blob backend above (IndexedDB first,
+   then OPFS, then Cache Storage — all with far larger quotas), split
+   into separate parts so metadata never has to share one giant string
+   with the payload:
+     metadata — the value with big payloads replaced by references
+     images   — embedded data: image URLs (scene/cover/portrait)
+     captions — caption subtrees (captionsByAudio / the caption cache)
+     data     — any other very long strings
+   Each part is written in 256 KB chunks under a fresh generation, and
+   a small manifest is written LAST: the manifest is the commit point,
+   so a write that fails part-way (quota, interruption) leaves the
+   previously stored value exactly as it was. localStorage then holds
+   only a tiny pointer marker for the key. Values an older version left
+   in localStorage are migrated on load. Only when no blob backend is
+   available at all does this fall back to localStorage (and its cap),
+   and only when that also fails is the value session-only. */
+const LARGE_JSON_CHUNK_CHARS = 262144;
+function largeJsonManifestKey(key){
+  return "jsonstore:v2:" + key + ":manifest";
+}
+function largeJsonChunkKey(key, gen, part, i){
+  return "jsonstore:v2:" + key + ":" + gen + ":" + part + ":" + i;
+}
+function largeJsonLabel(key){
+  if(key === CATALOG_KEY) return "catalog";
+  if(key === "bookReader.characters.v1")
+    return "shared character library";
+  if(key === CAPTION_CACHE_KEY) return "caption cache";
+  if(key === "bookReader.trackMaps.v1") return "track-match cache";
+  return "saved data";
+}
+function textBytes(text){ return new Blob([text]).size; }
+function blobText(blob){
+  if(blob && typeof blob.text === "function") return blob.text();
+  return new Response(blob).text();
+}
+function splitLargeJsonValue(key, value){
+  const parts = { metadata: null, images: {}, captions: {}, data: {} };
+  const counters = { images: 0, captions: 0, data: 0 };
+  const extract = (kind, payload) => {
+    const id = kind[0] + (++counters[kind]);
+    parts[kind][id] = payload;
+    return { __brPart: kind, id };
+  };
+  const walk = (v, path) => {
+    if(typeof v === "string"){
+      if(v.length > 1024 && v.startsWith("data:image/"))
+        return extract("images", v);
+      if(v.length >= 16384)
+        return extract(/caption/i.test(path) ? "captions" : "data", v);
+      return v;
+    }
+    if(Array.isArray(v)) return v.map((x, i) => walk(x, path + "/" + i));
+    if(v && typeof v === "object"){
+      const out = {};
+      Object.keys(v).forEach(k => {
+        const child = v[k];
+        if((k === "captionsByAudio" || k === "captions") &&
+           child && typeof child === "object" &&
+           JSON.stringify(child).length >= 4096){
+          out[k] = extract("captions", child);
+        }else out[k] = walk(child, path + "/" + k);
+      });
+      /* Escape a genuine object that looks like a part reference. */
+      if(Object.prototype.hasOwnProperty.call(out, "__brPart") ||
+         Object.prototype.hasOwnProperty.call(out, "__brEscaped"))
+        return { __brEscaped: out };
+      return out;
+    }
+    return v;
+  };
+  parts.metadata = walk(value, "");
+  /* The standalone caches are payload all the way down: file the whole
+     thing under its own part so metadata stays tiny. */
+  if(key === CAPTION_CACHE_KEY && parts.metadata &&
+     typeof parts.metadata === "object" &&
+     !parts.metadata.__brPart){
+    parts.metadata = extract("captions", parts.metadata);
+  }
+  if(key === "bookReader.trackMaps.v1" && parts.metadata &&
+     typeof parts.metadata === "object" &&
+     !parts.metadata.__brPart){
+    parts.metadata = extract("data", parts.metadata);
+  }
+  return parts;
+}
+function joinLargeJsonValue(parts){
+  const walk = v => {
+    if(Array.isArray(v)) return v.map(walk);
+    if(v && typeof v === "object"){
+      if(typeof v.__brPart === "string" &&
+         parts[v.__brPart] &&
+         Object.prototype.hasOwnProperty.call(parts[v.__brPart], v.id))
+        return parts[v.__brPart][v.id];
+      if(v.__brEscaped && typeof v.__brEscaped === "object"){
+        const out = {};
+        Object.keys(v.__brEscaped).forEach(k => {
+          out[k] = walk(v.__brEscaped[k]);
+        });
+        return out;
+      }
+      const out = {};
+      Object.keys(v).forEach(k => { out[k] = walk(v[k]); });
+      return out;
+    }
+    return v;
+  };
+  return walk(parts.metadata);
+}
+function chunkLargeJsonText(text){
+  const chunks = [];
+  let i = 0;
+  while(i < text.length){
+    let end = Math.min(i + LARGE_JSON_CHUNK_CHARS, text.length);
+    /* Never split a surrogate pair across chunks: a lone surrogate
+       would not survive Blob text encoding. */
+    if(end < text.length){
+      const code = text.charCodeAt(end - 1);
+      if(code >= 0xd800 && code <= 0xdbff) end--;
+    }
+    chunks.push(text.slice(i, end));
+    i = end;
+  }
+  if(!chunks.length) chunks.push("");
+  return chunks;
+}
+async function readLargeJsonManifest(backend, key){
+  const blob = await backend.get(largeJsonManifestKey(key));
+  if(!blob) return null;
+  try{
+    const manifest = JSON.parse(await blobText(blob));
+    if(manifest && manifest.v === 2 && Array.isArray(manifest.parts))
+      return manifest;
+  }catch(e){ /* unreadable manifest: treated as no stored value */ }
+  return null;
+}
+async function writeLargeJsonValue(key, value){
+  await probeStorage();
+  const split = splitLargeJsonValue(key, value);
+  const partTexts = { metadata: JSON.stringify(split.metadata) };
+  ["images", "captions", "data"].forEach(name => {
+    if(Object.keys(split[name]).length)
+      partTexts[name] = JSON.stringify(split[name]);
+  });
+  const partBytes = {};
+  let totalBytes = 0;
+  Object.keys(partTexts).forEach(name => {
+    partBytes[name] = textBytes(partTexts[name]);
+    totalBytes += partBytes[name];
+  });
+  const stats = { partBytes, totalBytes,
+    metadataBytes: partBytes.metadata || 0,
+    imageBytes: partBytes.images || 0,
+    captionBytes: partBytes.captions || 0,
+    dataBytes: partBytes.data || 0 };
+  const backend = blobBackend(storageState.backend);
+  if(!backend){
+    /* No IndexedDB/OPFS/Cache Storage in this context: localStorage,
+       with its roughly 5 MB cap, is the only permanent home left. */
+    try{
+      localStorage.setItem(key, JSON.stringify(value));
+      storageState.localStorageOk = true;
+      storageState.lastJsonError = null;
+      return Object.assign({ persisted: true,
+        backend: "localStorage" }, stats);
+    }catch(e){
+      storageState.localStorageOk = false;
+      storageState.lastJsonError = e;
+      return Object.assign({ persisted: false,
+        backend: "memory", error: e }, stats);
+    }
+  }
+  requestPersistentStorage();
+  const gen = Date.now().toString(36) +
+    Math.random().toString(36).slice(2, 10);
+  const prevManifest = await readLargeJsonManifest(backend, key)
+    .catch(() => null);
+  const entries = [], manifestParts = [];
+  Object.keys(partTexts).forEach(name => {
+    const chunks = chunkLargeJsonText(partTexts[name]);
+    manifestParts.push({ name, bytes: partBytes[name],
+      chunks: chunks.length });
+    chunks.forEach((chunk, i) => entries.push({
+      key: largeJsonChunkKey(key, gen, name, i),
+      blob: new Blob([chunk], { type: "application/json" }) }));
+  });
+  const writtenKeys = entries.map(en => en.key);
+  try{
+    /* Chunked writes, a few at a time; the manifest goes last and is
+       the commit point, so a failure here leaves the previously
+       stored value untouched. */
+    for(let i = 0; i < entries.length; i += 4)
+      await backend.put(entries.slice(i, i + 4));
+    const manifest = { v: 2, key, gen,
+      savedAt: new Date().toISOString(), totalBytes, partBytes,
+      parts: manifestParts,
+      contentHash: downloadCacheHash(JSON.stringify(value)) };
+    await backend.put([{ key: largeJsonManifestKey(key),
+      blob: new Blob([JSON.stringify(manifest)],
+        { type: "application/json" }) }]);
+  }catch(e){
+    try{ await backend.delete(writtenKeys); }catch(_){}
+    storageState.lastJsonError = e;
+    return Object.assign({ persisted: false,
+      backend: storageState.backend, error: e }, stats);
+  }
+  storageState.lastJsonError = null;
+  /* Replace any legacy full-size localStorage copy with a tiny pointer
+     marker, freeing the localStorage cap for small settings. */
+  const marker = JSON.stringify({ __brLargeJson: 2,
+    backend: storageState.backend, gen,
+    savedAt: new Date().toISOString(), totalBytes });
+  try{
+    localStorage.setItem(key, marker);
+    storageState.localStorageOk = true;
+  }catch(e){
+    try{
+      localStorage.removeItem(key);
+      localStorage.setItem(key, marker);
+      storageState.localStorageOk = true;
+    }catch(_){ /* the backend copy is authoritative either way */ }
+  }
+  if(prevManifest && prevManifest.gen && prevManifest.gen !== gen){
+    const oldKeys = [];
+    (prevManifest.parts || []).forEach(p => {
+      for(let i = 0; i < p.chunks; i++)
+        oldKeys.push(largeJsonChunkKey(key, prevManifest.gen,
+          p.name, i));
+    });
+    try{ await backend.delete(oldKeys); }catch(_){}
+  }
+  return Object.assign({ persisted: true,
+    backend: storageState.backend, gen }, stats);
+}
+async function readLargeJsonValue(key){
+  await probeStorage();
+  const backend = blobBackend(storageState.backend);
+  if(!backend) return null;
+  const manifest = await readLargeJsonManifest(backend, key);
+  if(!manifest) return null;
+  const split = { metadata: null, images: {}, captions: {}, data: {} };
+  for(const part of manifest.parts){
+    let text = "";
+    for(let i = 0; i < part.chunks; i++){
+      const blob = await backend.get(
+        largeJsonChunkKey(key, manifest.gen, part.name, i));
+      if(!blob)
+        throw new Error("Stored " + largeJsonLabel(key) +
+          " is missing its " + part.name + " part (chunk " +
+          (i + 1) + " of " + part.chunks + ").");
+      text += await blobText(blob);
+    }
+    split[part.name] = JSON.parse(text);
+  }
+  return { value: joinLargeJsonValue(split), manifest };
+}
+function largeJsonQueue(key){
+  if(!largeJsonState.queues[key])
+    largeJsonState.queues[key] = { timer: null, writing: false,
+      dirty: false, waiters: [], lastResult: null };
+  return largeJsonState.queues[key];
+}
+function largeJsonSizesText(result){
+  if(!result || !result.totalBytes) return "";
+  return fmtBytes(result.totalBytes) + " total (" +
+    fmtBytes(result.metadataBytes || 0) + " metadata, " +
+    fmtBytes(result.imageBytes || 0) + " images, " +
+    fmtBytes(result.captionBytes || 0) + " captions" +
+    (result.dataBytes
+      ? ", " + fmtBytes(result.dataBytes) + " other data" : "") + ")";
+}
+function largeJsonFailureMessage(key, result){
+  const sizes = largeJsonSizesText(result);
+  const sizeNote = sizes ? " (" + sizes + ")" : "";
+  if(result && isQuotaError(result.error)){
+    if(result.backend === "memory" || result.backend === "localStorage")
+      return "This browser context has no IndexedDB/OPFS storage, so " +
+        "the " + largeJsonLabel(key) + sizeNote + " had to fit " +
+        "localStorage’s roughly 5 MB per-origin cap — and it doesn’t. " +
+        "It is kept for this session only: export a catalog backup " +
+        "before closing, or open this page where IndexedDB is " +
+        "available (a normal hosted copy, not an embedded frame).";
+    return "This browser ran out of storage room for the " +
+      largeJsonLabel(key) + sizeNote + " in " +
+      storageBackendLabel(result.backend) + ". It is kept for this " +
+      "session only — export a catalog backup before closing, or " +
+      "free up browser storage and save again.";
+  }
+  return "The " + largeJsonLabel(key) +
+    " couldn’t be saved permanently in this browser" + sizeNote +
+    ", so it is kept for this session only. Export a catalog " +
+    "backup before closing.";
+}
+async function storageEstimateText(){
+  try{
+    if(navigator.storage && navigator.storage.estimate){
+      const est = await navigator.storage.estimate();
+      if(est && (est.quota || est.usage))
+        return " Browser storage estimate: " +
+          fmtBytes(est.usage || 0) + " used of " +
+          fmtBytes(est.quota || 0) + " quota.";
+    }
+  }catch(e){ /* estimate is a nicety, never a blocker */ }
+  return "";
+}
+function scheduleLargeJsonWrite(key, delay){
+  const q = largeJsonQueue(key);
+  if(q.writing || q.timer) return;
+  q.timer = setTimeout(() => {
+    q.timer = null;
+    runLargeJsonWrite(key);
+  }, delay == null ? 600 : delay);
+}
+/* Queue a large value for the chunked store. Writes are debounced and
+   coalesced (playback saves the catalog often); the value written is
+   always the latest in-memory one. Returns whether a permanent home
+   is expected — flushLargeJsonWrites() gives the real result. */
+function queueLargeJsonWrite(key, delay){
+  const q = largeJsonQueue(key);
+  q.dirty = true;
+  if(!largeJsonState.keyHydrated[key])
+    largeJsonState.dirtyBeforeHydration.add(key);
+  if(storageState.probed && !storageState.persistent){
+    /* No blob backend: localStorage is the only permanent home, so
+       try it now and answer truthfully, as before. */
+    if(q.timer){ clearTimeout(q.timer); q.timer = null; }
+    q.dirty = false;
+    try{
+      localStorage.setItem(key,
+        JSON.stringify(sessionJsonCache[key]));
+      storageState.localStorageOk = true;
+      storageState.lastJsonError = null;
+      q.lastResult = { persisted: true, backend: "localStorage" };
+      return true;
+    }catch(e){
+      storageState.localStorageOk = false;
+      storageState.lastJsonError = e;
+      q.lastResult = { persisted: false, backend: "memory", error: e };
+      return false;
+    }
+  }
+  scheduleLargeJsonWrite(key, delay);
+  return true;
+}
+async function runLargeJsonWrite(key){
+  const q = largeJsonQueue(key);
+  if(q.writing) return q.lastResult;
+  q.writing = true;
+  try{
+    while(q.dirty){
+      q.dirty = false;
+      if(!largeJsonState.keyHydrated[key] && largeJsonState.hydrating){
+        try{ await largeJsonState.hydrating; }catch(e){}
+      }
+      const result = await writeLargeJsonValue(key,
+        sessionJsonCache[key]);
+      q.lastResult = result;
+      if(result.persisted){
+        largeJsonState.warned.delete(key);
+      }else if(!largeJsonState.warned.has(key) &&
+               !largeJsonState.suppressWarnings){
+        largeJsonState.warned.add(key);
+        toast(largeJsonFailureMessage(key, result));
+      }
+    }
+  }finally{
+    q.writing = false;
+    q.waiters.splice(0).forEach(w => w(q.lastResult));
+    if(q.dirty) scheduleLargeJsonWrite(key, 50);
+  }
+  return q.lastResult;
+}
+/* Await the real persisted result for the given large keys (catalog
+   import decides rollback on this). */
+async function flushLargeJsonWrites(keys){
+  const list = (keys && keys.length
+    ? keys : Object.keys(largeJsonState.queues))
+    .filter(isLargeJsonKey);
+  const results = {};
+  largeJsonState.suppressWarnings =
+    (largeJsonState.suppressWarnings || 0) + 1;
+  try{
+    for(const key of list){
+      const q = largeJsonQueue(key);
+      if(q.timer){ clearTimeout(q.timer); q.timer = null; }
+      if(!q.lastResult && !q.dirty && !q.writing &&
+         Object.prototype.hasOwnProperty.call(sessionJsonCache, key))
+        q.dirty = true;
+      while(q.dirty || q.writing){
+        if(q.writing)
+          await new Promise(resolve => q.waiters.push(resolve));
+        else
+          await runLargeJsonWrite(key);
+      }
+      results[key] = q.lastResult;
+    }
+  }finally{
+    largeJsonState.suppressWarnings--;
+  }
+  return results;
+}
+function mergeLargeJsonValues(stored, current){
+  if(Array.isArray(stored) && Array.isArray(current)){
+    const out = stored.slice();
+    const indexById = new Map();
+    out.forEach((x, i) => { if(x && x.id) indexById.set(x.id, i); });
+    current.forEach(x => {
+      if(x && x.id && indexById.has(x.id)) out[indexById.get(x.id)] = x;
+      else out.push(x);
+    });
+    return out;
+  }
+  if(stored && current && typeof stored === "object" &&
+     typeof current === "object")
+    return Object.assign({}, stored, current);
+  return current;
+}
+function refreshCatalogAfterHydration(){
+  if(state.bookOpen){
+    /* Add books the stored catalog has that this session doesn't,
+       without disturbing the open book's objects. */
+    const raw = readJsonStorage(CATALOG_KEY, []);
+    const incoming = (Array.isArray(raw) ? raw : [])
+      .map(normalizeBook).filter(Boolean);
+    const ids = new Set(state.catalog.map(b => b.id));
+    incoming.forEach(b => {
+      if(!ids.has(b.id)) state.catalog.push(b);
+    });
+    sessionJsonCache[CATALOG_KEY] = state.catalog;
+  }else{
+    loadCatalog();
+  }
+  renderCatalog();
+  if(typeof renderCatLocalFiles === "function") renderCatLocalFiles();
+}
+/* Load the large values from IndexedDB/OPFS/Cache Storage into memory,
+   migrating anything an older version left in localStorage (which is
+   then replaced by a tiny pointer, freeing its ~5 MB cap). Runs once,
+   right after the storage probe; anything written before it finishes
+   is merged with the stored value rather than overwriting it. */
+function hydrateLargeJson(){
+  if(largeJsonState.hydrating) return largeJsonState.hydrating;
+  largeJsonState.hydrating = (async () => {
+    await probeStorage();
+    const backend = blobBackend(storageState.backend);
+    let catalogChanged = false, charactersChanged = false;
+    const keys = [CATALOG_KEY, "bookReader.characters.v1",
+      CAPTION_CACHE_KEY, "bookReader.trackMaps.v1"];
+    for(const key of keys){
+      try{
+        if(backend){
+          const stored = await readLargeJsonValue(key)
+            .catch(() => null);
+          let legacyRaw = null, legacyValue = null;
+          let legacyIsMarker = false;
+          try{ legacyRaw = localStorage.getItem(key); }catch(e){}
+          if(legacyRaw != null){
+            try{
+              legacyValue = JSON.parse(legacyRaw);
+              legacyIsMarker = isLargeJsonMarker(legacyValue);
+            }catch(e){}
+          }
+          const dirty = largeJsonState.dirtyBeforeHydration.has(key);
+          if(stored){
+            /* A real (non-marker) localStorage value that differs
+               from the stored copy was written after migration by an
+               older version: it is the newer one, so keep it and
+               migrate it over the stored copy. */
+            const legacyIsNewer = !dirty && legacyRaw != null &&
+              !legacyIsMarker && legacyValue != null &&
+              downloadCacheHash(legacyRaw) !==
+                stored.manifest.contentHash;
+            if(legacyIsNewer){
+              sessionJsonCache[key] = legacyValue;
+              largeJsonState.keyHydrated[key] = true;
+              queueLargeJsonWrite(key, 0);
+            }else{
+              let value = stored.value;
+              if(dirty && Object.prototype.hasOwnProperty
+                   .call(sessionJsonCache, key))
+                value = mergeLargeJsonValues(stored.value,
+                  sessionJsonCache[key]);
+              const changed =
+                JSON.stringify(sessionJsonCache[key] || null) !==
+                JSON.stringify(value);
+              sessionJsonCache[key] = value;
+              largeJsonState.keyHydrated[key] = true;
+              if(changed && key === CATALOG_KEY)
+                catalogChanged = true;
+              if(changed && key === "bookReader.characters.v1")
+                charactersChanged = true;
+              if(dirty) queueLargeJsonWrite(key, 0);
+            }
+          }else{
+            largeJsonState.keyHydrated[key] = true;
+            if(legacyRaw != null && !legacyIsMarker &&
+               legacyValue != null){
+              /* Migrate the existing localStorage value into
+                 IndexedDB/OPFS so it is no longer under the
+                 localStorage cap. */
+              if(!dirty) sessionJsonCache[key] = legacyValue;
+              queueLargeJsonWrite(key, 0);
+            }
+          }
+        }else{
+          largeJsonState.keyHydrated[key] = true;
+        }
+      }catch(e){
+        largeJsonState.keyHydrated[key] = true;
+      }
+    }
+    largeJsonState.hydrated = true;
+    largeJsonState.dirtyBeforeHydration.clear();
+    if(catalogChanged) refreshCatalogAfterHydration();
+    if(charactersChanged){
+      state.globalCharactersLoaded = false;
+      if(typeof renderGlobalCharacterLibrary === "function")
+        renderGlobalCharacterLibrary(true);
+    }
+    updateStorageNotices();
+    return largeJsonState;
+  })();
+  return largeJsonState.hydrating;
 }
 
 /* ================= book catalog ================= */
@@ -26499,7 +27115,8 @@ function saveCatalog(){
   const persisted = writeJsonStorage(CATALOG_KEY, state.catalog);
   if(!persisted && !catalogSessionWarned){
     catalogSessionWarned = true;
-    toast("The catalog can’t be saved permanently in this browser context (storage is blocked or full), so it is kept for this session only. Export a backup from the catalog before closing.");
+    toast(largeJsonFailureMessage(CATALOG_KEY,
+      largeJsonQueue(CATALOG_KEY).lastResult));
   }
   return persisted;
 }
@@ -27157,6 +27774,7 @@ let cloudCacheReconciled = false;
 async function reconcileCloudCache(){
   if(cloudCacheReconciled) return;
   cloudCacheReconciled = true;
+  await hydrateLargeJson().catch(() => {});
   let changed = false;
   for(const book of state.catalog){
     for(const entry of catalogFileEntries(book)){
@@ -27851,12 +28469,81 @@ function showAdminPage(bookId){
 }
 /* Top Import button (and the admin-page equivalent): the catalog
    dialog, scrolled to its import/export options. */
-function openImportExport(){
+function openImportExport(focus){
   openCatalogModal();
   const row = $("catalogImportExportRow");
   if(row) row.scrollIntoView({ block: "center" });
-  const btn = $("catalogImportBtn");
+  const btn = $(focus === "export"
+    ? "catalogExportBtn" : "catalogImportBtn");
   if(btn) btn.focus({ preventScroll: true });
+}
+/* Combined header strip: counts + Open book / Drive links / Backups /
+   Import-merge / Audio live inside the Book Reader header at the top
+   of the page. The header scrolls away with the page (it is pinned
+   only as reader chrome while a book is open); once it is off-screen
+   a floating up-arrow appears and returns to the header/tab buttons. */
+function updateHeaderReturnBtn(){
+  const btn = $("headerReturnBtn"), panel = $("topPanel");
+  if(!btn || !panel) return;
+  const rect = panel.getBoundingClientRect();
+  const offScreen = rect.bottom <= 0;
+  btn.hidden = !offScreen ||
+    document.body.classList.contains("split-panels");
+}
+function setupHeaderStrip(){
+  const on = (id, fn) => {
+    const el = $(id);
+    if(el) el.addEventListener("click", fn);
+  };
+  on("headerOpenBookBtn", () => {
+    const books = state.catalog || [];
+    if(books.length === 1){ openBook(books[0]); return; }
+    if(books.length > 1){ openCatalogModal(); return; }
+    showMainPage({ top: false });
+    const setup = $("dropzone");
+    if(setup) setup.scrollIntoView({ behavior: "smooth",
+      block: "start" });
+    toast("No saved book yet — set one up here, then press Open book.");
+  });
+  on("headerDriveLinksBtn", () => showAdminPage());
+  on("headerBackupsBtn", () => openImportExport("export"));
+  on("headerImportMergeBtn", () => openImportExport("import"));
+  on("headerAudioBtn", () => {
+    if(state.bookOpen){
+      setSidebarVisible(true);
+      const tab = document.querySelector(
+        '.tabs button[data-tab="tracks"]');
+      if(tab) tab.click();
+      return;
+    }
+    showMainPage({ top: false });
+    const btn = $("addAudioBtn3");
+    if(btn){
+      btn.scrollIntoView({ behavior: "smooth", block: "center" });
+      btn.focus({ preventScroll: true });
+    }
+  });
+  on("headerReturnBtn", () => {
+    const reduced = window.matchMedia &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: 0,
+      behavior: reduced ? "auto" : "smooth" });
+    const focusHeader = () => {
+      const btn = $("catalogBtn");
+      if(btn) btn.focus({ preventScroll: true });
+    };
+    if(reduced) focusHeader();
+    else setTimeout(focusHeader, 450);
+  });
+  const panel = $("topPanel");
+  if(panel && window.IntersectionObserver){
+    new IntersectionObserver(() => updateHeaderReturnBtn(),
+      { threshold: 0 }).observe(panel);
+  }
+  window.addEventListener("scroll", updateHeaderReturnBtn,
+    { passive: true });
+  window.addEventListener("resize", updateHeaderReturnBtn);
+  updateHeaderReturnBtn();
 }
 function sourceLinkRowHtml(kind, link, meta){
   const text = String(link || "").trim();
@@ -27937,6 +28624,16 @@ function renderAdminPage(sorted){
     " · " + sceneImages + " scene images · " + captionTracks +
     " caption tracks · " + origins + " link origins" + resume +
     ". Catalog, captions, characters, scenes and bookmarks are saved in this browser on this device — not in a server account.";
+  /* The same counts live in the Book Reader header strip at the
+     top of the page, beside Open book / Drive links / Backups /
+     Import-merge / Audio. */
+  const headerCounts = $("headerCounts");
+  if(headerCounts)
+    headerCounts.innerHTML = "<strong>" + books.length +
+      (books.length === 1 ? " book" : " books") + "</strong> · " +
+      characters + (characters === 1 ? " character" : " characters") +
+      " · " + sceneImages + " scene images · " + captionTracks +
+      " caption tracks" + resume;
   list.innerHTML = books.length
     ? books.map(adminBookHtml).join("")
     : '<p class="catalog-empty">No saved books yet. Set one up on the welcome screen or use Add a book — its Drive/source links and link origins will be kept here.</p>';
@@ -30625,6 +31322,7 @@ function recordAutoBackupHandled(fingerprint, action){
 }
 async function checkForSpaceBackup(){
   try{
+    await hydrateLargeJson().catch(() => {});
     if(location.protocol === "file:") return;
     if(new URLSearchParams(location.search).get("pdf")) return;
     const res = await fetch("backups/latest.json",
@@ -31380,6 +32078,9 @@ $("catalogImportCloudBtn").addEventListener("click",
   importCloudBackup);
 
 async function applyCatalogImport(file, parsed, choices){
+  /* Merge against the stored catalog, not a pre-hydration shell. */
+  await hydrateLargeJson().catch(() => {});
+  requestPersistentStorage();
   const incoming = parsed.books;
   const incomingLibrary = parsed.characterLibrary;
   const incomingDeleted = parsed.deletedCharacterLibrary;
@@ -31416,25 +32117,53 @@ async function applyCatalogImport(file, parsed, choices){
   if(merged.deletedBooks) saveDeletedBooks(merged.deletedBooks);
   const warnedBefore = catalogSessionWarned;
   catalogSessionWarned = true; /* our own toast below explains storage */
-  const persisted = saveCatalog();
+  saveCatalog();
   catalogSessionWarned = warnedBefore;
-  if(!persisted && isQuotaError(storageState.lastJsonError)){
+  /* The catalog and character library now live in IndexedDB/OPFS
+     (split into metadata/image/caption parts, chunked), not in one
+     localStorage string under its roughly 5 MB cap — await the real
+     write result before calling the import done. */
+  const flushResults = await flushLargeJsonWrites(
+    [CATALOG_KEY, GLOBAL_CHARACTERS_KEY]);
+  const catalogResult = flushResults[CATALOG_KEY];
+  const libraryResult = flushResults[GLOBAL_CHARACTERS_KEY];
+  const persisted = !!(catalogResult && catalogResult.persisted);
+  const quotaFailure = [catalogResult, libraryResult]
+    .find(r => r && !r.persisted && isQuotaError(r.error));
+  if(quotaFailure){
     /* Nothing is half-imported: put the previous catalog back exactly
-       as it was, in memory and in storage. */
+       as it was, in memory and in storage. (A failed chunked write
+       never replaced the stored manifest, so the stored copy is
+       already the old one; rewriting the snapshot also undoes any
+       part that did commit, e.g. the character library.) */
     state.catalog = snapshot;
     writeJsonStorage(CATALOG_KEY, snapshot);
     state.globalCharacters = librarySnapshot;
+    state.globalCharactersLoaded = true;
     saveGlobalCharacters();
     state.deletedGlobalCharacters = deletedSnapshot;
     state.deletedGlobalCharactersLoaded = true;
     saveDeletedGlobalCharacters();
     saveDeletedBooks(deletedBooksSnapshot);
+    await flushLargeJsonWrites(
+      [CATALOG_KEY, GLOBAL_CHARACTERS_KEY]).catch(() => {});
     renderCatalog();
-    const msg = "Import stopped: this browser doesn’t have room to store the restored " +
-      "catalog (" + fmtBytes(file.size) + " backup, mostly embedded chapter images and captions). " +
-      "Your existing catalog is unchanged. Free up browser storage (deleting catalog books " +
-      "with local files or many chapter images helps), or import in a browser/hosted copy " +
-      "with more room, then try again.";
+    const where = quotaFailure.backend === "memory" ||
+        quotaFailure.backend === "localStorage"
+      ? "this browser context has no IndexedDB/OPFS storage, so the " +
+        "catalog fell back to localStorage, which is capped at " +
+        "roughly 5 MB per site"
+      : "this browser ran out of room in " +
+        storageBackendLabel(quotaFailure.backend);
+    const msg = "Import stopped: " + where + ". The restored " +
+      largeJsonLabel(quotaFailure === libraryResult
+        ? GLOBAL_CHARACTERS_KEY : CATALOG_KEY) + " needs " +
+      largeJsonSizesText(quotaFailure) + " (backup file " +
+      fmtBytes(file.size) + ")." + await storageEstimateText() +
+      " Your existing catalog is unchanged. Free up browser " +
+      "storage (deleting catalog books with local files or many " +
+      "chapter images helps), or import in a browser/hosted copy " +
+      "where IndexedDB is available, then try again.";
     toast(msg); setStatus(msg);
     return false;
   }
@@ -31514,7 +32243,10 @@ async function applyCatalogImport(file, parsed, choices){
         " and re-add those files (same name and size) to re-link their restored captions, images and bookmarks."
       : "") +
     (currentUpdated ? " Reopen the current book to use its restored captions and images." : "") +
-    (persisted ? "" : " Permanent storage is blocked in this context, so the imported catalog is kept for this session only — export it before closing, or import it in the downloaded/hosted copy.");
+    (persisted
+      ? " Stored in " + storageBackendLabel(catalogResult.backend) +
+        " (" + largeJsonSizesText(catalogResult) + ")."
+      : " Permanent storage is blocked in this context, so the imported catalog is kept for this session only — export it before closing, or import it in the downloaded/hosted copy where IndexedDB is available.");
   toast(msg);
   if(merged.localReferenceBooks || !persisted) setStatus(msg);
   return true;
@@ -31882,6 +32614,8 @@ function buildStandaloneHtml(){
   q("#catalogListHome").innerHTML = ""; q("#catalogListModal").innerHTML = "";
   if(q("#adminBookList")) q("#adminBookList").innerHTML = "";
   if(q("#adminStats")) q("#adminStats").textContent = "";
+  if(q("#headerCounts")) q("#headerCounts").textContent = "";
+  if(q("#headerReturnBtn")) q("#headerReturnBtn").hidden = true;
   if(q("#musePendingList")) q("#musePendingList").innerHTML = "";
   if(q("#musePendingWrap")) q("#musePendingWrap").hidden = true;
   if(q("#museLinkStatus")) q("#museLinkStatus").textContent = "";
@@ -32880,6 +33614,7 @@ setupRepoImport();
 setupMuseLink();
 setupScanFiles();
 setupAdminPage();
+setupHeaderStrip();
 /* A copy kept in this browser's cache by an older version shows as
    the filled cloud until clicked back to outline. */
 reconcileCloudCache().catch(() => {});
