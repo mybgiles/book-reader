@@ -1568,7 +1568,7 @@
       </div>
 
       <div class="how">
-        <article><h3>The highlight follows</h3><p class="info-text">Playback position is mapped onto the extracted text, so the sentence being read stays highlighted and in view — when it would leave the visible reading area, the page scrolls it to the top of that area, clear of the toolbar and player. Scrolling the text yourself (mouse wheel, scrollbar, touch or keyboard) pauses that auto-scroll — the Follow button shows “paused” — so you can look ahead or back and tap a sentence to jump the audio there. Auto-scroll resumes, back at the highlighted sentence, after 5 seconds with no mouse, touch or scroll activity. Turning Follow off yourself keeps it off until you turn it back on.</p></article>
+        <article><h3>The highlight follows</h3><p class="info-text">Playback position is mapped onto the extracted text, so the sentence being read stays highlighted and in view — if a highlighted phrase extends beyond the bottom of the visible reading area, the page scrolls up until the end of the highlight is visible or the beginning of the phrase reaches the top of that area, clear of the toolbar and player, whichever comes first. Scrolling the text yourself (mouse wheel, scrollbar, touch or keyboard) pauses that auto-scroll — the Follow button shows “paused” — so you can look ahead or back and tap a sentence to jump the audio there. Auto-scroll resumes, back at the highlighted sentence, after 5 seconds with no mouse, touch or scroll activity. Turning Follow off yourself keeps it off until you turn it back on.</p></article>
         <article><h3>Tap to jump</h3><p class="info-text">Tap any sentence and the audio seeks to roughly that spot. Search, page jumps, playback speed and ±15-second skips are all in reach. When the player controls hide, a semi-transparent play/pause button stays in the bottom-right corner, so you can pause or resume without bringing the player back. The hidden player also leaves one Back and one Forward button with a sync-mode button between them, beside the play/pause button: it starts on Chapter (C) and tapping it cycles Phrase ("), Paragraph (¶), Page (p) and Scene (S), and Back/Forward jump by that unit.</p></article>
         <article><h3>Sync to the spoken words</h3><p class="info-text">Chapters are detected in the PDF; MP3s that don’t line up one-per-chapter are matched to the text by their start and end. Embedded captions are used when the audio has them, and full captions can be generated on your device. Manual sync anchors remain as a fallback for any drift.</p></article>
       </div>
@@ -3770,10 +3770,18 @@ window.addEventListener("scroll", () => {
 /* Keep the playing highlight inside the visible reading area: the
    viewport minus the sticky top header/toolbar and the bottom
    player (and any shell tab bar), so it is never hidden under them.
-   While the highlighted sentence is comfortably fully visible the
-   view does not move at all; when it would cross the bottom (or is
-   already under the toolbar) the page scrolls so the sentence sits
-   at the top of the reading area, like turning a page.
+   While the highlighted sentence is fully visible the view does
+   not move at all. When its beginning is visible but the phrase
+   extends beyond the bottom of the reading area, the page scrolls
+   up only until whichever comes first: the end of the highlight
+   becomes visible, or the beginning of the phrase reaches the top
+   of the reading area (the cap for a phrase taller than the whole
+   reading area, whose end cannot be shown at the same time as its
+   beginning — once the beginning is at the top, no further
+   follow-scroll is made for that phrase). A sentence whose
+   beginning has not entered the reading area yet (or is already
+   under the toolbar) is still brought to the top of the reading
+   area, like turning a page.
    While follow is suspended by manual scrolling (above) playback
    never scrolls the view at all, however far the highlight runs.
    With Follow turned off manually, that choice is respected while
@@ -3822,18 +3830,35 @@ function scrollSentenceIntoReadingArea(el, fromPlayback){
      still scrolled to just below the bar, never under it */
   if(visibleBottom <= visibleTop + 40) visibleBottom = visibleTop + 40;
   const r = el.getBoundingClientRect();
-  const visibleHeight = visibleBottom - visibleTop;
-  const comfortablyVisible =
-    r.top >= visibleTop - 2 &&
-    (r.bottom <= visibleBottom + 2 || (r.height > visibleHeight && r.top < visibleBottom));
-  if(comfortablyVisible) return;
+  /* fully visible (beginning and end both inside the reading
+     area): never scroll, however tall the phrase is */
+  if(r.top >= visibleTop - 2 && r.bottom <= visibleBottom + 2) return;
   if(fromPlayback && !state.follow){
     /* Follow off manually is respected until the highlight is fully gone */
     const completelyOut = r.bottom < visibleTop || r.top > visibleBottom;
     if(!completelyOut) return;
   }
-  const delta = r.top - visibleTop;
-  if(Math.abs(delta) < 4) return;
+  let delta;
+  if(r.bottom > visibleBottom + 2 &&
+     r.top >= visibleTop - 2 && r.top <= visibleBottom){
+    /* The beginning of the highlighted phrase is visible but its
+       end runs past the bottom of the reading area: scroll up by
+       the smaller of the amount that reveals the end and the
+       amount that brings the beginning to the top of the reading
+       area, clear of the toolbar — whichever comes first. For a
+       phrase taller than the reading area the second amount wins,
+       and once the beginning sits at the top the amount is zero,
+       so playback does not keep scrolling past it. Repeated calls
+       during the smooth scroll recompute the remaining amount
+       against the same resting position, so they cannot overshoot. */
+    delta = Math.min(r.bottom - visibleBottom,
+                     Math.max(0, r.top - visibleTop));
+  }else{
+    /* Beginning not yet in the reading area, or already under the
+       toolbar: align the beginning with the top of the area. */
+    delta = r.top - visibleTop;
+  }
+  if(Math.abs(delta) <= 0.5) return;
   /* fence the whole smooth scroll off from the manual-scroll
      detection above, so it cannot suspend itself */
   state.programmaticScrollUntil = Date.now() + 1500;
