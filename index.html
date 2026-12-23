@@ -2543,6 +2543,7 @@ const state = {
   pendingChapterSummaries: null,
   bookCover: null, pendingBookCover: null, sceneAnalysisReport: "",
   sceneDetectionDone: false, sceneDetectionAt: null,
+  sceneDetectionVersion: null, sceneDetectionFingerprint: null,
   coverSearchAttemptedAt: null,
   coverSearchBusy: false, coverPicker: null, deletedAutoSplitIds: [],
   pendingAnchorsByAudio: null,
@@ -4565,9 +4566,32 @@ function loadTrackPaused(i, seekTime){
    same-track and cross-track alike. opts may pin an exact
    trackIndex/time (anchors, track starts). */
 let seekGuardSeq = 0;
+/* Manual-jump hold: an explicit Scene/Page/chapter/bookmark jump
+   moves the highlight at once, and caption/estimated sync must not
+   snap it back to the pre-jump sentence while the audio seek lands
+   or while the caption mapping still points at the words before the
+   jump target (a scene start a heading or two ahead of the current
+   sentence seeks to almost the same audio time, so the mapping can
+   legitimately still name the pre-jump sentence for a while).
+   The hold releases only when sync has caught up to the target in
+   the jump direction, when the reader scrubs/skips/taps elsewhere,
+   or after 90 seconds of actual playback past the landed seek —
+   and never by snapping back to the pre-jump sentence. While
+   paused it holds indefinitely: pressing play resumes at the
+   target, not at wherever the caption mapping last pointed. */
+function armManualJumpHold(sentence, trackIndex, time, preSentence){
+  state.seekGuard = { token: ++seekGuardSeq, trackIndex, time,
+    sentence, preSentence,
+    dir: sentence > preSentence ? 1 : sentence < preSentence ? -1 : 0,
+    until: Date.now() + 20000, holdUntil: Date.now() + 180000,
+    startedAt: Date.now(), landedAt: 0, playedMs: 0, lastTickAt: 0,
+    retries: 0, lastRetryAt: 0, warned: false };
+  return state.seekGuard;
+}
 function jumpToSentence(idx, opts){
   opts = opts || {};
   const s = state.sentences[idx]; if(!s) return false;
+  const preJumpSentence = state.currentSentence;
   const wasPlaying = state.tracks.length
     ? (!audio.paused && !!audio.src)
     : (state.tts.active && !state.tts.paused);
@@ -4615,14 +4639,11 @@ function jumpToSentence(idx, opts){
     if(trackIndex != null && state.tracks[trackIndex]){
       if(seekTime == null || !isFinite(seekTime))
         seekTime = charToTime(state.tracks[trackIndex], s.startChar);
-      /* The guard holds highlight/bookmark at the jump target until
-         the player's seek actually lands near it (a slow streamed
-         seek can take well over a few seconds); timeupdate re-issues
-         the seek a couple of times if it lands in the wrong place,
-         so a Scene/Page jump cannot silently snap back. */
-      state.seekGuard = { token: ++seekGuardSeq, trackIndex,
-        time: seekTime, sentence: idx, until: Date.now() + 20000,
-        startedAt: Date.now(), retries: 0, lastRetryAt: 0 };
+      /* The hold (armManualJumpHold) keeps highlight/bookmark at
+         the jump target until the seek lands AND caption sync has
+         caught up to the target, so a Scene/Page jump cannot
+         silently snap back to the pre-jump sentence. */
+      armManualJumpHold(idx, trackIndex, seekTime, preJumpSentence);
       state.bookmarkSeekToken++;
       if(autoplay) playTrack(trackIndex, seekTime);
       else loadTrackPaused(trackIndex, seekTime);
@@ -4731,21 +4752,55 @@ function updateNavButtons(){
   }
   renderMiniNav();
 }
-/* A scene's start in the book text. Derived from character
-   position, never from a cached sentence index alone: a scene
-   whose startSentence was computed before its chapter's sentences
-   existed (or against stale chapter ranges) still navigates. */
+/* A scene's start in the book text. A stored startChar is only
+   trusted when it is a real number inside its chapter (and, for a
+   split scene, after the chapter start): legacy/restored data can
+   carry null, 0 or an out-of-chapter offset for every auto scene,
+   and trusting that collapses every scene onto one landing
+   sentence so Scene Back/Forward appear dead. Note isFinite(null)
+   is true in JS, so the type check matters. When the offset is
+   unusable, the scene's startSentence (recomputed from the chapter
+   sentences whenever scenes are built) is the position. */
+function sceneChapter(scene){
+  if(!scene) return null;
+  return chapterOfScene(scene) ||
+    state.chapters[scene.chapterIndex] || null;
+}
+function sceneStartCharValid(scene){
+  if(!scene || typeof scene.startChar !== "number" ||
+     !isFinite(scene.startChar)) return false;
+  const chapter = sceneChapter(scene);
+  if(chapter){
+    if(scene.startChar < chapter.startChar) return false;
+    if(chapter.endChar > chapter.startChar &&
+       scene.startChar >= chapter.endChar) return false;
+    if((scene.sceneOrdinal || 0) > 0 &&
+       scene.startChar <= chapter.startChar) return false;
+  }else if((scene.sceneOrdinal || 0) > 0 && scene.startChar <= 0){
+    return false;
+  }
+  return true;
+}
 function sceneStartChar(scene){
-  if(scene && isFinite(scene.startChar)) return scene.startChar;
-  const s = scene && state.sentences[scene.startSentence];
+  if(sceneStartCharValid(scene)) return scene.startChar;
+  const s = scene && Number.isInteger(scene.startSentence)
+    ? state.sentences[scene.startSentence] : null;
   return s ? s.startChar : Infinity;
 }
 /* The sentence a jump to this scene lands on: the first sentence
    at or after the scene start (an empty scene lands on the next
    scene's first sentence, which the de-duplication in
-   sceneNavScenes then collapses into that scene). */
+   sceneNavEntries then collapses into that scene). A scene whose
+   stored offset is unusable lands on its startSentence instead,
+   so auto-detected scenes with a corrupt/shared offset still
+   step one distinct sentence at a time. */
 function sceneLandingSentence(scene){
   if(!state.sentences.length) return -1;
+  if(!sceneStartCharValid(scene) && scene &&
+     Number.isInteger(scene.startSentence) &&
+     scene.startSentence >= 0 &&
+     scene.startSentence < state.sentences.length)
+    return scene.startSentence;
   const ch = sceneStartChar(scene);
   if(!isFinite(ch)) return -1;
   /* binary search by character position (nav hints recompute this
@@ -4758,66 +4813,99 @@ function sceneLandingSentence(scene){
   }
   return idx >= 0 ? idx : state.sentences.length - 1;
 }
-/* The book's scenes in reading order, chapter by chapter. Every
-   chapter contributes at least one scene, so stepping through
-   this list crosses chapter boundaries by construction: the
-   scene after a chapter's last scene is the next chapter's first
-   scene, and the scene before a chapter's first scene is the
-   previous chapter's last scene. Scenes sharing one landing
-   sentence (an empty chapter/scene beside the next real one)
-   collapse to the later scene, so Back/Forward can never land
-   on the same sentence twice in a row and stick. */
-function sceneNavScenes(){
-  let scenes = allScenes();
-  if(!scenes.length && state.chapters.length)
-    scenes = state.chapters.map((c, i) => ({
-      title: c.title, chapterIndex: i, sceneOrdinal: 0,
-      startChar: c.startChar, startSentence: -1 }));
-  scenes = scenes.slice().sort((a, b) =>
-    (sceneStartChar(a) - sceneStartChar(b)) ||
-    ((a.chapterIndex || 0) - (b.chapterIndex || 0)) ||
-    ((a.sceneOrdinal || 0) - (b.sceneOrdinal || 0)));
-  const out = [];
+/* The book's scenes in reading order, chapter by chapter, each
+   with its landing sentence. Every chapter contributes at least
+   one scene (a chapter whose scenes were never built contributes
+   itself), so stepping through this list crosses chapter
+   boundaries by construction. Scenes sharing one landing sentence
+   collapse to the later scene, and the list is ordered by landing
+   sentence — the position the reader actually sees — so repeated
+   Back/Forward clicks move the highlight monotonically and can
+   never land on the same sentence twice in a row and stick. */
+function sceneNavEntries(){
+  let scenes = [];
+  if(state.chapters.length){
+    state.chapters.forEach((c, i) => {
+      if(c.scenes && c.scenes.length) scenes.push.apply(scenes, c.scenes);
+      else scenes.push({ title: c.title, chapterIndex: i,
+        chapterKey: c.key, sceneOrdinal: 0,
+        startChar: c.startChar, startSentence: -1 });
+    });
+  }else{
+    scenes = allScenes();
+  }
+  const entries = [];
   scenes.forEach(scene => {
     const landing = sceneLandingSentence(scene);
-    if(landing < 0) return;
-    const last = out[out.length - 1];
-    if(last && last.landing === landing)
-      out[out.length - 1] = { scene, landing };
-    else out.push({ scene, landing });
+    if(landing >= 0) entries.push({ scene, landing });
   });
-  return out.map(entry => entry.scene);
+  entries.sort((a, b) => (a.landing - b.landing) ||
+    ((a.scene.chapterIndex || 0) - (b.scene.chapterIndex || 0)) ||
+    ((a.scene.sceneOrdinal || 0) - (b.scene.sceneOrdinal || 0)));
+  const out = [];
+  entries.forEach(entry => {
+    const last = out[out.length - 1];
+    if(last && last.landing === entry.landing)
+      out[out.length - 1] = entry;
+    else out.push(entry);
+  });
+  return out;
 }
-/* Index of the scene the current sentence sits in, by character
-   position (landing-sentence equality counts too, so a jump that
-   landed on a scene's first sentence is inside that scene even
-   when the scene start falls mid-sentence). -1 before the first
-   scene (front matter). */
-function sceneNavCurrentIndex(scenes){
+function sceneNavScenes(){
+  return sceneNavEntries().map(entry => entry.scene);
+}
+/* Index of the scene the current sentence sits in, by landing
+   sentence: the last scene whose landing is at or before the
+   highlighted sentence. A scene that has already started (its
+   start falls inside the highlighted sentence, before its landing
+   sentence) also counts as current, but only when its stored
+   start is a plausible position between the previous landing and
+   its own — a corrupt shared offset must not make every scene
+   "current" at once. -1 before the first scene (front matter). */
+function sceneNavCurrentIndex(entries){
+  entries = entries || sceneNavEntries();
   const cur = state.sentences[state.currentSentence];
   if(!cur) return -1;
   let current = -1;
-  scenes.forEach((scene, i) => {
-    if(sceneStartChar(scene) <= cur.startChar ||
-       sceneLandingSentence(scene) === state.currentSentence)
-      current = i;
+  entries.forEach((entry, i) => {
+    if(entry.landing <= state.currentSentence) current = i;
   });
+  const next = entries[current + 1];
+  if(next && sceneStartCharValid(next.scene)){
+    const prevLandingChar = current >= 0
+      ? state.sentences[entries[current].landing].startChar : -1;
+    if(next.scene.startChar <= cur.startChar &&
+       next.scene.startChar > prevLandingChar)
+      current++;
+  }
   return current;
 }
 /* The scene Back/Forward would land on: Back leaves the current
    scene for the one before it (from a chapter's first scene, the
    previous chapter's last scene), Forward goes to the next scene
    (from a chapter's last scene, the next chapter's first scene).
-   Null only at the book's first/last scene. Before the first
-   scene (front matter) Forward lands on the first scene. */
+   The target's landing sentence must be strictly past the
+   highlighted sentence in the jump direction — if the nominal
+   target is the sentence already highlighted (or behind it), the
+   following distinct scene is used instead, so a click always
+   visibly moves. Null only when no distinct scene remains. */
+function sceneNavTargetEntry(dir){
+  const entries = sceneNavEntries();
+  if(!entries.length) return null;
+  let i = sceneNavCurrentIndex(entries) + dir;
+  while(i >= 0 && i < entries.length &&
+        (dir > 0 ? entries[i].landing <= state.currentSentence
+                 : entries[i].landing >= state.currentSentence))
+    i += dir;
+  return entries[i] || null;
+}
 function sceneNavTargetScene(dir){
-  const scenes = sceneNavScenes();
-  if(!scenes.length) return null;
-  return scenes[sceneNavCurrentIndex(scenes) + dir] || null;
+  const entry = sceneNavTargetEntry(dir);
+  return entry ? entry.scene : null;
 }
 function sceneNavTargetSentence(dir){
-  const scene = sceneNavTargetScene(dir);
-  return scene ? sceneLandingSentence(scene) : -1;
+  const entry = sceneNavTargetEntry(dir);
+  return entry ? entry.landing : -1;
 }
 /* Hover hint / aria-label for Scene Back/Forward: the starting
    text of the scene the click jumps to, or why there is none. */
@@ -4825,43 +4913,56 @@ function sceneNavHintText(dir){
   if(!state.bookOpen || !state.sentences.length)
     return dir < 0 ? "Previous scene — open a book first"
                    : "Next scene — open a book first";
-  const scene = sceneNavTargetScene(dir);
-  if(!scene){
-    const scenes = sceneNavScenes();
-    if(!scenes.length)
+  const entry = sceneNavTargetEntry(dir);
+  if(!entry){
+    const entries = sceneNavEntries();
+    if(!entries.length)
       return (dir < 0 ? "Previous scene" : "Next scene") +
         " — no scenes found in this book";
     if(dir < 0)
-      return sceneNavCurrentIndex(scenes) < 0
+      return sceneNavCurrentIndex(entries) < 0
         ? "No previous scene — the first scene is ahead"
         : "No previous scene — this is the first scene of the book";
     return "No next scene — this is the last scene of the book";
   }
-  const text = navStartingText(sceneLandingSentence(scene));
+  const text = navStartingText(entry.landing);
   return (dir < 0 ? "Previous scene: " : "Next scene: ") +
     (text ? "“" + text + "”" : "") +
-    (scene.title ? (text ? " (" : "(") + scene.title + ")" : "");
+    (entry.scene.title ? (text ? " (" : "(") + entry.scene.title + ")" : "");
 }
 /* Previous/next scene, across chapter boundaries, honouring split
    scenes. The jump goes through jumpToSentence, so highlight,
    main bookmark, scroll and audio (playing stays playing, paused
-   stays paused) move together. Sync anchors keep their own
-   controls in the Sync tab. */
+   stays paused) move together, and the manual-jump hold keeps
+   caption sync from snapping back to the pre-jump sentence.
+   Sync anchors keep their own controls in the Sync tab. */
 function navScene(dir){
   if(!state.bookOpen || !state.sentences.length){
     toast("Open a book first.");
     return false;
   }
-  const scene = sceneNavTargetScene(dir);
-  const idx = scene ? sceneLandingSentence(scene) : -1;
-  if(!scene || idx < 0){
-    toast(dir < 0 ? "This is the first scene of the book."
-                  : "This is the last scene of the book.");
+  const entry = sceneNavTargetEntry(dir);
+  if(!entry){
+    const entries = sceneNavEntries();
+    const cur = state.sentences[state.currentSentence];
+    toast((dir < 0 ? "No previous scene" : "No next scene") +
+      " — " + entries.length + " distinct scene" +
+      (entries.length === 1 ? "" : "s") + " found" +
+      (cur ? ", highlighted sentence is on page " + cur.page : "") +
+      (entries.length <= 1
+        ? ". Split a scene manually (right-click or long-press a sentence) to add one."
+        : dir < 0 ? ". This is the first scene of the book."
+                  : ". This is the last scene of the book."));
     return false;
   }
+  const idx = entry.landing;
   if(!jumpToSentence(idx)) return false;
-  toast((scene.title || "Scene") +
-    (state.tracks.length ? " — audio moved there too." : "."));
+  const landed = state.sentences[idx];
+  const text = navStartingText(idx);
+  toast((entry.scene.title || "Scene") +
+    (landed ? " · page " + landed.page : "") +
+    (text ? " — “" + text + "”" : "") +
+    (state.tracks.length ? " Audio moved there too." : ""));
   return true;
 }
 /* The page Back/Forward would land on, by position in the page
@@ -4880,7 +4981,10 @@ function pageNavTarget(dir){
   for(let i = pi + dir; i >= 0 && i < state.pages.length; i += dir){
     const idx = firstSentenceOfPage(state.pages[i].num);
     const landed = state.sentences[idx];
-    if(landed && landed.page === state.pages[i].num)
+    if(landed && landed.page === state.pages[i].num &&
+       (state.currentSentence < 0 ||
+        (dir > 0 ? idx > state.currentSentence
+                 : idx < state.currentSentence)))
       return { num: state.pages[i].num, idx };
   }
   return null;
@@ -5112,8 +5216,15 @@ audio.addEventListener("seeked", () => {
   const guard = state.seekGuard;
   if(guard && state.currentTrack === guard.trackIndex){
     if(Math.abs(audio.currentTime - guard.time) < 2.5){
-      state.seekGuard = null;
-    }else if(Date.now() < guard.until && guard.retries < 2){
+      /* Seek landed: the hold stays until caption sync catches up
+         to the jump target (see timeupdate) — clearing it here is
+         what let the highlight/bookmark snap back to the pre-jump
+         sentence when the mapping still pointed there. */
+      if(!guard.landedAt) guard.landedAt = Date.now();
+      return;
+    }
+    if(Date.now() < guard.holdUntil && guard.retries < 4 &&
+       Date.now() - guard.lastRetryAt > 800){
       /* the seek landed somewhere else (streamed audio can do
          this): seek again rather than letting the highlight and
          bookmark snap back to the wrong place */
@@ -5122,6 +5233,9 @@ audio.addEventListener("seeked", () => {
       try{ audio.currentTime = Math.max(0, guard.time); }catch(e){}
       return;
     }
+    /* Seek still has not landed: keep holding the highlight and
+       bookmark at the jump target; timeupdate keeps retrying. */
+    return;
   }
   if(state.bookOpen && state.currentTrack >= 0 && !state.scrubbing)
     updateMainBookmark({ force: true, source: "audio" });
@@ -5138,21 +5252,67 @@ audio.addEventListener("timeupdate", () => {
   }
   $("timeNow").textContent = fmtTime(audio.currentTime);
   $("timeTotal").textContent = fmtTime(audio.duration);
-  /* While an explicit jump's seek is still landing, the player may
-     briefly report its old position; highlight, follow-scroll and
-     the main bookmark must not yank back to it. */
+  /* Manual-jump hold: while an explicit jump's seek is landing, and
+     afterwards until caption/estimated sync has caught up to the
+     jump target in the jump direction, the player may still report
+     (or map to) the pre-jump position. Highlight, follow-scroll and
+     the main bookmark must not yank back to it — that snap-back is
+     what made Scene/Page Back/Forward look dead on a real book
+     (paused, caption-synced, scene start near the current audio
+     time). The hold releases when sync reaches/passes the target,
+     or after 90s of actual playback past the landed seek, and
+     never by returning to the pre-jump sentence. While paused it
+     holds indefinitely, so play resumes at the target. */
   const guard = state.seekGuard;
-  const guarding = guard && Date.now() < guard.until &&
-    (state.currentTrack !== guard.trackIndex ||
-     Math.abs(audio.currentTime - guard.time) > 2.5);
-  if(guard && !guarding) state.seekGuard = null;
-  else if(guarding && state.currentTrack === guard.trackIndex &&
-          audio.readyState >= 1 && guard.retries < 2 &&
-          Date.now() - guard.startedAt > 2500 &&
-          Date.now() - guard.lastRetryAt > 2500){
-    guard.retries++;
-    guard.lastRetryAt = Date.now();
-    try{ audio.currentTime = Math.max(0, guard.time); }catch(e){}
+  let guarding = false;
+  if(guard){
+    const now = Date.now();
+    if(!audio.paused && guard.lastTickAt)
+      guard.playedMs += Math.min(2000, now - guard.lastTickAt);
+    guard.lastTickAt = now;
+    const onTrack = state.currentTrack === guard.trackIndex;
+    const nearTime = onTrack &&
+      Math.abs(audio.currentTime - guard.time) <= 2.5;
+    if(nearTime && !guard.landedAt) guard.landedAt = now;
+    const mapped = onTrack
+      ? sentenceAtChar(timeToChar(t, audio.currentTime)) : -1;
+    if(!guard.landedAt){
+      guarding = true;
+      if(onTrack && audio.readyState >= 1 && guard.retries < 4 &&
+         now - guard.startedAt > 2500 &&
+         now - guard.lastRetryAt > 2500){
+        guard.retries++;
+        guard.lastRetryAt = now;
+        try{ audio.currentTime = Math.max(0, guard.time); }catch(e){}
+      }else if(now > guard.holdUntil && mapped >= 0 &&
+               mapped !== guard.preSentence){
+        /* Seek never landed but playback has moved on elsewhere:
+           release to sync rather than hold forever. */
+        state.seekGuard = null;
+        guarding = false;
+      }else if(now > guard.until && !guard.warned &&
+               mapped === guard.preSentence){
+        guard.warned = true;
+        toast("The audio seek hasn’t landed yet — the highlight " +
+          "is held at the jump target so it doesn’t snap back. " +
+          "Scrub or tap a sentence to take over.");
+      }
+    }else{
+      const caughtUp = mapped >= 0 && (guard.dir < 0
+        ? mapped <= guard.sentence
+        : mapped >= guard.sentence);
+      if(caughtUp){
+        state.seekGuard = null;
+      }else if(guard.playedMs > 90000 &&
+               mapped !== guard.preSentence){
+        /* Timeout: sync still has not reached the target after
+           90s of playback, but it has moved off the pre-jump
+           sentence, so releasing cannot snap back to it. */
+        state.seekGuard = null;
+      }else{
+        guarding = true;
+      }
+    }
   }
   if(state.pages.length && !state.syncMode && !guarding){
     setCurrentSentence(sentenceAtChar(timeToChar(t, audio.currentTime)), true, true);
@@ -5206,6 +5366,7 @@ audio.addEventListener("error", () => {
     : "That audio file couldn’t play.");
 });
 audio.addEventListener("ended", () => {
+  state.seekGuard = null;
   updateMainBookmark({ force: true, source: "audio" });
   if(state.currentTrack < state.tracks.length - 1){
     playTrack(state.currentTrack + 1, 0);
@@ -5342,6 +5503,7 @@ function addAnchor(sentenceIdx){
   const anchor = { time: audio.currentTime, char: s.startChar, sentence: sentenceIdx };
   if(existing >= 0) list[existing] = anchor; else list.push(anchor);
   list.sort((a,b)=>a.time-b.time);
+  state.seekGuard = null;
   setCurrentSentence(sentenceIdx, true);
   renderAnchors();
   persistAnchors();
@@ -5507,6 +5669,11 @@ function bookmarkFromAudio(){
   };
 }
 function currentBookmarkPosition(){
+  /* During a manual-jump hold the jump target is the position,
+     even though the audio/caption mapping may still point at the
+     pre-jump sentence. */
+  if(state.seekGuard && state.seekGuard.sentence != null)
+    return bookmarkFromSentence(state.seekGuard.sentence);
   /* While audio plays the audio is the position; while paused the
      highlighted sentence is (it reflects taps, search jumps and the
      resume point even before playback starts). */
@@ -5604,6 +5771,9 @@ function updateMainBookmark(opts){
   const now = Date.now();
   if(!opts.force && now - lastMainCaptureAt < 1000) return;
   const pos = opts.sentence != null ? bookmarkFromSentence(opts.sentence)
+            : (opts.source === "audio" && state.seekGuard &&
+               state.seekGuard.sentence != null)
+              ? bookmarkFromSentence(state.seekGuard.sentence)
             : opts.source === "audio" ? bookmarkFromAudio()
             : currentBookmarkPosition();
   if(!pos) return;
@@ -5680,6 +5850,7 @@ function jumpToBookmark(bm, opts){
      from the bookmark; the scrollIntoView below positions
      the view, not a scroll back to the old highlight */
   setFollow(true, { scroll: false });
+  const preJumpSentence = state.currentSentence;
   const idx = resolveBookmarkSentence(bm);
   if(idx >= 0){
     setCurrentSentence(idx, false);
@@ -5692,6 +5863,8 @@ function jumpToBookmark(bm, opts){
   const trackIdx = resolveBookmarkTrack(bm);
   const seekTime = bm.time != null ? bm.time
     : (trackIdx >= 0 && bm.char != null ? charToTime(state.tracks[trackIdx], bm.char) : null);
+  if(trackIdx >= 0 && seekTime != null && idx >= 0)
+    armManualJumpHold(idx, trackIdx, seekTime, preJumpSentence);
   if(trackIdx >= 0 && seekTime != null){
     if(opts.autoplay){
       playTrack(trackIdx, seekTime);
@@ -6660,6 +6833,7 @@ function jumpSearch(pos){
   const hits = state.search.hits; if(!hits.length) return;
   state.search.pos = (pos + hits.length) % hits.length;
   const idx = hits[state.search.pos];
+  state.seekGuard = null;
   $("searchCount").textContent = (state.search.pos + 1) + " / " + hits.length;
   setFollow(false);
   setCurrentSentence(idx, false);
@@ -7144,17 +7318,19 @@ function saveModelMeta(meta){
    layout ever changes, these quietly do nothing. */
 function voskCacheDb(){
   return new Promise(resolve => {
-    if(!window.indexedDB){ resolve(null); return; }
+    let idb = null;
+    try{ idb = window.indexedDB; }catch(e){ resolve(null); return; }
+    if(!idb){ resolve(null); return; }
     const open = () => {
       let req;
-      try{ req = indexedDB.open("/vosk"); }catch(e){ resolve(null); return; }
+      try{ req = idb.open("/vosk"); }catch(e){ resolve(null); return; }
       req.onsuccess = () => resolve(req.result);
       req.onerror = () => resolve(null);
       req.onblocked = () => resolve(null);
     };
     try{
-      if(indexedDB.databases){
-        indexedDB.databases()
+      if(idb.databases){
+        idb.databases()
           .then(list => { if(list.some(d => d.name === "/vosk")) open(); else resolve(null); })
           .catch(() => resolve(null));
       }else open();
@@ -18029,33 +18205,135 @@ function deletedAutoSplitTags(){
    on record — from before this flag existed counts as done. A new
    book, or replacing a book's PDF with a different one, is the only
    way detection becomes available again, once. */
+const SCENE_DETECTOR_VERSION = "pdf-scene-detector-v1";
 function sceneSplitsHaveAuto(splits){
   return Object.values(normalizeSceneSplits(splits)).some(defs =>
     defs.some(d => d.source === "auto" && d.startOffset > 0));
 }
+/* Fingerprint of what detection produced (auto split ids/offsets),
+   or of the chapter layout when it found no splits, so a backup
+   records not just that detection ran but what it ran on. */
+function sceneDetectionFingerprintForSplits(splits){
+  const norm = normalizeSceneSplits(splits);
+  const bits = [];
+  Object.keys(norm).sort().forEach(chapterKey => {
+    norm[chapterKey].forEach(d => {
+      if(d.source === "auto" && d.startOffset > 0)
+        bits.push(chapterKey + ":" + d.id + "@" + d.startOffset);
+    });
+  });
+  if(!bits.length) return "";
+  let h1 = 5381, h2 = 52711;
+  const seed = bits.join("|");
+  for(let i = 0; i < seed.length; i++){
+    h1 = ((h1 << 5) + h1 + seed.charCodeAt(i)) >>> 0;
+    h2 = ((h2 << 5) + h2 ^ seed.charCodeAt(i)) >>> 0;
+  }
+  return "auto-splits-" + bits.length + "-" +
+    h1.toString(36) + h2.toString(36);
+}
+function currentSceneDetectionFingerprint(){
+  const fromSplits = sceneDetectionFingerprintForSplits(
+    collectSceneSplits());
+  if(fromSplits) return fromSplits;
+  const seed = state.chapters.map(c =>
+    c.key + "@" + c.startChar + "-" + c.endChar).join("|") +
+    "|" + state.totalChars;
+  let h = 5381;
+  for(let i = 0; i < seed.length; i++)
+    h = ((h << 5) + h + seed.charCodeAt(i)) >>> 0;
+  return "chapters-" + state.chapters.length + "-" + h.toString(36);
+}
+/* The per-book detection state, from wherever a backup/catalog
+   copy recorded it: top-level fields, the backup.sceneDetection
+   mirror, or — for older backups with no flag at all — the
+   presence of auto-detected scenes (or a combined-away auto
+   split), which counts as done so detection never reruns after a
+   restore. Always returns version + fingerprint when done. */
 function sceneDetectionStateForBook(book){
   if(!book || typeof book !== "object")
-    return { done: false, at: null };
+    return { done: false, at: null, version: null,
+             detectorVersion: null, fingerprint: null };
   const backup = (book.backup && typeof book.backup === "object")
     ? book.backup : {};
   const mirrored = (backup.sceneDetection &&
     typeof backup.sceneDetection === "object")
     ? backup.sceneDetection : {};
+  const splits = book.sceneSplits || backup.sceneSplits;
+  const hasAuto = sceneSplitsHaveAuto(splits);
   const at = book.sceneDetectionAt || mirrored.at || null;
   const done = !!(book.sceneDetectionDone || mirrored.done ||
-    sceneSplitsHaveAuto(book.sceneSplits || backup.sceneSplits) ||
+    hasAuto ||
     normalizeDeletedItems(book.deletedItems || backup.deletedItems)
       .some(d => d.kind === "sceneSplit"));
-  return { done, at: done ? at : null };
+  if(!done)
+    return { done: false, at: null, version: null,
+             detectorVersion: null, fingerprint: null };
+  const version = book.sceneDetectionVersion ||
+    mirrored.version || mirrored.detectorVersion ||
+    (hasAuto ? "legacy-auto-scenes" : "legacy-flag");
+  const fingerprint = book.sceneDetectionFingerprint ||
+    mirrored.fingerprint ||
+    sceneDetectionFingerprintForSplits(splits) || null;
+  return { done: true, at, version, detectorVersion: version,
+           fingerprint };
 }
-function markSceneDetectionDone(at){
+function applySceneDetectionToBook(book, detection){
+  if(!book) return book;
+  const det = detection || { done: false };
+  book.sceneDetectionDone = !!det.done;
+  book.sceneDetectionAt = det.done ? (det.at || null) : null;
+  book.sceneDetectionVersion = det.done
+    ? (det.version || det.detectorVersion || null) : null;
+  book.sceneDetectionFingerprint = det.done
+    ? (det.fingerprint || null) : null;
+  return book;
+}
+function clearSceneDetection(book){
+  if(book) applySceneDetectionToBook(book, { done: false });
+  state.sceneDetectionDone = false;
+  state.sceneDetectionAt = null;
+  state.sceneDetectionVersion = null;
+  state.sceneDetectionFingerprint = null;
+}
+/* Merge two detection states: done on either side stays done;
+   the earliest date wins, and version/fingerprint come from a
+   side that recorded them (preferring a real detector version
+   over a legacy inference). */
+function mergeSceneDetectionStates(a, b){
+  a = a || { done: false }; b = b || { done: false };
+  if(!a.done && !b.done)
+    return { done: false, at: null, version: null,
+             detectorVersion: null, fingerprint: null };
+  const doneSides = [a, b].filter(x => x.done);
+  const at = doneSides.map(x => x.at).filter(Boolean).sort()[0] || null;
+  const versionSide = doneSides.find(x =>
+    (x.version || x.detectorVersion) &&
+    !String(x.version || x.detectorVersion).startsWith("legacy")) ||
+    doneSides.find(x => x.version || x.detectorVersion);
+  const version = versionSide
+    ? (versionSide.version || versionSide.detectorVersion) : null;
+  const fpSide = doneSides.find(x => x.fingerprint);
+  return { done: true, at, version, detectorVersion: version,
+           fingerprint: fpSide ? fpSide.fingerprint : null };
+}
+function markSceneDetectionDone(at, opts){
+  opts = opts || {};
   state.sceneDetectionDone = true;
   state.sceneDetectionAt = at || state.sceneDetectionAt ||
     new Date().toISOString();
+  state.sceneDetectionVersion = opts.version ||
+    opts.detectorVersion || state.sceneDetectionVersion ||
+    SCENE_DETECTOR_VERSION;
+  state.sceneDetectionFingerprint = opts.fingerprint ||
+    state.sceneDetectionFingerprint ||
+    currentSceneDetectionFingerprint();
   const book = state.catalog.find(b => b.id === state.currentBookId);
   if(book){
-    book.sceneDetectionDone = true;
-    book.sceneDetectionAt = state.sceneDetectionAt;
+    applySceneDetectionToBook(book, {
+      done: true, at: state.sceneDetectionAt,
+      version: state.sceneDetectionVersion,
+      fingerprint: state.sceneDetectionFingerprint });
     saveCatalog();
     renderCatalog();
   }
@@ -18066,13 +18344,13 @@ function sceneDetectionAlreadyDone(){
   const book = state.catalog.find(b => b.id === state.currentBookId);
   const fromBook = sceneDetectionStateForBook(book);
   if(fromBook.done){
-    markSceneDetectionDone(fromBook.at);
+    markSceneDetectionDone(fromBook.at, fromBook);
     return true;
   }
   if(allScenes().some(scene =>
        scene.source === "auto" && scene.sceneOrdinal > 0) ||
      (state.deletedAutoSplitIds || []).length){
-    markSceneDetectionDone(null);
+    markSceneDetectionDone(null, { version: "legacy-auto-scenes" });
     return true;
   }
   return false;
@@ -18192,7 +18470,11 @@ function analyzePdfScenes(opts){
   /* the one detection pass for this book is done, whatever it
      found — record it before persisting so the flag and any new
      splits are saved together */
-  markSceneDetectionDone(null);
+  state.sceneDetectionVersion = null;
+  state.sceneDetectionFingerprint = null;
+  markSceneDetectionDone(null,
+    { version: SCENE_DETECTOR_VERSION,
+      fingerprint: currentSceneDetectionFingerprint() });
   if(added){
     persistSceneSplits();
     refreshSceneSplitMarkers();
@@ -18212,6 +18494,15 @@ window.__BR_SCENE_TEST__ = {
   sceneNavHintText, pageNavTarget, pageNavHintText, navScene, navPage,
   updateNavButtons, renderMiniNav,
   sceneDetectionStateForBook, sceneSplitsHaveAuto, bookPdfIdentity,
+  mergeSceneDetectionStates, applySceneDetectionToBook,
+  sceneDetectionFingerprintForSplits, SCENE_DETECTOR_VERSION,
+  exportBookBackup, buildCatalogExport, restoreImportedBook,
+  normalizeBook, mergeCatalogImport,
+  sceneNavEntries, sceneLandingSentence, jumpToSentence,
+  armManualJumpHold, probeStorage, reprobeStorage, getStorageState,
+  storeLocalBlobs, readLocalBlob, writeLargeJsonValue,
+  readLargeJsonValue, hydrateLargeJson, loadCatalog,
+  catalogStoragePersistent,
   analyzePdfScenes, state
 };
 
@@ -18795,7 +19086,9 @@ function renderSceneAnalysis(){
   const detectionBook = state.catalog.find(
     b => b.id === state.currentBookId);
   const detection = state.sceneDetectionDone
-    ? { done: true, at: state.sceneDetectionAt }
+    ? { done: true, at: state.sceneDetectionAt,
+        version: state.sceneDetectionVersion,
+        fingerprint: state.sceneDetectionFingerprint }
     : sceneDetectionStateForBook(detectionBook);
   const detectionText = detection.done
     ? "<strong>Scene detection:</strong> ran once for this book" +
@@ -25920,10 +26213,18 @@ function catalogStoragePersistent(){
 }
 const storageState = {
   probed: false, probing: null,
-  backend: "memory",                 /* indexeddb | opfs | cache | memory */
-  persistent: false, idbOk: false, localStorageOk: null, error: ""
+  backend: "memory",  /* server | indexeddb | opfs | cache | memory */
+  persistent: false, idbOk: false, localStorageOk: null, error: "",
+  failedBackends: {}  /* name -> error message; skipped on re-probe */
 };
+/* Fallback order: host/server storage when the host provides it,
+   then IndexedDB, OPFS, Cache Storage, then localStorage for JSON
+   values, then memory/session only. Nothing in this chain may
+   hard-fail page load, the catalog, or opening a book. */
+const STORAGE_BACKEND_ORDER = ["server", "indexeddb", "opfs", "cache"];
+function getStorageState(){ return storageState; }
 function storageBackendLabel(backend){
+  if(backend === "server") return "server storage";
   if(backend === "indexeddb") return "IndexedDB";
   if(backend === "opfs") return "the Origin Private File System";
   if(backend === "cache") return "Cache Storage";
@@ -25987,13 +26288,17 @@ function writeJsonStorage(key, value){
 function openFileDb(){
   if(fileDbPromise) return fileDbPromise;
   fileDbPromise = new Promise((resolve, reject) => {
-    if(!window.indexedDB){
+    let idb = null;
+    try{ idb = window.indexedDB; }catch(e){
+      fileDbPromise = null; reject(e); return;
+    }
+    if(!idb){
       fileDbPromise = null;
       reject(new Error("IndexedDB is not available in this browser context."));
       return;
     }
     let req;
-    try{ req = indexedDB.open(FILE_DB_NAME, 1); }
+    try{ req = idb.open(FILE_DB_NAME, 1); }
     catch(e){ fileDbPromise = null; reject(e); return; }
     req.onupgradeneeded = () => {
       if(!req.result.objectStoreNames.contains(FILE_STORE))
@@ -26083,13 +26388,19 @@ const opfsBackend = {
 };
 
 /* ---- Cache Storage backend ---- */
+async function openFileCache(){
+  let cacheStorage = null;
+  try{ cacheStorage = window.caches; }catch(e){ throw e; }
+  if(!cacheStorage)
+    throw new Error("Cache Storage is not available in this browser context.");
+  return cacheStorage.open(FILE_CACHE_NAME);
+}
 function cacheKeyUrl(key){
   return "https://book-reader.invalid/files/" + encodeURIComponent(key);
 }
 const cacheBackend = {
   async put(entries){
-    if(!window.caches) throw new Error("Cache Storage is not available in this browser context.");
-    const cache = await caches.open(FILE_CACHE_NAME);
+    const cache = await openFileCache();
     const written = [];
     try{
       for(const en of entries){
@@ -26106,86 +26417,176 @@ const cacheBackend = {
     }
   },
   async get(key){
-    if(!window.caches) throw new Error("Cache Storage is not available in this browser context.");
-    const cache = await caches.open(FILE_CACHE_NAME);
+    const cache = await openFileCache();
     const res = await cache.match(cacheKeyUrl(key));
     return res ? await res.blob() : null;
   },
   async delete(keys){
-    if(!window.caches) return;
-    const cache = await caches.open(FILE_CACHE_NAME);
+    const cache = await openFileCache().catch(() => null);
+    if(!cache) return;
     for(const k of keys){
       try{ await cache.delete(cacheKeyUrl(k)); }catch(_){}
     }
   }
 };
+/* Host-provided server storage, when present (a server-backed
+   host may inject an adapter with async get/put/delete over
+   Blobs). The static page itself has no server; absent an
+   adapter this candidate is simply skipped. */
+function serverStorageAdapter(){
+  try{
+    const adapter = window.BookReaderServerStorage ||
+      window.__BR_SERVER_STORAGE__ || null;
+    if(adapter && typeof adapter.get === "function" &&
+       typeof adapter.put === "function" &&
+       typeof adapter.delete === "function") return adapter;
+  }catch(e){ /* no host storage */ }
+  return null;
+}
+const serverBackend = {
+  async put(entries){
+    const adapter = serverStorageAdapter();
+    if(!adapter) throw new Error("Server storage is not available here.");
+    await adapter.put(entries);
+  },
+  async get(key){
+    const adapter = serverStorageAdapter();
+    if(!adapter) throw new Error("Server storage is not available here.");
+    return (await adapter.get(key)) || null;
+  },
+  async delete(keys){
+    const adapter = serverStorageAdapter();
+    if(!adapter) return;
+    await adapter.delete(keys);
+  }
+};
 function blobBackend(name){
-  return name === "indexeddb" ? idbBackend
+  return name === "server" ? serverBackend
+       : name === "indexeddb" ? idbBackend
        : name === "opfs" ? opfsBackend
        : name === "cache" ? cacheBackend : null;
 }
 
-/* Probe once, up front: can this context store anything permanently?
-   Each candidate must round-trip a tiny blob before it is trusted. */
+/* Probe up front: can this context store anything permanently?
+   Each candidate must round-trip a tiny blob (open + write + read
+   + delete, with a timeout) before it is trusted, in fallback
+   order server -> IndexedDB -> OPFS -> Cache Storage. The probe
+   result is cached; a backend that later fails is marked failed
+   and re-probing picks the next candidate (reprobeStorage). The
+   probe NEVER rejects: worst case the app runs on localStorage
+   for JSON values and memory/session for blobs, labelled as such,
+   and page load / catalog / opening a book keep working. */
+function probeLocalStorage(){
+  try{
+    localStorage.setItem("bookReader.probe", "ok");
+    const back = localStorage.getItem("bookReader.probe");
+    localStorage.removeItem("bookReader.probe");
+    storageState.localStorageOk = back === "ok";
+  }catch(e){ storageState.localStorageOk = false; }
+  return storageState.localStorageOk;
+}
 function probeStorage(){
   if(storageState.probed) return Promise.resolve(storageState);
   if(storageState.probing) return storageState.probing;
   storageState.probing = (async () => {
-    if(storageState.localStorageOk === null){
-      try{
-        localStorage.setItem("bookReader.probe", "1");
-        localStorage.removeItem("bookReader.probe");
-        storageState.localStorageOk = true;
-      }catch(e){ storageState.localStorageOk = false; }
-    }
-    const probeKey = "__storage_probe__";
-    const probeBlob = new Blob(["ok"], { type: "text/plain" });
-    for(const name of ["indexeddb", "opfs", "cache"]){
-      try{
-        const backend = blobBackend(name);
-        await withStorageTimeout((async () => {
-          await backend.put([{ key: probeKey, blob: probeBlob }]);
-          const back = await backend.get(probeKey);
-          await backend.delete([probeKey]);
-          if(!back || back.size !== probeBlob.size)
-            throw new Error(storageBackendLabel(name) + " did not round-trip");
-        })(), 4000, storageBackendLabel(name));
-        storageState.backend = name;
-        storageState.persistent = true;
-        storageState.idbOk = name === "indexeddb";
-        break;
-      }catch(e){
-        if(name === "indexeddb"){
-          storageState.idbOk = false;
-          storageState.error = e && e.message ? e.message : String(e);
-          fileDbPromise = null;
+    try{
+      if(storageState.localStorageOk === null) probeLocalStorage();
+      const probeKey = "__storage_probe__";
+      const probeBlob = new Blob(["ok"], { type: "text/plain" });
+      for(const name of STORAGE_BACKEND_ORDER){
+        if(storageState.failedBackends[name]) continue;
+        if(name === "server" && !serverStorageAdapter()) continue;
+        try{
+          const backend = blobBackend(name);
+          await withStorageTimeout((async () => {
+            await backend.put([{ key: probeKey, blob: probeBlob }]);
+            const back = await backend.get(probeKey);
+            await backend.delete([probeKey]);
+            if(!back || back.size !== probeBlob.size)
+              throw new Error(storageBackendLabel(name) +
+                " did not round-trip");
+            const text = await blobText(back);
+            if(text !== "ok")
+              throw new Error(storageBackendLabel(name) +
+                " round-trip mismatch");
+          })(), 3000, storageBackendLabel(name));
+          storageState.backend = name;
+          storageState.persistent = true;
+          storageState.idbOk = name === "indexeddb" ||
+            storageState.idbOk;
+          break;
+        }catch(e){
+          storageState.failedBackends[name] =
+            e && e.message ? e.message : String(e);
+          if(name === "indexeddb"){
+            storageState.idbOk = false;
+            storageState.error =
+              e && e.message ? e.message : String(e);
+            fileDbPromise = null;
+          }
         }
       }
-    }
-    if(!storageState.persistent){
-      storageState.backend = "memory";
-      storageState.idbOk = false;
+      if(!storageState.persistent){
+        storageState.backend = "memory";
+        if(storageState.failedBackends.indexeddb)
+          storageState.idbOk = false;
+      }
+    }catch(e){
+      /* probing itself must never take the page down */
+      storageState.backend = storageState.persistent
+        ? storageState.backend : "memory";
+      storageState.error = e && e.message ? e.message : String(e);
     }
     storageState.probed = true;
-    if(storageState.persistent) requestPersistentStorage();
-    updateStorageNotices();
-    /* Load/migrate the catalog & friends from IndexedDB/OPFS now that
-       the backend is known (fire-and-forget: hydration awaits this
-       probe, so awaiting it here would deadlock). */
-    hydrateLargeJson().catch(() => {});
+    storageState.probing = null;
+    try{
+      if(storageState.persistent) requestPersistentStorage();
+      updateStorageNotices();
+    }catch(e){ /* notices are labelling, never a blocker */ }
+    /* Load/migrate the catalog & friends now that the backend is
+       known (fire-and-forget: hydration awaits this probe, so
+       awaiting it here would deadlock). */
+    try{ hydrateLargeJson().catch(() => {}); }catch(e){}
     return storageState;
   })();
   return storageState.probing;
+}
+/* A backend that worked at probe time but fails in use (denied,
+   quota, timeout, evicted): mark it failed and re-probe the
+   remaining candidates so the caller can retry on the next one
+   instead of failing the save/open outright. */
+async function reprobeStorage(failedName, err){
+  if(failedName){
+    storageState.failedBackends[failedName] =
+      err && err.message ? err.message : String(err || "failed");
+    if(failedName === "indexeddb"){
+      storageState.idbOk = false;
+      fileDbPromise = null;
+    }
+  }
+  if(storageState.backend === failedName || !storageState.persistent){
+    storageState.backend = "memory";
+    storageState.persistent = false;
+    storageState.probed = false;
+    storageState.probing = null;
+  }
+  const state = await probeStorage().catch(() => storageState);
+  try{ updateStorageNotices(); }catch(e){}
+  return state;
 }
 
 function storageNoticeText(){
   if(!storageState.probed) return "";
   const parts = [];
-  if(!storageState.idbOk && storageState.persistent)
+  if(storageState.persistent && !storageState.idbOk &&
+     storageState.backend !== "indexeddb" &&
+     storageState.failedBackends.indexeddb)
     parts.push("IndexedDB is blocked in this browser context, so the catalog (with its chapter images and captions), speech models and local book files are stored using " +
       storageBackendLabel(storageState.backend) + " in this browser instead — they will still be here next time.");
-  if(!storageState.persistent)
-    parts.push("Persistent storage is blocked in this browser context (IndexedDB is denied here, as happens in some embedded frames), and no alternative is available. Speech models and local PDF/MP3 files will be kept in memory for this session only and will need to be downloaded or added again next session. The catalog, cached captions, chapter scenes and MP3 match results fall back to localStorage, which is capped at roughly 5 MB per site — a catalog with many chapter images or captions may not fit and would then be session-only too. Opening the downloaded single HTML file directly in Chrome or Edge, or hosting it on a normal site (GitHub Pages, Netlify or Cloudflare Pages), gives IndexedDB storage with a far larger quota.");
+  if(!storageState.persistent && storageState.localStorageOk)
+    parts.push("This browser context blocks IndexedDB and the other large-storage options, so the catalog and settings are saved in this browser’s local cache (localStorage) instead and will still be here next time. Speech models and local PDF/MP3 files are kept in memory for this session only. Opening the downloaded single HTML file directly in Chrome or Edge, or hosting it on a normal site (GitHub Pages, Netlify or Cloudflare Pages), gives IndexedDB storage with a far larger quota.");
+  else if(!storageState.persistent)
+    parts.push("Persistent storage is blocked in this browser context (IndexedDB is denied here, as happens in some embedded frames), and no alternative is available, so the catalog, speech models and local PDF/MP3 files are kept in memory for this session only — export a catalog backup before closing. Opening the downloaded single HTML file directly in Chrome or Edge, or hosting it on a normal site (GitHub Pages, Netlify or Cloudflare Pages), gives IndexedDB storage with a far larger quota.");
   else if(storageState.localStorageOk === false)
     parts.push("Small settings can’t be saved in localStorage here, but the catalog, chapter images and captions are stored in " +
       storageBackendLabel(storageState.backend) + " and will still be here next time.");
@@ -26195,71 +26596,113 @@ function updateStorageNotices(){
   const text = storageNoticeText();
   ["storageNoticeSetup", "storageNoticeCatalog", "storageNoticeCatalogModal", "storageNoticeModel"]
     .forEach(id => {
-      const el = $(id);
-      if(el){ el.textContent = text; el.hidden = !text; }
+      try{
+        const el = $(id);
+        if(el){ el.textContent = text; el.hidden = !text; }
+      }catch(e){}
     });
   if(storageState.probed){
-    renderCatalog();
-    renderCatLocalFiles();
-    renderModelList();
-    updateModelStatusLine();
+    try{ renderCatalog(); }catch(e){}
+    try{ renderCatLocalFiles(); }catch(e){}
+    try{ renderModelList(); }catch(e){}
+    try{ updateModelStatusLine(); }catch(e){}
   }
 }
 
 /* Store blobs permanently if this context allows it; otherwise (or if the
    permanent write fails) keep them in memory for this session and say so.
-   Never throws for a storage failure — the work the user just did (a long
-   model download, choosing local files) must not be wasted.
+   A failing backend triggers a re-probe and a retry on the next
+   candidate before giving up to memory. Never throws for a storage
+   failure — the work the user just did (a long model download,
+   choosing local files) must not be wasted.
    Returns { persistent, backend, error? }. */
 async function storeLocalBlobs(entries){
   const list = (entries || []).filter(en => en && en.key && en.blob);
   if(!list.length)
     return { persistent: storageState.persistent, backend: storageState.backend };
-  await probeStorage();
+  await probeStorage().catch(() => {});
   list.forEach(en => sessionBlobs.set(en.key, en.blob));
-  const backend = blobBackend(storageState.backend);
-  if(!backend){
-    list.forEach(en => sessionOnlyKeys.add(en.key));
-    return { persistent: false, backend: "memory" };
-  }
-  try{
-    await backend.put(list);
-    list.forEach(en => sessionOnlyKeys.delete(en.key));
-    return { persistent: true, backend: storageState.backend };
-  }catch(err){
-    list.forEach(en => sessionOnlyKeys.add(en.key));
-    if(isStorageDeniedError(err)){
-      /* The context turned out to deny this backend too: stop trusting it. */
-      storageState.backend = "memory";
-      storageState.persistent = false;
-      storageState.idbOk = false;
-      updateStorageNotices();
+  let lastError = null;
+  for(let attempt = 0; attempt < STORAGE_BACKEND_ORDER.length; attempt++){
+    const backendName = storageState.backend;
+    const backend = blobBackend(backendName);
+    if(!backend) break;
+    try{
+      const bytes = list.reduce((n, en) => n + (en.blob.size || 0), 0);
+      await withStorageTimeout(backend.put(list),
+        Math.min(120000, 15000 + bytes / 1048576 * 2000),
+        storageBackendLabel(backendName));
+      list.forEach(en => sessionOnlyKeys.delete(en.key));
+      return { persistent: true, backend: backendName };
+    }catch(err){
+      lastError = err;
+      await reprobeStorage(backendName, err).catch(() => {});
+      if(!storageState.persistent) break;
     }
-    return { persistent: false, backend: "memory", error: err };
   }
+  list.forEach(en => sessionOnlyKeys.add(en.key));
+  return { persistent: false, backend: "memory",
+           error: lastError || undefined };
 }
 async function readLocalBlob(key){
   if(sessionBlobs.has(key)) return sessionBlobs.get(key);
-  await probeStorage();
-  const backend = blobBackend(storageState.backend);
-  if(!backend) return null;
-  try{
-    const blob = await backend.get(key);
-    if(blob){
-      sessionBlobs.set(key, blob);
-      sessionOnlyKeys.delete(key);
+  await probeStorage().catch(() => {});
+  /* Primary backend first; on failure re-probe and retry, and on a
+     miss check the other candidates — data saved while IndexedDB
+     was blocked may live in OPFS/Cache Storage even if IndexedDB
+     works now, and vice versa. Secondary reads are time-boxed so
+     opening a book can never hang on storage. */
+  const tried = new Set();
+  for(let attempt = 0; attempt < STORAGE_BACKEND_ORDER.length + 1; attempt++){
+    const backendName = storageState.backend;
+    const backend = blobBackend(backendName);
+    if(!backend || tried.has(backendName)) break;
+    tried.add(backendName);
+    try{
+      const blob = await withStorageTimeout(backend.get(key),
+        8000, storageBackendLabel(backendName));
+      if(blob){
+        sessionBlobs.set(key, blob);
+        sessionOnlyKeys.delete(key);
+        return blob;
+      }
+      break; /* clean miss on the primary: check secondaries below */
+    }catch(e){
+      await reprobeStorage(backendName, e).catch(() => {});
+      if(!storageState.persistent) break;
     }
-    return blob || null;
-  }catch(e){ return null; }
+  }
+  for(const name of STORAGE_BACKEND_ORDER){
+    if(tried.has(name) || storageState.failedBackends[name]) continue;
+    if(name === "server" && !serverStorageAdapter()) continue;
+    try{
+      const blob = await withStorageTimeout(
+        blobBackend(name).get(key), 2000, storageBackendLabel(name));
+      if(blob){
+        sessionBlobs.set(key, blob);
+        sessionOnlyKeys.delete(key);
+        return blob;
+      }
+    }catch(e){
+      storageState.failedBackends[name] =
+        e && e.message ? e.message : String(e);
+      if(name === "indexeddb") storageState.idbOk = false;
+    }
+  }
+  return null;
 }
 async function deleteLocalBlobs(keys){
   const list = [...new Set((keys || []).filter(Boolean))];
   if(!list.length) return;
   list.forEach(k => { sessionBlobs.delete(k); sessionOnlyKeys.delete(k); });
-  await probeStorage();
-  const backend = blobBackend(storageState.backend);
-  if(backend){
-    try{ await backend.delete(list); }catch(e){ /* session copy already gone */ }
+  await probeStorage().catch(() => {});
+  for(const name of STORAGE_BACKEND_ORDER){
+    if(storageState.failedBackends[name]) continue;
+    if(name === "server" && !serverStorageAdapter()) continue;
+    try{
+      await withStorageTimeout(blobBackend(name).delete(list),
+        4000, storageBackendLabel(name));
+    }catch(e){ /* session copy already gone; best effort elsewhere */ }
   }
 }
 function isSessionOnlyKey(key){ return sessionOnlyKeys.has(key); }
@@ -26418,8 +26861,73 @@ async function readLargeJsonManifest(backend, key){
   }catch(e){ /* unreadable manifest: treated as no stored value */ }
   return null;
 }
+async function writeLargeJsonToBackend(backendName, key, value,
+                                       partTexts, partBytes, totalBytes){
+  const backend = blobBackend(backendName);
+  const gen = Date.now().toString(36) +
+    Math.random().toString(36).slice(2, 10);
+  const prevManifest = await withStorageTimeout(
+    readLargeJsonManifest(backend, key), 8000,
+    storageBackendLabel(backendName)).catch(() => null);
+  const entries = [], manifestParts = [];
+  Object.keys(partTexts).forEach(name => {
+    const chunks = chunkLargeJsonText(partTexts[name]);
+    manifestParts.push({ name, bytes: partBytes[name],
+      chunks: chunks.length });
+    chunks.forEach((chunk, i) => entries.push({
+      key: largeJsonChunkKey(key, gen, name, i),
+      blob: new Blob([chunk], { type: "application/json" }) }));
+  });
+  const writtenKeys = entries.map(en => en.key);
+  try{
+    /* Chunked writes, a few at a time; the manifest goes last and is
+       the commit point, so a failure here leaves the previously
+       stored value untouched. */
+    for(let i = 0; i < entries.length; i += 4)
+      await withStorageTimeout(backend.put(entries.slice(i, i + 4)),
+        Math.min(120000, 20000 + totalBytes / 1048576 * 2000),
+        storageBackendLabel(backendName));
+    const manifest = { v: 2, key, gen,
+      savedAt: new Date().toISOString(), totalBytes, partBytes,
+      parts: manifestParts,
+      contentHash: downloadCacheHash(JSON.stringify(value)) };
+    await withStorageTimeout(backend.put([{
+      key: largeJsonManifestKey(key),
+      blob: new Blob([JSON.stringify(manifest)],
+        { type: "application/json" }) }]), 20000,
+      storageBackendLabel(backendName));
+  }catch(e){
+    try{ await backend.delete(writtenKeys); }catch(_){}
+    throw e;
+  }
+  /* Replace any legacy full-size localStorage copy with a tiny pointer
+     marker, freeing the localStorage cap for small settings. */
+  const marker = JSON.stringify({ __brLargeJson: 2,
+    backend: backendName, gen,
+    savedAt: new Date().toISOString(), totalBytes });
+  try{
+    localStorage.setItem(key, marker);
+    storageState.localStorageOk = true;
+  }catch(e){
+    try{
+      localStorage.removeItem(key);
+      localStorage.setItem(key, marker);
+      storageState.localStorageOk = true;
+    }catch(_){ /* the backend copy is authoritative either way */ }
+  }
+  if(prevManifest && prevManifest.gen && prevManifest.gen !== gen){
+    const oldKeys = [];
+    (prevManifest.parts || []).forEach(part => {
+      for(let i = 0; i < part.chunks; i++)
+        oldKeys.push(largeJsonChunkKey(key, prevManifest.gen,
+          part.name, i));
+    });
+    try{ await backend.delete(oldKeys); }catch(_){}
+  }
+  return gen;
+}
 async function writeLargeJsonValue(key, value){
-  await probeStorage();
+  await probeStorage().catch(() => {});
   const split = splitLargeJsonValue(key, value);
   const partTexts = { metadata: JSON.stringify(split.metadata) };
   ["images", "captions", "data"].forEach(name => {
@@ -26437,89 +26945,46 @@ async function writeLargeJsonValue(key, value){
     imageBytes: partBytes.images || 0,
     captionBytes: partBytes.captions || 0,
     dataBytes: partBytes.data || 0 };
-  const backend = blobBackend(storageState.backend);
-  if(!backend){
-    /* No IndexedDB/OPFS/Cache Storage in this context: localStorage,
-       with its roughly 5 MB cap, is the only permanent home left. */
+  /* Try the probed backend; on any failure (denied/quota/timeout)
+     re-probe and retry on the next candidate, then localStorage,
+     then memory/session. A save must degrade, never hard-fail:
+     the in-memory value stays usable either way, and the ~5 MB
+     localStorage cap is only mentioned when a save actually
+     exceeds it (largeJsonFailureMessage). */
+  let lastError = null;
+  for(let attempt = 0; attempt < STORAGE_BACKEND_ORDER.length; attempt++){
+    const backendName = storageState.backend;
+    if(!blobBackend(backendName)) break;
     try{
-      localStorage.setItem(key, JSON.stringify(value));
-      storageState.localStorageOk = true;
+      requestPersistentStorage();
+      const gen = await writeLargeJsonToBackend(backendName, key,
+        value, partTexts, partBytes, totalBytes);
       storageState.lastJsonError = null;
       return Object.assign({ persisted: true,
-        backend: "localStorage" }, stats);
+        backend: backendName, gen }, stats);
     }catch(e){
-      storageState.localStorageOk = false;
+      lastError = e;
       storageState.lastJsonError = e;
-      return Object.assign({ persisted: false,
-        backend: "memory", error: e }, stats);
+      await reprobeStorage(backendName, e).catch(() => {});
+      if(!storageState.persistent) break;
     }
   }
-  requestPersistentStorage();
-  const gen = Date.now().toString(36) +
-    Math.random().toString(36).slice(2, 10);
-  const prevManifest = await readLargeJsonManifest(backend, key)
-    .catch(() => null);
-  const entries = [], manifestParts = [];
-  Object.keys(partTexts).forEach(name => {
-    const chunks = chunkLargeJsonText(partTexts[name]);
-    manifestParts.push({ name, bytes: partBytes[name],
-      chunks: chunks.length });
-    chunks.forEach((chunk, i) => entries.push({
-      key: largeJsonChunkKey(key, gen, name, i),
-      blob: new Blob([chunk], { type: "application/json" }) }));
-  });
-  const writtenKeys = entries.map(en => en.key);
   try{
-    /* Chunked writes, a few at a time; the manifest goes last and is
-       the commit point, so a failure here leaves the previously
-       stored value untouched. */
-    for(let i = 0; i < entries.length; i += 4)
-      await backend.put(entries.slice(i, i + 4));
-    const manifest = { v: 2, key, gen,
-      savedAt: new Date().toISOString(), totalBytes, partBytes,
-      parts: manifestParts,
-      contentHash: downloadCacheHash(JSON.stringify(value)) };
-    await backend.put([{ key: largeJsonManifestKey(key),
-      blob: new Blob([JSON.stringify(manifest)],
-        { type: "application/json" }) }]);
+    localStorage.setItem(key, JSON.stringify(value));
+    storageState.localStorageOk = true;
+    storageState.lastJsonError = null;
+    return Object.assign({ persisted: true,
+      backend: "localStorage" }, stats);
   }catch(e){
-    try{ await backend.delete(writtenKeys); }catch(_){}
+    storageState.localStorageOk = false;
     storageState.lastJsonError = e;
     return Object.assign({ persisted: false,
-      backend: storageState.backend, error: e }, stats);
+      backend: "memory", error: lastError && isQuotaError(lastError)
+        ? lastError : e }, stats);
   }
-  storageState.lastJsonError = null;
-  /* Replace any legacy full-size localStorage copy with a tiny pointer
-     marker, freeing the localStorage cap for small settings. */
-  const marker = JSON.stringify({ __brLargeJson: 2,
-    backend: storageState.backend, gen,
-    savedAt: new Date().toISOString(), totalBytes });
-  try{
-    localStorage.setItem(key, marker);
-    storageState.localStorageOk = true;
-  }catch(e){
-    try{
-      localStorage.removeItem(key);
-      localStorage.setItem(key, marker);
-      storageState.localStorageOk = true;
-    }catch(_){ /* the backend copy is authoritative either way */ }
-  }
-  if(prevManifest && prevManifest.gen && prevManifest.gen !== gen){
-    const oldKeys = [];
-    (prevManifest.parts || []).forEach(p => {
-      for(let i = 0; i < p.chunks; i++)
-        oldKeys.push(largeJsonChunkKey(key, prevManifest.gen,
-          p.name, i));
-    });
-    try{ await backend.delete(oldKeys); }catch(_){}
-  }
-  return Object.assign({ persisted: true,
-    backend: storageState.backend, gen }, stats);
 }
-async function readLargeJsonValue(key){
-  await probeStorage();
-  const backend = blobBackend(storageState.backend);
-  if(!backend) return null;
+async function readLargeJsonFromBackend(backendName, key){
+  const backend = blobBackend(backendName);
   const manifest = await readLargeJsonManifest(backend, key);
   if(!manifest) return null;
   const split = { metadata: null, images: {}, captions: {}, data: {} };
@@ -26536,7 +27001,44 @@ async function readLargeJsonValue(key){
     }
     split[part.name] = JSON.parse(text);
   }
-  return { value: joinLargeJsonValue(split), manifest };
+  return { value: joinLargeJsonValue(split), manifest,
+           backend: backendName };
+}
+async function readLargeJsonValue(key){
+  await probeStorage().catch(() => {});
+  /* Primary first, then the other candidates: a catalog saved
+     while IndexedDB was blocked may live in OPFS/Cache Storage
+     even if IndexedDB works in this session, and the reverse.
+     Each read is time-boxed so hydration/opening a book can
+     never hang on storage. */
+  const order = [storageState.backend].concat(
+    STORAGE_BACKEND_ORDER.filter(n => n !== storageState.backend));
+  let lastError = null;
+  for(const name of order){
+    if(!blobBackend(name)) continue;
+    if(name !== storageState.backend &&
+       storageState.failedBackends[name]) continue;
+    if(name === "server" && !serverStorageAdapter()) continue;
+    try{
+      const stored = await withStorageTimeout(
+        readLargeJsonFromBackend(name, key),
+        name === storageState.backend ? 15000 : 3000,
+        storageBackendLabel(name));
+      if(stored) return stored;
+    }catch(e){
+      lastError = e;
+      if(name === storageState.backend)
+        await reprobeStorage(name, e).catch(() => {});
+      else{
+        storageState.failedBackends[name] =
+          e && e.message ? e.message : String(e);
+        if(name === "indexeddb") storageState.idbOk = false;
+      }
+    }
+  }
+  if(lastError && !storageState.persistent &&
+     !storageState.localStorageOk) throw lastError;
+  return null;
 }
 function largeJsonQueue(key){
   if(!largeJsonState.queues[key])
@@ -26725,16 +27227,19 @@ function refreshCatalogAfterHydration(){
 function hydrateLargeJson(){
   if(largeJsonState.hydrating) return largeJsonState.hydrating;
   largeJsonState.hydrating = (async () => {
-    await probeStorage();
+    await probeStorage().catch(() => {});
     const backend = blobBackend(storageState.backend);
     let catalogChanged = false, charactersChanged = false;
     const keys = [CATALOG_KEY, "bookReader.characters.v1",
       CAPTION_CACHE_KEY, "bookReader.trackMaps.v1"];
     for(const key of keys){
       try{
-        if(backend){
-          const stored = await readLargeJsonValue(key)
-            .catch(() => null);
+        if(backend || storageState.localStorageOk){
+          const stored = backend
+            ? await withStorageTimeout(readLargeJsonValue(key),
+                20000, "Stored " + largeJsonLabel(key))
+                .catch(() => null)
+            : null;
           let legacyRaw = null, legacyValue = null;
           let legacyIsMarker = false;
           try{ legacyRaw = localStorage.getItem(key); }catch(e){}
@@ -26773,7 +27278,9 @@ function hydrateLargeJson(){
                 catalogChanged = true;
               if(changed && key === "bookReader.characters.v1")
                 charactersChanged = true;
-              if(dirty) queueLargeJsonWrite(key, 0);
+              if(dirty || (stored.backend &&
+                   stored.backend !== storageState.backend))
+                queueLargeJsonWrite(key, 0);
             }
           }else{
             largeJsonState.keyHydrated[key] = true;
@@ -26801,7 +27308,7 @@ function hydrateLargeJson(){
       if(typeof renderGlobalCharacterLibrary === "function")
         renderGlobalCharacterLibrary(true);
     }
-    updateStorageNotices();
+    try{ updateStorageNotices(); }catch(e){}
     return largeJsonState;
   })();
   return largeJsonState.hydrating;
@@ -27090,9 +27597,13 @@ function normalizeBook(raw){
            bookCover: sanitizeBookCover(
              raw.bookCover || (raw.backup && raw.backup.bookCover)),
            coverSearchAttemptedAt: raw.coverSearchAttemptedAt || null,
-           sceneSplits: normalizeSceneSplits(raw.sceneSplits),
+           sceneSplits: normalizeSceneSplits(
+             raw.sceneSplits ||
+             (raw.backup && raw.backup.sceneSplits)),
            sceneDetectionDone: sceneDetection.done,
            sceneDetectionAt: sceneDetection.at,
+           sceneDetectionVersion: sceneDetection.version,
+           sceneDetectionFingerprint: sceneDetection.fingerprint,
            trackMaps,
            anchorsByAudio: normalizeAnchorsByAudio(raw.anchorsByAudio),
            chapterSummaries: normalizeChapterSummaries(raw.chapterSummaries),
@@ -28150,7 +28661,8 @@ async function applyScanResults(){
           audioFolderTracks: [], localPdf: null, localAudio: [],
           audioOrder: [], captionsByAudio: {}, sceneImages: {},
           sceneSplits: {}, sceneDetectionDone: false,
-          sceneDetectionAt: null, trackMaps: {}, anchorsByAudio: {},
+          sceneDetectionAt: null, sceneDetectionVersion: null,
+          sceneDetectionFingerprint: null, trackMaps: {}, anchorsByAudio: {},
           chapterSummaries: {}, sceneStyle: null,
           bookmarks: normalizeBookmarks(null),
           sourceOrigins: [], deletedItems: [],
@@ -28195,12 +28707,9 @@ async function applyScanResults(){
         if(previousPdf &&
            bookPdfIdentity("", previousPdf) !==
              bookPdfIdentity("", book.localPdf)){
-          book.sceneDetectionDone = false;
-          book.sceneDetectionAt = null;
-          if(book.id === state.currentBookId){
-            state.sceneDetectionDone = false;
-            state.sceneDetectionAt = null;
-          }
+          applySceneDetectionToBook(book, { done: false });
+          if(book.id === state.currentBookId)
+            clearSceneDetection(null);
         }
         setFileStorageEntry(book, "pdf", book.pdfLink, {
           state: "local", name: book.localPdf.name,
@@ -28897,10 +29406,13 @@ async function openBook(book){
   state.pendingBookCover = sanitizeBookCover(book.bookCover);
   state.bookCover = state.pendingBookCover;
   state.coverSearchAttemptedAt = book.coverSearchAttemptedAt || null;
-  state.sceneAnalysisReport = ""; state.sceneDetectionDone = false; state.sceneDetectionAt = null;
+  state.sceneAnalysisReport = "";
+  clearSceneDetection(null);
   const openDetection = sceneDetectionStateForBook(book);
   state.sceneDetectionDone = openDetection.done;
   state.sceneDetectionAt = openDetection.at;
+  state.sceneDetectionVersion = openDetection.version;
+  state.sceneDetectionFingerprint = openDetection.fingerprint;
   state.deletedAutoSplitIds = [];
   state.pendingChapterSummaries = book.chapterSummaries || {};
   state.pendingAnchorsByAudio = book.anchorsByAudio || {};
@@ -29484,19 +29996,19 @@ $("catalogForm").addEventListener("submit", async e => {
         ? Object.assign({}, state.pendingSceneSplits || {}, fromSplits)
         : Object.assign({}, book.sceneSplits, fromSplits);
       if(pdfReplaced){
-        book.sceneDetectionDone = false;
-        book.sceneDetectionAt = null;
-        if(editing.id === state.currentBookId){
-          state.sceneDetectionDone = false;
-          state.sceneDetectionAt = null;
-        }
+        applySceneDetectionToBook(book, { done: false });
+        if(editing.id === state.currentBookId)
+          clearSceneDetection(null);
       }else if(editing.id === state.currentBookId &&
                state.sceneDetectionDone){
-        book.sceneDetectionDone = true;
-        book.sceneDetectionAt = state.sceneDetectionAt ||
-          book.sceneDetectionAt || null;
+        applySceneDetectionToBook(book, mergeSceneDetectionStates(
+          sceneDetectionStateForBook(book),
+          { done: true, at: state.sceneDetectionAt,
+            version: state.sceneDetectionVersion,
+            fingerprint: state.sceneDetectionFingerprint }));
       }else if(sceneSplitsHaveAuto(book.sceneSplits)){
-        book.sceneDetectionDone = true;
+        applySceneDetectionToBook(book,
+          sceneDetectionStateForBook(book));
       }
       book.chapterSummaries = Object.assign({}, book.chapterSummaries, fromSummaries);
       book.sceneStyle = editing.id === state.currentBookId
@@ -29519,6 +30031,13 @@ $("catalogForm").addEventListener("submit", async e => {
                sceneDetectionDone: !!state.sceneDetectionDone ||
                   sceneSplitsHaveAuto(fromSplits),
                sceneDetectionAt: state.sceneDetectionAt || null,
+               sceneDetectionVersion: state.sceneDetectionVersion ||
+                  (sceneSplitsHaveAuto(fromSplits)
+                    ? "legacy-auto-scenes" : null),
+               sceneDetectionFingerprint:
+                  state.sceneDetectionFingerprint ||
+                  sceneDetectionFingerprintForSplits(fromSplits) ||
+                  null,
                chapterSummaries: fromSummaries, sceneStyle: fromStyle,
                trackMaps: fromTrackMaps, anchorsByAudio: fromAnchors,
                bookmarks: cloneBookmarks(state.bookmarks),
@@ -30000,6 +30519,9 @@ function exportBookBackup(book, extraCaptions){
     sceneSplits: normalizeSceneSplits(book.sceneSplits),
     sceneDetectionDone: sceneDetectionStateForBook(book).done,
     sceneDetectionAt: sceneDetectionStateForBook(book).at,
+    sceneDetectionVersion: sceneDetectionStateForBook(book).version,
+    sceneDetectionFingerprint:
+      sceneDetectionStateForBook(book).fingerprint,
     trackMaps: book.trackMaps || {},
     anchorsByAudio: normalizeAnchorsByAudio(book.anchorsByAudio),
     chapterSummaries: book.chapterSummaries || {},
@@ -30136,7 +30658,7 @@ function buildCatalogExport(catalog, opts){
       description: "Complete Book Reader catalog backup. For every book it includes info about all captions, chapter images, characters and bookmarks, the caption files (WebVTT) and chapter/character image files themselves embedded as base64 (with filename, MIME type and byte size), and the related reading state (sync anchors, MP3 track/page ranges, chapter summaries, style/character registry). The shared character library (characterLibrary) is included at the top level with each character’s base description, style notes and image file, and each book’s age variations travel with that book in backup.characters. Importing this file restores captions, images, characters and bookmarks ready to use — nothing has to be recreated if the browser cache or storage is cleared.",
       includes: ["book catalog entries and links",
                  "caption info and caption files (backup.captions, plus timed cues in captionsByAudio)",
-                 "chapter/scene image info and image files (backup.images), plus split-scene definitions (sceneSplits: split points, scene names, anchor sentences, and whether each split was auto-detected by the one-time PDF scene detection or added by hand, with no limit per chapter) and the scene-detection-done flag with its date (sceneDetectionDone/sceneDetectionAt, mirrored in backup.sceneDetection) so a restored book is never re-detected automatically and every scene's image and prompt restore to its part of the chapter",
+                 "chapter/scene image info and image files (backup.images), plus split-scene definitions (sceneSplits: split points, scene names, anchor sentences, and whether each split was auto-detected by the one-time PDF scene detection or added by hand, with no limit per chapter) and the scene-detection-done flag with its date, detector version and fingerprint (sceneDetectionDone/sceneDetectionAt/sceneDetectionVersion/sceneDetectionFingerprint, mirrored in backup.sceneDetection) so a restored book is never re-detected automatically and every scene's image and prompt restore to its part of the chapter",
                  "the book cover (bookCover info plus the cover image file in backup.cover, with its source and edition — PDF cover page, Open Library, Google Books or your upload, and whether you chose it) shown for scenes with no image yet, plus the style instructions created from that cover and whether you adjusted them (in sceneStyle)",
                  "main/resume and manual bookmarks (bookmarks, mirrored in backup.bookmarks)",
                  "sync anchors (anchorsByAudio)",
@@ -30258,8 +30780,7 @@ function restoreImportedBook(raw){
     raw.sceneSplits || backup.sceneSplits);
   const restoredDetection = sceneDetectionStateForBook(
     Object.assign({}, raw, { sceneSplits: book.sceneSplits }));
-  book.sceneDetectionDone = restoredDetection.done;
-  book.sceneDetectionAt = restoredDetection.at;
+  applySceneDetectionToBook(book, restoredDetection);
   const captionsByAudio = Object.assign({}, raw.captionsByAudio || {});
   (Array.isArray(backup.captions) ? backup.captions : []).forEach(entry => {
     if(!entry || !entry.key || captionsByAudio[entry.key]) return;
@@ -31009,18 +31530,17 @@ function mergeCatalogImport(existingCatalog, incomingBooks, incomingLibrary, inc
        so merging a backup never re-arms automatic detection */
     const localDetection = sceneDetectionStateForBook(existing);
     const incomingDetection = sceneDetectionStateForBook(incoming);
-    if(incomingDetection.done && !localDetection.done){
-      existing.sceneDetectionDone = true;
-      existing.sceneDetectionAt = incomingDetection.at;
-      report.added.push(label(existing,
-        "scene detection already done (from backup) — automatic " +
-        "detection will not run again"));
-      changed = true;
-    }else if(localDetection.done){
-      existing.sceneDetectionDone = true;
-      existing.sceneDetectionAt =
-        [localDetection.at, incomingDetection.at]
-          .filter(Boolean).sort()[0] || null;
+    const mergedDetection = mergeSceneDetectionStates(
+      localDetection, incomingDetection);
+    if(mergedDetection.done){
+      const wasDone = localDetection.done;
+      applySceneDetectionToBook(existing, mergedDetection);
+      if(incomingDetection.done && !wasDone){
+        report.added.push(label(existing,
+          "scene detection already done (from backup) — automatic " +
+          "detection will not run again"));
+        changed = true;
+      }
     }
     /* characters/style: the established character-level merge (aliases
        union, deletions by latest event, newer descriptions win) */
@@ -31191,9 +31711,11 @@ function flushOpenBookToCatalog(){
   book.sceneSplits = Object.assign({}, state.pendingSceneSplits || {},
                                    collectSceneSplits());
   if(state.sceneDetectionDone){
-    book.sceneDetectionDone = true;
-    book.sceneDetectionAt = state.sceneDetectionAt ||
-      book.sceneDetectionAt || null;
+    applySceneDetectionToBook(book, mergeSceneDetectionStates(
+      sceneDetectionStateForBook(book),
+      { done: true, at: state.sceneDetectionAt,
+        version: state.sceneDetectionVersion,
+        fingerprint: state.sceneDetectionFingerprint }));
   }
   if(state.bookCover) book.bookCover = state.bookCover;
   book.chapterSummaries = Object.assign({}, book.chapterSummaries,
@@ -32320,7 +32842,7 @@ function stagePdfFile(file){
   state.draftPdfFile = file;
   state.draftPdfName = file.name;
   state.draftPdfLocalKey = null;
-  state.currentBookId = null; state.pendingSceneImages = null; state.pendingSceneSplits = null; state.bookCover = null; state.pendingBookCover = null; state.sceneAnalysisReport = ""; state.sceneDetectionDone = false; state.sceneDetectionAt = null; state.coverSearchAttemptedAt = null; state.deletedAutoSplitIds = []; state.pendingChapterSummaries = null; state.pendingAnchorsByAudio = null; state.sceneStyle = null; state.openSummaries = {}; resetBookmarks();
+  state.currentBookId = null; state.pendingSceneImages = null; state.pendingSceneSplits = null; state.bookCover = null; state.pendingBookCover = null; state.sceneAnalysisReport = ""; state.sceneDetectionDone = false; state.sceneDetectionAt = null; state.sceneDetectionVersion = null; state.sceneDetectionFingerprint = null; state.coverSearchAttemptedAt = null; state.deletedAutoSplitIds = []; state.pendingChapterSummaries = null; state.pendingAnchorsByAudio = null; state.sceneStyle = null; state.openSummaries = {}; resetBookmarks();
   $("pdfLinkInput").value = "";
   if(!$("bookTitleInput").value.trim())
     $("bookTitleInput").value = file.name.replace(/\.pdf$/i, "").replace(/[_-]+/g, " ").trim();
@@ -32340,7 +32862,7 @@ function stagePdfLink(){
     return;
   }
   state.draftPdfFile = null; state.draftPdfName = ""; state.draftPdfLocalKey = null;
-  state.currentBookId = null; state.pendingSceneImages = null; state.pendingSceneSplits = null; state.bookCover = null; state.pendingBookCover = null; state.sceneAnalysisReport = ""; state.sceneDetectionDone = false; state.sceneDetectionAt = null; state.coverSearchAttemptedAt = null; state.deletedAutoSplitIds = []; state.pendingChapterSummaries = null; state.pendingAnchorsByAudio = null; state.sceneStyle = null; state.openSummaries = {}; resetBookmarks();
+  state.currentBookId = null; state.pendingSceneImages = null; state.pendingSceneSplits = null; state.bookCover = null; state.pendingBookCover = null; state.sceneAnalysisReport = ""; state.sceneDetectionDone = false; state.sceneDetectionAt = null; state.sceneDetectionVersion = null; state.sceneDetectionFingerprint = null; state.coverSearchAttemptedAt = null; state.deletedAutoSplitIds = []; state.pendingChapterSummaries = null; state.pendingAnchorsByAudio = null; state.sceneStyle = null; state.openSummaries = {}; resetBookmarks();
   setStatus("");
   updateSetupUI(); scrollSetupIntoView();
   toast(state.tracks.length
@@ -32365,7 +32887,7 @@ function clearSetupInputs(){
 function cancelSetup(){
   if(state.openingBook) return;
   clearTracks();
-  state.currentBookId = null; state.pendingSceneImages = null; state.pendingSceneSplits = null; state.bookCover = null; state.pendingBookCover = null; state.sceneAnalysisReport = ""; state.sceneDetectionDone = false; state.sceneDetectionAt = null; state.coverSearchAttemptedAt = null; state.deletedAutoSplitIds = []; state.pendingChapterSummaries = null; state.pendingAnchorsByAudio = null; state.sceneStyle = null; state.openSummaries = {}; resetBookmarks();
+  state.currentBookId = null; state.pendingSceneImages = null; state.pendingSceneSplits = null; state.bookCover = null; state.pendingBookCover = null; state.sceneAnalysisReport = ""; state.sceneDetectionDone = false; state.sceneDetectionAt = null; state.sceneDetectionVersion = null; state.sceneDetectionFingerprint = null; state.coverSearchAttemptedAt = null; state.deletedAutoSplitIds = []; state.pendingChapterSummaries = null; state.pendingAnchorsByAudio = null; state.sceneStyle = null; state.openSummaries = {}; resetBookmarks();
   clearSetupInputs();
   setStatus("");
   renderCatalog();
@@ -32398,7 +32920,7 @@ function unloadBook(){
   state.title = ""; state.author = ""; state.chapters = [];
   state.bgChapterKey = null; state.bgSceneKey = null; state.bgImageKey = null;
   state.currentSentence = -1; state.currentBookId = null;
-  state.pendingSceneImages = null; state.pendingSceneSplits = null; state.bookCover = null; state.pendingBookCover = null; state.sceneAnalysisReport = ""; state.sceneDetectionDone = false; state.sceneDetectionAt = null; state.coverSearchAttemptedAt = null; state.deletedAutoSplitIds = []; state.pendingChapterSummaries = null; state.pendingAnchorsByAudio = null; state.sceneStyle = null; state.openSummaries = {};
+  state.pendingSceneImages = null; state.pendingSceneSplits = null; state.bookCover = null; state.pendingBookCover = null; state.sceneAnalysisReport = ""; state.sceneDetectionDone = false; state.sceneDetectionAt = null; state.sceneDetectionVersion = null; state.sceneDetectionFingerprint = null; state.coverSearchAttemptedAt = null; state.deletedAutoSplitIds = []; state.pendingChapterSummaries = null; state.pendingAnchorsByAudio = null; state.sceneStyle = null; state.openSummaries = {};
   resetBookmarks();
   state.search = { hits: [], pos: -1 };
   clearTracks();
@@ -32479,7 +33001,7 @@ $("pdfLinkInput").addEventListener("input", () => {
      staged PDF file, since the link is the latest choice. */
   if(state.draftPdfFile){
     state.draftPdfFile = null; state.draftPdfName = ""; state.draftPdfLocalKey = null;
-    state.currentBookId = null; state.pendingSceneImages = null; state.pendingSceneSplits = null; state.bookCover = null; state.pendingBookCover = null; state.sceneAnalysisReport = ""; state.sceneDetectionDone = false; state.sceneDetectionAt = null; state.coverSearchAttemptedAt = null; state.deletedAutoSplitIds = []; state.pendingChapterSummaries = null; state.pendingAnchorsByAudio = null; state.sceneStyle = null; state.openSummaries = {};
+    state.currentBookId = null; state.pendingSceneImages = null; state.pendingSceneSplits = null; state.bookCover = null; state.pendingBookCover = null; state.sceneAnalysisReport = ""; state.sceneDetectionDone = false; state.sceneDetectionAt = null; state.sceneDetectionVersion = null; state.sceneDetectionFingerprint = null; state.coverSearchAttemptedAt = null; state.deletedAutoSplitIds = []; state.pendingChapterSummaries = null; state.pendingAnchorsByAudio = null; state.sceneStyle = null; state.openSummaries = {};
   }
   updateSetupUI();
 });
@@ -32533,7 +33055,7 @@ window.addEventListener("drop", async e => {
 
 /* ================= sample chapter ================= */
 $("sampleBtn").addEventListener("click", () => {
-  state.currentBookId = null; state.pendingSceneImages = null; state.pendingSceneSplits = null; state.bookCover = null; state.pendingBookCover = null; state.sceneAnalysisReport = ""; state.sceneDetectionDone = false; state.sceneDetectionAt = null; state.coverSearchAttemptedAt = null; state.deletedAutoSplitIds = []; state.pendingChapterSummaries = null; state.pendingAnchorsByAudio = null; state.sceneStyle = null; state.openSummaries = {}; resetBookmarks();
+  state.currentBookId = null; state.pendingSceneImages = null; state.pendingSceneSplits = null; state.bookCover = null; state.pendingBookCover = null; state.sceneAnalysisReport = ""; state.sceneDetectionDone = false; state.sceneDetectionAt = null; state.sceneDetectionVersion = null; state.sceneDetectionFingerprint = null; state.coverSearchAttemptedAt = null; state.deletedAutoSplitIds = []; state.pendingChapterSummaries = null; state.pendingAnchorsByAudio = null; state.sceneStyle = null; state.openSummaries = {}; resetBookmarks();
   const paras = [
     { text: "Chapter I — Down the Rabbit-Hole", heading: true },
     { text: "Alice was beginning to get very tired of sitting by her sister on the bank, and of having nothing to do: once or twice she had peeped into the book her sister was reading, but it had no pictures or conversations in it, “and what is the use of a book,” thought Alice, “without pictures or conversations?”" },
