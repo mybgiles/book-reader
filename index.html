@@ -182,6 +182,45 @@
   .track input[type="number"]{ width:4.2em; border:1px solid var(--line); border-radius:8px; background:var(--card); color:var(--ink); padding:.3rem .4rem; font-size:.85rem; min-height:36px; }
   .track .tbtns{ display:flex; gap:.4rem; margin-top:.55rem; }
   .track .tbtns .btn{ padding:.3rem .7rem; font-size:.82rem; }
+  .audio-actions{ display:flex; gap:.45rem; flex-wrap:wrap; margin-top:.6rem; }
+  .dl-split{ display:inline-flex; }
+  .dl-split .btn:first-child{ border-radius:999px 0 0 999px; }
+  .dl-split .dl-caret{ border-radius:0 999px 999px 0; border-left:none; padding:.3rem .55rem; }
+  .dl-menu{ position:fixed; z-index:95; min-width:min(300px,calc(100vw - 16px));
+    max-width:calc(100vw - 16px); background:var(--card); color:var(--ink);
+    border:1px solid var(--line); border-radius:14px; box-shadow:var(--shadow);
+    padding:.4rem; }
+  .dl-menu button{ display:block; width:100%; text-align:left; background:none;
+    border:none; border-radius:9px; padding:.55rem .65rem; color:var(--ink);
+    min-height:2.25rem; }
+  .dl-menu button:hover,.dl-menu button:focus-visible{ background:var(--paper2); }
+  .dl-menu .dl-title{ display:block; font-weight:700; font-size:.92rem; }
+  .dl-menu .dl-note{ display:block; font-size:.8rem; color:var(--muted);
+    line-height:1.4; margin-top:.1rem; }
+  .modal.create-audio-modal{ max-width:680px; }
+  .create-audio-warn{ border:1px solid var(--accent); background:var(--accent-soft);
+    border-radius:12px; padding:.8rem .9rem; margin:.8rem 0; }
+  .create-audio-warn p{ margin:0 0 .6rem; color:var(--ink); font-size:.9rem; }
+  .create-audio-warn label{ display:block; font-size:.9rem; line-height:1.5;
+    margin:.35rem 0; color:var(--ink); }
+  .create-audio-options{ display:flex; gap:.8rem; flex-wrap:wrap; margin:.8rem 0; }
+  .create-audio-options label{ font-size:.85rem; font-weight:600; color:var(--muted);
+    display:flex; flex-direction:column; gap:.3rem; }
+  .create-audio-options select{ border:1px solid var(--line); background:var(--card);
+    color:var(--ink); border-radius:10px; padding:.45rem .6rem; font-size:.9rem;
+    font-family:var(--sans); }
+  .voice-list{ max-height:38vh; overflow:auto; border:1px solid var(--line);
+    border-radius:12px; padding:.4rem .8rem; margin:.6rem 0; background:var(--paper); }
+  .voice-row{ display:flex; gap:.6rem; align-items:center; flex-wrap:wrap;
+    padding:.5rem 0; border-top:1px solid var(--line); }
+  .voice-row:first-child{ border-top:none; }
+  .voice-row .vmeta{ flex:1 1 150px; min-width:0; }
+  .voice-row .vname{ font-weight:600; font-size:.92rem; }
+  .voice-row .vnote{ font-size:.8rem; color:var(--muted); line-height:1.4; }
+  .voice-row select{ border:1px solid var(--line); background:var(--card);
+    color:var(--ink); border-radius:10px; padding:.4rem .55rem; font-size:.88rem;
+    font-family:var(--sans); max-width:100%; }
+  .voice-row .btn{ padding:.35rem .75rem; font-size:.85rem; }
   .page-link{ display:flex; gap:.7rem; width:100%; text-align:left; background:none; border:none; border-bottom:1px solid var(--line);
               padding:.6rem .2rem; color:var(--ink); align-items:baseline; min-height:44px; }
   .page-link:hover{ background:var(--paper2); }
@@ -1127,13 +1166,14 @@
   }
 
   /* ---------- modal / toast / status ---------- */
-  #modalBackdrop,#catalogBackdrop,#modelBackdrop,#charactersBackdrop,#mergeBackdrop,#repoImportBackdrop,#generatedImageBackdrop{ position:fixed; inset:0; background:rgba(20,16,8,.55); z-index:80; display:none; align-items:center; justify-content:center; padding:1rem; }
+  #modalBackdrop,#catalogBackdrop,#modelBackdrop,#charactersBackdrop,#mergeBackdrop,#repoImportBackdrop,#generatedImageBackdrop,#createAudioBackdrop{ position:fixed; inset:0; background:rgba(20,16,8,.55); z-index:80; display:none; align-items:center; justify-content:center; padding:1rem; }
   #modelBackdrop{ z-index:85; }
   #repoImportBackdrop{ z-index:86; }
   /* Accept/reject offer for a generated image: above every other
      dialog, since generation waits on the choice. */
   #generatedImageBackdrop{ z-index:96; }
-  #modalBackdrop.on,#catalogBackdrop.on,#modelBackdrop.on,#charactersBackdrop.on,#mergeBackdrop.on,#repoImportBackdrop.on,#generatedImageBackdrop.on{ display:flex; }
+  #modalBackdrop.on,#catalogBackdrop.on,#modelBackdrop.on,#charactersBackdrop.on,#mergeBackdrop.on,#repoImportBackdrop.on,#generatedImageBackdrop.on,#createAudioBackdrop.on{ display:flex; }
+  #createAudioBackdrop{ z-index:88; }
   .generated-image-compare{ display:flex; gap:1rem; flex-wrap:wrap; margin-top:.8rem; }
   .generated-image-compare figure{ margin:0; flex:1 1 220px; min-width:0; }
   .generated-image-compare img{ width:100%; max-height:52vh; object-fit:contain; border-radius:12px; border:1px solid var(--line); background:var(--paper); display:block; }
@@ -1373,6 +1413,11 @@
       <p class="hint info-text" data-info-label="How tracks are matched">Each MP3 is mapped to a page range. The PDF is scanned for chapters (and prologue/epilogue); if the MP3 count matches, tracks map one-to-one to those sections. If it doesn’t — MP3s split mid-chapter, or several chapters per file — each MP3 is matched to the text in the background by listening to just its start and end, never the whole file. Adjusting a track’s pages by hand makes that range manual, and automatic matching will leave it alone.</p>
       <div id="trackList"><p class="hint">No audio yet. Add MP3 files and they will appear here.</p></div>
       <button class="btn" id="addAudioBtn2"><svg><use href="#i-music"/></svg>Add MP3s</button>
+      <div class="audio-actions">
+        <button class="btn" id="createAudioBtn" type="button"><svg><use href="#i-music"/></svg>Create audio files</button>
+        <button class="btn" id="splitSceneAudioBtn" type="button">Split MP3s by scene</button>
+      </div>
+      <p class="hint" style="margin-top:.5rem">No narration, or the wrong files? Create audio files narrates the PDF on this device — a distinct voice per character where dialogue can be attributed — or split the existing MP3s into one enhanced copy per scene.</p>
       <div class="link-box">
         <label for="audioLinkInput2">Or paste audio link(s) — or one Drive folder link</label>
         <textarea class="text-input" id="audioLinkInput2" rows="2" placeholder="Google Drive MP3 link — one per line&#10;…or a single https://drive.google.com/drive/folders/… link"></textarea>
@@ -1387,7 +1432,7 @@
       <div id="pageList"></div>
     </div>
     <div class="panel" id="panel-sync" hidden>
-      <p class="hint info-text" data-info-label="How caption sync works"><strong>Caption sync</strong> follows the actual spoken words. Each track is first checked for embedded timed captions/lyrics. If there are none, captions can be generated on this device with speech recognition — no server, no API key. That needs a speech model for the narration language (about 32–46 MB depending on language). It is <em>not</em> downloaded automatically: you’ll be asked first, can watch the download progress, or can install the model file manually instead. Once installed it is kept in this browser and reused — no re-download — where this browser context allows storage; if storage is blocked here (as in some embedded frames) you’ll be told before anything downloads, and the model will be kept in memory for that session only instead. Transcription runs here in your browser; long files take a while, so chapter-sized MP3s work best. Generated captions are cached with the book’s catalog entry. Once a track has captions, its <em>Download MP3 with captions</em> button (in the Audio tab) saves a copy of the MP3 with the timed captions embedded as synchronized lyrics (SYLT), plus plain lyrics (USLT) for players that don’t read SYLT.</p>
+      <p class="hint info-text" data-info-label="How caption sync works"><strong>Caption sync</strong> follows the actual spoken words. Each track is first checked for embedded timed captions/lyrics. If there are none, captions can be generated on this device with speech recognition — no server, no API key. That needs a speech model for the narration language (about 32–46 MB depending on language). It is <em>not</em> downloaded automatically: you’ll be asked first, can watch the download progress, or can install the model file manually instead. Once installed it is kept in this browser and reused — no re-download — where this browser context allows storage; if storage is blocked here (as in some embedded frames) you’ll be told before anything downloads, and the model will be kept in memory for that session only instead. Transcription runs here in your browser; long files take a while, so chapter-sized MP3s work best. Generated captions are cached with the book’s catalog entry. Each track’s <em>Download MP3</em> split button (in the Audio tab) offers <em>Original</em> — the uploaded or created file unchanged — or <em>Enhanced</em>, a copy with the scene image, timed captions (SYLT), plain lyrics (USLT) and the chapter summary embedded in the MP3 metadata.</p>
       <div class="trow" style="display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin-bottom:.6rem">
         <label for="captionLang" style="font-size:.85rem;font-weight:600;color:var(--muted)">Narration language</label>
         <select id="captionLang" class="text-input" style="width:auto;padding:.4rem .6rem">
@@ -1511,6 +1556,8 @@
             <h2>Add MP3 files</h2>
             <p class="info-text" data-info-label="About the narration step">One file for the whole book, one per chapter, or split some other way. Add them after the PDF, before opening — the PDF’s chapters are detected, and if the MP3 count doesn’t match them, each file is matched to the pages by its start and end automatically.</p>
             <button class="btn primary" id="addAudioBtn3"><svg><use href="#i-music"/></svg>Choose MP3s</button>
+            <button class="btn" id="createAudioBtnSetup" type="button"><svg><use href="#i-music"/></svg>Create audio files from the PDF</button>
+            <p class="hint" style="margin-top:.5rem">No MP3s? Create them from the PDF text on this device, with a distinct voice per character where dialogue can be attributed. This opens the book first so its text and chapters can be read.</p>
             <div class="link-box">
               <label for="audioLinkInput">Or paste audio link(s), one per line — or one Drive folder link</label>
               <textarea class="text-input" id="audioLinkInput" rows="3" placeholder="https://drive.google.com/drive/folders/… (all MP3s inside)&#10;…or https://drive.google.com/file/d/… (one per line)" autocomplete="off" spellcheck="false"></textarea>
@@ -1851,6 +1898,55 @@
     <div class="mrow">
       <button class="btn primary" id="characterRescanImport" type="button" disabled>Import selected</button>
       <button class="btn" id="characterRescanClose" type="button">Cancel</button>
+    </div>
+  </div>
+</div>
+
+
+<div id="createAudioBackdrop" role="dialog" aria-modal="true" aria-labelledby="createAudioTitle">
+  <div class="modal create-audio-modal">
+    <h2 id="createAudioTitle">Create audio files</h2>
+    <p>Narration is synthesized on this device from the PDF text — one MP3 per scene or chapter, with caption timings from the synthesis and the scene image, captions and summary embedded in each file. Dialogue is given a distinct voice per character wherever it can be attributed; the narrator reads everything else. Voice choices are kept with each character (and the shared character library), so they carry across chapters and books in a series.</p>
+    <p>Browser device voices cannot be recorded, so this uses the on-device eSpeak engine instead: intelligible, but robotic. The speech engine and MP3 encoder load from a CDN the first time; the book text itself never leaves this device.</p>
+    <div class="create-audio-warn" id="createAudioWarn" hidden>
+      <p id="createAudioExisting"></p>
+      <label><input type="radio" name="createAudioExistingMode" value="add" checked> <strong>Add alongside</strong> — keep the existing audio and add the new files after it.</label>
+      <label><input type="radio" name="createAudioExistingMode" value="replace"> <strong>Replace</strong> — remove the existing audio from this book once every new file is finished. Nothing is overwritten before then, and cancelling keeps the existing audio.</label>
+    </div>
+    <div class="create-audio-options">
+      <label>One MP3 per
+        <select id="createAudioMode">
+          <option value="scene" selected>Scene (chapter when unsplit)</option>
+          <option value="chapter">Chapter</option>
+        </select>
+      </label>
+      <label>Scope
+        <select id="createAudioScope">
+          <option value="all" selected>Whole book</option>
+          <option value="current">Current chapter only</option>
+        </select>
+      </label>
+      <label style="flex-direction:row;align-items:center;gap:.45rem;font-weight:600;color:var(--ink)">
+        <input type="checkbox" id="createAudioReassign"> Reassign voices from descriptions
+      </label>
+    </div>
+    <h3 style="font-family:var(--serif);margin:.9rem 0 .2rem">Voices</h3>
+    <p class="hint" style="margin:0">Chosen from each character&rsquo;s description (gender, age and trait cues). Change any voice here and it is remembered for that character.</p>
+    <div class="voice-list" id="createAudioVoices"></div>
+    <p class="hint" id="createAudioEstimate" aria-live="polite"></p>
+    <h3 style="font-family:var(--serif);margin:.9rem 0 .2rem">Existing audio and scenes</h3>
+    <p class="hint" id="createAudioSplitInfo" style="margin:0 0 .6rem"></p>
+    <div id="createAudioProgressWrap" hidden>
+      <div class="progress-track" role="progressbar" aria-label="Audio creation progress">
+        <div class="progress-fill" id="createAudioProgressBar"></div>
+      </div>
+      <p class="progress-detail" id="createAudioProgressLabel" aria-live="polite"></p>
+    </div>
+    <div class="mrow">
+      <button class="btn primary" id="createAudioStartBtn" type="button">Create audio files</button>
+      <button class="btn" id="createAudioSplitBtn" type="button">Split existing MP3s by scene</button>
+      <button class="btn danger" id="createAudioCancelBtn" type="button" hidden>Cancel</button>
+      <button class="btn" id="createAudioCloseBtn" type="button">Close</button>
     </div>
   </div>
 </div>
@@ -3471,7 +3567,8 @@ function renderTracks(){
       (t.captionStatus === "transcribing"
         ? '<button class="btn danger" data-act="cancel-captions">Cancel transcription</button>'
         : '<button class="btn" data-act="captions">' + (t.alignment ? "Regenerate captions" : "Generate captions") + "</button>") +
-      (t.captions ? '<button class="btn" data-act="download-captioned">Download MP3 with captions</button>' : "") +
+      '<span class="dl-split"><button class="btn" data-act="download-mp3" aria-haspopup="menu" aria-expanded="false">Download MP3</button>' +
+      '<button class="btn dl-caret" data-act="download-menu" aria-haspopup="menu" aria-expanded="false" aria-label="Choose Original or Enhanced download for ' + esc(t.name) + '">&#9662;</button></span>' +
       '<button class="btn" data-act="remove">Remove</button></div>';
     div.querySelectorAll("input[type=number]").forEach(inp => {
       inp.addEventListener("change", () => {
@@ -3511,8 +3608,9 @@ function renderTracks(){
           Object.assign({}, captionProgressState.detail, { stage: "Cancelling" }));
       }
     });
-    const dlBtn = div.querySelector('[data-act="download-captioned"]');
-    if(dlBtn) dlBtn.addEventListener("click", () => downloadCaptionedMp3(t));
+    div.querySelectorAll('[data-act="download-mp3"], [data-act="download-menu"]')
+      .forEach(btn => btn.addEventListener("click", () =>
+        openDownloadMenu(btn, t)));
     div.querySelector('[data-act="remove"]').addEventListener("click", () => removeTrack(i));
     list.appendChild(div);
   });
@@ -5564,7 +5662,7 @@ initInfoToggles();
   };
   const readerOpen = () => !$("readerWrap").hidden;
   const dialogOpen = () =>
-    !!document.querySelector("#modalBackdrop.on, #catalogBackdrop.on, #modelBackdrop.on, #charactersBackdrop.on");
+    !!document.querySelector("#modalBackdrop.on, #catalogBackdrop.on, #modelBackdrop.on, #charactersBackdrop.on, #createAudioBackdrop.on");
   function focusPinned(edge){
     const a = document.activeElement;
     if(!a || a === document.body) return false;
@@ -5770,7 +5868,7 @@ initInfoToggles();
     }
     lastScrollY = window.scrollY;
   });
-  ["modalBackdrop", "catalogBackdrop", "modelBackdrop", "charactersBackdrop"].forEach(id =>
+  ["modalBackdrop", "catalogBackdrop", "modelBackdrop", "charactersBackdrop", "createAudioBackdrop"].forEach(id =>
     observer.observe($(id), { attributes: true, attributeFilter: ["class"] }));
   observer.observe($("readerWrap"), { attributes: true, attributeFilter: ["hidden"] });
   observer.observe($("player"), { attributes: true, attributeFilter: ["hidden"] });
@@ -5941,7 +6039,7 @@ function normalizeCaptions(raw){
     if(Array.isArray(c)) return { start: +c[0] || 0, end: +c[1] || 0, text: String(c[2] || "").trim() };
     return { start: +c.start || 0, end: +c.end || 0, text: String(c.text || "").trim() };
   }).filter(c => c.text && c.end >= c.start).sort((a,b) => a.start - b.start);
-  if(cues.length < 3) return null;
+  if(cues.length < 1) return null;
   return { source: raw.source || "generated", lang: raw.lang || "", cues,
            updatedAt: raw.updatedAt || null };
 }
@@ -5995,6 +6093,11 @@ function applyTrackCaptions(track, captions, sourceLabel){
 }
 
 async function initTrackCaptions(track){
+  if(track._exactAlignment && track.captions){
+    track.alignment = track._exactAlignment;
+    renderTracks(); updateCaptionStatus();
+    return;
+  }
   /* 1. captions cached with the catalog entry */
   if(track.pendingCaptions && applyTrackCaptions(track, track.pendingCaptions, "cached")){
     scheduleTrackMapping();
@@ -6062,7 +6165,9 @@ function parseSyltFrame(data){
   }
   cues.sort((a,b) => a.start - b.start);
   cues.forEach((c, i) => { c.end = i + 1 < cues.length ? cues[i+1].start : c.start + 4; });
-  return cues.length >= 3 ? cues : null;
+  /* A short scene split can legitimately carry one or two cues;
+     alignment quality is guarded separately by word counts. */
+  return cues.length >= 1 ? cues : null;
 }
 function parseSrtVtt(text){
   const cues = [];
@@ -6205,6 +6310,13 @@ function alignWordsToBook(tWords, bWords){
   return matches;
 }
 function alignTrackCaptions(track){
+  /* Created / scene-split tracks carry exact segment timings; word
+     alignment must not replace (or, on a short scene, discard) them. */
+  if(track._exactAlignment && track.captions){
+    track.alignment = track._exactAlignment;
+    track.alignCoverage = 1;
+    return true;
+  }
   track.alignment = null; track.alignCoverage = 0;
   if(!track.captions || !state.pages.length) return false;
   const bWords = bookWordsInRange(track);
@@ -9759,7 +9871,7 @@ function usltFrameData(captions){
 /* Existing ID3v2.3/2.4 frames worth keeping (title, cover art, chapters…)
    and where the audio data itself begins. SYLT/USLT are dropped — the new
    captions replace them. */
-function existingId3Frames(bytes, dropApic){
+function existingId3Frames(bytes, dropApic, dropIds){
   if(bytes.length < 10 || bytes[0] !== 0x49 || bytes[1] !== 0x44 || bytes[2] !== 0x33)
     return { frames: [], audioStart: 0 };
   const major = bytes[3], flags = bytes[5];
@@ -9791,7 +9903,8 @@ function existingId3Frames(bytes, dropApic){
     const frameFlags = (body[pos+8] << 8) | body[pos+9];
     /* skip old lyrics (and old cover art when a scene image replaces it),
        and frames using compression/encryption we can't carry over */
-    if(id !== "SYLT" && id !== "USLT" && !(dropApic && id === "APIC") && !(frameFlags & 0x000c))
+    if(id !== "SYLT" && id !== "USLT" && !(dropApic && id === "APIC") &&
+       !(dropIds && dropIds.includes(id)) && !(frameFlags & 0x000c))
       frames.push({ id, data: body.slice(pos + 10, pos + 10 + size) });
     pos += 10 + size;
   }
@@ -9814,16 +9927,65 @@ function dataUrlToBytes(dataUrl){
   }
   return { data: new TextEncoder().encode(decodeURIComponent(m[3])), mime };
 }
-function buildCaptionedMp3(bytes, captions, cover){
-  const { frames, audioStart } = existingId3Frames(bytes, !!(cover && cover.data));
+function id3TextFrameData(text){
+  /* encoding 1 = UTF-16 with BOM, like the caption frames */
+  return concatBytes([new Uint8Array([1]), utf16LeBytes(String(text), true)]);
+}
+function id3CommentFrameData(description, text, lang){
+  const code = ID3_LANG[lang] || "eng";
+  return concatBytes([
+    new Uint8Array([1, code.charCodeAt(0), code.charCodeAt(1),
+                    code.charCodeAt(2)]),
+    utf16LeBytes(description || "", true), new Uint8Array([0, 0]),
+    utf16LeBytes(String(text), true)
+  ]);
+}
+/* An enhanced MP3 copy: the audio data itself is copied byte-for-byte,
+   with scene image (APIC), timed captions (SYLT), plain lyrics
+   (USLT), the chapter/scene summary (COMM, description "Summary"),
+   the voice cast (COMM, description "Voices") and title/album/
+   artist/track frames embedded. Frames being replaced are dropped
+   from the original tag; everything else is carried over. */
+function buildEnhancedMp3(bytes, opts){
+  opts = opts || {};
+  const captions = opts.captions && opts.captions.cues &&
+    opts.captions.cues.length ? opts.captions : null;
+  const cover = opts.cover && opts.cover.data ? opts.cover : null;
+  const dropIds = ["COMM"];
+  if(opts.title) dropIds.push("TIT2");
+  if(opts.album) dropIds.push("TALB");
+  if(opts.artist) dropIds.push("TPE1");
+  if(opts.trackNo) dropIds.push("TRCK");
+  const { frames, audioStart } =
+    existingId3Frames(bytes, !!cover, dropIds);
   const frameBytes = frames.map(f => id3Frame(f.id, f.data));
-  if(cover && cover.data) frameBytes.push(id3Frame("APIC", apicFrameData(cover.data, cover.mime)));
-  frameBytes.push(id3Frame("SYLT", syltFrameData(captions)));
-  frameBytes.push(id3Frame("USLT", usltFrameData(captions)));
+  if(opts.title)
+    frameBytes.push(id3Frame("TIT2", id3TextFrameData(opts.title)));
+  if(opts.album)
+    frameBytes.push(id3Frame("TALB", id3TextFrameData(opts.album)));
+  if(opts.artist)
+    frameBytes.push(id3Frame("TPE1", id3TextFrameData(opts.artist)));
+  if(opts.trackNo)
+    frameBytes.push(id3Frame("TRCK", id3TextFrameData(String(opts.trackNo))));
+  if(cover)
+    frameBytes.push(id3Frame("APIC", apicFrameData(cover.data, cover.mime)));
+  if(captions){
+    frameBytes.push(id3Frame("SYLT", syltFrameData(captions)));
+    frameBytes.push(id3Frame("USLT", usltFrameData(captions)));
+  }
+  const lang = captions ? captions.lang : "";
+  if(opts.summary)
+    frameBytes.push(id3Frame("COMM",
+      id3CommentFrameData("Summary", opts.summary, lang)));
+  if(opts.cast)
+    frameBytes.push(id3Frame("COMM",
+      id3CommentFrameData("Voices", opts.cast, lang)));
   const body = concatBytes(frameBytes);
   const header = concatBytes([new Uint8Array([0x49, 0x44, 0x33, 3, 0, 0]), synchsafeBytes(body.length)]);
-  /* the audio data itself is copied byte-for-byte, unchanged */
   return concatBytes([header, body, bytes.slice(audioStart)]);
+}
+function buildCaptionedMp3(bytes, captions, cover){
+  return buildEnhancedMp3(bytes, { captions, cover });
 }
 function looksLikeMp3(bytes, fileName){
   if(/\.mp3$/i.test(fileName || "")) return true;
@@ -9831,96 +9993,1689 @@ function looksLikeMp3(bytes, fileName){
   return !!mp3Segments(bytes.slice(0, Math.min(bytes.length, 4 * 1048576)));
 }
 
-async function downloadCaptionedMp3(track){
-  if(!track.captions){ toast("This track has no captions yet — generate them first."); return; }
-  setStatus("Preparing a captioned MP3 copy of “" + track.name + "”…");
-  let bytes = null;
-  try{
-    if(track.file){
-      bytes = new Uint8Array(await track.file.arrayBuffer());
-    }else{
-      const res = await fetchTrackResponse(track);
-      const total = parseInt(res.headers.get("content-length") || "", 10);
-      if(total && total > 450 * 1048576) throw new Error("file is " + Math.round(total / 1048576) + " MB, too large to rebuild in this browser tab");
-      if(res.body && res.body.getReader){
-        const reader = res.body.getReader();
-        const chunks = []; let received = 0;
-        for(;;){
-          const { done, value } = await reader.read();
-          if(done) break;
-          chunks.push(value); received += value.length;
-          setStatus("Downloading the original audio to embed captions… " + (received / 1048576).toFixed(1) + " MB" +
-            (total ? " of " + (total / 1048576).toFixed(1) + " MB" : ""));
-        }
-        bytes = concatBytes(chunks);
-      }else{
-        bytes = new Uint8Array(await res.arrayBuffer());
+/* ================= create audio files (narration synthesis) =================
+   Browsers cannot record the device voices behind speechSynthesis —
+   there is no audio stream to capture — so created narration is
+   synthesized on this device with the meSpeak (eSpeak) engine, which
+   returns raw WAV samples per segment, and encoded to MP3 with
+   lamejs. Both libraries load lazily from a CDN the first time audio
+   is created (or a voice is previewed); nothing is sent anywhere.
+   eSpeak voices are intelligible but robotic — the dialog says so
+   plainly rather than promising the device voice.
+
+   Each character gets a distinct voice variant chosen from their
+   description (gender/age/trait cues), the narrator reads narration
+   and unattributed lines, and the assignment is kept on the character
+   record (and the shared library record) so it survives in the
+   catalog and in backup exports. Segment timings become the track's
+   caption cues and exact alignment points. */
+
+const MESPEAK_BASE = "https://cdn.jsdelivr.net/npm/mespeak@2.0.2/";
+const LAMEJS_URL = "https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js";
+const MESPEAK_VOICES = {
+  en: { file: "voices/en/en-us.json", id: "en/en-us" },
+  es: { file: "voices/es.json", id: "es" },
+  fr: { file: "voices/fr.json", id: "fr" },
+  de: { file: "voices/de.json", id: "de" },
+  pt: { file: "voices/pt.json", id: "pt" }
+};
+const VOICE_VARIANTS = ["m1","m2","m3","m4","m5","m6","m7",
+  "f1","f2","f3","f4","f5","croak","whisper","whisperf",
+  "klatt","klatt2","klatt3"];
+/* Voice presets: an eSpeak variant plus pitch/speed. Gender/age tags
+   drive the automatic choice from a character description. */
+const VOICE_PRESETS = [
+  { id: "narrator-m", label: "Narrator — male, steady", variant: "m3", pitch: 50, speed: 155, gender: "male", age: "adult" },
+  { id: "narrator-f", label: "Narrator — female, steady", variant: "f2", pitch: 50, speed: 155, gender: "female", age: "adult" },
+  { id: "m-deep", label: "Male — deep and slow", variant: "m4", pitch: 34, speed: 142, gender: "male", age: "adult", traits: ["deep","booming","large","powerful","commanding"] },
+  { id: "m-warm", label: "Male — warm", variant: "m1", pitch: 46, speed: 150, gender: "male", age: "adult", traits: ["warm","kind","gentle","friendly"] },
+  { id: "m-bright", label: "Male — bright, youthful", variant: "m2", pitch: 58, speed: 162, gender: "male", age: "young", traits: ["cheerful","energetic","lively"] },
+  { id: "m-dry", label: "Male — dry, precise", variant: "m5", pitch: 50, speed: 158, gender: "male", age: "adult", traits: ["stern","formal","precise","cold"] },
+  { id: "m-rough", label: "Male — rough, gruff", variant: "m7", pitch: 44, speed: 148, gender: "male", age: "adult", traits: ["gruff","rough","harsh","growling","weathered"] },
+  { id: "m-soft", label: "Male — soft, quiet", variant: "m6", pitch: 52, speed: 146, gender: "male", age: "adult", traits: ["soft","quiet","shy","timid","gentle"] },
+  { id: "m-elder", label: "Male — elderly, croaky", variant: "croak", pitch: 40, speed: 138, gender: "male", age: "elder", traits: ["old","elderly","ancient","frail","wizened"] },
+  { id: "m-child", label: "Boy — child", variant: "m2", pitch: 80, speed: 166, gender: "male", age: "child", traits: ["child","little","small","young"] },
+  { id: "m-whisper", label: "Male — whisper", variant: "whisper", pitch: 50, speed: 150, gender: "male", age: "adult", traits: ["ghost","spirit","whisper","mysterious"] },
+  { id: "f-warm", label: "Female — warm", variant: "f1", pitch: 48, speed: 152, gender: "female", age: "adult", traits: ["warm","kind","motherly","gentle"] },
+  { id: "f-clear", label: "Female — clear", variant: "f2", pitch: 52, speed: 156, gender: "female", age: "adult", traits: ["confident","capable","steady"] },
+  { id: "f-bright", label: "Female — bright, youthful", variant: "f3", pitch: 58, speed: 162, gender: "female", age: "young", traits: ["cheerful","lively","energetic","playful"] },
+  { id: "f-soft", label: "Female — soft, gentle", variant: "f4", pitch: 54, speed: 146, gender: "female", age: "adult", traits: ["soft","gentle","shy","timid","quiet"] },
+  { id: "f-high", label: "Female — high, light", variant: "f5", pitch: 60, speed: 160, gender: "female", age: "young", traits: ["light","airy","delicate"] },
+  { id: "f-elder", label: "Female — elderly, slow", variant: "f1", pitch: 36, speed: 138, gender: "female", age: "elder", traits: ["old","elderly","ancient","frail","grandmotherly"] },
+  { id: "f-child", label: "Girl — child", variant: "f3", pitch: 82, speed: 168, gender: "female", age: "child", traits: ["child","little","small","young"] },
+  { id: "f-whisper", label: "Female — whisper", variant: "whisperf", pitch: 56, speed: 150, gender: "female", age: "adult", traits: ["ghost","spirit","whisper","mysterious"] },
+  { id: "klatt-1", label: "Neutral — synthetic 1", variant: "klatt", pitch: 50, speed: 155, gender: "", age: "adult" },
+  { id: "klatt-2", label: "Neutral — synthetic 2", variant: "klatt2", pitch: 56, speed: 158, gender: "", age: "adult" },
+  { id: "klatt-3", label: "Neutral — synthetic 3", variant: "klatt3", pitch: 44, speed: 150, gender: "", age: "adult" }
+];
+function voicePresetById(id){
+  return VOICE_PRESETS.find(p => p.id === id) || null;
+}
+/* A stored voice assignment, validated wherever character records are
+   normalized (book registry, shared library, backup import). */
+function normalizeVoiceAssignment(raw){
+  if(!raw || typeof raw !== "object") return null;
+  const variant = VOICE_VARIANTS.includes(raw.variant) ? raw.variant : "";
+  if(!variant) return null;
+  const num = (v, lo, hi, dflt) => {
+    const n = Math.round(+v);
+    return isFinite(n) ? Math.max(lo, Math.min(hi, n)) : dflt;
+  };
+  return {
+    engine: "mespeak",
+    preset: String(raw.preset || "").slice(0, 40),
+    variant,
+    pitch: num(raw.pitch, 0, 99, 50),
+    speed: num(raw.speed, 80, 260, 155),
+    label: String(raw.label || "").replace(/\s+/g, " ").trim().slice(0, 120),
+    reason: String(raw.reason || "").replace(/\s+/g, " ").trim().slice(0, 200),
+    source: raw.source === "user" ? "user" : "auto",
+    updatedAt: raw.updatedAt || null
+  };
+}
+function voiceFromPreset(preset, reason, source){
+  return normalizeVoiceAssignment({
+    preset: preset.id, variant: preset.variant, pitch: preset.pitch,
+    speed: preset.speed, label: preset.label, reason: reason || "",
+    source: source || "auto", updatedAt: new Date().toISOString()
+  });
+}
+function characterDescriptionText(c){
+  if(!c) return "";
+  return [c.name, c.description, c.bookDescription, c.imageDescription,
+          c.baseDescription, c.styleNotes].filter(Boolean).join(". ");
+}
+/* Gender/age/trait cues from the character's name and description.
+   Deliberately conservative: no cue means no gender is assumed. */
+function describeCharacterVoice(c){
+  const text = (" " + characterDescriptionText(c).toLowerCase() + " ")
+    .replace(/[^a-zà-ÿ' ]+/g, " ");
+  const has = words => words.some(w =>
+    new RegExp("(?:^| )" + w.replace(/ /g, " +") + "(?: |$|s )").test(text));
+  let female = 0, male = 0;
+  if(has(["woman","girl","lady","mother","sister","daughter","queen",
+          "princess","mrs","miss","grandmother","grandma","aunt","wife",
+          "widow","actress","heroine","witch","nun","she","her","hers",
+          "female","madam","duchess","countess","baroness","empress",
+          "goddess","priestess","sorceress","enchantress","shepherdess"]))
+    female += 2;
+  if(has(["man","boy","father","brother","son","king","prince","mr",
+          "grandfather","grandpa","uncle","husband","widower","actor",
+          "hero","wizard","monk","he","him","his","male","sir","duke",
+          "count","baron","emperor","god","priest","sorcerer","shepherd",
+          "captain","colonel","general","lord"]))
+    male += 2;
+  /* Pronouns alone in a description are weaker than role words. */
+  const gender = female > male ? "female" : male > female ? "male" : "";
+  let age = "adult";
+  if(has(["child","little boy","little girl","toddler","infant","baby",
+          "schoolboy","schoolgirl","young child","small child"]) ||
+     /\b(?:aged?|age of)\s*(?:[1-9]|1[0-2])\b/.test(text) ||
+     /\b(?:[1-9]|1[0-2])[- ]year[- ]old\b/.test(text))
+    age = "child";
+  else if(has(["old man","old woman","elderly","ancient","grey haired",
+               "gray haired","white haired","wizened","frail","aged",
+               "grandmother","grandfather","grandma","grandpa","crone",
+               "old lady","old gentleman","very old","stooped"]) ||
+          /\b(?:aged?|age of)\s*(?:6[5-9]|[7-9]\d)\b/.test(text) ||
+          /\b(?:6[5-9]|[7-9]\d)[- ]year[- ]old\b/.test(text))
+    age = "elder";
+  else if(has(["young","youthful","teenage","teenager","adolescent",
+               "youth","maiden","young man","young woman","young lady"]))
+    age = "young";
+  const traits = [];
+  ["deep","booming","powerful","commanding","warm","kind","gentle",
+   "friendly","cheerful","energetic","lively","stern","formal","cold",
+   "gruff","rough","harsh","weathered","soft","quiet","shy","timid",
+   "ghost","spirit","mysterious","motherly","confident","playful",
+   "delicate","frail"].forEach(t => { if(has([t])) traits.push(t); });
+  const bits = [];
+  if(age !== "adult") bits.push(age === "elder" ? "elderly" : age);
+  if(gender) bits.push(gender);
+  if(traits.length) bits.push(traits.slice(0, 2).join(", "));
+  return { gender, age, traits,
+           reason: bits.length
+             ? bits.join(" · ") + " — from the character description"
+             : "no gender/age cue in the description" };
+}
+/* Assign (or keep) a distinct voice per character plus the narrator.
+   Existing assignments are kept unless reassign is asked for, so a
+   character sounds the same across chapters, books and sessions. */
+function assignVoicesForBook(opts){
+  opts = opts || {};
+  const style = getSceneStyle();
+  const characters = (style.characters || []).slice()
+    .sort((a, b) => (b.mentions || 0) - (a.mentions || 0));
+  if(opts.reassign){
+    characters.forEach(c => { c.voice = null; });
+    style.narratorVoice = null;
+  }
+  if(!style.narratorVoice)
+    style.narratorVoice = voiceFromPreset(
+      voicePresetById("narrator-m"), "narration and unattributed lines");
+  const usedPresets = new Set(), usedVariants = new Set();
+  const noteUsed = v => {
+    if(!v) return;
+    if(v.preset) usedPresets.add(v.preset);
+    usedVariants.add(v.variant + "|" + v.pitch);
+  };
+  noteUsed(style.narratorVoice);
+  characters.forEach(c => noteUsed(c.voice));
+  characters.forEach(c => {
+    if(c.voice) return;
+    /* A voice already chosen for this character in the shared
+       library (another book of the series) wins over a fresh pick. */
+    const global = c.globalId && typeof globalCharacterById === "function"
+      ? globalCharacterById(c.globalId) : null;
+    if(global && global.voice){
+      c.voice = normalizeVoiceAssignment(global.voice);
+      noteUsed(c.voice);
+      return;
+    }
+    const desc = describeCharacterVoice(c);
+    let best = null, bestScore = -Infinity;
+    VOICE_PRESETS.forEach(p => {
+      if(p.id.startsWith("narrator-")) return;
+      let score = 0;
+      if(desc.gender && p.gender === desc.gender) score += 30;
+      else if(desc.gender && p.gender && p.gender !== desc.gender) score -= 40;
+      if(p.age === desc.age) score += 22;
+      else if(desc.age === "child" || desc.age === "elder") score -= 18;
+      else if(p.age === "child" || p.age === "elder") score -= 12;
+      (p.traits || []).forEach(t => {
+        if(desc.traits.includes(t)) score += 6;
+      });
+      /* Distinctness: prefer a preset nobody else has, then a
+         variant/pitch combination nobody else has. */
+      if(usedPresets.has(p.id)) score -= 26;
+      if(usedVariants.has(p.variant + "|" + p.pitch)) score -= 10;
+      if(score > bestScore){ bestScore = score; best = p; }
+    });
+    /* Pool exhausted (large cast): keep the best-matching preset but
+       shift pitch so the voice still differs from its twin. */
+    const voice = voiceFromPreset(best, desc.reason);
+    if(usedVariants.has(voice.variant + "|" + voice.pitch)){
+      const shift = [8, -8, 14, -14, 20, -20].find(s =>
+        !usedVariants.has(voice.variant + "|" +
+          Math.max(5, Math.min(95, voice.pitch + s))));
+      if(shift != null){
+        voice.pitch = Math.max(5, Math.min(95, voice.pitch + shift));
+        voice.label += " (pitch " + (shift > 0 ? "+" : "") + shift + ")";
       }
-      cacheTrackDownloadBytes(track, bytes).catch(() => {});
+    }
+    c.voice = voice;
+    noteUsed(voice);
+  });
+  return { narrator: style.narratorVoice, characters };
+}
+function persistVoiceAssignments(){
+  const style = state.sceneStyle;
+  if(!style) return;
+  /* Mirror each book character's voice onto its shared-library
+     record so other books in the series reuse it. */
+  let globalChanged = false;
+  if(typeof loadGlobalCharacters === "function") loadGlobalCharacters();
+  (style.characters || []).forEach(c => {
+    if(!c.voice || !c.globalId ||
+       typeof globalCharacterById !== "function") return;
+    const global = globalCharacterById(c.globalId);
+    if(global && JSON.stringify(global.voice || null) !==
+         JSON.stringify(c.voice)){
+      global.voice = normalizeVoiceAssignment(c.voice);
+      global.updatedAt = new Date().toISOString();
+      globalChanged = true;
+    }
+  });
+  if(globalChanged && typeof saveGlobalCharacters === "function")
+    saveGlobalCharacters();
+  persistSceneStyle();
+}
+
+/* ---- dialogue attribution ---- */
+const SPEECH_VERBS = ("said|asked|replied|answered|cried|exclaimed|" +
+  "whispered|shouted|yelled|murmured|muttered|declared|remarked|" +
+  "observed|added|continued|began|called|demanded|inquired|responded|" +
+  "retorted|snapped|growled|laughed|sighed|groaned|protested|insisted|" +
+  "suggested|warned|promised|agreed|admitted|explained|announced|" +
+  "ordered|commanded|pleaded|begged|hissed|roared|stammered|stuttered|" +
+  "interrupted|repeated|echoed|volunteered|offered|noted|commented|" +
+  "ventured|persisted|urged|objected|concluded|finished|drawled|" +
+  "chirped|barked|bellowed|screamed|shrieked|wailed|sobbed|chuckled|" +
+  "grumbled|snorted|breathed|spoke|thought|wondered|told|went on|" +
+  "put in|broke in|cut in|managed|ventured");
+function speechMatchers(characters){
+  return characters.map(c => {
+    const names = characterAliasNames(c)
+      .sort((a, b) => b.length - a.length).map(escapeRegExpText);
+    if(!names.length) return null;
+    const nameAlt = "(?:" + names.join("|") + ")";
+    return {
+      character: c,
+      gender: describeCharacterVoice(c).gender,
+      mention: new RegExp("(?:^|[^A-Za-zÀ-ÿ])" + nameAlt +
+        "(?:['’]s)?(?![A-Za-zÀ-ÿ])", "i"),
+      /* “…,” said Name / “…,” Name said / “…,” Name said quietly */
+      after: new RegExp("^[\\s,;:—–-]{0,4}(?:(?:" + SPEECH_VERBS +
+        ")\\s+(?:to\\s+\\S+\\s+)?" + nameAlt + "|" + nameAlt +
+        "\\s+(?:\\w+ly\\s+)?(?:" + SPEECH_VERBS + "))(?![A-Za-zÀ-ÿ])", "i"),
+      /* Name said, “…” / said Name: “…” */
+      before: new RegExp("(?:^|[^A-Za-zÀ-ÿ])(?:" + nameAlt +
+        "\\s+(?:\\w+ly\\s+)?(?:" + SPEECH_VERBS + ")|(?:" + SPEECH_VERBS +
+        ")\\s+" + nameAlt + ")[^.!?“”\"]{0,40}[:;,—–-]?\\s*$", "i")
+    };
+  }).filter(Boolean);
+}
+function attributeQuote(before, after, nextText, matchers, lastMentioned,
+                        prevText){
+  for(const m of matchers)
+    if(m.after.test(after)) return { character: m.character, how: "named" };
+  for(const m of matchers)
+    if(m.before.test(before)) return { character: m.character, how: "named" };
+  if(nextText)
+    for(const m of matchers)
+      if(m.after.test(nextText))
+        return { character: m.character, how: "named" };
+  const pronoun = new RegExp("^[\\s,;:—–-]{0,4}(he|she)\\s+(?:\\w+ly\\s+)?(?:" +
+    SPEECH_VERBS + ")\\b", "i").exec(after) ||
+    new RegExp("\\b(he|she)\\s+(?:\\w+ly\\s+)?(?:" + SPEECH_VERBS +
+      ")[^.!?]{0,30}[:;,]?\\s*$", "i").exec(before);
+  if(pronoun){
+    const gender = pronoun[1].toLowerCase() === "she" ? "female" : "male";
+    const who = lastMentioned[gender];
+    if(who) return { character: who, how: "pronoun" };
+  }
+  /* A quote right after narration naming exactly one character
+     ("Captain Reed folded his arms. “No one sails…”, or the same
+     across a sentence break) is usually that character speaking. */
+  const contextText = /[.:]\s*$/.test(before) ? before
+    : before.replace(/[^A-Za-zÀ-ÿ]/g, "").length < 3 ? (prevText || "")
+    : "";
+  if(contextText){
+    const mentioned = matchers.filter(m => m.mention.test(contextText));
+    if(mentioned.length === 1)
+      return { character: mentioned[0].character, how: "context" };
+  }
+  return null;
+}
+const QUOTE_RE = /“([^”]{1,3000})”|«([^»]{1,3000})»|„([^“]{1,3000})“|"([^"\n]{1,3000})"|‘([^’]{2,3000})’/g;
+/* Split a chapter/scene into narration and dialogue segments, each
+   with its speaker (null = narrator), caption text and char range. */
+function buildUnitSegments(unit, matchers){
+  const sentences = state.sentences.filter(s =>
+    s.startChar >= unit.startChar && s.startChar < unit.endChar);
+  const segments = [];
+  const lastMentioned = { female: null, male: null };
+  const recentSpeakers = [];
+  let prevSentence = null;
+  const noteMentions = text => {
+    matchers.forEach(m => {
+      if(m.gender && m.mention.test(text))
+        lastMentioned[m.gender] = m.character;
+    });
+  };
+  const push = (text, character, kind, sentence, charStart, how) => {
+    const clean = String(text || "").replace(/\s+/g, " ").trim();
+    if(!clean || !/[A-Za-zÀ-ÿ0-9]/.test(clean)) return;
+    segments.push({
+      text: clean, character: character || null, kind,
+      sentenceIdx: sentence ? sentence.idx : -1,
+      startChar: charStart != null ? charStart
+        : (sentence ? sentence.startChar : unit.startChar),
+      paragraphBreak: !!(prevSentence && sentence &&
+        sentence.startChar - prevSentence.endChar >= 2 &&
+        segments.length && segments[segments.length - 1].sentenceIdx !== sentence.idx),
+      how: how || ""
+    });
+  };
+  sentences.forEach((sentence, si) => {
+    const text = sentence.text;
+    const nextText = si + 1 < sentences.length ? sentences[si + 1].text : "";
+    QUOTE_RE.lastIndex = 0;
+    let match, lastEnd = 0, sawQuote = false;
+    const parts = [];
+    while((match = QUOTE_RE.exec(text)) !== null){
+      const inner = match[1] || match[2] || match[3] || match[4] || match[5] || "";
+      if(!/[A-Za-zÀ-ÿ]/.test(inner)) continue;
+      sawQuote = true;
+      parts.push({ kind: "narration", text: text.slice(lastEnd, match.index),
+                   at: lastEnd });
+      parts.push({ kind: "dialogue", text: inner, at: match.index,
+                   after: text.slice(match.index + match[0].length),
+                   before: text.slice(0, match.index) });
+      lastEnd = match.index + match[0].length;
+    }
+    if(!sawQuote){
+      noteMentions(text);
+      push(text, null, "narration", sentence, sentence.startChar);
+    }else{
+      parts.push({ kind: "narration", text: text.slice(lastEnd), at: lastEnd });
+      parts.forEach(part => {
+        if(part.kind === "narration"){
+          noteMentions(part.text);
+          push(part.text, null, "narration", sentence,
+               sentence.startChar + part.at);
+        }else{
+          let found = attributeQuote(part.before, part.after, nextText,
+                                     matchers, lastMentioned,
+                                     si > 0 ? sentences[si - 1].text : "");
+          if(!found && recentSpeakers.length >= 2 &&
+             segments.length &&
+             segments[segments.length - 1].kind === "dialogue" &&
+             segments[segments.length - 1].character){
+            const other = recentSpeakers.find(c =>
+              c !== segments[segments.length - 1].character);
+            if(other) found = { character: other, how: "alternation" };
+          }
+          const who = found ? found.character : null;
+          if(who){
+            const at = recentSpeakers.indexOf(who);
+            if(at >= 0) recentSpeakers.splice(at, 1);
+            recentSpeakers.unshift(who);
+            recentSpeakers.length = Math.min(2, recentSpeakers.length);
+            const g = describeCharacterVoice(who).gender;
+            if(g) lastMentioned[g] = who;
+          }
+          push(part.text, who, "dialogue", sentence,
+               sentence.startChar + part.at, found ? found.how : "");
+        }
+      });
+    }
+    prevSentence = sentence;
+  });
+  /* Merge neighbouring narration (same speaker) into synthesis-sized
+     chunks, keeping caption cues at sentence granularity where the
+     speaker changes. Long segments split at clause boundaries. */
+  const merged = [];
+  segments.forEach(seg => {
+    const last = merged[merged.length - 1];
+    if(last && last.character === seg.character &&
+       last.kind === seg.kind && seg.kind === "narration" &&
+       !seg.paragraphBreak && last.text.length + seg.text.length < 300){
+      last.text += " " + seg.text;
+      return;
+    }
+    merged.push(Object.assign({}, seg));
+  });
+  const chunks = [];
+  merged.forEach(seg => {
+    if(seg.text.length <= 340){ chunks.push(seg); return; }
+    const pieces = seg.text.match(/[^,;:—–]+[,;:—–]?\s*/g) || [seg.text];
+    let buf = "", offset = 0;
+    pieces.forEach(piece => {
+      if(buf && buf.length + piece.length > 300){
+        chunks.push(Object.assign({}, seg,
+          { text: buf.trim(), startChar: seg.startChar + offset }));
+        offset += buf.length;
+        buf = "";
+      }
+      buf += piece;
+    });
+    if(buf.trim())
+      chunks.push(Object.assign({}, seg,
+        { text: buf.trim(), startChar: seg.startChar + offset }));
+  });
+  return chunks;
+}
+function cleanTtsText(text){
+  return String(text || "")
+    .replace(/[“”«»„‘’"]/g, "")
+    .replace(/[…]/g, ". ")
+    .replace(/[—–]/g, ", ")
+    .replace(/[*_#`~^|<>\\]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/* ---- lazy engine loading (classic scripts + a CommonJS shim) ---- */
+const loadedScriptUrls = {};
+function loadClassicScript(url){
+  if(loadedScriptUrls[url]) return loadedScriptUrls[url];
+  loadedScriptUrls[url] = new Promise((resolve, reject) => {
+    const s = document.createElement("script");
+    s.src = url;
+    s.onload = () => resolve();
+    s.onerror = () => {
+      delete loadedScriptUrls[url];
+      reject(new Error("couldn’t load " + url));
+    };
+    document.head.appendChild(s);
+  });
+  return loadedScriptUrls[url];
+}
+/* The eSpeak engine corrupts its virtual filesystem after roughly
+   80 speak() calls (verified: it throws and then returns garbage),
+   so the engine is rebuilt from scratch every 40 segments and once
+   more on any speak failure. Config/voice data are cached in memory
+   so a rebuild needs no network; the scripts themselves come from
+   the browser cache. */
+const meSpeakState = { engine: null, calls: 0, config: null,
+                       voiceData: {}, loadedVoices: {} };
+const MESPEAK_RELOAD_EVERY = 40;
+async function buildMeSpeakEngine(reload){
+  const saved = { module: window.module, exports: window.exports,
+                  require: window.require };
+  const bust = reload ? "?reload=" + Date.now() : "";
+  const load = url => reload
+    ? new Promise((resolve, reject) => {
+        const el = document.createElement("script");
+        el.src = url + bust;
+        el.onload = () => resolve();
+        el.onerror = () => reject(new Error("couldn’t load " + url));
+        document.head.appendChild(el);
+      })
+    : loadClassicScript(url);
+  try{
+    window.module = { exports: {} };
+    window.exports = window.module.exports;
+    window.require = () => { throw new Error("unexpected require"); };
+    await load(MESPEAK_BASE + "src/ESpeak.js");
+    const ESpeak = window.module.exports;
+    if(typeof ESpeak !== "function")
+      throw new Error("speech engine did not initialize");
+    window.module = { exports: {} };
+    window.exports = window.module.exports;
+    window.require = path => {
+      if(path === "./ESpeak.js") return ESpeak;
+      throw new Error("unexpected require " + path);
+    };
+    await load(MESPEAK_BASE + "src/index.js");
+    const engine = window.module.exports;
+    if(!engine || typeof engine.speak !== "function")
+      throw new Error("speech engine did not initialize");
+    meSpeakState.engine = engine;
+    meSpeakState.calls = 0;
+    meSpeakState.loadedVoices = {};
+    if(meSpeakState.config) engine.loadConfig(meSpeakState.config);
+  }finally{
+    window.module = saved.module;
+    window.exports = saved.exports;
+    window.require = saved.require;
+  }
+}
+async function loadMeSpeak(lang){
+  const voice = MESPEAK_VOICES[lang] || MESPEAK_VOICES.en;
+  if(!meSpeakState.engine) await buildMeSpeakEngine(false);
+  if(!meSpeakState.config){
+    meSpeakState.config = await (await fetch(MESPEAK_BASE +
+      "src/mespeak_config.json")).json();
+    meSpeakState.engine.loadConfig(meSpeakState.config);
+  }
+  if(!meSpeakState.loadedVoices[voice.id]){
+    if(!meSpeakState.voiceData[voice.id])
+      meSpeakState.voiceData[voice.id] =
+        await (await fetch(MESPEAK_BASE + voice.file)).json();
+    meSpeakState.engine.loadVoice(meSpeakState.voiceData[voice.id]);
+    meSpeakState.loadedVoices[voice.id] = true;
+  }
+  return { engine: meSpeakState.engine, voiceId: voice.id };
+}
+async function reloadMeSpeak(lang){
+  await buildMeSpeakEngine(true);
+  return loadMeSpeak(lang);
+}
+/* Speak one segment, rebuilding the engine on schedule and once
+   more if a call fails. Returns 16-bit PCM samples. */
+async function speakSegmentPcm(text, voice, lang, voiceId){
+  if(meSpeakState.calls >= MESPEAK_RELOAD_EVERY)
+    await reloadMeSpeak(lang);
+  const attempt = () => {
+    const wav = meSpeakState.engine.speak(cleanTtsText(text), {
+      rawdata: true, voice: voiceId, variant: voice.variant,
+      pitch: voice.pitch, speed: voice.speed, amplitude: 100
+    });
+    meSpeakState.calls++;
+    if(!wav) throw new Error("the speech engine returned no audio");
+    return parseWavPcm(new Uint8Array(wav)).samples;
+  };
+  try{
+    return attempt();
+  }catch(err){
+    await reloadMeSpeak(lang);
+    return attempt();
+  }
+}
+let lameEncoderCtor = null;
+async function loadLame(){
+  if(lameEncoderCtor) return lameEncoderCtor;
+  await loadClassicScript(LAMEJS_URL);
+  if(!window.lamejs || typeof window.lamejs.Mp3Encoder !== "function")
+    throw new Error("MP3 encoder did not initialize");
+  lameEncoderCtor = window.lamejs.Mp3Encoder;
+  return lameEncoderCtor;
+}
+function parseWavPcm(bytes){
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  if(bytes.length < 44 ||
+     String.fromCharCode(bytes[0], bytes[1], bytes[2], bytes[3]) !== "RIFF")
+    throw new Error("synthesizer returned unexpected audio");
+  let rate = 22050, channels = 1, bits = 16, dataOff = -1, dataLen = 0;
+  for(let off = 12; off + 8 <= bytes.length;){
+    const id = String.fromCharCode(bytes[off], bytes[off+1],
+                                   bytes[off+2], bytes[off+3]);
+    const size = view.getUint32(off + 4, true);
+    if(id === "fmt "){
+      channels = view.getUint16(off + 10, true);
+      rate = view.getUint32(off + 12, true);
+      bits = view.getUint16(off + 22, true);
+    }else if(id === "data"){
+      dataOff = off + 8;
+      dataLen = Math.min(size, bytes.length - dataOff);
+      break;
+    }
+    off += 8 + size + (size % 2);
+  }
+  if(dataOff < 0 || bits !== 16)
+    throw new Error("synthesizer returned unexpected audio");
+  const count = Math.floor(dataLen / 2);
+  const samples = new Int16Array(count);
+  for(let i = 0; i < count; i++)
+    samples[i] = view.getInt16(dataOff + i * 2, true);
+  return { samples, rate, channels };
+}
+const yieldToUi = () => new Promise(r => setTimeout(r, 0));
+async function encodeMp3Pcm(channelSamples, rate, kbps, job){
+  const Mp3Encoder = await loadLame();
+  const channels = channelSamples.length;
+  const encoder = new Mp3Encoder(channels, rate, kbps);
+  const parts = [];
+  const total = channelSamples[0].length;
+  const block = 1152 * 16;
+  for(let off = 0; off < total; off += block){
+    if(job && job.cancelled) throw new Error("cancelled");
+    const end = Math.min(total, off + block);
+    const left = channelSamples[0].subarray(off, end);
+    const data = channels > 1
+      ? encoder.encodeBuffer(left, channelSamples[1].subarray(off, end))
+      : encoder.encodeBuffer(left);
+    if(data && data.length) parts.push(new Uint8Array(data));
+    if(off % (block * 24) === 0) await yieldToUi();
+  }
+  const tail = encoder.flush();
+  if(tail && tail.length) parts.push(new Uint8Array(tail));
+  return concatBytes(parts);
+}
+
+/* ---- units (chapters / scenes) ---- */
+function audioUnits(mode){
+  if(mode === "chapter")
+    return state.chapters.map((chapter, i) => ({
+      chapter, scene: (chapter.scenes || [])[0] || null,
+      title: chapter.title, startChar: chapter.startChar,
+      endChar: chapter.endChar, startPage: chapter.startPage,
+      endPage: chapter.endPage, ordinal: i
+    }));
+  return allScenes().map((scene, i) => ({
+    chapter: chapterOfScene(scene), scene, title: scene.title,
+    startChar: scene.startChar, endChar: scene.endChar,
+    startPage: scene.startPage, endPage: scene.endPage, ordinal: i
+  }));
+}
+function unitSummaryText(unit){
+  if(!unit) return "";
+  const target = unit.scene && unit.chapter &&
+    (unit.chapter.scenes || []).length > 1 ? unit.scene : unit.chapter;
+  return target ? ensureChapterSummary(target) : "";
+}
+async function unitCover(unit){
+  const candidates = [];
+  if(unit.scene) candidates.push(unit.scene);
+  if(unit.chapter) (unit.chapter.scenes || []).forEach(s => {
+    if(!candidates.includes(s)) candidates.push(s);
+  });
+  const scene = candidates.find(s => isUsableSceneImage(s)) || null;
+  if(!scene) return null;
+  try{ return dataUrlToBytes(scene.image.dataUrl); }
+  catch(e){ return null; }
+}
+function voiceCastText(assignments, segments){
+  const lines = ["Narrator — " +
+    (assignments.narrator.label || assignments.narrator.variant)];
+  const seen = new Set();
+  (segments || []).forEach(seg => {
+    if(seg.character && !seen.has(seg.character.name)){
+      seen.add(seg.character.name);
+      const v = seg.character.voice;
+      lines.push(seg.character.name + " — " +
+        (v ? (v.label || v.variant) : "narrator voice"));
+    }
+  });
+  return lines.join("\n");
+}
+
+/* Synthesize one chapter/scene: segments in character voices,
+   caption cues from segment timings, MP3 with enhanced metadata. */
+async function synthesizeUnit(unit, assignments, lang, job, onProgress){
+  const matchers = speechMatchers(assignments.characters);
+  const segments = buildUnitSegments(unit, matchers);
+  if(!segments.length)
+    throw new Error("no readable text found in “" + unit.title + "”");
+  const { voiceId } = await loadMeSpeak(lang);
+  await loadLame();
+  const rate = 22050;
+  const sampleChunks = [];
+  const cues = [];
+  const alignment = [];
+  let totalSamples = 0;
+  const speakSegment = (text, voice) =>
+    speakSegmentPcm(text, voice, lang, voiceId);
+  const addSilence = ms => {
+    const n = Math.round(rate * ms / 1000);
+    sampleChunks.push(new Int16Array(n));
+    totalSamples += n;
+  };
+  /* Spoken title first, so the file identifies itself. */
+  const titleText = unit.title.replace(/\s+/g, " ").trim();
+  if(titleText){
+    const start = totalSamples / rate;
+    const samples = await speakSegment(titleText + ".", assignments.narrator);
+    sampleChunks.push(samples); totalSamples += samples.length;
+    cues.push({ start, end: totalSamples / rate, text: titleText });
+    alignment.push({ time: start, char: unit.startChar,
+                     sentence: segments[0].sentenceIdx });
+    addSilence(450);
+  }
+  for(let i = 0; i < segments.length; i++){
+    if(job && job.cancelled) throw new Error("cancelled");
+    const seg = segments[i];
+    const voice = (seg.character && seg.character.voice) ||
+      assignments.narrator;
+    const start = totalSamples / rate;
+    const samples = await speakSegment(seg.text, voice);
+    sampleChunks.push(samples); totalSamples += samples.length;
+    const end = totalSamples / rate;
+    cues.push({ start, end, text: seg.text });
+    alignment.push({ time: start, char: seg.startChar,
+                     sentence: seg.sentenceIdx });
+    const next = segments[i + 1];
+    if(next)
+      addSilence(next.paragraphBreak ? 420
+        : next.character !== seg.character ? 230 : 140);
+    if(onProgress && (i % 3 === 0 || i === segments.length - 1))
+      onProgress(i + 1, segments.length);
+    if(i % 4 === 3) await yieldToUi();
+  }
+  const all = new Int16Array(totalSamples);
+  let off = 0;
+  sampleChunks.forEach(chunk => { all.set(chunk, off); off += chunk.length; });
+  const mp3 = await encodeMp3Pcm([all], rate, 64, job);
+  const captions = { source: "created", lang,
+                     updatedAt: new Date().toISOString(), cues };
+  const summary = unitSummaryText(unit);
+  const cover = await unitCover(unit);
+  const enhanced = buildEnhancedMp3(mp3, {
+    captions, cover, summary,
+    title: unit.title, album: state.title, artist: state.author || "",
+    trackNo: unit.ordinal + 1,
+    cast: voiceCastText(assignments, segments)
+  });
+  const attributed = segments.filter(s =>
+    s.kind === "dialogue" && s.character).length;
+  const dialogue = segments.filter(s => s.kind === "dialogue").length;
+  return {
+    unit, bytes: enhanced, captions, alignment,
+    duration: totalSamples / rate,
+    fileName: String(unit.ordinal + 1).padStart(2, "0") + " - " +
+      safeFileStem(unit.title, "chapter") + ".mp3",
+    stats: { segments: segments.length, dialogue, attributed }
+  };
+}
+
+/* ---- installing created / split tracks ---- */
+function makeCreatedTrack(result, kindLabel){
+  const unit = result.unit;
+  const file = new File([result.bytes], result.fileName,
+                        { type: "audio/mpeg" });
+  const track = {
+    id: ++trackSeq,
+    name: result.fileName.replace(/\.mp3$/i, ""),
+    fileName: result.fileName, file,
+    url: URL.createObjectURL(file), source: "file", localKey: null,
+    duration: result.duration, loadError: false, fileSize: file.size,
+    captions: result.captions, alignment: result.alignment,
+    _exactAlignment: result.alignment,
+    captionStatus: result.captions.source || "created",
+    pendingCaptions: result.captions, pendingTrackMap: null,
+    rangeSource: "manual",
+    mapStartChar: unit.startChar, mapEndChar: unit.endChar,
+    mapStartTime: null, mapEndTime: null,
+    estStartChar: null, estEndChar: null,
+    mapStatus: kindLabel + " — exact text range and caption timings.",
+    mapConfidence: "", mapSection: unit.title, mapAttempted: true,
+    startPage: unit.startPage, endPage: unit.endPage,
+    createdAudio: true
+  };
+  return track;
+}
+/* Store new track files with the catalog book (when there is one)
+   and bring the book's audio list in line with the player. */
+async function persistNewTracks(newTracks, mode, removedTracks){
+  const book = state.catalog.find(b => b.id === state.currentBookId);
+  if(!book) return { catalog: false, persistent: false };
+  const writes = [];
+  newTracks.forEach(t => {
+    if(!t.localKey)
+      t.localKey = book.id + ":audio:" + Date.now().toString(36) +
+        Math.random().toString(36).slice(2, 8) + t.id;
+    writes.push({ key: t.localKey,
+                  blob: t.file.slice(0, t.file.size, "audio/mpeg") });
+  });
+  const storeResult = writes.length
+    ? await storeLocalBlobs(writes) : { persistent: true };
+  if(storeResult.persistent && typeof requestPersistentStorage === "function")
+    requestPersistentStorage();
+  book.localAudio = book.localAudio || [];
+  if(mode === "replace"){
+    const staleKeys = (removedTracks || [])
+      .map(t => t.localKey).filter(Boolean);
+    book.localAudio = [];
+    book.audioLinks = [];
+    book.audioFolderLink = "";
+    book.audioFolderTracks = [];
+    book.captionsByAudio = {};
+    book.trackMaps = {};
+    book.anchorsByAudio = {};
+    if(staleKeys.length) deleteLocalBlobs(staleKeys).catch(() => {});
+  }else if(mode === "split-replace"){
+    const removedKeys = new Set((removedTracks || [])
+      .map(t => t.localKey).filter(Boolean));
+    const removedLinks = new Set((removedTracks || [])
+      .map(t => t.originalLink).filter(Boolean));
+    book.localAudio = book.localAudio.filter(a => !removedKeys.has(a.key));
+    if(removedKeys.size)
+      deleteLocalBlobs(Array.from(removedKeys)).catch(() => {});
+    if(book.audioFolderLink && removedLinks.size){
+      /* The folder's remaining tracks become explicit links, since
+         the split copies replace part of the folder's audio. */
+      book.audioLinks = state.tracks
+        .filter(t => t.originalLink && !newTracks.includes(t))
+        .map(t => t.originalLink);
+      book.audioFolderLink = "";
+      book.audioFolderTracks = [];
+    }else{
+      book.audioLinks = (book.audioLinks || [])
+        .filter(l => !removedLinks.has(l));
+    }
+    removedKeys.forEach(k => {
+      if(book.captionsByAudio) delete book.captionsByAudio["local:" + k];
+      if(book.trackMaps) delete book.trackMaps["local:" + k];
+      if(book.anchorsByAudio) delete book.anchorsByAudio["local:" + k];
+    });
+    removedLinks.forEach(l => {
+      if(book.captionsByAudio) delete book.captionsByAudio[l];
+      if(book.trackMaps) delete book.trackMaps[l];
+      if(book.anchorsByAudio) delete book.anchorsByAudio[l];
+    });
+  }
+  newTracks.forEach(t => {
+    if(!book.localAudio.some(a => a.key === t.localKey))
+      book.localAudio.push({ key: t.localKey, name: t.fileName,
+                             size: t.file.size, type: "audio/mpeg" });
+    book.captionsByAudio = book.captionsByAudio || {};
+    book.captionsByAudio["local:" + t.localKey] =
+      compactCaptions(t.captions);
+    book.trackMaps = book.trackMaps || {};
+    book.trackMaps["local:" + t.localKey] = serializeTrackMap(t);
+  });
+  /* Playing order follows the player exactly — except a folder
+     book gaining local files, whose folder tracks are not explicit
+     links: there the new local refs are appended and the folder
+     keeps refreshing on open. */
+  if(mode === "add" && book.audioFolderLink){
+    book.audioOrder = (book.audioOrder || []).concat(
+      newTracks.map(t => "local:" + t.localKey));
+  }else{
+    book.audioOrder = state.tracks.map(t =>
+      t.localKey ? "local:" + t.localKey
+        : t.originalLink ? "link:" + t.originalLink : null).filter(Boolean);
+  }
+  book.localFilesSessionOnly = bookLocalKeys(book)
+    .some(k => isSessionOnlyKey(k));
+  book.localFilesMissing = false;
+  book.updatedAt = new Date().toISOString();
+  const catalogPersistent = saveCatalog();
+  renderCatalog();
+  return { catalog: true, persistent: !!(storeResult.persistent &&
+           catalogPersistent), sessionOnly: book.localFilesSessionOnly };
+}
+function installTracks(newTracks, mode, removedTracks){
+  let finalOrder;
+  if(mode === "replace" || mode === "split-replace"){
+    audio.pause(); audio.removeAttribute("src"); audio.load();
+    stopTTS();
+    state.currentTrack = -1;
+    (removedTracks || []).forEach(t => {
+      if(t.url && t.url.startsWith("blob:"))
+        URL.revokeObjectURL(t.url);
+      delete state.anchors[t.id];
+    });
+    if(mode === "replace"){
+      finalOrder = newTracks.slice();
+    }else{
+      const removed = new Set(removedTracks || []);
+      finalOrder = [];
+      let inserted = false;
+      state.tracks.forEach(t => {
+        if(removed.has(t)){
+          if(!inserted){
+            finalOrder.push.apply(finalOrder, newTracks);
+            inserted = true;
+          }
+        }else finalOrder.push(t);
+      });
+      if(!inserted) finalOrder.push.apply(finalOrder, newTracks);
+    }
+  }else{
+    finalOrder = state.tracks.concat(newTracks);
+  }
+  /* Register the new tracks through pushTrack (caption init +
+     duration probe), then restore the intended playing order —
+     pushTrack itself appends. */
+  state.tracks = finalOrder.filter(t => !newTracks.includes(t));
+  newTracks.forEach(t => pushTrack(t));
+  state.tracks = finalOrder;
+  distributeRanges();
+  renderTracks(); renderStagedAudio(); updateSetupUI();
+  updateHeader(); updateNowPlaying(); updateMappingSummary();
+  if(state.bookOpen){
+    $("player").hidden = false;
+    document.body.classList.add("player-on");
+  }
+}
+
+/* ---- splitting existing MP3s by scene ---- */
+function scenesOverlappingTrack(track){
+  const range = trackCharRange(track);
+  return allScenes().filter(scene =>
+    scene.endChar > range.start + 20 && scene.startChar < range.end - 20);
+}
+function sceneMismatchInfo(){
+  const scenes = allScenes();
+  const spanning = state.tracks.filter(t =>
+    scenesOverlappingTrack(t).length > 1);
+  return { sceneCount: scenes.length, trackCount: state.tracks.length,
+           spanning,
+           mismatch: spanning.length > 0 ||
+             (state.tracks.length > 0 && scenes.length > 0 &&
+              state.tracks.length !== scenes.length) };
+}
+function timeForChar(track, charPos){
+  const pts = mappingPoints(track);
+  if(!pts.length) return 0;
+  if(charPos <= pts[0].char) return pts[0].time;
+  for(let i = 1; i < pts.length; i++){
+    if(charPos <= pts[i].char){
+      const span = pts[i].char - pts[i - 1].char;
+      const frac = span > 0 ? (charPos - pts[i - 1].char) / span : 0;
+      return pts[i - 1].time + frac * (pts[i].time - pts[i - 1].time);
+    }
+  }
+  return pts[pts.length - 1].time;
+}
+function charForTime(track, time){
+  const pts = mappingPoints(track);
+  if(!pts.length) return trackCharRange(track).start;
+  if(time <= pts[0].time) return pts[0].char;
+  for(let i = 1; i < pts.length; i++){
+    if(time <= pts[i].time){
+      const span = pts[i].time - pts[i - 1].time;
+      const frac = span > 0 ? (time - pts[i - 1].time) / span : 0;
+      return Math.round(pts[i - 1].char +
+        frac * (pts[i].char - pts[i - 1].char));
+    }
+  }
+  return pts[pts.length - 1].char;
+}
+async function fetchTrackBytes(track, onStatus){
+  if(track.file) return new Uint8Array(await track.file.arrayBuffer());
+  const res = await fetchTrackResponse(track);
+  const total = parseInt(res.headers.get("content-length") || "", 10);
+  if(total && total > 450 * 1048576)
+    throw new Error("file is " + Math.round(total / 1048576) +
+      " MB, too large to rebuild in this browser tab");
+  if(res.body && res.body.getReader){
+    const reader = res.body.getReader();
+    const chunks = []; let received = 0;
+    for(;;){
+      const { done, value } = await reader.read();
+      if(done) break;
+      chunks.push(value); received += value.length;
+      if(onStatus) onStatus(received, total);
+    }
+    const bytes = concatBytes(chunks);
+    cacheTrackDownloadBytes(track, bytes).catch(() => {});
+    return bytes;
+  }
+  return new Uint8Array(await res.arrayBuffer());
+}
+const LAME_RATES = [8000, 11025, 12000, 16000, 22050, 24000, 32000,
+                    44100, 48000];
+async function splitTrackByScenes(track, job, onProgress){
+  const scenes = scenesOverlappingTrack(track);
+  if(scenes.length < 2) return [];
+  if(track.duration && track.duration > 50 * 60)
+    throw new Error("“" + track.name + "” is " +
+      fmtTime(track.duration) + " long — decoding it whole to split " +
+      "it would need too much memory in this tab. Split it into " +
+      "chapter-sized files first, then split those by scene here.");
+  const bytes = await fetchTrackBytes(track, (received, total) => {
+    if(onProgress) onProgress("Downloading “" + track.name + "” — " +
+      (received / 1048576).toFixed(1) + " MB" +
+      (total ? " of " + (total / 1048576).toFixed(1) + " MB" : ""));
+  });
+  if(job && job.cancelled) throw new Error("cancelled");
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if(!AC) throw new Error("this browser cannot decode audio for splitting");
+  const ctx = new AC();
+  let buffer;
+  try{
+    buffer = await ctx.decodeAudioData(bytes.slice().buffer);
+  }finally{
+    if(ctx.close) ctx.close().catch(() => {});
+  }
+  let rate = buffer.sampleRate;
+  const channels = Math.min(2, buffer.numberOfChannels);
+  const floatChannels = [];
+  for(let c = 0; c < channels; c++)
+    floatChannels.push(buffer.getChannelData(c));
+  if(!LAME_RATES.includes(rate)){
+    /* Linear-resample to a rate the MP3 encoder accepts. */
+    const target = 44100, ratio = rate / target;
+    for(let c = 0; c < channels; c++){
+      const src = floatChannels[c];
+      const out = new Float32Array(Math.floor(src.length / ratio));
+      for(let i = 0; i < out.length; i++){
+        const pos = i * ratio, i0 = Math.floor(pos);
+        const frac = pos - i0;
+        out[i] = src[i0] * (1 - frac) +
+          (src[Math.min(src.length - 1, i0 + 1)] || 0) * frac;
+      }
+      floatChannels[c] = out;
+    }
+    rate = target;
+  }
+  const duration = buffer.duration;
+  const range = trackCharRange(track);
+  const exact = !!(track.alignment && track.alignment.length >= 2) ||
+    (state.anchors[track.id] || []).length > 0;
+  const results = [];
+  for(let i = 0; i < scenes.length; i++){
+    if(job && job.cancelled) throw new Error("cancelled");
+    const scene = scenes[i];
+    const startChar = Math.max(scene.startChar, range.start);
+    const endChar = Math.min(scene.endChar, range.end);
+    let t0 = i === 0 ? 0 : timeForChar(track, scene.startChar);
+    let t1 = i === scenes.length - 1 ? duration
+      : timeForChar(track, scenes[i + 1].startChar);
+    t0 = Math.max(0, Math.min(duration - 0.5, t0));
+    t1 = Math.max(t0 + 0.5, Math.min(duration, t1));
+    if(onProgress) onProgress("Splitting “" + track.name + "” — " +
+      scene.title + " (" + (i + 1) + " of " + scenes.length + ")");
+    const s0 = Math.floor(t0 * rate), s1 = Math.ceil(t1 * rate);
+    const pcm = floatChannels.map(ch => {
+      const out = new Int16Array(Math.max(0, s1 - s0));
+      for(let n = 0; n < out.length; n++){
+        const v = Math.max(-1, Math.min(1, ch[s0 + n] || 0));
+        out[n] = Math.round(v * 32767);
+      }
+      return out;
+    });
+    const mp3 = await encodeMp3Pcm(pcm, rate,
+      channels > 1 ? 128 : 80, job);
+    /* Captions for this scene: the track's own cues retimed, or —
+       when the track has none — the scene's sentences timed by
+       their mapped position, labelled as estimated. */
+    let cues = [];
+    if(track.captions && track.captions.cues.length){
+      cues = track.captions.cues
+        .filter(cue => cue.end > t0 && cue.start < t1)
+        .map(cue => ({
+          start: Math.max(0, cue.start - t0),
+          end: Math.min(t1 - t0, cue.end - t0),
+          text: cue.text
+        })).filter(cue => cue.end > cue.start);
+    }
+    let captionSource = "split";
+    if(cues.length < 3){
+      captionSource = "scene-estimate";
+      cues = state.sentences
+        .filter(s => s.startChar >= startChar && s.startChar < endChar)
+        .map(s => ({
+          start: Math.max(0, timeForChar(track, s.startChar) - t0),
+          end: Math.max(0.1, timeForChar(track,
+            Math.min(s.endChar, endChar)) - t0),
+          text: s.text
+        })).filter(cue => cue.end > cue.start);
+    }
+    const captions = { source: captionSource,
+      lang: (track.captions && track.captions.lang) ||
+        ($("captionLang") ? $("captionLang").value : "en"),
+      updatedAt: new Date().toISOString(), cues };
+    const unit = { chapter: chapterOfScene(scene), scene,
+      title: scene.title, startChar, endChar,
+      startPage: scene.startPage, endPage: scene.endPage,
+      ordinal: allScenes().indexOf(scene) };
+    const alignment = cues.map(cue => ({
+      time: cue.start,
+      char: Math.max(startChar, Math.min(endChar,
+        charForTime(track, cue.start + t0))),
+      sentence: -1
+    })).filter((p, idx, arr) =>
+      idx === 0 || (p.time > arr[idx - 1].time && p.char > arr[idx - 1].char));
+    const enhanced = buildEnhancedMp3(mp3, {
+      captions, cover: await unitCover(unit),
+      summary: unitSummaryText(unit),
+      title: scene.title, album: state.title,
+      artist: state.author || "", trackNo: unit.ordinal + 1,
+      cast: "Split from “" + track.name + "” at the scene boundary" +
+        (exact ? " (caption/anchor timings)."
+               : " (estimated from text position).")
+    });
+    results.push({
+      unit, bytes: enhanced, captions, alignment,
+      duration: t1 - t0,
+      fileName: String(unit.ordinal + 1).padStart(2, "0") + " - " +
+        safeFileStem(scene.title, "scene") + " (scene).mp3",
+      stats: { segments: cues.length, dialogue: 0, attributed: 0 }
+    });
+    await yieldToUi();
+  }
+  return results;
+}
+
+/* ---- create-audio dialog ---- */
+let createAudioJob = null;
+function createAudioEls(){
+  return {
+    backdrop: $("createAudioBackdrop"),
+    warn: $("createAudioWarn"), existing: $("createAudioExisting"),
+    mode: $("createAudioMode"), scope: $("createAudioScope"),
+    voices: $("createAudioVoices"), estimate: $("createAudioEstimate"),
+    progressWrap: $("createAudioProgressWrap"),
+    progressBar: $("createAudioProgressBar"),
+    progressLabel: $("createAudioProgressLabel"),
+    start: $("createAudioStartBtn"), split: $("createAudioSplitBtn"),
+    cancel: $("createAudioCancelBtn"), close: $("createAudioCloseBtn"),
+    reassign: $("createAudioReassign"), splitInfo: $("createAudioSplitInfo")
+  };
+}
+function selectedExistingMode(){
+  const picked = document.querySelector(
+    'input[name="createAudioExistingMode"]:checked');
+  return picked ? picked.value : "add";
+}
+function populateVoiceList(assignments){
+  const box = createAudioEls().voices;
+  if(!box) return;
+  const row = (name, voice, key, note) =>
+    '<div class="voice-row"><div class="vmeta"><div class="vname">' +
+    esc(name) + '</div><div class="vnote">' + esc(note || "") +
+    '</div></div><select data-voice-for="' + esc(key) +
+    '" aria-label="Voice for ' + esc(name) + '">' +
+    VOICE_PRESETS.map(p =>
+      '<option value="' + p.id + '"' +
+      (voice && voice.preset === p.id ? " selected" : "") + ">" +
+      esc(p.label) + "</option>").join("") +
+    '</select><button type="button" class="btn" data-voice-preview="' +
+    esc(key) + '">Preview</button></div>';
+  let html = row("Narrator", assignments.narrator, "__narrator",
+                 "Narration and unattributed lines");
+  if(assignments.characters.length){
+    html += assignments.characters.map(c =>
+      row(c.name, c.voice, c.name,
+          (c.voice && c.voice.reason) || "")).join("");
+  }else{
+    html += '<p class="hint">No characters are registered for this ' +
+      'book yet, so dialogue will be read in the narrator voice. ' +
+      'Open the Characters tab (or Rescan for new characters) first ' +
+      'if you want a voice per character.</p>';
+  }
+  box.innerHTML = html;
+  box.querySelectorAll("select[data-voice-for]").forEach(sel => {
+    sel.addEventListener("change", () => {
+      const preset = voicePresetById(sel.value);
+      if(!preset) return;
+      const style = getSceneStyle();
+      if(sel.dataset.voiceFor === "__narrator"){
+        style.narratorVoice = voiceFromPreset(preset,
+          "chosen in the Create audio dialog", "user");
+      }else{
+        const character = (style.characters || []).find(c =>
+          c.name === sel.dataset.voiceFor);
+        if(character)
+          character.voice = voiceFromPreset(preset,
+            "chosen in the Create audio dialog", "user");
+      }
+      persistVoiceAssignments();
+      updateCreateAudioEstimate();
+    });
+  });
+  box.querySelectorAll("[data-voice-preview]").forEach(btn => {
+    btn.addEventListener("click", () =>
+      previewVoice(btn.dataset.voicePreview, btn));
+  });
+}
+async function previewVoice(key, btn){
+  const style = getSceneStyle();
+  const voice = key === "__narrator" ? style.narratorVoice
+    : ((style.characters || []).find(c => c.name === key) || {}).voice;
+  if(!voice) return;
+  const lang = $("captionLang") ? $("captionLang").value : "en";
+  btn.disabled = true;
+  try{
+    const { voiceId } = await loadMeSpeak(lang);
+    if(meSpeakState.calls >= MESPEAK_RELOAD_EVERY)
+      await reloadMeSpeak(lang);
+    const name = key === "__narrator" ? "the narrator" : key;
+    const wav = meSpeakState.engine.speak("Hello, I am " + name + ".", {
+      rawdata: true, voice: voiceId, variant: voice.variant,
+      pitch: voice.pitch, speed: voice.speed, amplitude: 100
+    });
+    meSpeakState.calls++;
+    if(!wav) throw new Error("no audio returned");
+    const url = URL.createObjectURL(
+      new Blob([new Uint8Array(wav)], { type: "audio/wav" }));
+    const player = new Audio(url);
+    player.addEventListener("ended", () => URL.revokeObjectURL(url));
+    await player.play();
+  }catch(err){
+    toast("Voice preview failed: " +
+      (err && err.message ? err.message : err) +
+      " — check the internet connection (the speech engine loads " +
+      "from a CDN the first time).");
+  }finally{
+    btn.disabled = false;
+  }
+}
+function createAudioScopeUnits(){
+  const els = createAudioEls();
+  const units = audioUnits(els.mode.value);
+  if(els.scope.value === "current"){
+    const chapter = currentChapter();
+    if(chapter)
+      return units.filter(u => u.chapter === chapter);
+  }
+  return units;
+}
+function updateCreateAudioEstimate(){
+  const els = createAudioEls();
+  if(!els.estimate) return;
+  const units = createAudioScopeUnits();
+  let words = 0;
+  units.forEach(u => {
+    words += state.sentences
+      .filter(s => s.startChar >= u.startChar && s.startChar < u.endChar)
+      .reduce((n, s) => n + s.text.split(/\s+/).length, 0);
+  });
+  const minutes = words / 155;
+  els.estimate.textContent = units.length +
+    (units.length === 1 ? " MP3" : " MP3s") + " · about " +
+    Math.max(1, Math.round(minutes)) + " minutes of narration · about " +
+    Math.max(1, Math.round(minutes * 60 * 64 / 8 / 1024)) +
+    " MB at 64 kbps. Synthesis itself takes roughly " +
+    Math.max(1, Math.round(words / 1000)) +
+    " minute(s) on this device for this scope — progress is shown " +
+    "per chapter/scene and Cancel keeps every finished file. " +
+    "Creating the current chapter first is a good way to hear the " +
+    "voices before committing to the whole book.";
+}
+function openCreateAudioDialog(){
+  if(!state.bookOpen || !state.sentences.length){
+    toast("Open the PDF first — audio is created from its text.");
+    return;
+  }
+  if(!state.chapters.length) computeChapters();
+  const assignments = assignVoicesForBook();
+  persistVoiceAssignments();
+  const els = createAudioEls();
+  const mismatch = sceneMismatchInfo();
+  if(state.tracks.length){
+    els.warn.hidden = false;
+    const names = state.tracks.slice(0, 6).map(t => t.name).join(", ") +
+      (state.tracks.length > 6
+        ? ", and " + (state.tracks.length - 6) + " more" : "");
+    els.existing.innerHTML =
+      "<strong>Warning — this book already has " + state.tracks.length +
+      (state.tracks.length === 1 ? " audio file" : " audio files") +
+      ":</strong> " + esc(names) + ". Creating audio will not " +
+      "overwrite anything unless you choose Replace below. Replace " +
+      "removes the current audio from this book (and from its " +
+      "catalog entry, including stored local copies and folder/link " +
+      "audio) once every new file is finished; the originals on " +
+      "Drive or your device are not touched, and their links stay " +
+      "recorded as source origins.";
+  }else{
+    els.warn.hidden = true;
+  }
+  els.splitInfo.textContent = mismatch.spanning.length
+    ? mismatch.spanning.length + " of " + mismatch.trackCount +
+      " audio file(s) span more than one of the " + mismatch.sceneCount +
+      " scenes. “Split existing MP3s by scene” creates a copy per " +
+      "scene with that scene’s image, captions and summary embedded, " +
+      "cut at caption/anchor timings where available (estimated " +
+      "from text position otherwise)."
+    : "The current audio already lines up with the " +
+      mismatch.sceneCount + " scene(s), so there is nothing to split.";
+  els.split.disabled = !mismatch.spanning.length;
+  populateVoiceList(assignments);
+  updateCreateAudioEstimate();
+  els.progressWrap.hidden = true;
+  els.start.disabled = false;
+  els.cancel.hidden = true;
+  els.backdrop.classList.add("on");
+  els.start.focus();
+}
+function closeCreateAudioDialog(){
+  if(createAudioJob && !createAudioJob.done){
+    toast("Audio creation is running — Cancel it first, or wait for it to finish.");
+    return;
+  }
+  createAudioEls().backdrop.classList.remove("on");
+}
+function setCreateAudioProgress(frac, label){
+  const els = createAudioEls();
+  els.progressWrap.hidden = false;
+  els.progressBar.style.width =
+    Math.round(Math.max(0, Math.min(1, frac)) * 100) + "%";
+  els.progressLabel.textContent = label;
+}
+async function runCreateAudio(){
+  const els = createAudioEls();
+  const mode = els.mode.value;
+  const units = createAudioScopeUnits();
+  if(!units.length){ toast("No chapters or scenes found in this PDF."); return; }
+  const existingMode = state.tracks.length ? selectedExistingMode() : "add";
+  const assignments = assignVoicesForBook(
+    { reassign: els.reassign.checked });
+  persistVoiceAssignments();
+  populateVoiceList(assignments);
+  const lang = $("captionLang") ? $("captionLang").value : "en";
+  const job = { cancelled: false, done: false };
+  createAudioJob = job;
+  els.start.disabled = true;
+  els.split.disabled = true;
+  els.cancel.hidden = false;
+  stopTTS(); audio.pause();
+  const results = [];
+  let failure = null;
+  try{
+    setCreateAudioProgress(0, "Loading the on-device speech engine…");
+    await loadMeSpeak(lang);
+    await loadLame();
+    for(let i = 0; i < units.length; i++){
+      if(job.cancelled) break;
+      const unit = units[i];
+      setCreateAudioProgress(i / units.length,
+        "Creating " + (i + 1) + " of " + units.length + " — " +
+        unit.title + "…");
+      const result = await synthesizeUnit(unit, assignments, lang, job,
+        (done, total) => setCreateAudioProgress(
+          (i + done / total) / units.length,
+          "Creating " + (i + 1) + " of " + units.length + " — " +
+          unit.title + " · segment " + done + " of " + total));
+      results.push(result);
     }
   }catch(err){
-    const msg = track.source === "link"
-      ? "Couldn’t fetch the audio bytes from that link (" + (err && err.message ? err.message : err) + "), so captions can’t be embedded into it here. " +
-        "This usually means the host blocks cross-origin downloads (CORS) or the Drive file isn’t shared as “Anyone with the link”. " +
-        "Download the MP3 yourself, load it here as a local file (Add MP3s), generate or reuse its captions, and the captioned download will work."
-      : "Couldn’t read that audio file (" + (err && err.message ? err.message : err) + ").";
+    if(!(err && err.message === "cancelled")) failure = err;
+  }
+  job.done = true;
+  els.cancel.hidden = true;
+  els.start.disabled = false;
+  if(failure && !results.length){
+    setCreateAudioProgress(0, "Audio creation failed: " +
+      (failure.message || failure) +
+      ". Nothing was changed. The speech engine and MP3 encoder load " +
+      "from a CDN, so this needs an internet connection the first time.");
+    toast("Couldn’t create audio — see the dialog for details.");
+    return;
+  }
+  if(!results.length){
+    setCreateAudioProgress(0, "Cancelled — no files were created and " +
+      "the existing audio is unchanged.");
+    return;
+  }
+  const complete = results.length === units.length && !failure &&
+    !job.cancelled;
+  /* Replace only ever applies to a whole-book run: a single-chapter
+     run must not remove the rest of the book's audio. */
+  const installMode = existingMode === "replace" && complete &&
+    els.scope.value === "all" ? "replace" : "add";
+  const removed = installMode === "replace" ? state.tracks.slice() : [];
+  const newTracks = results.map(r =>
+    makeCreatedTrack(r, "Created narration"));
+  installTracks(newTracks, installMode, removed);
+  const persisted = await persistNewTracks(newTracks, installMode, removed);
+  const dialogue = results.reduce((n, r) => n + r.stats.dialogue, 0);
+  const attributed = results.reduce((n, r) => n + r.stats.attributed, 0);
+  let message = "Created " + results.length +
+    (results.length === 1 ? " MP3" : " MP3s") +
+    (dialogue ? " · " + attributed + " of " + dialogue +
+      " dialogue lines given a character voice" : "") +
+    (installMode === "replace"
+      ? " · replaced the previous audio"
+      : state.tracks.length > newTracks.length
+        ? " · added alongside the existing audio" : "") + ".";
+  if(existingMode === "replace" && installMode !== "replace" &&
+     els.scope.value !== "all")
+    message += " Replace applies to whole-book runs only, so the " +
+      "existing audio was kept.";
+  if(!complete)
+    message += " Stopped early (" +
+      (failure ? (failure.message || failure) : "cancelled") +
+      ") — finished files were kept and the existing audio was not replaced.";
+  if(persisted.catalog)
+    message += persisted.sessionOnly
+      ? " Stored with the catalog entry for this session only " +
+        "(persistent storage is blocked here) — download the MP3s " +
+        "or export a backup to keep them."
+      : " Stored with this book’s catalog entry on this device.";
+  else
+    message += " This book has no catalog entry yet, so the files " +
+      "live in this session — Save to my catalog, or download them " +
+      "from the Audio tab, to keep them.";
+  setCreateAudioProgress(complete ? 1 : results.length / units.length,
+    message);
+  setStatus(message);
+  toast(message);
+  /* Refresh the warning/split state for a possible next run. */
+  const mismatch = sceneMismatchInfo();
+  els.split.disabled = !mismatch.spanning.length;
+}
+async function runSplitByScene(){
+  const els = createAudioEls();
+  const mismatch = sceneMismatchInfo();
+  if(!mismatch.spanning.length){
+    toast("The current audio already lines up with the scenes.");
+    return;
+  }
+  const existingMode = selectedExistingMode();
+  const job = { cancelled: false, done: false };
+  createAudioJob = job;
+  els.start.disabled = true;
+  els.split.disabled = true;
+  els.cancel.hidden = false;
+  stopTTS(); audio.pause();
+  const results = [];
+  const splitSources = [];
+  const failures = [];
+  try{
+    await loadLame();
+    for(let i = 0; i < mismatch.spanning.length; i++){
+      if(job.cancelled) break;
+      const track = mismatch.spanning[i];
+      setCreateAudioProgress(i / mismatch.spanning.length,
+        "Splitting " + (i + 1) + " of " + mismatch.spanning.length +
+        " — " + track.name + "…");
+      try{
+        const parts = await splitTrackByScenes(track, job, label =>
+          setCreateAudioProgress(i / mismatch.spanning.length, label));
+        if(parts.length){
+          results.push.apply(results, parts);
+          splitSources.push(track);
+        }
+      }catch(err){
+        if(err && err.message === "cancelled") throw err;
+        failures.push(track.name + ": " + (err.message || err));
+      }
+    }
+  }catch(err){
+    if(!(err && err.message === "cancelled"))
+      failures.push(err.message || String(err));
+  }
+  job.done = true;
+  els.cancel.hidden = true;
+  els.start.disabled = false;
+  if(!results.length){
+    setCreateAudioProgress(0, "No scene copies were created." +
+      (failures.length ? " " + failures.join(" ") : "") +
+      " The existing audio is unchanged.");
+    els.split.disabled = !sceneMismatchInfo().spanning.length;
+    return;
+  }
+  const installMode = existingMode === "replace"
+    ? "split-replace" : "add";
+  const newTracks = results.map(r =>
+    makeCreatedTrack(r, "Scene copy split from the original MP3"));
+  installTracks(newTracks, installMode,
+    installMode === "split-replace" ? splitSources : []);
+  const persisted = await persistNewTracks(newTracks, installMode,
+    installMode === "split-replace" ? splitSources : []);
+  let message = "Created " + results.length + " scene MP3" +
+    (results.length === 1 ? "" : "s") + " with scene image, captions " +
+    "and summary embedded" +
+    (installMode === "split-replace"
+      ? ", replacing the file(s) they were split from."
+      : ", added alongside the originals.");
+  if(failures.length)
+    message += " Couldn’t split: " + failures.join(" ");
+  if(persisted.catalog && persisted.sessionOnly)
+    message += " Stored for this session only (persistent storage " +
+      "is blocked here) — download them or export a backup to keep them.";
+  else if(!persisted.catalog)
+    message += " No catalog entry yet, so they live in this session — " +
+      "Save to my catalog or download them to keep them.";
+  setCreateAudioProgress(1, message);
+  setStatus(message);
+  toast(message);
+  els.split.disabled = !sceneMismatchInfo().spanning.length;
+}
+async function createAudioFromSetup(){
+  if(state.bookOpen && state.sentences.length){
+    openCreateAudioDialog();
+    return;
+  }
+  if(!stagedPdfLabel()){
+    toast("Choose a PDF first — audio is created from its text.");
+    return;
+  }
+  /* Creating audio needs the extracted text, so open the staged
+     book first (the button says so), then show the dialog. */
+  await openSetupBook();
+  if(state.bookOpen && state.sentences.length)
+    openCreateAudioDialog();
+  else
+    toast("The book didn’t open, so audio can’t be created yet — " +
+      "check the PDF and try Open book.");
+}
+
+/* ---- Original / Enhanced MP3 download (split button) ---- */
+let downloadMenuEl = null;
+function closeDownloadMenu(){
+  if(downloadMenuEl){ downloadMenuEl.remove(); downloadMenuEl = null; }
+  document.querySelectorAll('[data-act="download-menu"]')
+    .forEach(b => b.setAttribute("aria-expanded", "false"));
+}
+function openDownloadMenu(anchorBtn, track){
+  closeDownloadMenu();
+  const menu = document.createElement("div");
+  menu.className = "dl-menu";
+  menu.setAttribute("role", "menu");
+  menu.innerHTML =
+    '<button type="button" role="menuitem" data-dl="original">' +
+    '<span class="dl-title">Original</span>' +
+    '<span class="dl-note">The uploaded or created file, unchanged</span></button>' +
+    '<button type="button" role="menuitem" data-dl="enhanced">' +
+    '<span class="dl-title">Enhanced</span>' +
+    '<span class="dl-note">Scene image + captions + summary in the ' +
+    'MP3 metadata</span></button>';
+  document.body.appendChild(menu);
+  const rect = anchorBtn.getBoundingClientRect();
+  menu.style.left = Math.max(8, Math.min(rect.left,
+    window.innerWidth - menu.offsetWidth - 8)) + "px";
+  menu.style.top = Math.min(rect.bottom + 6,
+    window.innerHeight - menu.offsetHeight - 8) + "px";
+  downloadMenuEl = menu;
+  anchorBtn.setAttribute("aria-expanded", "true");
+  menu.querySelector('[data-dl="original"]').addEventListener("click",
+    () => { closeDownloadMenu(); downloadOriginalMp3(track); });
+  menu.querySelector('[data-dl="enhanced"]').addEventListener("click",
+    () => { closeDownloadMenu(); downloadEnhancedMp3(track); });
+  menu.querySelector('[data-dl="original"]').focus();
+}
+document.addEventListener("click", e => {
+  if(downloadMenuEl && !downloadMenuEl.contains(e.target) &&
+     !e.target.closest('[data-act="download-mp3"],' +
+                        '[data-act="download-menu"]'))
+    closeDownloadMenu();
+});
+document.addEventListener("keydown", e => {
+  if(e.key === "Escape") closeDownloadMenu();
+});
+async function downloadOriginalMp3(track){
+  const name = track.fileName ||
+    ((track.name || "audio") + ".mp3");
+  try{
+    if(track.file){
+      downloadBlob(track.file, name);
+    }else{
+      setStatus("Downloading the original “" + track.name + "”…");
+      const bytes = await fetchTrackBytes(track, (received, total) =>
+        setStatus("Downloading the original “" + track.name + "” — " +
+          (received / 1048576).toFixed(1) + " MB" +
+          (total ? " of " + (total / 1048576).toFixed(1) + " MB" : "")));
+      downloadBlob(new Blob([bytes], { type: "audio/mpeg" }), name);
+      setStatus("");
+    }
+    toast("Downloaded the original “" + name + "” unchanged.");
+  }catch(err){
+    const msg = "Couldn’t download the original audio (" +
+      (err && err.message ? err.message : err) + ")." +
+      (track.source === "link"
+        ? " The host may block cross-origin downloads (CORS), or the " +
+          "Drive file isn’t shared as “Anyone with the link”."
+        : "");
     setStatus(msg);
-    toast("Couldn’t download a captioned copy — see the note above the book.");
+    toast("Original download failed — see the note above the book.");
+  }
+}
+async function coverForTrack(track){
+  const range = trackCharRange(track);
+  const chapter = chapterForTrack(track);
+  const scenes = chapter ? (chapter.scenes || []) : [];
+  const overlapping = scenes.filter(scene =>
+    scene.endChar > range.start && scene.startChar < range.end);
+  const candidates = overlapping.concat(
+    scenes.filter(s => !overlapping.includes(s)));
+  let cover = null, coverNote = "";
+  const coverScene = candidates.find(s => isUsableSceneImage(s)) ||
+    candidates.find(s => s.image && isLegacyTitleSceneImage(s.image)) ||
+    null;
+  if(coverScene && coverScene.image &&
+     isLegacyTitleSceneImage(coverScene.image) &&
+     !(await ensureTextFreeSceneImage(coverScene))){
+    coverNote = "The cached scene still has the chapter title baked " +
+      "into it and couldn’t be cleaned automatically, so it was " +
+      "left out of the cover art — regenerate that scene’s image " +
+      "in the Scenes tab for a text-free cover.";
+  }else if(coverScene && coverScene.image &&
+           isSafeSceneDataUrl(coverScene.image.dataUrl)){
+    try{
+      cover = dataUrlToBytes(coverScene.image.dataUrl);
+    }catch(err){
+      coverNote = "The scene image couldn’t be read for embedding " +
+        "as cover art (" + (err && err.message ? err.message : err) +
+        "), so the download has no cover image. Replacing the " +
+        "scene image in the Scenes tab should fix it.";
+    }
+  }
+  const scene = overlapping[0] || scenes[0] || null;
+  return { cover, coverNote, chapter, scene };
+}
+async function downloadEnhancedMp3(track){
+  setStatus("Preparing an enhanced MP3 copy of “" + track.name + "”…");
+  let bytes;
+  try{
+    bytes = await fetchTrackBytes(track, (received, total) =>
+      setStatus("Downloading the original audio to enhance it… " +
+        (received / 1048576).toFixed(1) + " MB" +
+        (total ? " of " + (total / 1048576).toFixed(1) + " MB" : "")));
+  }catch(err){
+    const msg = track.source === "link"
+      ? "Couldn’t fetch the audio bytes from that link (" +
+        (err && err.message ? err.message : err) + "), so an " +
+        "enhanced copy can’t be built here. This usually means the " +
+        "host blocks cross-origin downloads (CORS) or the Drive " +
+        "file isn’t shared as “Anyone with the link”. Download the " +
+        "MP3 yourself, load it here as a local file (Add MP3s), " +
+        "and the enhanced download will work."
+      : "Couldn’t read that audio file (" +
+        (err && err.message ? err.message : err) + ").";
+    setStatus(msg);
+    toast("Couldn’t download an enhanced copy — see the note above the book.");
     return;
   }
   if(!looksLikeMp3(bytes, track.fileName)){
-    setStatus("“" + track.name + "” doesn’t appear to be an MP3 file, and captions can only be embedded into MP3 (ID3) files here. " +
-      "Convert it to MP3, load that file, and generate captions for it to get a captioned download.");
-    toast("Only MP3 tracks can be downloaded with embedded captions.");
+    setStatus("“" + track.name + "” doesn’t appear to be an MP3 " +
+      "file, and captions/images can only be embedded into MP3 " +
+      "(ID3) files here. Convert it to MP3, load that file, and " +
+      "the enhanced download will work.");
+    toast("Only MP3 tracks can be downloaded enhanced.");
     return;
   }
   try{
-    /* Embed this track's chapter scene image as cover art, when there
-       is a usable one. A legacy cached image with the chapter title
-       baked in is first cleaned by cropping its banner where that is
-       reliable; if it can't be cleaned it is left out (with a note)
-       rather than silently putting text into the download. Uploaded
-       images are the user's own and embed unchanged. */
-    let cover = null, coverNote = "";
-    const chapter = chapterForTrack(track);
-    const coverCandidates = chapter && chapter.scenes
-      ? [currentScene()].concat(chapter.scenes)
-          .filter((scene, i, arr) => scene &&
-            chapterOfScene(scene) === chapter &&
-            arr.indexOf(scene) === i)
-      : [];
-    const coverScene = coverCandidates
-        .find(scene => isUsableSceneImage(scene)) ||
-      coverCandidates.find(scene => scene.image &&
-        isLegacyTitleSceneImage(scene.image)) || null;
-    if(coverScene && coverScene.image &&
-       isLegacyTitleSceneImage(coverScene.image) &&
-       !(await ensureTextFreeSceneImage(coverScene))){
-      coverNote = " The cached scene still has the chapter title baked into it and couldn’t be cleaned automatically, so it was left out of the cover art — regenerate that scene’s image in the Scenes tab for a text-free cover.";
-    }else if(coverScene && coverScene.image &&
-             isSafeSceneDataUrl(coverScene.image.dataUrl)){
-      try{
-        cover = dataUrlToBytes(coverScene.image.dataUrl);
-      }catch(err){
-        coverNote = " The scene image couldn’t be read for embedding as cover art (" +
-          (err && err.message ? err.message : err) + "), so the download has captions only. " +
-          "Replacing the scene image in the Scenes tab should fix it.";
-      }
-    }
-    const out = buildCaptionedMp3(bytes, track.captions, cover);
-    const base = (track.fileName || track.name || "audio").replace(/\.[^.]+$/, "");
-    const url = URL.createObjectURL(new Blob([out], { type: "audio/mpeg" }));
-    const a = document.createElement("a");
-    a.href = url; a.download = base + " (captioned).mp3"; a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 6000);
-    setStatus(coverNote ? coverNote.trim() : "");
-    toast("Downloaded “" + base + " (captioned).mp3” with timed captions (SYLT) and plain lyrics (USLT)" +
-      (cover ? " and the scene image as cover art (APIC)" : "") + " embedded." +
-      (!cover && !coverNote ? " Generate or upload a scene image first if you want cover art embedded too." : ""));
+    const { cover, coverNote, chapter, scene } =
+      await coverForTrack(track);
+    const summaryTarget = scene && chapter &&
+      (chapter.scenes || []).length > 1 ? scene : chapter;
+    const summary = summaryTarget
+      ? ensureChapterSummary(summaryTarget) : "";
+    const out = buildEnhancedMp3(bytes, {
+      captions: track.captions, cover, summary,
+      title: (scene && scene.title) || track.name,
+      album: state.title, artist: state.author || "",
+      trackNo: state.tracks.indexOf(track) + 1, cast: ""
+    });
+    const base = (track.fileName || track.name || "audio")
+      .replace(/\.[^.]+$/, "");
+    downloadBlob(new Blob([out], { type: "audio/mpeg" }),
+                 base + " (enhanced).mp3");
+    setStatus(coverNote || "");
+    const embedded = [];
+    if(cover) embedded.push("scene image (APIC)");
+    if(track.captions) embedded.push("timed captions (SYLT) and lyrics (USLT)");
+    if(summary) embedded.push("summary (COMM)");
+    toast("Downloaded “" + base + " (enhanced).mp3”" +
+      (embedded.length ? " with " + embedded.join(", ") + " embedded."
+        : " — no image, captions or summary were available to embed yet.") +
+      (!track.captions
+        ? " Generate captions in the Sync tab to embed them too." : "") +
+      (!cover && !coverNote
+        ? " Generate or upload a scene image first for cover art." : ""));
   }catch(err){
-    setStatus("Couldn’t build the captioned MP3: " + (err && err.message ? err.message : err));
+    setStatus("Couldn’t build the enhanced MP3: " +
+      (err && err.message ? err.message : err));
   }
 }
+/* Backwards-compatible name for the old captioned download. */
+async function downloadCaptionedMp3(track){
+  return downloadEnhancedMp3(track);
+}
+
+/* ---- wiring ---- */
+$("createAudioBtn").addEventListener("click", openCreateAudioDialog);
+$("splitSceneAudioBtn").addEventListener("click", openCreateAudioDialog);
+$("createAudioBtnSetup").addEventListener("click", createAudioFromSetup);
+$("createAudioStartBtn").addEventListener("click", runCreateAudio);
+$("createAudioSplitBtn").addEventListener("click", runSplitByScene);
+$("createAudioCancelBtn").addEventListener("click", () => {
+  if(createAudioJob) createAudioJob.cancelled = true;
+  setCreateAudioProgress(0,
+    "Cancelling — the current segment finishes, then finished " +
+    "files are kept and existing audio is left in place.");
+});
+$("createAudioCloseBtn").addEventListener("click",
+  closeCreateAudioDialog);
+$("createAudioBackdrop").addEventListener("click", e => {
+  if(e.target === $("createAudioBackdrop")) closeCreateAudioDialog();
+});
+$("createAudioMode").addEventListener("change",
+  updateCreateAudioEstimate);
+$("createAudioScope").addEventListener("change",
+  updateCreateAudioEstimate);
+document.addEventListener("keydown", e => {
+  if(e.key === "Escape" &&
+     $("createAudioBackdrop").classList.contains("on"))
+    closeCreateAudioDialog();
+});
 
 /* ================= chapter scene images ================= */
 const SCENE_STOPWORDS = new Set(("the and for with that this from were was are had has have not but all can her his she they them then than into upon over under after before when where which while would there their what about would could should because through between being been more most other some such only also very just like make made many much own out who whom your yours ours mine hers its it s t don ll re ve m d " +
@@ -10385,6 +12140,8 @@ function normalizeSceneStyle(raw){
           ? c.unlinkedGlobalIds : []).slice(0, 20)
           .map(x => str(x, 80)).filter(Boolean),
         linkPending: !!c.linkPending,
+        /* narration voice chosen for this character (Create audio) */
+        voice: normalizeVoiceAssignment(c.voice),
         updatedAt: c.updatedAt || null
       };
     }).filter(Boolean);
@@ -10455,6 +12212,7 @@ function normalizeSceneStyle(raw){
        rescan checklist, and deleted names stay deleted. */
     characterScanFingerprint: str(raw.characterScanFingerprint, 200),
     characterScannedAt: raw.characterScannedAt || null,
+    narratorVoice: normalizeVoiceAssignment(raw.narratorVoice),
     characters: keptCharacters,
     removedCharacters: removedCharacterRecords.map(r => r.name),
     removedCharacterRecords
@@ -10611,6 +12369,10 @@ function mergeCharacterRecordFields(target, source, opts){
     target.mainCharacterRecorded = true;
   if(!target.variation && source.variation)
     target.variation = source.variation;
+  if(source.voice && (!target.voice ||
+     String(source.voice.updatedAt || "") >
+       String(target.voice.updatedAt || "")))
+    target.voice = normalizeVoiceAssignment(source.voice);
   if(!hasCharacterDescription(target) &&
      hasCharacterDescription(source) && !target.variation){
     target.description = source.description;
@@ -11075,6 +12837,10 @@ function mergeSceneStyles(existingRaw, incomingRaw){
   if(!existing) return incoming;
   if(!incoming) return existing;
   const merged = existing;
+  if(incoming.narratorVoice && (!merged.narratorVoice ||
+     String(incoming.narratorVoice.updatedAt || "") >
+       String(merged.narratorVoice.updatedAt || "")))
+    merged.narratorVoice = incoming.narratorVoice;
   if(!merged.userStyle && incoming.userStyle) merged.userStyle = incoming.userStyle;
   if(!merged.autoStyle && incoming.autoStyle){
     merged.autoStyle = incoming.autoStyle;
@@ -11186,6 +12952,10 @@ function mergeSceneStyles(existingRaw, incomingRaw){
       if(!cur.referenceChapterKeys.includes(k)) cur.referenceChapterKeys.push(k);
     });
     if(c.userAdded) cur.userAdded = true;
+    if(c.voice && (!cur.voice ||
+       String(c.voice.updatedAt || "") >
+         String(cur.voice.updatedAt || "")))
+      cur.voice = normalizeVoiceAssignment(c.voice);
     if(c.mainCharacterRecorded) cur.mainCharacterRecorded = true;
     if(c.autoDescriptor && !cur.userEdited &&
        (!hasCharacterDescription(cur) || cur.autoDescriptor) &&
@@ -17061,6 +18831,7 @@ function normalizeGlobalCharacter(raw){
     styleNotes: str(raw.styleNotes, 300),
     portrait: normalizeCharacterPortrait(raw.portrait),
     autoPortraitTried: !!raw.autoPortraitTried,
+    voice: normalizeVoiceAssignment(raw.voice),
     sourceBookTitle: str(raw.sourceBookTitle, 200),
     createdAt: raw.createdAt || null,
     updatedAt: raw.updatedAt || null
@@ -17269,6 +19040,18 @@ function syncBookCharactersFromGlobal(){
       }
     }
     if(!global) return;
+    /* Narration voice: the newer assignment wins, and it is shared
+       with the library so a series keeps the same character voice. */
+    if(record.voice && (!global.voice ||
+       String(record.voice.updatedAt || "") >
+         String(global.voice.updatedAt || ""))){
+      global.voice = normalizeVoiceAssignment(record.voice);
+      global.updatedAt = new Date().toISOString();
+      changedGlobal = true;
+    }else if(global.voice && !record.voice){
+      record.voice = normalizeVoiceAssignment(global.voice);
+      changedBook = true;
+    }
     /* Aliases learned in any book join the shared record, and
        shared aliases join the book record — except aliases the
        user removed, whose tombstones travel both ways so a
@@ -23666,6 +25449,7 @@ function exportBookBackup(book, extraCaptions){
       imageDescription: c.imageDescription || "",
       descriptionSource: c.descriptionSource || "",
       globalId: c.globalId || "",
+      voice: c.voice || null,
       unlinkedGlobalIds: c.unlinkedGlobalIds || [],
       linkPending: !!c.linkPending,
       portrait: ownPortrait,
@@ -23806,6 +25590,7 @@ function buildCatalogExport(catalog, opts){
       descriptionSource: g.descriptionSource || "",
       userEdited: !!g.userEdited,
       styleNotes: g.styleNotes || "",
+      voice: g.voice || null,
       portrait,
       sourceBookTitle: g.sourceBookTitle || "",
       createdAt: g.createdAt || null,
@@ -24008,6 +25793,10 @@ function restoreImportedBook(raw){
       if(!c.descriptionSource && entry.descriptionSource)
         c.descriptionSource = entry.descriptionSource;
       if(entry.globalId) c.globalId = entry.globalId;
+      if(entry.voice && (!c.voice ||
+         String(entry.voice.updatedAt || "") >
+           String(c.voice.updatedAt || "")))
+        c.voice = normalizeVoiceAssignment(entry.voice);
       if(Array.isArray(entry.unlinkedGlobalIds))
         c.unlinkedGlobalIds = entry.unlinkedGlobalIds;
       c.linkPending = !!entry.linkPending;
@@ -25833,6 +27622,8 @@ function updateSetupUI(){
   openBtn.disabled = state.bookOpen || state.openingBook || state.loadingPdf || !pdfLabel;
   $("openBookLabel").textContent = state.openingBook ? "Opening…" : "Open book";
   $("clearPdfBtn").hidden = !pdfLabel;
+  $("createAudioBtnSetup").disabled =
+    state.openingBook || state.loadingPdf || (!pdfLabel && !state.bookOpen);
   $("cancelSetupBtn").disabled = !(pdfLabel || audioCount || pendingAudio.length ||
     $("bookTitleInput").value.trim() || $("audioLinkInput").value.trim());
   if(!state.bookOpen){
