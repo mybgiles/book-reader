@@ -1239,13 +1239,13 @@
   }
 
   /* ---------- modal / toast / status ---------- */
-  #modalBackdrop,#catalogBackdrop,#modelBackdrop,#charactersBackdrop,#mergeBackdrop,#repoImportBackdrop,#generatedImageBackdrop,#createAudioBackdrop{ position:fixed; inset:0; background:rgba(20,16,8,.55); z-index:80; display:none; align-items:center; justify-content:center; padding:1rem; }
+  #modalBackdrop,#catalogBackdrop,#modelBackdrop,#charactersBackdrop,#mergeBackdrop,#repoImportBackdrop,#generatedImageBackdrop,#createAudioBackdrop,#museRequestBackdrop{ position:fixed; inset:0; background:rgba(20,16,8,.55); z-index:80; display:none; align-items:center; justify-content:center; padding:1rem; }
   #modelBackdrop{ z-index:85; }
   #repoImportBackdrop{ z-index:86; }
   /* Accept/reject offer for a generated image: above every other
      dialog, since generation waits on the choice. */
   #generatedImageBackdrop{ z-index:96; }
-  #modalBackdrop.on,#catalogBackdrop.on,#modelBackdrop.on,#charactersBackdrop.on,#mergeBackdrop.on,#repoImportBackdrop.on,#generatedImageBackdrop.on,#createAudioBackdrop.on{ display:flex; }
+  #modalBackdrop.on,#catalogBackdrop.on,#modelBackdrop.on,#charactersBackdrop.on,#mergeBackdrop.on,#repoImportBackdrop.on,#generatedImageBackdrop.on,#createAudioBackdrop.on,#museRequestBackdrop.on{ display:flex; }
   #createAudioBackdrop{ z-index:88; }
   .generated-image-compare{ display:flex; gap:1rem; flex-wrap:wrap; margin-top:.8rem; }
   .generated-image-compare figure{ margin:0; flex:1 1 220px; min-width:0; }
@@ -1410,6 +1410,22 @@
   :root[data-theme="dark"] .repo-enroll-status.error{ color:#f87171; }
   @media (prefers-color-scheme: dark){
     :root[data-theme="auto"] .repo-enroll-status.error{ color:#f87171; } }
+  /* Optional Link to Muse (catalog): user-approved handoff to
+     your Muse plus cloud-backup result sync — never a password. */
+  .muse-link .muse-link-toggle{ display:flex; gap:.55rem;
+    align-items:flex-start; font-size:.95rem; font-weight:700;
+    color:var(--ink); margin:.8rem 0 0; cursor:pointer; }
+  .muse-link .muse-link-toggle input{ margin-top:.2rem;
+    width:1.1rem; height:1.1rem; accent-color:var(--accent);
+    flex:none; }
+  .muse-link .mrow{ margin-top:.8rem; flex-wrap:wrap; }
+  .muse-link a.btn{ text-decoration:none; }
+  .muse-pending{ margin:.35rem 0 .7rem; padding-left:1.2rem;
+    font-size:.9rem; line-height:1.55; color:var(--muted); }
+  #museRequestBackdrop{ z-index:95; }
+  #museRequestText{ width:100%; min-height:16rem; resize:vertical;
+    font-family:ui-monospace,Menlo,Consolas,monospace;
+    font-size:.82rem; line-height:1.5; }
   .source-toggle{ display:flex; gap:.45rem; flex-wrap:wrap; margin:.15rem 0 .35rem; }
   .source-toggle label{ display:inline-flex; align-items:center; gap:.45rem; margin:0; padding:.5rem .85rem;
     border:1px solid var(--line); border-radius:999px; background:var(--card); color:var(--ink);
@@ -1611,6 +1627,7 @@
       <p class="hint"><strong>Split a chapter into scenes:</strong> right-click (or long-press on touch) the sentence where a new scene starts in the reader text and choose <strong>Split scene here</strong>. A chapter can have as many scenes as you like — each scene gets its own image and prompt built from its part of the chapter only, and playback switches images as it crosses each split. To adjust an existing split, right-click the text it should sit beside and choose <strong>Move split before this text</strong> or <strong>Move split after this text</strong> — the menu names the scene whose split moves (the nearest split in the chapter). Rename, move, or combine a scene with the previous or next scene below.</p>
       <div class="scene-analysis" id="sceneAnalysisBox" aria-live="polite"></div>
       <button class="btn primary" id="generateAllScenesBtn">Generate all missing scene images</button>
+      <button class="btn" id="askMuseAllScenesBtn" type="button" hidden>Ask your Muse for missing scene images</button>
       <div id="sceneProgress" hidden style="margin-top:.8rem">
         <div style="height:10px;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--paper)">
           <div id="sceneProgressBar" style="height:100%;width:0%;background:var(--accent);transition:width .3s"></div>
@@ -1713,6 +1730,7 @@
             <p class="info-text" data-info-label="About your book catalog">Save a book’s title with its PDF and audio — local files, links, or a mix (for example a local PDF with a Google Drive folder of MP3s). The catalog is saved in this browser on this device where storage is allowed (otherwise it is kept for the session only, with a warning below). Local PDF/MP3 files are stored here too. Each book and each of its files carries a cloud icon: an <strong>outline cloud</strong> means the file is accessed from the cloud when the book is opened and is not kept; a <strong>white-filled cloud</strong> means it was downloaded to local storage (click the outline cloud and choose the folder and filename in the file browser — the source name is the default — or, where no local storage is available, it is kept in this browser’s cache instead). Clicking a filled cloud removes the local copy and goes back to the cloud. Files added from a local source are used in place where they were found. <strong>Scan for files</strong> sets a default PDF folder and a default audio folder, scans them including subfolders, matches PDFs and MP3s by name, and adds or updates catalog entries with the files in place. <strong>Export catalog</strong> makes a complete backup: for every book it includes info about all captions, chapter images and bookmarks, the caption and image files themselves, sync anchors, track ranges, summaries, the style/character profile, per-book age variations, and the shared character library with its character images — so clearing the cache loses none of them. Only the local PDF/MP3 files themselves stay referenced by name; re-add them after importing and everything re-links.</p>
           </div>
           <button class="btn" id="scanFilesBtn" type="button"><svg aria-hidden="true"><use href="#i-search"/></svg>Scan for files</button>
+          <button class="btn" id="museLinkHomeBtn" type="button">Link to Muse</button>
           <button class="btn primary" id="addBookBtn"><svg><use href="#i-catalog"/></svg>Add a book</button>
         </div>
         <p class="storage-notice" id="storageNoticeCatalog" hidden></p>
@@ -1926,6 +1944,38 @@
       </div>
       <p class="repo-enroll-status" id="repoEnrollStatus" aria-live="polite"></p>
     </div>
+    <div class="repo-enroll muse-link" id="museLinkSection">
+      <h3>Link to Muse (optional)</h3>
+      <p class="link-hint">Muse does not offer a public account API or sign-in for other apps, so this app can never log in to muse.ai for you &mdash; and it never sees or asks for your Muse password. Linking here instead turns on an enhanced, user-approved handoff: <strong>Ask your Muse</strong> buttons appear beside the local scene-image, character-image, create-audio and book-cover actions. Each one builds a ready-to-send request (the exact prompt, style instructions, character descriptions and voice map) and hands it to Muse for you to review and send. Your Muse publishes the finished result to the Book Reader Library / cloud backup, and <strong>Check Muse results</strong> here fetches that backup and offers the merge preview &mdash; nothing is applied until you confirm it, so a returned image is only added if you accept it. Unlink any time; local generation keeps working either way.</p>
+      <label class="muse-link-toggle" for="museLinkToggle"><input type="checkbox" id="museLinkToggle" aria-label="Link this app to my Muse account (enhanced generation via your Muse)"> Link this app to my Muse account (enhanced generation via your Muse)</label>
+      <p class="repo-enroll-status" id="museLinkStatus" aria-live="polite"></p>
+      <div class="mrow">
+        <button class="btn" id="museCheckResultsBtn" type="button">Check Muse results</button>
+        <a class="btn" id="museOpenLink" href="https://muse.ai" target="_blank" rel="noopener">Open Muse</a>
+        <button class="btn danger" id="museUnlinkBtn" type="button" hidden>Unlink</button>
+      </div>
+      <div id="musePendingWrap" hidden>
+        <p class="link-hint" style="margin:.9rem 0 0"><strong>Requests handed to Muse, awaiting results:</strong></p>
+        <ul class="muse-pending" id="musePendingList"></ul>
+        <button class="btn" id="museClearPendingBtn" type="button">Clear request list</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="museRequestBackdrop" role="dialog" aria-modal="true" aria-labelledby="museRequestTitle">
+  <div class="modal wide">
+    <div class="modal-head">
+      <h2 id="museRequestTitle">Ask your Muse</h2>
+      <button class="icon-btn" id="museRequestCloseTop" aria-label="Cancel this Muse request"><svg><use href="#i-close"/></svg></button>
+    </div>
+    <p id="museRequestIntro">Review the request below, then hand it to Muse and send it there. Nothing is sent until you do &mdash; this app never sees your Muse password. When your Muse has published the result to the Book Reader Library / cloud backup, use <strong>Check Muse results</strong> in the catalog to fetch it and accept or reject it in the merge preview.</p>
+    <textarea class="text-input" id="museRequestText" readonly aria-label="Muse request packet"></textarea>
+    <div class="mrow">
+      <button class="btn primary" id="museRequestSendBtn" type="button">Share / copy &amp; open Muse</button>
+      <button class="btn" id="museRequestDownloadBtn" type="button">Download request (.txt)</button>
+      <button class="btn" id="museRequestCancelBtn" type="button">Cancel</button>
+    </div>
   </div>
 </div>
 
@@ -2095,6 +2145,7 @@
     </div>
     <div class="mrow">
       <button class="btn primary" id="createAudioStartBtn" type="button">Create audio files</button>
+      <button class="btn" id="createAudioAskMuseBtn" type="button" hidden>Ask your Muse</button>
       <button class="btn" id="createAudioSplitBtn" type="button">Split existing MP3s by scene</button>
       <button class="btn danger" id="createAudioCancelBtn" type="button" hidden>Cancel</button>
       <button class="btn" id="createAudioCloseBtn" type="button">Close</button>
@@ -11707,6 +11758,7 @@ function openCreateAudioDialog(){
   els.progressWrap.hidden = true;
   els.start.disabled = false;
   els.cancel.hidden = true;
+  refreshMuseLinkUi();
   els.backdrop.classList.add("on");
   els.start.focus();
 }
@@ -18528,6 +18580,10 @@ function coverPickerHtml(){
           "</button></div>";
       }).join("") + "</div>";
   inner += '<div class="sbtns">' +
+    (museLinkEnabled()
+      ? '<button class="btn" data-analysis-act="ask-muse-cover">' +
+        "Ask your Muse</button>"
+      : "") +
     '<button class="btn" data-analysis-act="upload-cover">' +
     "Upload your own cover image</button>" +
     '<button class="btn" data-analysis-act="close-picker">' +
@@ -18609,6 +18665,10 @@ function renderSceneAnalysis(){
     (state.coverSearchBusy ? "Searching for cover…"
       : cover ? "Change book cover"
               : "Choose book cover") + "</button>" +
+    (museLinkEnabled()
+      ? '<button class="btn" data-analysis-act="ask-muse-cover">' +
+        "Ask your Muse</button>"
+      : "") +
     (cover
       ? '<button class="btn danger" data-analysis-act="remove-cover">' +
         "Remove cover</button>" : "") +
@@ -19362,6 +19422,10 @@ function chapterImageIsUploaded(chapter){
    they look; the Scenes style panel remains as optional editing. */
 function sceneCardButtonsHtml(scene){
   return '<div class="sbtns">' +
+    (museLinkEnabled()
+      ? '<button class="btn" data-scene-act="ask-muse" data-scene-key="' +
+        esc(scene.key) + '">Ask your Muse</button>'
+      : "") +
     '<button class="btn" data-scene-act="generate" data-scene-key="' + esc(scene.key) + '">' +
     (scene.image && isLegacyTitleSceneImage(scene.image) ? "Regenerate text-free image"
       : scene.image ? "Regenerate image" : "Generate image") + "</button>" +
@@ -19759,7 +19823,9 @@ $("sceneList").addEventListener("click", e => {
   if(!scene) return;
   const chapter = chapterOfScene(scene);
   const act = btn.dataset.sceneAct;
-  if(act === "generate"){
+  if(act === "ask-muse"){
+    askMuseForScene(scene);
+  }else if(act === "generate"){
     generateScenes([scene], !!scene.image);
   }else if(act === "upload"){
     sceneUploadChapterKey = scene.key;
@@ -20690,6 +20756,8 @@ $("sceneAnalysisBox").addEventListener("click", e => {
       ? sceneDetectionDoneText()
       : "Scene detection runs once, the first time this book’s " +
         "PDF is opened; after that, scene splits are manual.");
+  }else if(act === "ask-muse-cover"){
+    askMuseForCover();
   }else if(act === "change-cover" || act === "find-cover"){
     openCoverPicker();
   }else if(act === "pick-cover"){
@@ -22076,6 +22144,10 @@ function characterCardHtml(entry, allEntries){
         "description.</p>" : "") +
     editHtml +
     '<div class="sbtns">' +
+    (museLinkEnabled()
+      ? '<button class="btn" data-char-act="ask-muse" data-char-name="' +
+        esc(name) + '">Ask your Muse</button>'
+      : "") +
     '<button class="btn" data-char-act="generate" data-char-name="' +
     esc(name) + '">' + (uploaded
       ? (entry.variation ? "Generate variant AI image instead"
@@ -22429,6 +22501,11 @@ function globalCharacterCardHtml(global, opts){
         " is opened.") + "</p>" +
     editHtml +
     '<div class="sbtns">' +
+    (museLinkEnabled()
+      ? '<button class="btn" data-global-act="ask-muse" ' +
+        'data-global-id="' + esc(global.id) +
+        '">Ask your Muse</button>'
+      : "") +
     (portrait
       ? '<button class="btn" data-global-act="enlarge" ' +
         'data-global-id="' + esc(global.id) + '">Enlarge</button>' +
@@ -23576,7 +23653,9 @@ function handleGlobalCharacterAction(btn){
   if(!global) return;
   const act = btn.dataset.globalAct;
   const name = global.name;
-  if(act === "image" || act === "frame"){
+  if(act === "ask-muse"){
+    askMuseForGlobalCharacter(global);
+  }else if(act === "image" || act === "frame"){
     if(global.portrait)
       /* clicking the image on the opened card opens the pan/zoom
          framing editor — never regenerates over it */
@@ -25277,6 +25356,8 @@ $("characterList").addEventListener("click", e => {
     }
   }else if(act === "enlarge"){
     openCharacterLightbox(entry, btn);
+  }else if(act === "ask-muse"){
+    askMuseForCharacter(name);
   }else if(act === "generate"){
     const own = entryOwnPortrait(entry);
     /* Regenerating over any existing image — uploaded included —
@@ -29047,7 +29128,8 @@ function buildCatalogExport(catalog, opts){
                  "shared characters deleted from the library (deletedCharacterLibrary) so an older backup does not resurrect them",
                  "character aliases and merges: shared aliases and removed-alias records in characterLibrary, per-book and book-only merge aliases in backup.characters, and merged-into records in deletedCharacterLibrary, so merged characters stay merged after a restore",
                  "source-link provenance (sourceOrigins per book): the original link each PDF/MP3/folder was given by, with provider, Drive id and resourcekey, filename/size when known, and when it was added — so a lost file can be re-downloaded from its origin instead of the original being kept in the backup",
-                 "deletion tombstones (deletedBooks, and deletedItems per book) with deletion times, so merging this backup into another copy honours deletions newer than the item's last edit there and never resurrects them from an older backup"],
+                 "deletion tombstones (deletedBooks, and deletedItems per book) with deletion times, so merging this backup into another copy honours deletions newer than the item's last edit there and never resurrects them from an older backup",
+                 "the optional Link to Muse setting (museLink: on/off and when it was changed — no Muse credentials exist in this app, so none are exported; pending Muse requests stay on the device that sent them)"],
       localFiles: "Local PDF/MP3 files themselves are NOT included. They are referenced by name, size and type in localFileReferences; their captions, images, bookmarks and anchors ARE included. Where a file was given by link, its origin is recorded in sourceOrigins (and on the reference itself) so it can be re-downloaded from that link after importing — the book then opens from the link. Files with no recorded origin are re-added by editing the book (same name and size re-links everything).",
       merge: "Importing merges item by item (stable ids + updatedAt/content hash): additions from both sides are kept, the newer copy of an item wins, deletions apply only when newer than the local edit, and true conflicts are listed for a choice before anything is applied — local changes are never lost silently. This makes it safe to bounce between the Space, the hosted single-file copy, and offline copies via exported backups.",
       counts: totals
@@ -29055,6 +29137,7 @@ function buildCatalogExport(catalog, opts){
     characterLibrary,
     deletedCharacterLibrary,
     deletedBooks,
+    museLink: museLinkExport(),
     books
   };
 }
@@ -29390,6 +29473,9 @@ function parseCatalogImport(data){
   const deletedBooks = normalizeDeletedBooks(
     data && Array.isArray(data.deletedBooks) ? data.deletedBooks : []);
   return { books, characterLibrary, deletedCharacterLibrary, deletedBooks,
+           museLink: (data && data.museLink &&
+                      typeof data.museLink === "object")
+             ? data.museLink : null,
            version: (data && data.version) || 1 };
 }
 /* Merge an imported shared character library into the current one:
@@ -31029,6 +31115,7 @@ async function applyCatalogImport(file, parsed, choices){
     toast(msg); setStatus(msg);
     return false;
   }
+  adoptMuseLinkFromImport(parsed.museLink);
   /* Standalone caches too, so re-adding the same link/file reuses the
      restored captions and track ranges without regenerating them. */
   try{
@@ -31678,6 +31765,722 @@ document.addEventListener("keydown", e => {
   else if(e.key.toLowerCase() === "f") setFollow(!state.follow);
 });
 
+/* ================= optional Link to Muse =================
+   Muse offers no public account API/OAuth for third-party apps,
+   so this app cannot sign in to muse.ai and never asks for or
+   sees a Muse password. Linking (off by default, Catalog ->
+   Link to Muse) instead enables a user-approved handoff:
+   "Ask your Muse" buttons beside the local scene-image,
+   character-image, create-audio and book-cover actions build a
+   structured request packet (task, book, chapter/scene, exact
+   prompt, style, character descriptions, voice map, return
+   instructions) which the user reviews and sends in Muse —
+   via the APK native bridge (shareText/openMuse) when the shell
+   offers it, else the system share sheet, else clipboard +
+   opening muse.ai. Your Muse publishes the result to the Book
+   Reader Library space / cloud backup (backups/latest.json);
+   "Check Muse results" fetches that backup through the same
+   merge-import preview as Import Cloud backup / Import from
+   repo, so nothing is applied until the user confirms and a
+   returned image is only added if accepted there. The setting
+   persists on this device and travels in catalog exports (no
+   credentials exist to export); pending requests stay local.
+   Unlinking hides the Ask buttons; local generation (Pollinations
+   images, on-device eSpeak audio, Open Library/Google Books
+   covers) is untouched either way. */
+function museLinkStorageKey(){ return "bookReader.museLink.v1"; }
+function museLinkSettings(){
+  const raw = readJsonStorage(museLinkStorageKey(), null);
+  const s = (raw && typeof raw === "object") ? raw : {};
+  return {
+    enabled: !!s.enabled,
+    linkedAt: s.linkedAt || null,
+    updatedAt: s.updatedAt || null,
+    pending: (Array.isArray(s.pending) ? s.pending : [])
+      .filter(r => r && r.id && r.label)
+      .slice(-50)
+  };
+}
+function saveMuseLinkSettings(settings){
+  return writeJsonStorage(museLinkStorageKey(), settings);
+}
+function museLinkEnabled(){ return museLinkSettings().enabled; }
+function museLinkExport(){
+  const s = museLinkSettings();
+  return { enabled: s.enabled, linkedAt: s.linkedAt,
+           updatedAt: s.updatedAt };
+}
+function adoptMuseLinkFromImport(incoming){
+  if(!incoming || typeof incoming !== "object") return;
+  const local = museLinkSettings();
+  const incomingAt = String(incoming.updatedAt || "");
+  if(local.updatedAt && incomingAt <= String(local.updatedAt))
+    return;
+  saveMuseLinkSettings({
+    enabled: !!incoming.enabled,
+    linkedAt: incoming.linkedAt || local.linkedAt,
+    updatedAt: incoming.updatedAt || local.updatedAt,
+    pending: local.pending
+  });
+  refreshMuseLinkUi();
+  rerenderMuseLinkSurfaces();
+}
+function setMuseLinkEnabled(enabled){
+  const s = museLinkSettings();
+  const now = new Date().toISOString();
+  s.enabled = !!enabled;
+  s.updatedAt = now;
+  if(enabled && !s.linkedAt) s.linkedAt = now;
+  if(!enabled) s.linkedAt = null;
+  saveMuseLinkSettings(s);
+  refreshMuseLinkUi();
+  rerenderMuseLinkSurfaces();
+  toast(enabled
+    ? "Linked to Muse (optional handoff). Ask your Muse " +
+      "buttons now sit beside the local image, audio and cover " +
+      "actions — you review and send each request in Muse, and " +
+      "Check Muse results in the catalog fetches what your Muse " +
+      "publishes back. This app never sees your Muse password."
+    : "Unlinked from Muse. The Ask your Muse buttons are hidden; " +
+      "local image, audio and cover generation work as before, " +
+      "and Check Muse results can still fetch anything already " +
+      "published to the cloud backup.");
+}
+function rerenderMuseLinkSurfaces(){
+  try{ renderScenes(); }catch(e){ /* no book open yet */ }
+  try{ renderSceneAnalysis(); }catch(e){ /* panel not built */ }
+  try{ renderCharacters(true); }catch(e){ /* library not built */ }
+}
+function refreshMuseLinkUi(){
+  const s = museLinkSettings();
+  const toggle = $("museLinkToggle");
+  if(toggle) toggle.checked = s.enabled;
+  const status = $("museLinkStatus");
+  if(status){
+    status.textContent = s.enabled
+      ? "Linked since " +
+        (s.linkedAt
+          ? new Date(s.linkedAt).toLocaleDateString() : "today") +
+        " — Ask your Muse is available beside scene and " +
+        "character images, Create audio files, and Change book " +
+        "cover. Requests are handed to Muse for you to review " +
+        "and send; results come back through Check Muse results."
+      : "Not linked. Turn this on to ask your Muse for " +
+        "scene/character images, MP3 audio and book covers " +
+        "instead of (or as well as) creating them locally.";
+    status.className = "repo-enroll-status" +
+      (s.enabled ? " enrolled" : "");
+  }
+  const homeBtn = $("museLinkHomeBtn");
+  if(homeBtn) homeBtn.textContent = s.enabled
+    ? "Muse linked — Check results" : "Link to Muse";
+  const unlink = $("museUnlinkBtn");
+  if(unlink) unlink.hidden = !s.enabled;
+  const allBtn = $("askMuseAllScenesBtn");
+  if(allBtn) allBtn.hidden = !s.enabled;
+  const audioBtn = $("createAudioAskMuseBtn");
+  if(audioBtn) audioBtn.hidden = !s.enabled;
+  const wrap = $("musePendingWrap");
+  const list = $("musePendingList");
+  if(wrap && list){
+    wrap.hidden = !s.pending.length;
+    list.innerHTML = s.pending.slice().reverse().map(r =>
+      "<li>" + esc(r.label) + " — handed to Muse " +
+      esc(r.createdAt
+        ? new Date(r.createdAt).toLocaleString() : "") +
+      "</li>").join("");
+  }
+}
+function setupMuseLink(){
+  refreshMuseLinkUi();
+  const toggle = $("museLinkToggle");
+  if(toggle) toggle.addEventListener("change", () =>
+    setMuseLinkEnabled(toggle.checked));
+  const unlink = $("museUnlinkBtn");
+  if(unlink) unlink.addEventListener("click", () =>
+    setMuseLinkEnabled(false));
+  const check = $("museCheckResultsBtn");
+  if(check) check.addEventListener("click", checkMuseResults);
+  const clear = $("museClearPendingBtn");
+  if(clear) clear.addEventListener("click", () => {
+    const s = museLinkSettings();
+    s.pending = [];
+    saveMuseLinkSettings(s);
+    refreshMuseLinkUi();
+    toast("Muse request list cleared. Anything already sent in " +
+      "Muse is unaffected — Check Muse results still fetches " +
+      "published results.");
+  });
+  const homeBtn = $("museLinkHomeBtn");
+  if(homeBtn) homeBtn.addEventListener("click", () => {
+    openCatalogModal({});
+    const section = $("museLinkSection");
+    if(section) section.scrollIntoView({ block: "start" });
+    const t = $("museLinkToggle");
+    if(t) t.focus();
+  });
+  const allBtn = $("askMuseAllScenesBtn");
+  if(allBtn) allBtn.addEventListener("click", askMuseForMissingScenes);
+  const audioBtn = $("createAudioAskMuseBtn");
+  if(audioBtn) audioBtn.addEventListener("click", askMuseForAudio);
+  const send = $("museRequestSendBtn");
+  if(send) send.addEventListener("click", sendMuseRequest);
+  const download = $("museRequestDownloadBtn");
+  if(download) download.addEventListener("click", () => {
+    if(!pendingMuseRequest) return;
+    downloadBlob(new Blob([pendingMuseRequest.text],
+      { type: "text/plain" }),
+      "muse-request-" + pendingMuseRequest.type + ".txt");
+    toast("Request downloaded — attach or paste it in Muse " +
+      "when you are ready. It has not been sent yet.");
+  });
+  const cancel = () => closeMuseRequest();
+  const cancelBtn = $("museRequestCancelBtn");
+  if(cancelBtn) cancelBtn.addEventListener("click", cancel);
+  const closeTop = $("museRequestCloseTop");
+  if(closeTop) closeTop.addEventListener("click", cancel);
+  const backdrop = $("museRequestBackdrop");
+  if(backdrop) backdrop.addEventListener("click", e => {
+    if(e.target === backdrop) closeMuseRequest();
+  });
+  document.addEventListener("keydown", e => {
+    if(e.key === "Escape" && backdrop &&
+       backdrop.classList.contains("on"))
+      closeMuseRequest();
+  });
+}
+/* Fetch whatever your Muse has published back: the cloud backup /
+   enrolled repo source, through the usual merge-import preview
+   (nothing applied until confirmed, conflicts asked). */
+function checkMuseResults(){
+  const s = museLinkSettings();
+  toast(s.pending.length
+    ? "Checking for Muse results — fetching the latest cloud " +
+      "backup for " + s.pending.length + " pending request(s). " +
+      "You will see a merge preview before anything changes."
+    : "Checking for Muse results — fetching the latest cloud " +
+      "backup. You will see a merge preview before anything " +
+      "changes.");
+  importCloudBackup();
+}
+
+/* ---- request packets ---- */
+let pendingMuseRequest = null;
+function museBookIdentity(){
+  const book = state.catalog.find(b => b.id === state.currentBookId);
+  return {
+    title: state.title || (book && book.title) || "",
+    author: state.author || (book && book.author) || "",
+    catalogId: state.currentBookId || (book && book.id) || ""
+  };
+}
+function museCharacterDescriptionLines(limit){
+  const style = state.sceneStyle;
+  const chars = style && Array.isArray(style.characters)
+    ? style.characters.slice()
+        .sort((a, b) => (b.mentions || 0) - (a.mentions || 0))
+    : [];
+  return chars.slice(0, limit || 12).map(c =>
+    "- " + c.name +
+    ((c.aliases || []).length
+      ? " (also: " + c.aliases.join(", ") + ")" : "") + ": " +
+    (cleanCharacterDescription(c.description || "") ||
+     "no description recorded yet"));
+}
+function museStyleLines(){
+  const adjusted = styleIsAdjusted();
+  return [
+    "Style instructions" + (adjusted
+      ? " (adjusted by the user — these win over the book cover):"
+      : " (created from the book cover image):"),
+    stylePromptText()
+  ];
+}
+function buildMusePacket(type, label, bodyLines, structured){
+  const id = "muse-" + Date.now().toString(36) + "-" +
+    Math.random().toString(36).slice(2, 8);
+  const book = museBookIdentity();
+  const lines = [
+    "Hello Muse — Book Reader request from the app (Link to Muse).",
+    "",
+    "Task: " + label,
+    "Book: " + (book.title || "(title not set)") +
+      (book.author ? " by " + book.author : ""),
+    ""
+  ].concat(bodyLines).concat([
+    "",
+    "Return path: publish the finished result to the Book " +
+      "Reader Library space and the cloud backup " +
+      "(backups/latest.json) so the app can fetch it with " +
+      "Check Muse results / Import Cloud backup (in the APK, " +
+      "Import from repo). Do not overwrite existing images or " +
+      "audio silently: a new image must come back as a candidate " +
+      "the user accepts or rejects in the merge preview before " +
+      "it replaces anything, and existing audio stays unless " +
+      "this request says Replace. Tell the user in Muse when " +
+      "it is ready to check.",
+    "",
+    "Structured request (for exact matching on return):",
+    JSON.stringify({
+      app: "book-reader",
+      museRequest: Object.assign(
+        { id, type, book,
+          requestedAt: new Date().toISOString() },
+        structured || {})
+    }, null, 2)
+  ]);
+  return { id, type, label, text: lines.join("\n") };
+}
+function openMuseRequest(packet){
+  if(!museLinkEnabled()){
+    toast("Link to Muse is off — turn it on in the catalog " +
+      "(Link to Muse) to ask your Muse. Local creation " +
+      "still works.");
+    return;
+  }
+  pendingMuseRequest = packet;
+  $("museRequestTitle").textContent =
+    "Ask your Muse — " + packet.label;
+  $("museRequestText").value = packet.text;
+  const bridge = nativeBridge();
+  $("museRequestSendBtn").textContent =
+    bridge && (typeof bridge.shareText === "function" ||
+               typeof bridge.openMuse === "function")
+      ? "Hand to Muse"
+      : (navigator.share
+          ? "Share to Muse"
+          : "Copy request & open Muse");
+  $("museRequestBackdrop").classList.add("on");
+  $("museRequestSendBtn").focus();
+}
+function closeMuseRequest(){
+  pendingMuseRequest = null;
+  const backdrop = $("museRequestBackdrop");
+  if(backdrop) backdrop.classList.remove("on");
+}
+function recordMusePending(packet){
+  const s = museLinkSettings();
+  s.pending.push({ id: packet.id, type: packet.type,
+                   label: packet.label,
+                   createdAt: new Date().toISOString() });
+  s.pending = s.pending.slice(-50);
+  saveMuseLinkSettings(s);
+  refreshMuseLinkUi();
+}
+async function sendMuseRequest(){
+  const packet = pendingMuseRequest;
+  if(!packet) return;
+  const bridge = nativeBridge();
+  /* APK shell first: shareText hands the packet to the system
+     share sheet / Muse app; openMuse opens Muse directly. */
+  if(bridge && typeof bridge.shareText === "function"){
+    try{
+      const result = bridge.shareText(packet.text,
+        "Book Reader request for your Muse");
+      if(result === false) throw new Error("cancelled");
+      recordMusePending(packet);
+      closeMuseRequest();
+      toast("Request handed off — review it in Muse and send " +
+        "it there. Then use Check Muse results in the catalog " +
+        "when your Muse says it is ready.");
+      return;
+    }catch(e){ /* fall through to share/clipboard */ }
+  }
+  if(bridge && typeof bridge.openMuse === "function"){
+    const copied = await copyTextToClipboard(packet.text);
+    try{ bridge.openMuse(); }catch(e){ /* clipboard still holds it */ }
+    recordMusePending(packet);
+    closeMuseRequest();
+    toast(copied
+      ? "Request copied and Muse opened — paste it there, " +
+        "review, and send. Then use Check Muse results when " +
+        "your Muse says it is ready."
+      : "Muse opened, but the request could not be copied " +
+        "automatically — reopen Ask your Muse and use Download " +
+        "request (.txt) to attach it instead.");
+    return;
+  }
+  if(navigator.share){
+    try{
+      await navigator.share({
+        title: "Book Reader request for your Muse",
+        text: packet.text });
+      recordMusePending(packet);
+      closeMuseRequest();
+      toast("Request shared — review it in Muse and send it " +
+        "there. Then use Check Muse results in the catalog " +
+        "when your Muse says it is ready.");
+      return;
+    }catch(e){
+      if(e && e.name === "AbortError"){
+        toast("Share cancelled — the request was not sent. " +
+          "It is still shown here if you want to copy or " +
+          "download it instead.");
+        return;
+      }
+      /* share failed: fall through to clipboard + open */
+    }
+  }
+  const copied = await copyTextToClipboard(packet.text);
+  window.open("https://muse.ai", "_blank", "noopener");
+  if(copied){
+    recordMusePending(packet);
+    closeMuseRequest();
+    toast("Request copied and muse.ai opened — paste it there, " +
+      "review, and send. Then use Check Muse results in the " +
+      "catalog when your Muse says it is ready.");
+  }else{
+    toast("Could not copy automatically — the request is shown " +
+      "here; select it and copy it manually, or download it " +
+      "as a .txt file, then paste/attach it in Muse.");
+    $("museRequestText").focus();
+    $("museRequestText").select();
+  }
+}
+
+function askMuseForScene(scene){
+  if(!scene){ toast("Load a book first, then ask your Muse for a scene image."); return; }
+  const chapter = chapterOfScene(scene);
+  scene.prompt = deriveSceneText(scene);
+  scene.negativePrompt = deriveNegativeText();
+  const body = [
+    "Create a scene image for this scene and return it as a " +
+      "candidate (the existing image, if any, stays until the " +
+      "user accepts the new one).",
+    "Chapter: " + (chapter ? chapter.title : scene.title),
+    "Scene: " + scene.title +
+      (scene.startPage ? " (pages " + scene.startPage +
+        (scene.endPage && scene.endPage !== scene.startPage
+          ? "–" + scene.endPage : "") + ")" : ""),
+    "Scene key: " + scene.key,
+    "Existing image: " + (scene.image
+      ? (scene.image.source || "yes") +
+        " — keep it until the new image is accepted"
+      : "none (book cover shown as placeholder)"),
+    "Main character: " + (scene.mainCharacterName ||
+      "none identified — stage the person the scene is about"),
+    "",
+    "Exact prompt:",
+    scene.prompt,
+    "",
+    "Negative prompt:",
+    scene.negativePrompt,
+    ""
+  ].concat(museStyleLines()).concat([
+    "",
+    "Character descriptions (fixed appearance — use the " +
+      "character images already given / in the Library as the " +
+      "appearance basis where available):"
+  ]).concat(museCharacterDescriptionLines()).concat([
+    "",
+    "Compose crop-safe for portrait and landscape (main " +
+      "subjects in the central safe zone, expanded scenery in " +
+      "the margins, never black background), scene only — no " +
+      "frame, border, text or title lettering in the image."
+  ]);
+  openMuseRequest(buildMusePacket("scene-image",
+    "scene image for “" + scene.title + "”", body, {
+      chapterTitle: chapter ? chapter.title : "",
+      sceneTitle: scene.title, sceneKey: scene.key,
+      startPage: scene.startPage || null,
+      endPage: scene.endPage || null,
+      prompt: scene.prompt,
+      negativePrompt: scene.negativePrompt,
+      style: stylePromptText(),
+      styleAdjusted: styleIsAdjusted(),
+      mainCharacter: scene.mainCharacterName || ""
+    }));
+}
+function askMuseForMissingScenes(){
+  if(!state.chapters.length){
+    toast("Load a book first, then ask your Muse for scene images.");
+    return;
+  }
+  const targets = allScenes().filter(scene =>
+    !scene.image || isLegacyTitleSceneImage(scene.image));
+  if(!targets.length){
+    toast("Every scene already has a text-free image. Use Ask " +
+      "your Muse on a scene card to redo one.");
+    return;
+  }
+  const withPrompts = targets.slice(0, 12);
+  const body = [
+    "Create scene images for the " + targets.length +
+      " scene(s) below that have no image yet (or only a " +
+      "title-bearing one), returning each as a candidate the " +
+      "user accepts or rejects before it replaces anything.",
+    "",
+    "Scenes needing images:"
+  ].concat(targets.map(scene => {
+    const chapter = chapterOfScene(scene);
+    return "- " + (chapter ? chapter.title + " — " : "") +
+      scene.title + " [key: " + scene.key + "]" +
+      (scene.startPage ? " (p. " + scene.startPage + ")" : "");
+  })).concat([""]).concat(museStyleLines()).concat([
+    "",
+    "Character descriptions (fixed appearance — use the " +
+      "character images already given / in the Library as the " +
+      "appearance basis where available):"
+  ]).concat(museCharacterDescriptionLines());
+  if(targets.length > withPrompts.length)
+    body.push("", "Exact prompts for the first " +
+      withPrompts.length + " scenes follow; build the rest " +
+      "the same way from the Library copy of this book " +
+      "(majority scene, main character prominent, mined " +
+      "descriptive sentences, style above).");
+  withPrompts.forEach(scene => {
+    scene.prompt = deriveSceneText(scene);
+    scene.negativePrompt = deriveNegativeText();
+    body.push("", "Prompt for “" + scene.title +
+      "” [key: " + scene.key + "]:", scene.prompt,
+      "Negative prompt: " + scene.negativePrompt);
+  });
+  body.push("", "Compose each crop-safe for portrait and " +
+    "landscape (central safe zone, expanded scenery in the " +
+    "margins, never black background), scene only — no frame, " +
+    "border, text or title lettering.");
+  openMuseRequest(buildMusePacket("scene-images",
+    targets.length + " missing scene image(s)", body, {
+      scenes: targets.map(scene => ({
+        sceneKey: scene.key, sceneTitle: scene.title,
+        chapterTitle: (chapterOfScene(scene) || {}).title || "",
+        startPage: scene.startPage || null })),
+      style: stylePromptText(),
+      styleAdjusted: styleIsAdjusted()
+    }));
+}
+function askMuseForCharacter(name){
+  const entry = characterEntryByName(name);
+  if(!entry){ toast("That character is not in this book's list."); return; }
+  ensureCharacterDescription(entry);
+  const fresh = characterEntryByName(name) || entry;
+  const own = entryOwnPortrait(fresh);
+  const prompt = characterPortraitPrompt(fresh, false);
+  const negative = deriveNegativeText();
+  const body = [
+    "Create a character image for " + name + " and return it " +
+      "as a candidate (the existing image, if any, stays " +
+      "until the user accepts the new one).",
+    "Target: " + (fresh.variation
+      ? "this book's age variation of " + name +
+        (fresh.variation.ageLabel
+          ? " (" + fresh.variation.ageLabel + ")" : "") +
+        " — the shared character image is unchanged"
+      : "the shared character library image for " + name +
+        " (used in every book)"),
+    "Description: " +
+      (cleanCharacterDescription(fresh.description || "") ||
+       "build it from the book text"),
+    "Existing image: " + (own
+      ? (own.source || "yes") +
+        " — keep it until the new image is accepted"
+      : "none yet"),
+    "",
+    "Exact prompt:",
+    prompt,
+    "",
+    "Negative prompt:",
+    negative,
+    ""
+  ].concat(museStyleLines()).concat([
+    "",
+    "Use any character image already given for " + name +
+      " as the appearance basis. Compose crop-safe for " +
+      "portrait and landscape (central safe zone, expanded " +
+      "scenery in the margins, never black background), no " +
+      "text or lettering in the image."
+  ]);
+  openMuseRequest(buildMusePacket("character-image",
+    "character image for " + name, body, {
+      character: name,
+      aliases: fresh.aliases || [],
+      variation: !!fresh.variation,
+      description: fresh.description || "",
+      prompt, negativePrompt: negative,
+      style: stylePromptText(),
+      styleAdjusted: styleIsAdjusted()
+    }));
+}
+function askMuseForGlobalCharacter(global){
+  if(!global) return;
+  const name = global.name;
+  const description = cleanCharacterDescription(
+    global.baseDescription || global.bookDescription || "");
+  const body = [
+    "Create a character image for " + name + " for the shared " +
+      "character library, returning it as a candidate (the " +
+      "existing image, if any, stays until the user accepts " +
+      "the new one).",
+    "From book: " + (global.sourceBookTitle ||
+      museBookIdentity().title || "(not recorded)"),
+    "Description: " + (description ||
+      "build it from the book text in the Library"),
+    "Existing image: " + (global.portrait
+      ? (global.portrait.source || "yes") +
+        " — keep it until the new image is accepted"
+      : "none yet"),
+    "",
+    "Use any character image already given for " + name +
+      " as the appearance basis, match the book-cover-derived " +
+      "style in the Library, compose crop-safe for portrait " +
+      "and landscape (central safe zone, expanded scenery in " +
+      "the margins, never black background), no text or " +
+      "lettering in the image."
+  ];
+  openMuseRequest(buildMusePacket("character-image",
+    "character image for " + name, body, {
+      character: name, globalId: global.id,
+      aliases: global.aliases || [],
+      description: global.baseDescription || "",
+      sourceBookTitle: global.sourceBookTitle || ""
+    }));
+}
+function askMuseForAudio(){
+  if(!state.bookOpen || !state.sentences.length){
+    toast("Open the PDF first — audio is created from its text.");
+    return;
+  }
+  const els = createAudioEls();
+  const units = createAudioScopeUnits();
+  if(!units.length){
+    toast("No chapters or scenes found in this PDF.");
+    return;
+  }
+  const assignments = assignVoicesForBook(
+    { reassign: els.reassign.checked });
+  persistVoiceAssignments();
+  populateVoiceList(assignments);
+  const existingMode = state.tracks.length
+    ? selectedExistingMode() : "add";
+  let words = 0;
+  units.forEach(u => {
+    words += state.sentences
+      .filter(s => s.startChar >= u.startChar &&
+                   s.startChar < u.endChar)
+      .reduce((n, s) => n + s.text.split(/\s+/).length, 0);
+  });
+  const voiceLines = ["- Narrator: " +
+    (assignments.narrator.label || assignments.narrator.variant) +
+    " (narration and unattributed lines)"]
+    .concat(assignments.characters.map(c =>
+      "- " + c.name + ": " +
+      (c.voice ? (c.voice.label || c.voice.variant)
+               : "narrator voice") +
+      (c.voice && c.voice.reason
+        ? " — chosen because " + c.voice.reason : "") +
+      (cleanCharacterDescription(c.description || "")
+        ? " — " + cleanCharacterDescription(c.description)
+        : "")));
+  const body = [
+    "Create MP3 audio files for this book with a distinct " +
+      "voice per character wherever dialogue can be " +
+      "attributed (narrator for narration), keeping the voice " +
+      "assignments below so they stay consistent across " +
+      "chapters and books in the series. If a character " +
+      "voice cannot be created, use the best available " +
+      "text-to-speech voice that still differs per character " +
+      "and say so.",
+    "One MP3 per: " + (els.mode.value === "chapter"
+      ? "chapter" : "scene (chapter when unsplit)"),
+    "Scope: " + (els.scope.value === "current"
+      ? "current chapter only" : "whole book") +
+      " — " + units.length + " file(s), about " +
+      Math.max(1, Math.round(words / 155)) +
+      " minutes of narration",
+    "Existing audio: " + (state.tracks.length
+      ? state.tracks.length + " file(s) already in the book (" +
+        state.tracks.slice(0, 8).map(t => t.name).join(", ") +
+        (state.tracks.length > 8 ? ", …" : "") + "). " +
+        (existingMode === "replace" &&
+         els.scope.value === "all"
+          ? "The user chose Replace: remove the existing audio " +
+            "from the book only once every new file is finished."
+          : "Add the new files alongside; do not remove or " +
+            "overwrite the existing audio.")
+      : "none yet"),
+    "",
+    "Files to create (in order):"
+  ].concat(units.map((u, i) =>
+    (i + 1) + ". " + u.title +
+    (u.startPage ? " (pages " + u.startPage +
+      (u.endPage && u.endPage !== u.startPage
+        ? "–" + u.endPage : "") + ")" : "")))
+  .concat([
+    "",
+    "Voice map (selected from each character's description; " +
+      "keep track of these per character):"
+  ]).concat(voiceLines).concat([
+    "",
+    "The book text itself is not pasted into this request — " +
+      "take it from the Book Reader Library copy of this book " +
+      "(or ask the user to attach the PDF if it is not there).",
+    "Embed in each MP3: the scene image (book cover until a " +
+      "scene image exists), timed + plain captions, the " +
+      "chapter/scene summary and the voice cast in the " +
+      "metadata. Where an existing MP3 spans scenes, split " +
+      "it by scene at caption/anchor timings if you can and " +
+      "return those enhanced copies too."
+  ]);
+  openMuseRequest(buildMusePacket("create-audio",
+    "MP3 audio for “" + (museBookIdentity().title ||
+      "this book") + "”", body, {
+      mode: els.mode.value, scope: els.scope.value,
+      existingMode,
+      existingTracks: state.tracks.map(t => t.name),
+      units: units.map(u => ({ title: u.title,
+        startPage: u.startPage || null,
+        endPage: u.endPage || null })),
+      voices: {
+        narrator: assignments.narrator,
+        characters: assignments.characters.map(c => ({
+          name: c.name, voice: c.voice || null,
+          description: c.description || "" }))
+      }
+    }));
+}
+function askMuseForCover(){
+  const book = museBookIdentity();
+  const title = String(book.title || "")
+    .replace(/\s*\(sample\)\s*$/i, "").trim();
+  if(!title || /^untitled/i.test(title)){
+    toast("No book title is known yet, so covers can't be " +
+      "searched for — name the book in the setup first.");
+    return;
+  }
+  const cover = state.bookCover;
+  const body = [
+    "Search the internet for book cover options for this book " +
+      "and suggest the different covers you find (edition, " +
+      "publisher/year and source for each), verifying title " +
+      "and author match before offering any of them.",
+    "Title: " + title,
+    "Author: " + (book.author || "(not recorded)"),
+    "Current cover: " + (cover
+      ? (cover.source || "stored") +
+        (cover.credit ? " · " + cover.credit : "") +
+        " — keep it until the user picks a replacement"
+      : "none yet (the PDF had no cover page and no verified " +
+        "online match was added)"),
+    "Style instructions: " + (styleIsAdjusted()
+      ? "adjusted by the user — they win over any new cover; " +
+        "do not re-derive the style"
+      : "created from the book cover image — re-create them " +
+        "from the cover the user picks"),
+    "",
+    "Show the options in Muse for the user to choose. If " +
+      "there is one clear verified match, you may also publish " +
+      "it to the Library / cloud backup as this book's cover " +
+      "so Check Muse results offers it in the merge preview " +
+      "for the user to accept or reject there."
+  ];
+  openMuseRequest(buildMusePacket("book-cover",
+    "book cover options for “" + title + "”", body, {
+      title, author: book.author,
+      currentCoverSource: cover ? (cover.source || "") : "",
+      styleAdjusted: styleIsAdjusted()
+    }));
+}
+
 /* ================= init ================= */
 /* Probe storage first so session-only limits are labelled up front,
    before a model download or saving local files. */
@@ -31727,6 +32530,7 @@ setTimeout(checkForSpaceBackup, 600);
    first run on this device ask once whether to import from the
    repo. Hosted/local copies skip both. */
 setupRepoImport();
+setupMuseLink();
 setupScanFiles();
 /* A copy kept in this browser's cache by an older version shows as
    the filled cloud until clicked back to outline. */
