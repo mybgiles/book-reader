@@ -2086,9 +2086,9 @@
     </form>
     <div class="mrow" id="catalogImportExportRow">
       <button class="btn" id="catalogScanFilesBtn" type="button"><svg aria-hidden="true"><use href="#i-search"/></svg>Scan for files</button>
-      <button class="btn" id="catalogExportBtn" type="button" title="Backup JSON only: links, link origins and hashes; a PDF/MP3 file’s bytes are embedded only when it has no download link or the local copy differs from the link source"><svg><use href="#i-download"/></svg>Export backup only (.json)</button>
-      <button class="btn" id="catalogExportFilesBtn" type="button" title="Backup JSON plus the PDF and MP3 files themselves in a .zip (with a manifest of hashes and origins); if a zip cannot be made here, individual download links are offered instead"><svg><use href="#i-download"/></svg>Export backup with included files (.zip)</button>
-      <button class="btn" id="catalogImportBtn">Import catalog</button>
+      <button class="btn" id="catalogExportBtn" type="button" title="Backup only (.json): all caption text and scene/character/cover images saved inside the JSON, with links, link origins and hashes; a PDF/MP3 file’s bytes are embedded only when it has no download link or the local copy differs from the link source"><svg><use href="#i-download"/></svg>Export backup only (.json)</button>
+      <button class="btn" id="catalogExportFilesBtn" type="button" title="Backup with included files (.zip): backup.json plus each item as its own file — caption tracks (.vtt), scene/character/cover images, chapter summaries, PDF and MP3 files — with a manifest of paths, hashes and origins; if a zip cannot be made here, individual download links are offered instead"><svg><use href="#i-download"/></svg>Export backup with included files (.zip)</button>
+      <button class="btn" id="catalogImportBtn" title="Import a backup-only .json (captions and images inside it) or a backup-with-files .zip (each item as its own file)">Import catalog</button>
       <button class="btn" id="catalogImportCloudBtn" type="button" hidden title="Fetch the latest cloud backup and merge it into this catalog"><svg aria-hidden="true"><use href="#i-cloud"/></svg><span>Import Cloud backup</span></button>
       <button class="btn" id="catalogImportRepoBtn" type="button" hidden title="Fetch the latest backup published to the repo and merge it into this catalog">Import from repo</button>
       <button class="btn" id="catalogClose">Close</button>
@@ -18718,7 +18718,8 @@ window.__BR_SCENE_TEST__ = {
   setSlimSourceBackupHint, slimSourceBackupFor, openImportExport,
   importCloudBackup, buildExportPlan, prepareExportFiles,
   createZipBlob, readZipEntries, showExportPreview,
-  runCatalogExport,
+  runCatalogExport, externalizeBackupItems,
+  rehydrateExternalBackupItems, countExternalBackupRefs,
   analyzePdfScenes, state
 };
 
@@ -31357,6 +31358,7 @@ function exportBookBackup(book, extraCaptions, includedFiles){
     const cues = captions.cues;
     return {
       key, trackName, source: captions.source, lang: captions.lang,
+      updatedAt: captions.updatedAt || null,
       cueCount: cues.length,
       firstCueStart: cues.length ? cues[0][0] : null,
       lastCueEnd: cues.length ? cues[cues.length - 1][1] : null,
@@ -31763,8 +31765,9 @@ function buildCatalogExport(catalog, opts){
                  "source-link provenance (sourceOrigins per book): the original link each PDF/MP3/folder was given by, with provider, Drive id and resourcekey, filename/size when known, and when it was added — so a lost file can be re-downloaded from its origin instead of the original being kept in the backup",
                  "deletion tombstones (deletedBooks, and deletedItems per book) with deletion times, so merging this backup into another copy honours deletions newer than the item's last edit there and never resurrects them from an older backup",
                  "the optional Link to Muse setting (museLink: on/off and when it was changed — no Muse credentials exist in this app, so none are exported; pending Muse requests stay on the device that sent them)"],
-      localFiles: "A PDF/MP3 file’s bytes are embedded in this backup (backup.includedFiles, marked with the reason) ONLY when the file is not available from the web by download link, or the local copy differs from the link source (hash/size mismatch). Files available by link are referenced by name, size, hash and origin in localFileReferences/sourceOrigins and re-downloaded from their link after importing. Export backup with included files (.zip) additionally carries the PDF and MP3 files themselves plus a manifest with hashes and origins. GitHub backups/latest.json remains this backup-only JSON.",
+      localFiles: "A PDF/MP3 file’s bytes are embedded in this backup (backup.includedFiles, marked with the reason) ONLY when the file is not available from the web by download link, or the local copy differs from the link source (hash/size mismatch). Files available by link are referenced by name, size, hash and origin in localFileReferences/sourceOrigins and re-downloaded from their link after importing. Export backup with included files (.zip) instead carries each item as its own file — the PDF and MP3 files, one .vtt per caption track, one image file per scene/character/cover image, one .txt per chapter summary — plus backup.json referencing them by path and a manifest with paths, hashes and origins; import accepts either the backup-only .json or that .zip. GitHub backups/latest.json remains this backup-only JSON.",
       merge: "Importing merges item by item (stable ids + updatedAt/content hash): additions from both sides are kept, the newer copy of an item wins, deletions apply only when newer than the local edit, and true conflicts are listed for a choice before anything is applied — local changes are never lost silently. This makes it safe to bounce between the Space, the hosted single-file copy, and offline copies via exported backups.",
+      packaging: "backup-only-json: all text data (caption cues in captionsByAudio plus WebVTT caption files in backup.captions, chapter summaries, character/scene descriptions) and all scene, character and cover images are saved inside this JSON file itself (base64 with filename, MIME type and byte size). Import accepts this .json directly. Export backup with included files (.zip) instead gives each item its own file in the zip — one .vtt per caption track, one image file per scene/character/cover image, one .txt per chapter summary, plus the PDF/MP3 files — with backup.json referencing each by path; import accepts that .zip and restores every item from its file.",
       counts: totals
     },
     characterLibrary,
@@ -31908,7 +31911,9 @@ function restoreImportedBook(raw){
       const cues = parseSrtVtt(base64ToText(file.data));
       if(cues){
         captionsByAudio[entry.key] = { source: entry.source || "generated",
-                                       lang: entry.lang || "", cues };
+                                       lang: entry.lang || "",
+                                       updatedAt: entry.updatedAt || null,
+                                       cues };
         restoredCaptionFiles++;
       }
     }catch(e){ /* unreadable caption file: cues in captionsByAudio still apply */ }
@@ -32934,23 +32939,32 @@ function standaloneCaptionsForCatalog(){
 }
 /* ================= export: backup only / with files =================
    Two export options, identical in every environment:
-   (1) Export backup only (.json) — links, link origins and hashes;
-       a PDF/MP3 file’s bytes are embedded ONLY when it is not
+   (1) Export backup only (.json) — all text data (caption cues
+       and WebVTT caption files, chapter summaries, descriptions)
+       and all scene/character/cover images are saved inside the
+       JSON itself, with links, link origins and hashes; a
+       PDF/MP3 file’s bytes are embedded ONLY when it is not
        available from the web by download link, or the local copy
        differs from the link source (hash/size mismatch), marked
-       with the reason. Images/captions travel as before. This is
-       also the GitHub backups/latest.json format.
+       with the reason. This is also the GitHub
+       backups/latest.json format.
    (2) Export backup with included files (.zip) — backup.json +
-       the PDF and MP3 files + manifest.json (hashes/origins/
-       inclusion reasons). The ZIP writer/reader below works
-       offline in this single file (store method; deflate entries
-       are read via DecompressionStream). An APK-native zip bridge
-       is tried first when the shell offers one, then the
-       web-local writer; if a zip cannot be made/downloaded here,
-       a popup page (or in-page list) offers an individual
-       download link for the JSON, the PDF and each MP3.
+       manifest.json (paths/hashes/origins/inclusion reasons) +
+       each item as its own file where possible: the PDF and
+       MP3 files, one .vtt per caption track, one image file
+       per scene/character/cover image, one .txt per chapter
+       summary. backup.json references those item files by path
+       instead of embedding them. The ZIP writer/reader below
+       works offline in this single file (store method; deflate
+       entries are read via DecompressionStream). An APK-native
+       zip bridge is tried first when the shell offers one, then
+       the web-local writer; if a zip cannot be made/downloaded
+       here, a popup page (or in-page list) offers an individual
+       download link for every file.
    Per-file inclusion reason and size are shown before exporting.
-   Import accepts both .json and .zip. */
+   Import accepts both the backup-only .json and the
+   backup-with-files .zip, restoring captions/images from
+   whichever packaging was chosen. */
 async function fileHashHex(bytes){
   try{
     if(window.crypto && crypto.subtle && crypto.subtle.digest){
@@ -33270,7 +33284,7 @@ async function prepareExportFiles(plan, mode){
           data: bytesToBase64Chunk(bytes) } });
     }else{
       const folder = safeFileStem(row.bookTitle, "book");
-      const path = folder + "/" + row.name;
+      const path = safeZipPath(folder + "/" + row.name);
       manifestRow.path = path;
       zipFiles.push({ name: path, bytes,
         downloadName: row.name,
@@ -33280,6 +33294,425 @@ async function prepareExportFiles(plan, mode){
   }
   return { byBookId, zipFiles, manifestFiles };
 }
+/* Backup-with-files packaging: every item gets its own file.
+   Backup-only (.json) keeps all text data (caption cues + WebVTT
+   files, chapter summaries, descriptions) and all scene /
+   character / cover images inside the JSON itself. The .zip
+   instead externalizes each item — one .vtt per caption track,
+   one image file per scene/character/cover image (including a
+   scene's retained original), one .txt per chapter summary, and
+   any embedded PDF/MP3 — and backup.json references each by
+   path (file.encoding "file", file.path), so nothing is stored
+   twice. Import rehydrates those references from the zip (see
+   rehydrateExternalBackupItems) before the normal merge, so a
+   .json-only backup and a .zip backup restore identically. */
+/* Zip entry paths are built from stored/imported filenames, so
+   strip anything that could break out of the archive layout or
+   into markup: path traversal, separators inside a segment,
+   control characters and HTML-significant characters. */
+function safeZipPath(path){
+  return String(path || "file").split("/").map(seg => {
+    const clean = seg.replace(/[<>"\\|?*\u0000-\u001f]/g, "-")
+      .replace(/^\.+$/, "file").trim();
+    return clean || "file";
+  }).join("/");
+}
+async function externalizeBackupItems(payloadObject){
+  const payload = JSON.parse(JSON.stringify(payloadObject));
+  const files = [], manifestFiles = [];
+  const used = new Set(["backup.json", "manifest.json"]);
+  const uniquePath = rawDesired => {
+    const desired = safeZipPath(rawDesired);
+    let path = desired, n = 2;
+    while(used.has(path.toLowerCase())){
+      const dot = desired.lastIndexOf(".");
+      path = dot > desired.lastIndexOf("/")
+        ? desired.slice(0, dot) + "-" + n + desired.slice(dot)
+        : desired + "-" + n;
+      n++;
+    }
+    used.add(path.toLowerCase());
+    return path;
+  };
+  const addItem = async (desiredPath, bytes, meta) => {
+    const path = uniquePath(desiredPath);
+    const hash = await fileHashHex(bytes);
+    files.push({ name: path, bytes,
+      downloadName: path.split("/").pop(),
+      mimeType: meta.mimeType || "application/octet-stream" });
+    manifestFiles.push({ path, role: meta.role,
+      bookId: meta.bookId || "", bookTitle: meta.bookTitle || "",
+      name: meta.name || path.split("/").pop(),
+      size: bytes.length, hash,
+      hashAlgorithm: hash.startsWith("fnv:") ? "fnv-local" : "sha256",
+      included: true, source: "catalog item file",
+      reason: meta.reason });
+    return path;
+  };
+  const externalizeFile = async (fileObj, desiredPath, meta) => {
+    if(!fileObj || !isBase64Data(fileObj.data)) return null;
+    const bin = atob(fileObj.data);
+    const bytes = new Uint8Array(bin.length);
+    for(let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    const path = await addItem(desiredPath, bytes,
+      Object.assign({}, meta,
+        { mimeType: meta.mimeType || fileObj.mimeType || "" }));
+    fileObj.path = path;
+    fileObj.encoding = "file";
+    fileObj.size = bytes.length;
+    delete fileObj.data;
+    return path;
+  };
+  for(const book of payload.books || []){
+    const folder = safeFileStem(book.title, "book");
+    const backup = book.backup || (book.backup = {});
+    const meta = role => ({ role, bookId: book.id || "",
+                            bookTitle: book.title || "" });
+    /* Captions: one WebVTT file per track. Any captionsByAudio
+       track without a backup.captions entry gets one synthesized
+       so no caption text stays only in backup.json. */
+    backup.captions = Array.isArray(backup.captions)
+      ? backup.captions : [];
+    const captionKeys = new Set(
+      backup.captions.map(c => c && c.key));
+    Object.keys(book.captionsByAudio || {}).forEach(key => {
+      if(captionKeys.has(key)) return;
+      const norm = captionCuesArray(book.captionsByAudio[key]);
+      if(!norm) return;
+      const data = textToBase64(captionsToVtt(norm));
+      backup.captions.push({ key, trackName: "",
+        source: norm.source, lang: norm.lang,
+        updatedAt: norm.updatedAt || null,
+        cueCount: norm.cues.length,
+        firstCueStart: norm.cues.length ? norm.cues[0][0] : null,
+        lastCueEnd: norm.cues.length
+          ? norm.cues[norm.cues.length - 1][1] : null,
+        file: { fileName: safeFileStem(key, "captions") + ".vtt",
+                mimeType: "text/vtt",
+                size: base64ByteLength(data),
+                encoding: "base64", data } });
+    });
+    for(const entry of backup.captions){
+      if(!entry || !entry.file) continue;
+      const path = await externalizeFile(entry.file,
+        folder + "/captions/" +
+          (entry.file.fileName || "captions.vtt"),
+        Object.assign(meta("captions"),
+          { name: entry.file.fileName || "",
+            mimeType: "text/vtt",
+            reason: "caption track as its own WebVTT file" }));
+      if(path && book.captionsByAudio &&
+         book.captionsByAudio[entry.key]){
+        const c = book.captionsByAudio[entry.key];
+        book.captionsByAudio[entry.key] = {
+          source: entry.source || c.source || "generated",
+          lang: entry.lang || c.lang || "",
+          updatedAt: entry.updatedAt || c.updatedAt || null,
+          cueCount: entry.cueCount ||
+            (Array.isArray(c.cues) ? c.cues.length : 0),
+          externalFile: path };
+      }
+    }
+    /* Chapter summaries: one text file per chapter. */
+    for(const key of Object.keys(book.chapterSummaries || {})){
+      const s = book.chapterSummaries[key];
+      const text = typeof s === "string" ? s : (s && s.text) || "";
+      if(!text) continue;
+      const path = await addItem(
+        folder + "/summaries/" +
+          safeFileStem(key, "chapter-summary") + ".txt",
+        new TextEncoder().encode(text),
+        Object.assign(meta("chapter-summary"),
+          { name: key, mimeType: "text/plain",
+            reason: "chapter summary text as its own file" }));
+      book.chapterSummaries[key] = {
+        updatedAt: (s && s.updatedAt) || null,
+        externalFile: path };
+    }
+    /* Scene images (and each retained pre-crop original). */
+    for(const entry of backup.images || []){
+      if(!entry) continue;
+      if(entry.file){
+        const path = await externalizeFile(entry.file,
+          folder + "/scene-images/" + entry.file.fileName,
+          Object.assign(meta("scene-image"),
+            { name: entry.file.fileName || "",
+              reason: "scene image as its own file" }));
+        const mirror = book.sceneImages &&
+          book.sceneImages[entry.chapterKey];
+        if(path && mirror && mirror.file){
+          mirror.file.path = path;
+          mirror.file.encoding = "file";
+          mirror.file.dataIn = "zip file";
+        }
+      }
+      if(entry.original && entry.original.file)
+        await externalizeFile(entry.original.file,
+          folder + "/scene-images/" +
+            entry.original.file.fileName,
+          Object.assign(meta("scene-image-original"),
+            { name: entry.original.file.fileName || "",
+              reason: "retained original scene image as its " +
+                      "own file" }));
+    }
+    /* Book cover. */
+    if(backup.cover && backup.cover.file){
+      const path = await externalizeFile(backup.cover.file,
+        folder + "/cover/" + backup.cover.file.fileName,
+        Object.assign(meta("cover"),
+          { name: backup.cover.file.fileName || "",
+            reason: "book cover image as its own file" }));
+      if(path && book.bookCover && book.bookCover.file){
+        book.bookCover.file.path = path;
+        book.bookCover.file.encoding = "file";
+        book.bookCover.file.dataIn = "zip file";
+      }
+    }
+    /* Per-book character images and age-variation images. */
+    for(const entry of backup.characters || []){
+      if(!entry) continue;
+      if(entry.portrait && entry.portrait.file)
+        await externalizeFile(entry.portrait.file,
+          folder + "/characters/" + entry.portrait.file.fileName,
+          Object.assign(meta("character-image"),
+            { name: entry.name || "",
+              reason: "character image as its own file" }));
+      const variation = entry.variation;
+      if(variation && variation.portrait && variation.portrait.file)
+        await externalizeFile(variation.portrait.file,
+          folder + "/characters/" +
+            variation.portrait.file.fileName,
+          Object.assign(meta("character-variation-image"),
+            { name: entry.name || "",
+              reason: "character age-variation image as its " +
+                      "own file" }));
+    }
+    /* Any PDF/MP3 embedded in the payload (no-link / differing
+       copies) also becomes its own file, never base64 in
+       backup.json. */
+    for(const f of backup.includedFiles || []){
+      if(!f || !f.file) continue;
+      const path = await externalizeFile(f.file,
+        folder + "/" + (f.file.fileName || f.name || "file"),
+        Object.assign(meta(f.role || "file"),
+          { name: f.name || f.file.fileName || "",
+            reason: f.reason ||
+              "included file as its own file" }));
+      if(path) f.path = path;
+    }
+  }
+  /* Shared character library images. */
+  for(const g of payload.characterLibrary || []){
+    if(g && g.portrait && g.portrait.file)
+      await externalizeFile(g.portrait.file,
+        "characters/" + g.portrait.file.fileName,
+        { role: "character-image", name: g.name || "",
+          reason: "shared character image as its own file" });
+  }
+  payload.exportInfo = payload.exportInfo || {};
+  payload.exportInfo.packaging =
+    "backup-with-files-zip: backup.json holds the catalog and " +
+    "references each item by path; every caption track (.vtt), " +
+    "scene/character/cover image, chapter summary (.txt) and " +
+    "included PDF/MP3 is its own file in this zip (see " +
+    "manifest.json for paths, sizes and hashes). Import the " +
+    ".zip itself — backup.json alone does not contain the " +
+    "caption text or image bytes.";
+  return { payload, files, manifestFiles };
+}
+/* Exact-enough WebVTT reader for rehydrating caption files:
+   keeps 1+ cues, line breaks and the characters captionsToVtt
+   escaped, unlike the lenient subtitle importer. */
+function parseVttCuesExact(text){
+  const cues = [];
+  const ts = s => {
+    const m = /^(?:(\d+):)?(\d{1,2}):(\d{2})[.,](\d{1,3})$/
+      .exec(String(s).trim());
+    if(!m) return null;
+    return (+(m[1] || 0)) * 3600 + (+m[2]) * 60 + (+m[3]) +
+      (+m[4].padEnd(3, "0")) / 1000;
+  };
+  String(text || "").replace(/\r\n?/g, "\n")
+    .split(/\n\n+/).forEach(block => {
+      const lines = block.split("\n");
+      const ti = lines.findIndex(l => l.includes("-->"));
+      if(ti < 0) return;
+      const parts = lines[ti].split("-->");
+      const start = ts(parts[0]);
+      const end = ts(parts[1].trim().split(/\s+/)[0]);
+      if(start == null || end == null || end < start) return;
+      const body = lines.slice(ti + 1).join("\n")
+        .replace(/--&gt;/g, "-->").replace(/&lt;/g, "<")
+        .replace(/&gt;/g, ">").replace(/&amp;/g, "&").trim();
+      if(body) cues.push({ start, end, text: body });
+    });
+  return cues.length ? cues : null;
+}
+/* Import side of the zip packaging: fill every file.path /
+   externalFile reference in backup.json from the zip entries,
+   restoring the exact embedded shape a backup-only .json
+   carries, so parseCatalogImport/merge run unchanged. Entries
+   are matched by path, with a unique-basename fallback for zips
+   that were re-packed by hand. Missing files are reported, and
+   the rest of the backup still imports. */
+function rehydrateExternalBackupItems(data, entries){
+  const byPath = {}, byBase = {};
+  (entries || []).forEach(e => {
+    if(!e || !e.name) return;
+    const name = String(e.name).replace(/^\.\//, "");
+    byPath[name] = e.bytes;
+    const base = name.split("/").pop();
+    (byBase[base] = byBase[base] || []).push(e.bytes);
+  });
+  let restored = 0;
+  const missing = [], consumedPaths = new Set();
+  const findBytes = path => {
+    if(byPath[path]){ consumedPaths.add(path); return byPath[path]; }
+    /* Files downloaded individually are named by their flattened
+       zip path ("Book - captions - track.vtt"); a zip made from
+       those downloads still matches. */
+    const flat = String(path).replace(/\//g, " - ");
+    if(byPath[flat]){ consumedPaths.add(path); return byPath[flat]; }
+    const base = String(path).split("/").pop();
+    if(byBase[base] && byBase[base].length === 1)
+      return byBase[base][0];
+    const suffix = Object.keys(byPath)
+      .filter(n => n.endsWith(" - " + base));
+    if(suffix.length === 1) return byPath[suffix[0]];
+    return null;
+  };
+  const fillFile = fileObj => {
+    if(!fileObj || fileObj.data || !fileObj.path) return false;
+    const bytes = findBytes(fileObj.path);
+    if(!bytes){ missing.push(fileObj.path); return false; }
+    fileObj.data = bytesToBase64Chunk(bytes);
+    fileObj.encoding = "base64";
+    fileObj.size = bytes.length;
+    restored++;
+    return true;
+  };
+  const fillPortrait = p => { if(p && p.file) fillFile(p.file); };
+  const cuesFromVtt = (text, source, lang, updatedAt) => {
+    const cues = parseVttCuesExact(text);
+    return cues && cues.length ? {
+      source: source || "generated", lang: lang || "",
+      updatedAt: updatedAt || null,
+      cues: cues.map(c => [c.start, c.end, c.text]) } : null;
+  };
+  (data && Array.isArray(data.books) ? data.books : [])
+    .forEach(book => {
+      if(!book || typeof book !== "object") return;
+      const backup = book.backup || {};
+      (Array.isArray(backup.captions) ? backup.captions : [])
+        .forEach(entry => {
+          if(!entry) return;
+          fillFile(entry.file);
+          const stub = book.captionsByAudio &&
+            book.captionsByAudio[entry.key];
+          if(entry.file && entry.file.data &&
+             (!stub || !Array.isArray(stub.cues) ||
+              !stub.cues.length)){
+            try{
+              const restoredCues = cuesFromVtt(
+                base64ToText(entry.file.data), entry.source,
+                entry.lang, entry.updatedAt ||
+                  (stub && stub.updatedAt));
+              if(restoredCues){
+                book.captionsByAudio = book.captionsByAudio || {};
+                book.captionsByAudio[entry.key] = restoredCues;
+              }
+            }catch(e){ /* caption file unreadable: rest imports */ }
+          }
+        });
+      Object.keys(book.captionsByAudio || {}).forEach(key => {
+        const stub = book.captionsByAudio[key];
+        if(!stub || !stub.externalFile ||
+           (Array.isArray(stub.cues) && stub.cues.length)) return;
+        if((backup.captions || []).some(c => c && c.key === key))
+          return; /* handled (or reported missing) above */
+        const bytes = findBytes(stub.externalFile);
+        if(!bytes){ missing.push(stub.externalFile); return; }
+        try{
+          const restoredCues = cuesFromVtt(
+            new TextDecoder().decode(bytes), stub.source,
+            stub.lang, stub.updatedAt);
+          if(restoredCues){
+            book.captionsByAudio[key] = restoredCues;
+            restored++;
+          }
+        }catch(e){ /* unreadable: rest imports */ }
+      });
+      Object.keys(book.chapterSummaries || {}).forEach(key => {
+        const s = book.chapterSummaries[key];
+        if(!s || !s.externalFile || s.text) return;
+        const bytes = findBytes(s.externalFile);
+        if(!bytes){ missing.push(s.externalFile); return; }
+        book.chapterSummaries[key] = {
+          text: new TextDecoder().decode(bytes),
+          updatedAt: s.updatedAt || null };
+        restored++;
+      });
+      (Array.isArray(backup.images) ? backup.images : [])
+        .forEach(entry => {
+          if(!entry) return;
+          fillFile(entry.file);
+          if(entry.original) fillFile(entry.original.file);
+        });
+      if(backup.cover) fillFile(backup.cover.file);
+      (Array.isArray(backup.characters) ? backup.characters : [])
+        .forEach(entry => {
+          if(!entry) return;
+          fillPortrait(entry.portrait);
+          if(entry.variation) fillPortrait(entry.variation.portrait);
+        });
+      (Array.isArray(backup.includedFiles)
+        ? backup.includedFiles : [])
+        .forEach(f => { if(f) fillFile(f.file); });
+    });
+  (data && Array.isArray(data.characterLibrary)
+    ? data.characterLibrary : [])
+    .forEach(g => { if(g) fillPortrait(g.portrait); });
+  return { restored, missing, consumedPaths };
+}
+/* Count external item references in a backup payload, so
+   importing an extracted backup.json (without its zip files)
+   can warn plainly instead of silently dropping captions and
+   images. */
+function countExternalBackupRefs(data){
+  let count = 0;
+  const seen = new Set();
+  const note = path => {
+    if(path && !seen.has(path)){ seen.add(path); count++; }
+  };
+  const fileRef = f => { if(f && f.path && !f.data) note(f.path); };
+  (data && Array.isArray(data.books) ? data.books : [])
+    .forEach(book => {
+      if(!book || typeof book !== "object") return;
+      const backup = book.backup || {};
+      (backup.captions || []).forEach(e => e && fileRef(e.file));
+      Object.values(book.captionsByAudio || {})
+        .forEach(c => c && note(c.externalFile));
+      Object.values(book.chapterSummaries || {})
+        .forEach(s => s && note(s.externalFile));
+      (backup.images || []).forEach(e => {
+        if(!e) return;
+        fileRef(e.file);
+        if(e.original) fileRef(e.original.file);
+      });
+      if(backup.cover) fileRef(backup.cover.file);
+      (backup.characters || []).forEach(e => {
+        if(!e) return;
+        if(e.portrait) fileRef(e.portrait.file);
+        if(e.variation && e.variation.portrait)
+          fileRef(e.variation.portrait.file);
+      });
+      (backup.includedFiles || []).forEach(f => f && fileRef(f.file));
+    });
+  (data && Array.isArray(data.characterLibrary)
+    ? data.characterLibrary : [])
+    .forEach(g => { if(g && g.portrait) fileRef(g.portrait.file); });
+  return count;
+}
 function downloadBlob(blob, name){
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
@@ -33288,8 +33721,9 @@ function downloadBlob(blob, name){
   return url;
 }
 /* Fallback when a zip cannot be made or downloaded here: a popup
-   page with an individual download link for the JSON, the PDF
-   and each MP3 (in-page list when the popup is blocked). */
+   page with an individual download link for backup.json,
+   manifest.json, the PDF/MP3 files and each caption/image/text
+   item file (in-page list when the popup is blocked). */
 function offerIndividualDownloads(items){
   const links = items.map(item => ({
     name: item.name,
@@ -33299,11 +33733,14 @@ function offerIndividualDownloads(items){
   if(popup && popup.document){
     popup.document.write("<!doctype html><title>Book Reader " +
       "backup downloads</title><h1>Book Reader backup downloads" +
-      "</h1><p>Download each file, then import the .json (or " +
-      "keep the files together) in Book Reader.</p><ul>" +
-      links.map(l => '<li><a href="' + l.url + '" download="' +
-        l.name.replace(/"/g, "") + '">' + l.name + "</a></li>")
-        .join("") + "</ul>");
+      "</h1><p>Download each file and keep them together. " +
+      "Importing backup.json alone restores the catalog " +
+      "without the caption/image item files; zip the files " +
+      "together (keeping their names) and import that .zip " +
+      "in Book Reader to restore everything.</p><ul>" +
+      links.map(l => '<li><a href="' + esc(l.url) +
+        '" download="' + esc(l.name) + '">' + esc(l.name) +
+        "</a></li>").join("") + "</ul>");
     popup.document.close();
     return "popup";
   }
@@ -33311,7 +33748,7 @@ function offerIndividualDownloads(items){
   if(box){
     box.innerHTML = "<p class=\"link-hint\">A zip could not be " +
       "made here, so download each file individually:</p>" +
-      links.map(l => '<a class="btn" href="' + l.url +
+      links.map(l => '<a class="btn" href="' + esc(l.url) +
         '" download="' + esc(l.name) + '">' + esc(l.name) +
         "</a>").join("");
   }
@@ -33332,14 +33769,23 @@ function showExportPreview(mode){
       ? "Export backup with included files (.zip)"
       : "Export backup only (.json)";
     $("exportPreviewIntro").textContent = mode === "files"
-      ? "The zip contains backup.json, manifest.json (hashes, " +
-        "origins and inclusion reasons) and the PDF/MP3 files " +
-        "below marked included. If a zip cannot be made here, " +
-        "individual download links are offered instead."
-      : "Links, link origins and hashes are included; a PDF/MP3 " +
-        "file’s bytes are embedded only when it has no download " +
-        "link or the local copy differs from the link source. " +
-        "This is also the GitHub backups/latest.json format.";
+      ? "The zip contains backup.json, manifest.json (paths, " +
+        "hashes, origins and inclusion reasons), the PDF/MP3 " +
+        "files below marked included, and each item as its own " +
+        "file: one .vtt per caption track, one image file per " +
+        "scene/character/cover image, and one .txt per chapter " +
+        "summary — backup.json references them by path instead " +
+        "of embedding them. Import the .zip to restore " +
+        "everything. If a zip cannot be made here, individual " +
+        "download links for every file are offered instead."
+      : "All text data (captions, chapter summaries, " +
+        "descriptions) and all scene/character/cover images " +
+        "are saved inside the JSON itself, with links, link " +
+        "origins and hashes; a PDF/MP3 file’s bytes are " +
+        "embedded only when it has no download link or the " +
+        "local copy differs from the link source. This is " +
+        "also the GitHub backups/latest.json format, and " +
+        "import accepts the .json directly.";
     $("exportPreviewList").innerHTML = plan.length
       ? "<ul>" + plan.map(row => "<li><strong>" +
           esc(row.bookTitle) + "</strong> — " +
@@ -33402,25 +33848,36 @@ async function runCatalogExport(mode){
         { type: "application/json" });
       downloadBlob(blob, "book-catalog.json");
       const msg = "Exported backup only: " + fmtBytes(blob.size) +
-        " — " + c.books + " book(s), " + c.captionTracks +
-        " caption track(s), " + c.images + " scene image(s), " +
-        (c.characterImages || 0) + " character image(s) and " +
-        c.bookmarks + " bookmark(s)." + includedNote + reducedNote;
+        " JSON with all caption text and scene/character images " +
+        "saved inside it — " + c.books + " book(s), " +
+        c.captionTracks + " caption track(s), " + c.images +
+        " scene image(s), " + (c.characterImages || 0) +
+        " character image(s) and " + c.bookmarks +
+        " bookmark(s)." + includedNote + reducedNote;
       toast(msg); setStatus(msg);
       return;
     }
+    /* Each item its own file: captions (.vtt), scene/character/
+       cover images and chapter summaries (.txt) are externalized
+       out of backup.json, which references them by path. */
+    const external = await externalizeBackupItems(payloadObject);
+    const zipPayload = JSON.stringify(external.payload, null, 2);
     const manifest = { app: "book-reader", kind: "backup-with-files",
       exportedAt: new Date().toISOString(),
       backupFile: "backup.json",
-      files: prepared.manifestFiles,
+      packaging: "backup.json references each item by path; " +
+        "every caption track, scene/character/cover image, " +
+        "chapter summary and included PDF/MP3 is its own file " +
+        "in this zip. Import the .zip to restore everything.",
+      files: prepared.manifestFiles.concat(external.manifestFiles),
       counts: c };
     const entries = [
       { name: "backup.json",
-        bytes: new TextEncoder().encode(payload) },
+        bytes: new TextEncoder().encode(zipPayload) },
       { name: "manifest.json",
         bytes: new TextEncoder().encode(
           JSON.stringify(manifest, null, 2)) }
-    ].concat(prepared.zipFiles);
+    ].concat(prepared.zipFiles, external.files);
     let zipBlob = await tryNativeZip(entries).catch(() => null);
     let zipSource = zipBlob ? "app native zip" : "";
     if(!zipBlob){
@@ -33433,21 +33890,37 @@ async function runCatalogExport(mode){
       downloadBlob(zipBlob, "book-catalog-backup.zip");
       const msg = "Exported backup with included files: " +
         fmtBytes(zipBlob.size) + " zip (" + zipSource + ") — " +
-        "backup.json, manifest.json and " +
-        prepared.zipFiles.length + " PDF/MP3 file(s)." +
-        reducedNote;
+        "backup.json, manifest.json, " +
+        prepared.zipFiles.length + " PDF/MP3 file(s) and " +
+        external.files.length + " caption/image/text item " +
+        "file(s), each as its own file. Import the .zip to " +
+        "restore everything." + reducedNote;
       toast(msg); setStatus(msg);
     }else{
-      const items = [{ name: "book-catalog.json",
-        blob: new Blob([payload], { type: "application/json" }) }]
-        .concat(prepared.zipFiles.map(f => ({
-          name: f.downloadName,
+      /* No zip here: every file individually — backup.json and
+         manifest.json plus each PDF/MP3 and each caption/image/
+         text item file, named by its zip path so same-named
+         items from different books stay distinct. */
+      const items = [
+        { name: "backup.json",
+          blob: new Blob([zipPayload],
+            { type: "application/json" }) },
+        { name: "manifest.json",
+          blob: new Blob([JSON.stringify(manifest, null, 2)],
+            { type: "application/json" }) }
+      ].concat(prepared.zipFiles.concat(external.files)
+        .map(f => ({
+          name: f.name.replace(/\//g, " - "),
           blob: new Blob([f.bytes], { type: f.mimeType }) })));
       const where = offerIndividualDownloads(items);
       const msg = "A zip could not be made in this context, so " +
         "individual download links are ready " +
         (where === "popup" ? "in the popup page" : "below") +
-        ": the backup JSON, the PDF and each MP3." + reducedNote;
+        ": backup.json, manifest.json, the PDF/MP3 files and " +
+        "each caption/image/text item file (" + items.length +
+        " files). Keep them together; importing the .json " +
+        "alone restores the catalog without the item files." +
+        reducedNote;
       toast(msg); setStatus(msg);
     }
   }catch(e){
@@ -33673,8 +34146,11 @@ $("mergeApplyBtn").addEventListener("click", async () => {
   }
 });
 $("catalogImportBtn").addEventListener("click", () => {
-  toast("Choose the catalog backup (.json) to import — you’ll " +
-    "see a merge preview before anything is applied.");
+  toast("Choose the catalog backup to import — a backup-only " +
+    ".json (caption text and scene/character images inside " +
+    "it) or a backup-with-files .zip (each item as its own " +
+    "file). You’ll see a merge preview before anything is " +
+    "applied.");
   try{
     $("catalogImportInput").click();
   }catch(err){
@@ -33729,9 +34205,20 @@ $("catalogImportInput").addEventListener("change", async () => {
       ((manifest && manifest.files) || []).forEach(f => {
         if(f.path) manifestByPath[f.path] = f;
       });
+      /* Restore every item file backup.json references by path
+         (caption .vtt tracks, scene/character/cover images,
+         chapter-summary .txt files, embedded PDF/MP3) back into
+         the embedded shape, so the merge below is identical to
+         importing a backup-only .json. Older zips whose
+         backup.json still embeds everything simply have no
+         references to fill. */
+      const rehydrated = rehydrateExternalBackupItems(data, entries);
       zipFiles = entries.filter(e =>
         e !== backupEntry && e !== manifestEntry &&
-        /\.(pdf|mp3|m4a|m4b|ogg|opus|flac|aac|wav)$/i.test(e.name))
+        !rehydrated.consumedPaths.has(e.name) &&
+        /\.(pdf|mp3|m4a|m4b|ogg|opus|flac|aac|wav)$/i.test(e.name) &&
+        (!manifestByPath[e.name] ||
+         ["pdf", "audio"].includes(manifestByPath[e.name].role)))
         .map(e => {
           const mf = manifestByPath[e.name] || {};
           return { bookId: mf.bookId || "",
@@ -33746,10 +34233,27 @@ $("catalogImportInput").addEventListener("change", async () => {
             bytes: e.bytes };
         });
       toast("Zip backup read: backup.json plus " +
-        zipFiles.length + " PDF/MP3 file(s) — preparing the " +
-        "merge preview…");
+        zipFiles.length + " PDF/MP3 file(s) and " +
+        rehydrated.restored + " caption/image/text item " +
+        "file(s) restored from the zip" +
+        (rehydrated.missing.length
+          ? " — " + rehydrated.missing.length +
+            " referenced item file(s) were missing from the " +
+            "zip (" + rehydrated.missing.slice(0, 3).join(", ") +
+            (rehydrated.missing.length > 3 ? ", …" : "") +
+            ") and will be skipped"
+          : "") +
+        " — preparing the merge preview…");
     }else{
       data = JSON.parse(new TextDecoder().decode(buffer));
+      const externalRefs = countExternalBackupRefs(data);
+      if(externalRefs)
+        toast("That .json references " + externalRefs +
+          " caption/image/text item file(s) by path — it looks " +
+          "like backup.json extracted from a backup-with-files " +
+          ".zip. Importing it restores the catalog without " +
+          "those item files; import the .zip itself to restore " +
+          "everything. Preparing the merge preview…");
     }
   }catch(err){
     const msg = "Couldn’t import that file (" +
