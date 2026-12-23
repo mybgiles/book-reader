@@ -1112,6 +1112,11 @@
   .mini-nav-btn svg{ width:18px; height:18px; }
   .mini-nav-btn:hover:not(:disabled){ border-color:var(--accent); color:var(--accent); }
   .mini-nav-btn:disabled{ opacity:.38; cursor:default; }
+  /* Back/Forward stay hoverable/focusable at the ends (aria-disabled,
+     not disabled) so the hint can name the destination starting text
+     or say why there is nowhere to jump. */
+  .mini-nav-btn[aria-disabled="true"]{ opacity:.38; cursor:default; }
+  .mini-nav-btn[aria-disabled="true"]:hover{ border-color:var(--line); color:var(--ink); }
   .mini-nav-btn:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
   #miniNavMode{ border-color:var(--accent); background:var(--accent);
                  color:var(--accent-ink); }
@@ -1593,7 +1598,7 @@
       <div id="anchorList" style="margin-top:.8rem"></div>
     </div>
     <div class="panel" id="panel-scenes" hidden>
-      <p class="hint info-text" data-info-label="About chapter scenes"><strong>Chapter scenes.</strong> For each chapter you can generate an image, or upload/select your own image from this device instead. Generation first identifies, on this device, the main character covered in the chapter — weighting opening/POV presence, name and pronoun frequency, dialogue and action across the whole chapter — assumes any existing image for a chapter — especially one you uploaded — includes that chapter’s main character, identifies that character automatically (you never have to tag or describe anyone, and generation never pauses to ask), builds their appearance description from that image analysed on this device together with details found in the book text, then finds the scene most of the chapter takes place in and mines that part of the chapter text for its concrete description — who is present, where each person is (at the table in the foreground, in the background, across the room), what each person is doing, and the furniture, props, activity and lighting around them, in the chapter’s own words as far as they can be carried concisely (for example, two people at a kitchen table playing dominoes while a third listens in the background). The prompt sent to the image service follows one fixed shape with only concrete visual description: a composition lead (medium shot, eye level, the main character large in the foreground), the main character with that appearance description as the unmistakable main subject actively participating in the scene, the majority scene with those mined descriptive sentences, the concrete key elements (props and lighting) in the scene plus a line for each secondary or background character actually in it giving their placement, what they are doing, and their fixed appearance description, and a full Style description created from the book cover image (medium and brushwork, palette with hex values, lighting, contrast, saturation, colour temperature, detail, vignette and composition) unless you have adjusted the style instructions yourself. Instructions meant for this app — matching your reference images, keeping a character identical, scene-only framing — are never sent as prompt text, since the service cannot see your images. The image is created with a free no-API-key service (Pollinations; an Openverse photo fallback is used only when no main character is identified, since a stock photo cannot show your character); that scene description and the character descriptors are sent to the service, so skip generation for private texts and upload your own image instead (uploads are never sent anywhere, and stay unchanged). A comprehensive negative prompt accompanies every generation (empty room/interior/landscape/street, no people, main character absent, tiny distant figure, hidden face, framed or held paintings, picture within picture, easel, gallery or museum wall, foreground objects presenting the scene, book and book pages, border, white margin, text and typography, dolls and figurines, deformed hands, blur, and black-and-white/grayscale/sepia/desaturated unless this book’s established style really is monochrome). The scene-only rules are acceptance criteria checked on the created image, not prompt text: before an image is accepted it is checked on this device for a person (face detection where the browser provides it, otherwise a face/skin-region check) and for a frame, border or margin presenting the scene. A rejected image is retried automatically with a simplified character-focused prompt and a new seed, up to three attempts; if all fail, the previous image — especially one you uploaded — is kept unchanged and the failure is reported instead of saving an empty or framed scene. Every created scene image is then shown to you first with <strong>Accept / Reject</strong>: it is only added, or replaces the existing image (including one you uploaded), if you accept it; rejecting can regenerate a different image — offered the same way — or discard it, keeping the existing image untouched. Generating all missing scene images offers each created image one at a time the same way. No title is added to the image itself; the chapter title stays in the player/reader overlay text instead. <strong>Show prompt</strong>, <strong>Copy prompt</strong> and hovering the chapter image all show the exact prompt and negative prompt. The current chapter’s image also shows at the bottom of the side panel while the side panel is open, on every tab (Audio, Pages, Sync, Scenes, Characters and Bookmarks), when it fits within a quarter of the side panel’s height — larger than that, it stays on the player controls instead, at the far left beside the three lines of playback controls, as it also does when the side panel is hidden. The player controls always span those three lines and set the player’s height; the image resizes to that height when it fits beside them and shrinks to the space left when it does not, never taking more than half the player width (half is a cap, not a target — it does not expand toward it) and never making the player taller. If it would take half or more of the width it falls back to the side panel while the side panel is open, and shrinks to fit in the player while the side panel is hidden so it stays visible. Hovering or focusing that image shows the prompt text used to create it, and clicking or tapping it opens it enlarged at 80% of the screen on a dimmed backdrop (close with the × button, a click on the backdrop, or Escape — playback keeps playing and its position does not change). If the image was uploaded, the AI-image icon on it offers to generate a replacement instead, showing the prompt that would be used, without opening the enlarged view. The notes icon in the player shows the chapter’s short auto summary; the placeholder for a chapter with no image yet follows the same rule. Images cached by an older version with the title baked into a bottom banner are cleaned automatically where that banner can be cropped off reliably; any that can’t be are marked in this tab for regeneration and are not used as the background, thumbnail or MP3 cover art until regenerated. Either way the image appears automatically as the background behind the reader text while that chapter is current — updating as you scroll or as playback moves between chapters, with a readability overlay so the text stays legible; adjust its opacity with the slider below or the Background slider in the top controls (the two stay in sync and your setting is remembered). A chapter with no image yet keeps the normal background. The image is also cached with the book’s catalog entry in this browser, and embedded as cover art when you download that track’s captioned MP3. <strong>Copy prompt</strong> copies that exact prompt and negative prompt so you can use them in another image tool. <strong>Style &amp; character consistency:</strong> the style instructions for new generated images are created by analysing the book cover image on this device only (dominant palette, brightness, contrast, saturation, colour temperature, detail, lighting and composition; the centre of the cover is sampled so its title lettering does not dominate), and that style description is included in every new prompt. If you edit the style text below and save it, your adjusted instructions win and are marked “adjusted by you” — changing the cover then leaves them untouched until you use <strong>Reset style from cover</strong>. With no cover yet, the style is derived from the scene images already created for the book instead (manually added ones alone define it, so a bad generation cannot pull later images toward its look). Recurring named characters are identified from the book text on this device, automatically. An existing image for a chapter is assumed to include that chapter’s main character and is automatically identified with them — no tagging or confirmation is ever asked. Their appearance description is created automatically by analysing the existing image on this device (the colours and regions of hair and beard, skin and clothing around the likely face) together with appearance details found in the book text (age, hair, beard, build, clothing, role) — for example “elderly man, full white beard, weathered face, blue work shirt” — and those concrete descriptors are what every prompt for chapters they appear in carries. If no image or description exists for a character yet, the description is built from the book text alone and recorded in the registry below so later images keep the same look. Your uploaded images are analysed only on this device and are never sent to any service for identification or description. Each chapter in the list below names its identified main character, whether a reference image exists for them, and the majority scene that will be staged. One per-book base seed anchors style and character consistency, while the actual seed varies by chapter, regeneration and retry attempt so a failed image is never simply reproduced. The free service used here takes a text prompt, a negative prompt and a seed only — it has no reference-image input this app can use without uploading your images, which this app never does, so your uploaded reference image itself is never sent; consistency comes from the concrete style and character descriptors in the prompt, not a guarantee of identical faces. The style profile and character descriptions are shown below if you want to view, edit or clear them — editing is optional and never required; your corrections are remembered with the book. <strong>Multiple scenes per chapter:</strong> right-click (or long-press on touch) a sentence in the reader text and choose <strong>Split scene here</strong> to start a new scene at that sentence — there is no limit on how many scenes a chapter can have. Each scene covers the text from its split point to the next split (or the chapter end), gets its own image (generate, upload, replace or remove it below), and its prompt is built from that scene's text segment only: the main character of that segment, the majority scene within it mined for who is present, foreground/background placement, what each person is doing and the props around them, the fixed character appearance descriptions, the book style and the negative prompt. During playback the reader background, the player thumbnail and the current scene marked below switch automatically (crossfading) as the highlight crosses a split, and scrolling switches them to the scene in view. Scenes are listed under their chapter in reading order with their start page and opening words; you can rename a scene, jump to its start, move its split point, or merge it back into the previous scene. To move a split, right-click (or long-press) the text it should sit beside in the reader and choose <strong>Move split before this text</strong> (the scene starts at that sentence) or <strong>Move split after this text</strong> (it starts at the next sentence) — the nearest split in the chapter moves, and the menu names the scene it belongs to; or use Move split below to pick a specific scene first, then right-click its new position. A move that would leave a scene empty or cross a neighbouring split is disabled in the menu with the reason. Moving a split keeps the existing scene images; the prompts for the two scenes it separates are rebuilt from their new text segments when next shown or regenerated. The player’s <strong>Scene &lt; &gt;</strong> buttons jump to the previous/next scene — split scenes included, across chapter boundaries: Forward from a chapter’s last scene advances to the first scene of the next chapter, and Back from a chapter’s first scene goes to the last scene of the previous chapter (the hidden-player Back/Forward in Scene (S) mode do the same) — moving the highlight, bookmark and audio together, and are disabled only in the first/last scene of the book. Switching to the Scenes tab starts the list at the current chapter and scene — the current split scene within the chapter, marked Current and focused at the top of the list — so you don't have to scroll down to where you are. Splits, scene names, images and prompts are saved with the book's catalog entry and included in the catalog export backup; a chapter you never split stays a single scene exactly as before. A downloaded captioned MP3 uses the current scene's image as cover art when it belongs to that track's chapter, otherwise the chapter's first usable scene image. <strong>Automatic scene detection:</strong> scene detection from the PDF happens only once per book, the first time its PDF is opened. In that one pass each chapter is scanned for scene boundaries — scene-break markers such as *** or * * *, a blank line followed by a location or time shift, a dateline/location heading, a change of setting or character group, or a point-of-view shift — and a scene is created automatically at every boundary found, not just the majority scene. Auto-detected scenes are labelled with the reason they were detected; splits you added or moved yourself, and every existing scene image, are kept exactly as they are. After that one pass detection never runs again for the book — reopening it does not re-detect, and there is no re-analyze — so every later scene split is manual: split, combine or move scenes yourself, and a scene you combined with its neighbour stays combined. A book that already has auto-detected scenes counts as detected. Only a new book, or replacing a book’s PDF with a different one, allows detection once more. Each scene can be combined with the previous scene or with the next scene from its card (or the reader-text menu); combining keeps the first scene’s image, or the other scene’s image when the first has none. <strong>Book cover:</strong> PDF analysis also looks for the book’s cover — a cover page at the front of the PDF is stored as the book cover, and if the PDF has none, the cover is searched for by title and author (Open Library, then Google Books; only a title/author match is accepted, and the source is noted) and downloaded. Until a scene image is created and accepted, that scene’s image — in the list below, the player and the reader background — shows the book cover instead; the cover is not a scene image and never feeds character identification, but its artwork creates the style instructions (above) unless you have adjusted them, and generating or uploading a scene image replaces it for that scene only. <strong>Change book cover</strong> searches Open Library and Google Books and suggests the different covers found — thumbnails with their source and edition (publisher/year where known) — for you to pick from, or you can upload your own cover image instead; picking or uploading a new cover re-derives the style instructions from it unless they are adjusted, and a cover you chose is kept when the PDF is reopened. The cover, the cover-derived style (and whether you adjusted it), the auto-detected splits and the scene-detection-done flag with its date are saved with the book’s catalog entry and included in the catalog export backup, so a restored or merged book is never re-detected automatically. <strong>Adjust framing / Crop to square</strong> on any scene with an image (or from the enlarged image view — click a scene image to enlarge it) opens the framing editor on the original image: pan and zoom it inside a square frame — panning can go past the image's own edge, with the portrait (9:16), landscape (16:9) and safe-zone guidelines inside the square — then <strong>Create square image</strong> renders that framed region as a new square image (up to 1024&times;1024) used as the scene's background, player thumbnail and MP3 cover art. The original image is kept with the scene: adjusting the framing again re-crops from the original, <strong>Restore original</strong> brings it back, and both the square image and its original are included in the catalog export backup.</p>
+      <p class="hint info-text" data-info-label="About chapter scenes"><strong>Chapter scenes.</strong> For each chapter you can generate an image, or upload/select your own image from this device instead. Generation first identifies, on this device, the main character covered in the chapter — weighting opening/POV presence, name and pronoun frequency, dialogue and action across the whole chapter — assumes any existing image for a chapter — especially one you uploaded — includes that chapter’s main character, identifies that character automatically (you never have to tag or describe anyone, and generation never pauses to ask), builds their appearance description from that image analysed on this device together with details found in the book text, then finds the scene most of the chapter takes place in and mines that part of the chapter text for its concrete description — who is present, where each person is (at the table in the foreground, in the background, across the room), what each person is doing, and the furniture, props, activity and lighting around them, in the chapter’s own words as far as they can be carried concisely (for example, two people at a kitchen table playing dominoes while a third listens in the background). The prompt sent to the image service follows one fixed shape with only concrete visual description: a composition lead (medium shot, eye level, the main character large in the foreground), the main character with that appearance description as the unmistakable main subject actively participating in the scene, the majority scene with those mined descriptive sentences, the concrete key elements (props and lighting) in the scene plus a line for each secondary or background character actually in it giving their placement, what they are doing, and their fixed appearance description, and a full Style description created from the book cover image (medium and brushwork, palette with hex values, lighting, contrast, saturation, colour temperature, detail, vignette and composition) unless you have adjusted the style instructions yourself. Instructions meant for this app — matching your reference images, keeping a character identical, scene-only framing — are never sent as prompt text, since the service cannot see your images. The image is created with a free no-API-key service (Pollinations; an Openverse photo fallback is used only when no main character is identified, since a stock photo cannot show your character); that scene description and the character descriptors are sent to the service, so skip generation for private texts and upload your own image instead (uploads are never sent anywhere, and stay unchanged). A comprehensive negative prompt accompanies every generation (empty room/interior/landscape/street, no people, main character absent, tiny distant figure, hidden face, framed or held paintings, picture within picture, easel, gallery or museum wall, foreground objects presenting the scene, book and book pages, border, white margin, text and typography, dolls and figurines, deformed hands, blur, and black-and-white/grayscale/sepia/desaturated unless this book’s established style really is monochrome). The scene-only rules are acceptance criteria checked on the created image, not prompt text: before an image is accepted it is checked on this device for a person (face detection where the browser provides it, otherwise a face/skin-region check) and for a frame, border or margin presenting the scene. A rejected image is retried automatically with a simplified character-focused prompt and a new seed, up to three attempts; if all fail, the previous image — especially one you uploaded — is kept unchanged and the failure is reported instead of saving an empty or framed scene. Every created scene image is then shown to you first with <strong>Accept / Reject</strong>: it is only added, or replaces the existing image (including one you uploaded), if you accept it; rejecting can regenerate a different image — offered the same way — or discard it, keeping the existing image untouched. Generating all missing scene images offers each created image one at a time the same way. No title is added to the image itself; the chapter title stays in the player/reader overlay text instead. <strong>Show prompt</strong>, <strong>Copy prompt</strong> and hovering the chapter image all show the exact prompt and negative prompt. The current chapter’s image also shows at the bottom of the side panel while the side panel is open, on every tab (Audio, Pages, Sync, Scenes, Characters and Bookmarks), when it fits within a quarter of the side panel’s height — larger than that, it stays on the player controls instead, at the far left beside the three lines of playback controls, as it also does when the side panel is hidden. The player controls always span those three lines and set the player’s height; the image resizes to that height when it fits beside them and shrinks to the space left when it does not, never taking more than half the player width (half is a cap, not a target — it does not expand toward it) and never making the player taller. If it would take half or more of the width it falls back to the side panel while the side panel is open, and shrinks to fit in the player while the side panel is hidden so it stays visible. Hovering or focusing that image shows the prompt text used to create it, and clicking or tapping it opens it enlarged at 80% of the screen on a dimmed backdrop (close with the × button, a click on the backdrop, or Escape — playback keeps playing and its position does not change). If the image was uploaded, the AI-image icon on it offers to generate a replacement instead, showing the prompt that would be used, without opening the enlarged view. The notes icon in the player shows the chapter’s short auto summary; the placeholder for a chapter with no image yet follows the same rule. Images cached by an older version with the title baked into a bottom banner are cleaned automatically where that banner can be cropped off reliably; any that can’t be are marked in this tab for regeneration and are not used as the background, thumbnail or MP3 cover art until regenerated. Either way the image appears automatically as the background behind the reader text while that chapter is current — updating as you scroll or as playback moves between chapters, with a readability overlay so the text stays legible; adjust its opacity with the slider below or the Background slider in the top controls (the two stay in sync and your setting is remembered). A chapter with no image yet keeps the normal background. The image is also cached with the book’s catalog entry in this browser, and embedded as cover art when you download that track’s captioned MP3. <strong>Copy prompt</strong> copies that exact prompt and negative prompt so you can use them in another image tool. <strong>Style &amp; character consistency:</strong> the style instructions for new generated images are created by analysing the book cover image on this device only (dominant palette, brightness, contrast, saturation, colour temperature, detail, lighting and composition; the centre of the cover is sampled so its title lettering does not dominate), and that style description is included in every new prompt. If you edit the style text below and save it, your adjusted instructions win and are marked “adjusted by you” — changing the cover then leaves them untouched until you use <strong>Reset style from cover</strong>. With no cover yet, the style is derived from the scene images already created for the book instead (manually added ones alone define it, so a bad generation cannot pull later images toward its look). Recurring named characters are identified from the book text on this device, automatically. An existing image for a chapter is assumed to include that chapter’s main character and is automatically identified with them — no tagging or confirmation is ever asked. Their appearance description is created automatically by analysing the existing image on this device (the colours and regions of hair and beard, skin and clothing around the likely face) together with appearance details found in the book text (age, hair, beard, build, clothing, role) — for example “elderly man, full white beard, weathered face, blue work shirt” — and those concrete descriptors are what every prompt for chapters they appear in carries. If no image or description exists for a character yet, the description is built from the book text alone and recorded in the registry below so later images keep the same look. Your uploaded images are analysed only on this device and are never sent to any service for identification or description. Each chapter in the list below names its identified main character, whether a reference image exists for them, and the majority scene that will be staged. One per-book base seed anchors style and character consistency, while the actual seed varies by chapter, regeneration and retry attempt so a failed image is never simply reproduced. The free service used here takes a text prompt, a negative prompt and a seed only — it has no reference-image input this app can use without uploading your images, which this app never does, so your uploaded reference image itself is never sent; consistency comes from the concrete style and character descriptors in the prompt, not a guarantee of identical faces. The style profile and character descriptions are shown below if you want to view, edit or clear them — editing is optional and never required; your corrections are remembered with the book. <strong>Multiple scenes per chapter:</strong> right-click (or long-press on touch) a sentence in the reader text and choose <strong>Split scene here</strong> to start a new scene at that sentence — there is no limit on how many scenes a chapter can have. Each scene covers the text from its split point to the next split (or the chapter end), gets its own image (generate, upload, replace or remove it below), and its prompt is built from that scene's text segment only: the main character of that segment, the majority scene within it mined for who is present, foreground/background placement, what each person is doing and the props around them, the fixed character appearance descriptions, the book style and the negative prompt. During playback the reader background, the player thumbnail and the current scene marked below switch automatically (crossfading) as the highlight crosses a split, and scrolling switches them to the scene in view. Scenes are listed under their chapter in reading order with their start page and opening words; you can rename a scene, jump to its start, move its split point, or merge it back into the previous scene. To move a split, right-click (or long-press) the text it should sit beside in the reader and choose <strong>Move split before this text</strong> (the scene starts at that sentence) or <strong>Move split after this text</strong> (it starts at the next sentence) — the nearest split in the chapter moves, and the menu names the scene it belongs to; or use Move split below to pick a specific scene first, then right-click its new position. A move that would leave a scene empty or cross a neighbouring split is disabled in the menu with the reason. Moving a split keeps the existing scene images; the prompts for the two scenes it separates are rebuilt from their new text segments when next shown or regenerated. The player’s <strong>Scene &lt; &gt;</strong> buttons jump to the previous/next scene — split scenes included, across chapter boundaries: Forward from a chapter’s last scene advances to the first scene of the next chapter, and Back from a chapter’s first scene goes to the last scene of the previous chapter (the hidden-player Back/Forward in Scene (S) mode do the same) — moving the highlight, bookmark and audio together; hovering or focusing them shows the starting text of the scene they jump to, and at the first/last scene the hint says so instead. The player’s <strong>Page &lt; &gt;</strong> buttons likewise hint the page number and starting text of the page they jump to, and the hidden-player Back/Forward show the same hints in Scene (S) and Page (p) modes. Switching to the Scenes tab starts the list at the current chapter and scene — the current split scene within the chapter, marked Current and focused at the top of the list — so you don't have to scroll down to where you are. Splits, scene names, images and prompts are saved with the book's catalog entry and included in the catalog export backup; a chapter you never split stays a single scene exactly as before. A downloaded captioned MP3 uses the current scene's image as cover art when it belongs to that track's chapter, otherwise the chapter's first usable scene image. <strong>Automatic scene detection:</strong> scene detection from the PDF happens only once per book, the first time its PDF is opened. In that one pass each chapter is scanned for scene boundaries — scene-break markers such as *** or * * *, a blank line followed by a location or time shift, a dateline/location heading, a change of setting or character group, or a point-of-view shift — and a scene is created automatically at every boundary found, not just the majority scene. Auto-detected scenes are labelled with the reason they were detected; splits you added or moved yourself, and every existing scene image, are kept exactly as they are. After that one pass detection never runs again for the book — reopening it does not re-detect, and there is no re-analyze — so every later scene split is manual: split, combine or move scenes yourself, and a scene you combined with its neighbour stays combined. A book that already has auto-detected scenes counts as detected. Only a new book, or replacing a book’s PDF with a different one, allows detection once more. Each scene can be combined with the previous scene or with the next scene from its card (or the reader-text menu); combining keeps the first scene’s image, or the other scene’s image when the first has none. <strong>Book cover:</strong> PDF analysis also looks for the book’s cover — a cover page at the front of the PDF is stored as the book cover, and if the PDF has none, the cover is searched for by title and author (Open Library, then Google Books; only a title/author match is accepted, and the source is noted) and downloaded. Until a scene image is created and accepted, that scene’s image — in the list below, the player and the reader background — shows the book cover instead; the cover is not a scene image and never feeds character identification, but its artwork creates the style instructions (above) unless you have adjusted them, and generating or uploading a scene image replaces it for that scene only. <strong>Change book cover</strong> searches Open Library and Google Books and suggests the different covers found — thumbnails with their source and edition (publisher/year where known) — for you to pick from, or you can upload your own cover image instead; picking or uploading a new cover re-derives the style instructions from it unless they are adjusted, and a cover you chose is kept when the PDF is reopened. The cover, the cover-derived style (and whether you adjusted it), the auto-detected splits and the scene-detection-done flag with its date are saved with the book’s catalog entry and included in the catalog export backup, so a restored or merged book is never re-detected automatically. <strong>Adjust framing / Crop to square</strong> on any scene with an image (or from the enlarged image view — click a scene image to enlarge it) opens the framing editor on the original image: pan and zoom it inside a square frame — panning can go past the image's own edge, with the portrait (9:16), landscape (16:9) and safe-zone guidelines inside the square — then <strong>Create square image</strong> renders that framed region as a new square image (up to 1024&times;1024) used as the scene's background, player thumbnail and MP3 cover art. The original image is kept with the scene: adjusting the framing again re-crops from the original, <strong>Restore original</strong> brings it back, and both the square image and its original are included in the catalog export backup.</p>
       <div class="scene-bg-row">
         <label for="sceneIntensityScenes">Reader background opacity</label>
         <input id="sceneIntensityScenes" type="range" min="0" max="100" value="50" aria-label="Chapter background opacity">
@@ -4264,6 +4269,7 @@ function updatePlayerChapter(){
   [["navChapterPrev", -1], ["navChapterNext", 1]].forEach(([id, dir]) => {
     const btn = $(id);
     if(!btn) return;
+    btn.disabled = false;
     const hint = chapterNavHintText(dir);
     if(btn.title !== hint) btn.title = hint;
     if(btn.getAttribute("aria-label") !== hint) btn.setAttribute("aria-label", hint);
@@ -4410,11 +4416,24 @@ function jumpToSentence(idx, opts){
     let trackIndex = opts.trackIndex, seekTime = opts.time;
     if(trackIndex == null || seekTime == null){
       const found = findTrackForChar(s.startChar);
-      if(found){ trackIndex = found.index; seekTime = found.time; }
+      if(found){
+        if(trackIndex == null) trackIndex = found.index;
+        if(seekTime == null)
+          seekTime = trackIndex === found.index ? found.time
+            : charToTime(state.tracks[trackIndex], s.startChar);
+      }
     }
     if(trackIndex != null && state.tracks[trackIndex]){
+      if(seekTime == null || !isFinite(seekTime))
+        seekTime = charToTime(state.tracks[trackIndex], s.startChar);
+      /* The guard holds highlight/bookmark at the jump target until
+         the player's seek actually lands near it (a slow streamed
+         seek can take well over a few seconds); timeupdate re-issues
+         the seek a couple of times if it lands in the wrong place,
+         so a Scene/Page jump cannot silently snap back. */
       state.seekGuard = { token: ++seekGuardSeq, trackIndex,
-        time: seekTime, sentence: idx, until: Date.now() + 8000 };
+        time: seekTime, sentence: idx, until: Date.now() + 20000,
+        startedAt: Date.now(), retries: 0, lastRetryAt: 0 };
       state.bookmarkSeekToken++;
       if(autoplay) playTrack(trackIndex, seekTime);
       else loadTrackPaused(trackIndex, seekTime);
@@ -4433,17 +4452,26 @@ function jumpToSentence(idx, opts){
   return true;
 }
 function firstSentenceOfPage(pageNum){
-  let idx = state.sentences.findIndex(s => s.page >= pageNum);
-  if(idx < 0) idx = state.sentences.length - 1;
-  return idx;
+  /* binary search: sentences are in page order, and this runs on
+     every playback position update via the nav hints */
+  let lo = 0, hi = state.sentences.length - 1, idx = -1;
+  while(lo <= hi){
+    const mid = (lo + hi) >> 1;
+    if(state.sentences[mid].page >= pageNum){ idx = mid; hi = mid - 1; }
+    else lo = mid + 1;
+  }
+  return idx >= 0 ? idx : state.sentences.length - 1;
 }
 function jumpToPage(pageNum){
-  if(!state.pages.length) return;
+  if(!state.pages.length) return false;
   const num = Math.min(state.pages[state.pages.length - 1].num,
                        Math.max(state.pages[0].num, pageNum));
   const idx = firstSentenceOfPage(num);
-  if(idx >= 0 && jumpToSentence(idx))
-    toast("Page " + num + (state.tracks.length ? " — audio moved there too." : "."));
+  if(idx < 0 || !jumpToSentence(idx)) return false;
+  const landed = state.sentences[idx];
+  toast("Page " + (landed ? landed.page : num) +
+    (state.tracks.length ? " — audio moved there too." : "."));
+  return true;
 }
 function jumpToChapterStart(chapter){
   if(!chapter) return;
@@ -4461,43 +4489,49 @@ function currentChapterIndex(){
   const ch = currentChapter();
   return ch ? state.chapters.indexOf(ch) : -1;
 }
+/* Starting text of a jump destination, for the Scene/Page hover
+   hints: the first sentence at the destination, carried into the
+   next sentence when it is only a short heading, truncated to
+   about 80 characters. */
+function navStartingText(idx){
+  if(idx == null || idx < 0 || idx >= state.sentences.length) return "";
+  let text = state.sentences[idx].text.replace(/\s+/g, " ").trim();
+  let next = idx + 1;
+  while(text.length < 40 && next < state.sentences.length){
+    text += " " + state.sentences[next].text.replace(/\s+/g, " ").trim();
+    next++;
+  }
+  if(text.length > 80) text = text.slice(0, 79).trimEnd() + "…";
+  return text;
+}
 function updateNavButtons(){
   const set = (id, disabled) => { const el = $(id); if(el) el.disabled = !!disabled; };
+  /* Scene/Page prev/next are never truly disabled (like Chapter):
+     a disabled button shows no hover hint and swallows the click,
+     so at the ends they stay hoverable/focusable with
+     aria-disabled, the hint names the destination starting text
+     or the end reason, and a click there toasts that reason. */
+  const setNav = (id, hint, enabled) => {
+    const el = $(id);
+    if(!el) return;
+    el.disabled = false;
+    el.setAttribute("aria-disabled", String(!enabled));
+    if(el.title !== hint) el.title = hint;
+    if(el.getAttribute("aria-label") !== hint)
+      el.setAttribute("aria-label", hint);
+  };
   const hasBook = state.bookOpen && state.sentences.length > 0;
-  /* Scene prev/next walk the book's full scene list across chapter
-     boundaries (every chapter is at least one scene): Forward from
-     a chapter's last scene lands on the next chapter's first scene,
-     Back from a chapter's first scene lands on the previous
-     chapter's last scene. Disabled only in the book's first/last
-     scene — the same target logic as the mini-nav's Scene mode. */
-  const scenePrevTarget = hasBook ? sceneNavTargetScene(-1) : null;
-  const sceneNextTarget = hasBook ? sceneNavTargetScene(1) : null;
-  set("navScenePrev", !scenePrevTarget);
-  set("navSceneNext", !sceneNextTarget);
-  const scenePrevBtn = $("navScenePrev"), sceneNextBtn = $("navSceneNext");
-  if(scenePrevBtn){
-    const label = scenePrevTarget
-      ? "Previous scene: " + scenePrevTarget.title
-      : "Previous scene (this is the first scene of the book)";
-    scenePrevBtn.title = label;
-    scenePrevBtn.setAttribute("aria-label", label);
-  }
-  if(sceneNextBtn){
-    const label = sceneNextTarget
-      ? "Next scene: " + sceneNextTarget.title
-      : "Next scene (this is the last scene of the book)";
-    sceneNextBtn.title = label;
-    sceneNextBtn.setAttribute("aria-label", label);
-  }
-  const s = state.sentences[state.currentSentence];
-  const page = s ? s.page : (state.pages.length ? state.pages[0].num : 1);
-  set("navPagePrev", !hasBook || page <= (state.pages.length ? state.pages[0].num : 1));
-  set("navPageNext", !hasBook || !state.pages.length ||
-      page >= state.pages[state.pages.length - 1].num);
-  /* Chapter prev/next are never truly disabled: at the first/last
-     chapter they stay hoverable/focusable so the hint can name the
-     end state (aria-disabled + title/aria-label in updatePlayerChapter,
-     and navChapter toasts if tapped). */
+  setNav("navScenePrev", sceneNavHintText(-1),
+         hasBook && !!sceneNavTargetScene(-1));
+  setNav("navSceneNext", sceneNavHintText(1),
+         hasBook && !!sceneNavTargetScene(1));
+  setNav("navPagePrev", pageNavHintText(-1),
+         hasBook && !!pageNavTarget(-1));
+  setNav("navPageNext", pageNavHintText(1),
+         hasBook && !!pageNavTarget(1));
+  /* Chapter prev/next likewise stay hoverable/focusable at the
+     first/last chapter (aria-disabled + hint in
+     updatePlayerChapter, and navChapter toasts if tapped). */
   updatePlayerChapter();
   if(state.tracks.length){
     set("navTrackPrev", state.currentTrack <= 0);
@@ -4508,17 +4542,78 @@ function updateNavButtons(){
   }
   renderMiniNav();
 }
+/* A scene's start in the book text. Derived from character
+   position, never from a cached sentence index alone: a scene
+   whose startSentence was computed before its chapter's sentences
+   existed (or against stale chapter ranges) still navigates. */
+function sceneStartChar(scene){
+  if(scene && isFinite(scene.startChar)) return scene.startChar;
+  const s = scene && state.sentences[scene.startSentence];
+  return s ? s.startChar : Infinity;
+}
+/* The sentence a jump to this scene lands on: the first sentence
+   at or after the scene start (an empty scene lands on the next
+   scene's first sentence, which the de-duplication in
+   sceneNavScenes then collapses into that scene). */
+function sceneLandingSentence(scene){
+  if(!state.sentences.length) return -1;
+  const ch = sceneStartChar(scene);
+  if(!isFinite(ch)) return -1;
+  /* binary search by character position (nav hints recompute this
+     for every scene on each playback position update) */
+  let lo = 0, hi = state.sentences.length - 1, idx = -1;
+  while(lo <= hi){
+    const mid = (lo + hi) >> 1;
+    if(state.sentences[mid].startChar >= ch){ idx = mid; hi = mid - 1; }
+    else lo = mid + 1;
+  }
+  return idx >= 0 ? idx : state.sentences.length - 1;
+}
 /* The book's scenes in reading order, chapter by chapter. Every
-   chapter contributes at least one scene, so stepping through this
-   list crosses chapter boundaries by construction: the scene after
-   a chapter's last scene is the next chapter's first scene, and
-   the scene before a chapter's first scene is the previous
-   chapter's last scene. */
+   chapter contributes at least one scene, so stepping through
+   this list crosses chapter boundaries by construction: the
+   scene after a chapter's last scene is the next chapter's first
+   scene, and the scene before a chapter's first scene is the
+   previous chapter's last scene. Scenes sharing one landing
+   sentence (an empty chapter/scene beside the next real one)
+   collapse to the later scene, so Back/Forward can never land
+   on the same sentence twice in a row and stick. */
 function sceneNavScenes(){
-  return allScenes().slice().sort((a, b) =>
-    (a.chapterIndex - b.chapterIndex) ||
-    (a.sceneOrdinal - b.sceneOrdinal) ||
-    (a.startChar - b.startChar));
+  let scenes = allScenes();
+  if(!scenes.length && state.chapters.length)
+    scenes = state.chapters.map((c, i) => ({
+      title: c.title, chapterIndex: i, sceneOrdinal: 0,
+      startChar: c.startChar, startSentence: -1 }));
+  scenes = scenes.slice().sort((a, b) =>
+    (sceneStartChar(a) - sceneStartChar(b)) ||
+    ((a.chapterIndex || 0) - (b.chapterIndex || 0)) ||
+    ((a.sceneOrdinal || 0) - (b.sceneOrdinal || 0)));
+  const out = [];
+  scenes.forEach(scene => {
+    const landing = sceneLandingSentence(scene);
+    if(landing < 0) return;
+    const last = out[out.length - 1];
+    if(last && last.landing === landing)
+      out[out.length - 1] = { scene, landing };
+    else out.push({ scene, landing });
+  });
+  return out.map(entry => entry.scene);
+}
+/* Index of the scene the current sentence sits in, by character
+   position (landing-sentence equality counts too, so a jump that
+   landed on a scene's first sentence is inside that scene even
+   when the scene start falls mid-sentence). -1 before the first
+   scene (front matter). */
+function sceneNavCurrentIndex(scenes){
+  const cur = state.sentences[state.currentSentence];
+  if(!cur) return -1;
+  let current = -1;
+  scenes.forEach((scene, i) => {
+    if(sceneStartChar(scene) <= cur.startChar ||
+       sceneLandingSentence(scene) === state.currentSentence)
+      current = i;
+  });
+  return current;
 }
 /* The scene Back/Forward would land on: Back leaves the current
    scene for the one before it (from a chapter's first scene, the
@@ -4529,48 +4624,107 @@ function sceneNavScenes(){
 function sceneNavTargetScene(dir){
   const scenes = sceneNavScenes();
   if(!scenes.length) return null;
-  const cur = state.currentSentence;
-  let current = -1;
-  scenes.forEach((scene, i) => {
-    if(scene.startSentence >= 0 && scene.startSentence <= cur)
-      current = i;
-  });
-  return scenes[current + dir] || null;
+  return scenes[sceneNavCurrentIndex(scenes) + dir] || null;
 }
 function sceneNavTargetSentence(dir){
   const scene = sceneNavTargetScene(dir);
-  if(!scene) return -1;
-  if(scene.startSentence >= 0) return scene.startSentence;
-  /* a scene with no sentence of its own (an empty chapter) still
-     counts as a stop: land on the first sentence at or after it */
-  const idx = state.sentences.findIndex(s => s.startChar >= scene.startChar);
-  return idx >= 0 ? idx : state.sentences.length - 1;
+  return scene ? sceneLandingSentence(scene) : -1;
+}
+/* Hover hint / aria-label for Scene Back/Forward: the starting
+   text of the scene the click jumps to, or why there is none. */
+function sceneNavHintText(dir){
+  if(!state.bookOpen || !state.sentences.length)
+    return dir < 0 ? "Previous scene — open a book first"
+                   : "Next scene — open a book first";
+  const scene = sceneNavTargetScene(dir);
+  if(!scene){
+    const scenes = sceneNavScenes();
+    if(!scenes.length)
+      return (dir < 0 ? "Previous scene" : "Next scene") +
+        " — no scenes found in this book";
+    if(dir < 0)
+      return sceneNavCurrentIndex(scenes) < 0
+        ? "No previous scene — the first scene is ahead"
+        : "No previous scene — this is the first scene of the book";
+    return "No next scene — this is the last scene of the book";
+  }
+  const text = navStartingText(sceneLandingSentence(scene));
+  return (dir < 0 ? "Previous scene: " : "Next scene: ") +
+    (text ? "“" + text + "”" : "") +
+    (scene.title ? (text ? " (" : "(") + scene.title + ")" : "");
 }
 /* Previous/next scene, across chapter boundaries, honouring split
-   scenes. The jump goes through jumpToSentence, so highlight, main
-   bookmark and audio (playing stays playing, paused stays paused)
-   move together. Sync anchors keep their own controls in the
-   Sync tab. */
+   scenes. The jump goes through jumpToSentence, so highlight,
+   main bookmark, scroll and audio (playing stays playing, paused
+   stays paused) move together. Sync anchors keep their own
+   controls in the Sync tab. */
 function navScene(dir){
   if(!state.bookOpen || !state.sentences.length){
     toast("Open a book first.");
     return false;
   }
   const scene = sceneNavTargetScene(dir);
-  const idx = sceneNavTargetSentence(dir);
+  const idx = scene ? sceneLandingSentence(scene) : -1;
   if(!scene || idx < 0){
     toast(dir < 0 ? "This is the first scene of the book."
                   : "This is the last scene of the book.");
     return false;
   }
   if(!jumpToSentence(idx)) return false;
-  toast(scene.title + (state.tracks.length ? " — audio moved there too." : "."));
+  toast((scene.title || "Scene") +
+    (state.tracks.length ? " — audio moved there too." : "."));
   return true;
 }
+/* The page Back/Forward would land on, by position in the page
+   list (never page-number arithmetic, which sticks when a page
+   has no sentences or numbers have gaps): the nearest page in
+   that direction that actually has text, and its first sentence.
+   Null only at the book's first/last page with text. */
+function pageNavTarget(dir){
+  if(!state.bookOpen || !state.sentences.length || !state.pages.length)
+    return null;
+  const cur = state.sentences[state.currentSentence];
+  let pi = -1;
+  if(cur) state.pages.forEach((page, i) => {
+    if(page.num <= cur.page) pi = i;
+  });
+  for(let i = pi + dir; i >= 0 && i < state.pages.length; i += dir){
+    const idx = firstSentenceOfPage(state.pages[i].num);
+    const landed = state.sentences[idx];
+    if(landed && landed.page === state.pages[i].num)
+      return { num: state.pages[i].num, idx };
+  }
+  return null;
+}
+/* Hover hint / aria-label for Page Back/Forward: the page number
+   and starting text of the page the click jumps to, or why there
+   is none. */
+function pageNavHintText(dir){
+  if(!state.bookOpen || !state.sentences.length)
+    return dir < 0 ? "Previous page — open a book first"
+                   : "Next page — open a book first";
+  const target = pageNavTarget(dir);
+  if(!target)
+    return dir < 0 ? "No previous page — this is the first page"
+                   : "No next page — this is the last page";
+  const text = navStartingText(target.idx);
+  return (dir < 0 ? "Previous page (p. " : "Next page (p. ") +
+    target.num + ")" + (text ? ": “" + text + "”" : "");
+}
 function navPage(dir){
-  const s = state.sentences[state.currentSentence];
-  if(!s || !state.pages.length) return;
-  jumpToPage(s.page + dir);
+  if(!state.bookOpen || !state.sentences.length){
+    toast("Open a book first.");
+    return false;
+  }
+  const target = pageNavTarget(dir);
+  if(!target){
+    toast(dir < 0 ? "This is the first page." : "This is the last page.");
+    return false;
+  }
+  if(!jumpToSentence(target.idx)) return false;
+  toast("Page " + target.num +
+    (state.tracks.length ? " — audio moved there too." : "."));
+  return true;
 }
 function navChapter(dir){
   const ci = currentChapterIndex();
@@ -4667,12 +4821,8 @@ function miniNavCanGo(dir){
       return dir < 0 ? cur > 0 : cur < state.sentences.length - 1;
     case "paragraph":
       return miniNavUnitTarget(paragraphStartSentences(), dir) >= 0;
-    case "page": {
-      const s = state.sentences[cur];
-      if(!s || !state.pages.length) return false;
-      return dir < 0 ? s.page > state.pages[0].num
-                     : s.page < state.pages[state.pages.length - 1].num;
-    }
+    case "page":
+      return !!pageNavTarget(dir);
     case "scene":
       return !!sceneNavTargetScene(dir);
   }
@@ -4690,20 +4840,26 @@ function renderMiniNav(){
     ") — tap to cycle Chapter, Phrase, Paragraph, Page, Scene";
   const lower = def.name.toLowerCase();
   let backLabel = "Previous " + lower, fwdLabel = "Next " + lower;
-  if(miniNavMode === "scene" && state.bookOpen){
-    const prevScene = sceneNavTargetScene(-1);
-    const nextScene = sceneNavTargetScene(1);
-    backLabel = prevScene ? "Previous scene: " + prevScene.title
-      : "Previous scene (this is the first scene of the book)";
-    fwdLabel = nextScene ? "Next scene: " + nextScene.title
-      : "Next scene (this is the last scene of the book)";
+  /* Scene (S) and Page (p) hint the same destinations as the
+     player buttons: the starting text of the scene/page the
+     click jumps to, or the end reason. */
+  if(miniNavMode === "scene"){
+    backLabel = sceneNavHintText(-1);
+    fwdLabel = sceneNavHintText(1);
+  }else if(miniNavMode === "page"){
+    backLabel = pageNavHintText(-1);
+    fwdLabel = pageNavHintText(1);
   }
-  back.setAttribute("aria-label", backLabel);
-  back.title = backLabel;
-  fwd.setAttribute("aria-label", fwdLabel);
-  fwd.title = fwdLabel;
-  back.disabled = !miniNavCanGo(-1);
-  fwd.disabled = !miniNavCanGo(1);
+  if(back.title !== backLabel) back.title = backLabel;
+  if(back.getAttribute("aria-label") !== backLabel)
+    back.setAttribute("aria-label", backLabel);
+  if(fwd.title !== fwdLabel) fwd.title = fwdLabel;
+  if(fwd.getAttribute("aria-label") !== fwdLabel)
+    fwd.setAttribute("aria-label", fwdLabel);
+  back.disabled = false;
+  fwd.disabled = false;
+  back.setAttribute("aria-disabled", String(!miniNavCanGo(-1)));
+  fwd.setAttribute("aria-disabled", String(!miniNavCanGo(1)));
 }
 function cycleMiniNavMode(){
   loadMiniNavMode();
@@ -4724,14 +4880,7 @@ function miniNav(dir){
   }
   const def = miniNavModeDef();
   if(miniNavMode === "chapter"){ navChapter(dir); return true; }
-  if(miniNavMode === "page"){
-    if(!miniNavCanGo(dir)){
-      toast(dir < 0 ? "This is the first page." : "This is the last page.");
-      return false;
-    }
-    navPage(dir);
-    return true;
-  }
+  if(miniNavMode === "page") return navPage(dir);
   if(miniNavMode === "scene") return navScene(dir);
   let idx = -1;
   if(miniNavMode === "phrase"){
@@ -4771,9 +4920,20 @@ audio.addEventListener("pause", () => {
 /* Manual seeking (scrub, ±15s, tap-a-sentence, track skip) moves the
    main bookmark to the new place — it follows, never fights. */
 audio.addEventListener("seeked", () => {
-  if(state.seekGuard && state.currentTrack === state.seekGuard.trackIndex &&
-     Math.abs(audio.currentTime - state.seekGuard.time) < 2.5)
-    state.seekGuard = null;
+  const guard = state.seekGuard;
+  if(guard && state.currentTrack === guard.trackIndex){
+    if(Math.abs(audio.currentTime - guard.time) < 2.5){
+      state.seekGuard = null;
+    }else if(Date.now() < guard.until && guard.retries < 2){
+      /* the seek landed somewhere else (streamed audio can do
+         this): seek again rather than letting the highlight and
+         bookmark snap back to the wrong place */
+      guard.retries++;
+      guard.lastRetryAt = Date.now();
+      try{ audio.currentTime = Math.max(0, guard.time); }catch(e){}
+      return;
+    }
+  }
   if(state.bookOpen && state.currentTrack >= 0 && !state.scrubbing)
     updateMainBookmark({ force: true, source: "audio" });
 });
@@ -4797,6 +4957,14 @@ audio.addEventListener("timeupdate", () => {
     (state.currentTrack !== guard.trackIndex ||
      Math.abs(audio.currentTime - guard.time) > 2.5);
   if(guard && !guarding) state.seekGuard = null;
+  else if(guarding && state.currentTrack === guard.trackIndex &&
+          audio.readyState >= 1 && guard.retries < 2 &&
+          Date.now() - guard.startedAt > 2500 &&
+          Date.now() - guard.lastRetryAt > 2500){
+    guard.retries++;
+    guard.lastRetryAt = Date.now();
+    try{ audio.currentTime = Math.max(0, guard.time); }catch(e){}
+  }
   if(state.pages.length && !state.syncMode && !guarding){
     setCurrentSentence(sentenceAtChar(timeToChar(t, audio.currentTime)), true, true);
   }
@@ -6182,6 +6350,7 @@ function togglePlayback(){
 $("playBtn").addEventListener("click", togglePlayback);
 $("ghostPlayBtn").addEventListener("click", togglePlayback);
 function skip(seconds){
+  state.seekGuard = null;
   if(state.tracks.length && state.currentTrack >= 0){
     audio.currentTime = Math.min(audio.duration || 0, Math.max(0, audio.currentTime + seconds));
   }else if(state.tts.active){
@@ -6256,6 +6425,7 @@ scrub.addEventListener("input", () => {
 });
 scrub.addEventListener("change", () => {
   state.scrubbing = false;
+  state.seekGuard = null;
   const f = scrub.value / 1000;
   if(state.tracks.length){
     if(state.currentTrack < 0) playTrack(0, 0);
@@ -17830,6 +18000,8 @@ function analyzePdfScenes(opts){
    across chapter boundaries and the once-only detection flag. */
 window.__BR_SCENE_TEST__ = {
   sceneNavScenes, sceneNavTargetScene, sceneNavTargetSentence,
+  sceneNavHintText, pageNavTarget, pageNavHintText, navScene, navPage,
+  updateNavButtons, renderMiniNav,
   sceneDetectionStateForBook, sceneSplitsHaveAuto, bookPdfIdentity,
   analyzePdfScenes, state
 };
@@ -31349,7 +31521,29 @@ function buildStandaloneHtml(){
       "Chapter image — click to enlarge; hover or focus shows the prompt used to create it");
     thumbEl.setAttribute("title", "Chapter image — click to enlarge");
   }
-  clone.querySelectorAll(".player-nav .nav-btn").forEach(b => { b.disabled = true; });
+  clone.querySelectorAll(".player-nav .nav-btn").forEach(b => {
+    b.disabled = false;
+    b.setAttribute("aria-disabled", "true");
+  });
+  [["#navScenePrev", "Previous scene"], ["#navSceneNext", "Next scene"],
+   ["#navPagePrev", "Previous page"], ["#navPageNext", "Next page"],
+   ["#navChapterPrev", "Previous chapter"],
+   ["#navChapterNext", "Next chapter"],
+   ["#navTrackPrev", "Previous audio file"],
+   ["#navTrackNext", "Next audio file"]].forEach(([sel, label]) => {
+    const btn = q(sel);
+    if(btn){ btn.title = label; btn.setAttribute("aria-label", label); }
+  });
+  [["#miniNavBack", "Previous chapter"],
+   ["#miniNavFwd", "Next chapter"]].forEach(([sel, label]) => {
+    const btn = q(sel);
+    if(btn){
+      btn.disabled = false;
+      btn.setAttribute("aria-disabled", "true");
+      btn.title = label;
+      btn.setAttribute("aria-label", label);
+    }
+  });
   const cloneGhost = q("#ghostPlayBtn"), cloneGhostIcon = q("#ghostPlayIcon");
   if(cloneGhost){ cloneGhost.setAttribute("aria-label", "Play"); cloneGhost.title = "Play"; }
   if(cloneGhostIcon) cloneGhostIcon.setAttribute("href", "#i-play");
