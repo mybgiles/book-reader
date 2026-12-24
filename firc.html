@@ -36,25 +36,28 @@ blockquote{border-left:4px solid var(--acc);margin:14px 0;padding:6px 16px;backg
 body.hideanswers .opts li.correct{background:none;font-weight:400}
 .sync-on{background:#fff0a6!important;outline:2px solid #e3b505;border-radius:4px;transition:background .3s}
 .sync-unit{border-radius:4px}
-body{padding-bottom:118px}
+body{padding-bottom:142px}
 .downloads{font-family:system-ui,sans-serif;font-size:.82rem;color:var(--dim);margin:6px 0}
 body.no-summary details.summary{display:none}
 .peek-summary{display:none;margin:8px 0}
 body.no-summary .peek-summary{display:inline-block}
 #player{position:fixed;left:0;right:0;bottom:0;z-index:50;background:#123a5c;color:#fff;
- font-family:system-ui,sans-serif;padding:8px 14px 10px;box-shadow:0 -3px 14px rgba(0,0,0,.35)}
-#player .row1{display:flex;align-items:center;gap:10px}
+ font-family:system-ui,sans-serif;padding:6px 10px 8px;box-shadow:0 -3px 14px rgba(0,0,0,.35);box-sizing:border-box}
+#player .row1{display:block;width:100%}
+#player .row2{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;margin-top:2px}
+#player .transport{display:flex;align-items:center;justify-content:center;gap:10px}
 #player button{background:#fff;color:#123a5c;border:0;border-radius:50%;width:42px;height:42px;
  font-size:1rem;cursor:pointer;flex:0 0 auto;padding:0}
 #player button.nav{width:34px;height:34px;font-size:.95rem}
 #pl-resume{width:auto!important;border-radius:16px!important;padding:0 14px!important;font-weight:700}
-#pl-label{font-weight:700;font-size:.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#pl-time{font-size:.85rem;opacity:.9;white-space:nowrap;font-variant-numeric:tabular-nums}
-#pl-seek{flex:1;min-width:80px;accent-color:#ffb703;height:28px;cursor:pointer}
-#player .row2{display:flex;gap:18px;flex-wrap:wrap;margin-top:4px;font-size:.88rem}
-#player .row2 label{display:flex;align-items:center;gap:6px;cursor:pointer}
-#player .row2 input{width:18px;height:18px;accent-color:#ffb703}
-@media(max-width:640px){#pl-label{font-size:.82rem}#player .row2{gap:12px;font-size:.82rem}body{padding-bottom:132px}}
+#pl-label{font-weight:700;font-size:.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#pl-time{font-size:.85rem;opacity:.9;white-space:nowrap;font-variant-numeric:tabular-nums;text-align:right}
+#pl-seek{display:block;width:100%;margin:0;accent-color:#ffb703;height:28px;cursor:pointer;box-sizing:border-box}
+#player .row3{display:flex;gap:18px;flex-wrap:wrap;justify-content:center;align-items:center;margin-top:4px;font-size:.88rem}
+#player .row3 label{display:flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap}
+#player .row3 input{width:18px;height:18px;accent-color:#ffb703;flex:0 0 auto}
+#pl-resume{height:30px!important;font-size:.82rem}
+@media(max-width:640px){#pl-label{font-size:.78rem}#pl-time{font-size:.78rem}#player .transport{gap:7px}#player .row3{gap:10px;font-size:.8rem}body{padding-bottom:168px}}
 .dim{color:var(--dim);font-size:.85rem}.audiolist{font-family:system-ui,sans-serif;font-size:.88rem;line-height:1.9}
 #results a{display:block;padding:6px;color:var(--acc);text-decoration:none;font-family:system-ui,sans-serif;font-size:.9rem}
 button{font-family:system-ui,sans-serif;padding:7px 14px;border-radius:16px;border:1px solid #123a5c;background:#fff;cursor:pointer}
@@ -5434,20 +5437,24 @@ button{font-family:system-ui,sans-serif;padding:7px 14px;border-radius:16px;bord
 </main></div>
 <div id="player" aria-label="Audio player">
 <div class="row1">
+<input id="pl-seek" type="range" min="0" max="1000" value="0" aria-label="Seek">
+</div>
+<div class="row2">
+<span id="pl-label">Summary</span>
+<div class="transport">
 <button id="pl-prev" class="nav" title="Previous page" aria-label="Previous page">&#9664;&#9664;</button>
 <button id="pl-sec-prev" class="nav" title="Previous section" aria-label="Previous section">&#9664;</button>
 <button id="pl-play" title="Play/pause" aria-label="Play or pause">&#9654;</button>
 <button id="pl-sec-next" class="nav" title="Next section" aria-label="Next section">&#9654;</button>
 <button id="pl-next" class="nav" title="Next page" aria-label="Next page">&#9654;&#9654;</button>
-<span id="pl-label">Summary</span>
-<input id="pl-seek" type="range" min="0" max="1000" value="0" aria-label="Seek">
-<span id="pl-time">0:00 / 0:00</span>
-<button id="pl-resume" style="display:none">Resume audio</button>
 </div>
-<div class="row2">
+<span id="pl-time">0:00 / 0:00</span>
+</div>
+<div class="row3">
 <label><input type="checkbox" id="tg-summary"> Read Summary</label>
 <label><input type="checkbox" id="tg-entire" checked> Read Entire Page</label>
 <label><input type="checkbox" id="tg-videos" checked> Watch Videos Inline</label>
+<button id="pl-resume" style="display:none">Resume audio</button>
 </div>
 </div>
 <script>
