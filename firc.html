@@ -5494,14 +5494,60 @@ const settings=Object.assign({summary:false,entire:true,videos:true},
 const $=id=>document.getElementById(id);
 const elPlay=$('pl-play'),elLabel=$('pl-label'),elSeek=$('pl-seek'),elTime=$('pl-time'),
       elResume=$('pl-resume'),elPrev=$('pl-prev'),elNext=$('pl-next');
-function applySettings(){
+function applySettings(resetSummary){
   $('tg-summary').checked=settings.summary;$('tg-entire').checked=settings.entire;$('tg-videos').checked=settings.videos;
   document.body.classList.toggle('no-summary',!settings.summary);
+  if(resetSummary){
+    // Summary toggle alone drives visibility: on = expanded, off = collapsed
+    document.querySelectorAll('details.summary').forEach(d=>{
+      d.open=!!settings.summary;d.style.display='';});
+    document.querySelectorAll('.peek-summary').forEach(b=>b.textContent='Show summary');
+  }
   try{localStorage.setItem('firc2027-settings-v2',JSON.stringify(settings))}catch(e){}
 }
+function modeAllowed(m){return m==='summary'?!!settings.summary:m==='verbose'?!!settings.entire:false}
+function reconcileToggles(changed){
+  // Playlist follows the toggles immediately, not just at page load.
+  if(!P.page)return;
+  if(!settings.summary&&!settings.entire&&!settings.videos){
+    if(P.inVideo){pauseCurrentVideo();P.inVideo=false;P.videoIdx=-1;elResume.style.display='none'}
+    pauseAudio();setupMode(null,false);return;
+  }
+  if(P.inVideo&&!settings.videos){
+    // videos turned off mid-video: leave the video, continue what's left
+    pauseCurrentVideo();P.inVideo=false;P.videoIdx=-1;elResume.style.display='none';
+    if(settings.entire){updateLabel();playAudio()}
+    else if(settings.summary&&!P.summaryDone)setupMode('summary',true);
+    else advancePage(true,true); // summary already done: page is finished
+    return;
+  }
+  if(P.inVideo&&settings.videos){updateBar();return} // let video finish; resume handles new toggles
+  if(changed==='videos'&&settings.videos&&P.mode==='verbose'&&P.audio){
+    // re-arm only breaks still ahead; breaks already passed stay done
+    const t=P.audio.currentTime;
+    P.breaks.forEach((b,i)=>{if(b>t+0.35)P.doneBreaks.delete(i);else P.doneBreaks.add(i)});
+  }
+  if(!modeAllowed(P.mode)){
+    // current mode was just toggled off: switch to the next allowed
+    // section type, preserving whether it was playing
+    const wasPlaying=P.playing||P.inVideo;
+    if(P.inVideo){pauseCurrentVideo();P.inVideo=false;P.videoIdx=-1;elResume.style.display='none'}
+    if(firstMode()){setupMode(firstMode(),wasPlaying);
+      if(!wasPlaying){P.playing=false;elPlay.textContent='▶'}}
+    else if(settings.videos)enterVideoFrom(P.audio?P.audio.currentTime:0,wasPlaying);
+    else setupMode(null,false);
+    return;
+  }
+  if(!P.started&&!P.playing&&firstMode()&&P.mode!==firstMode()){
+    // toggled before pressing play: rebuild so play starts at the first
+    // section the toggles select (e.g. Summary on + Entire off = summary)
+    setupMode(firstMode(),false);P.playing=false;elPlay.textContent='▶';return;
+  }
+  updateBar();
+}
 [['tg-summary','summary'],['tg-entire','entire'],['tg-videos','videos']].forEach(([id,k])=>{
-  $(id).addEventListener('change',e=>{settings[k]=e.target.checked;applySettings();
-    if(k==='videos')P.doneBreaks=new Set([...P.doneBreaks]);updateLabel();});
+  $(id).addEventListener('change',e=>{settings[k]=e.target.checked;
+    applySettings(k==='summary');reconcileToggles(k);});
 });
 document.addEventListener('click',e=>{
   const b=e.target.closest('.peek-summary');if(!b)return;
@@ -5514,24 +5560,27 @@ const P={page:null,mode:null,audio:null,playing:false,inVideo:false,videoIdx:-1,
 function fmt(t){if(!isFinite(t)||t<0)t=0;t=Math.round(t);return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')}
 function pageAudios(page){return{summary:page.querySelector('audio[data-sync="summary"]'),
                                  verbose:page.querySelector('audio[data-sync="verbose"]')}}
-function firstMode(){if(settings.summary)return'summary';return'verbose'}
+function firstMode(){if(settings.summary)return'summary';if(settings.entire)return'verbose';return null}
 function partRange(){
   const d=P.audio&&P.audio.duration;
   if(!d||!isFinite(d))return[0,0,0,1];
-  if(P.mode!=='verbose'||!P.breaks.length)return[0,d,0,1];
+  const br=settings.videos?P.breaks:[];
+  if(P.mode!=='verbose'||!br.length)return[0,d,0,1];
   const t=P.audio.currentTime;let idx=0;
-  while(idx<P.breaks.length&&t>=P.breaks[idx])idx++;
-  return[idx?P.breaks[idx-1]:0, idx<P.breaks.length?P.breaks[idx]:d, idx, P.breaks.length+1];
+  while(idx<br.length&&t>=br[idx])idx++;
+  return[idx?br[idx-1]:0, idx<br.length?br[idx]:d, idx, br.length+1];
 }
 function updateLabel(extra){
   if(extra){elLabel.textContent=extra;return}
   if(!P.page){elLabel.textContent='';return}
   const[, ,idx,parts]=partRange();
   elLabel.textContent=P.inVideo?'Video — paused narration':
+    !P.mode?'Turn on Summary, Entire Page, or Videos':
     P.mode==='summary'?'Summary':'Verbatim'+(parts>1?' part '+(idx+1)+' of '+parts:'');
 }
 function updateBar(){
-  const a=P.audio;if(!a)return;
+  const a=P.audio;
+  if(!a){elSeek.value=0;elTime.textContent='0:00 / 0:00';updateLabel();return}
   const[s,e]=partRange();const d=e-s;
   if(!P.dragging)elSeek.value=d>0?Math.round(1000*Math.min(1,Math.max(0,(a.currentTime-s)/d))):0;
   elTime.textContent=fmt(Math.max(0,a.currentTime-s))+' / '+fmt(d);
@@ -5581,11 +5630,14 @@ function bindAudio(a){
 function setupMode(mode,autoplay){
   const audios=pageAudios(P.page);
   document.querySelectorAll('audio').forEach(o=>{if(!o.paused)o.pause()});
-  P.mode=mode;P.audio=audios[mode];P.inVideo=false;P.videoIdx=-1;elResume.style.display='none';
+  P.mode=mode;P.audio=mode?audios[mode]:null;P.inVideo=false;P.videoIdx=-1;elResume.style.display='none';
   P.breaks=JSON.parse(P.page.dataset.videos||'[]');
   P.skips=JSON.parse(P.page.dataset.skips||'[]');
-  if(mode==='verbose'){P.doneBreaks=new Set()} 
-  clearHighlight();collectUnits();
+  if(mode==='verbose'){P.doneBreaks=new Set()}
+  clearHighlight();
+  if(!mode){P.units=[];P.unitKind=null;P.playing=false;elPlay.textContent='▶';
+    updateBar();return}
+  collectUnits();
   if(!P.audio){updateLabel('No audio for this page');return}
   bindAudio(P.audio);
   try{P.audio.currentTime=0}catch(e){}
@@ -5600,10 +5652,40 @@ function playAudio(){
     updateLabel('Tap play to start audio')});
 }
 function pauseAudio(){P.playing=false;elPlay.textContent='▶';if(P.audio)P.audio.pause()}
+function enterVideoFrom(t,autoplay){
+  // enter the first video at/after time t (videos-only / summary+videos)
+  const breaks=JSON.parse(P.page.dataset.videos||'[]');
+  const i=breaks.findIndex(b=>b>=t-0.01);
+  if(i<0){advancePage(autoplay,true);return}
+  if(P.mode!=='verbose')setupMode('verbose',false);
+  P.summaryDone=true;
+  if(autoplay){P.playing=true;P.started=true;playVideo(i)}
+  else{P.playing=false;elPlay.textContent='▶';
+    P.doneBreaks=new Set(breaks.map((b,j)=>j).filter(j=>j<i));
+    if(P.audio)P.audio.currentTime=breaks[i];
+    updateLabel('Video '+(i+1)+' — press play')}
+}
+function advancePage(autoplay,markRead){
+  if(markRead&&P.page){read[P.page.id]=true;saveRead()}
+  const idx=pages.indexOf(P.page);
+  if(idx>=0&&idx<pages.length-1){
+    P.playing=!!autoplay;
+    show(pages[idx+1].id); // onPageShow starts it if playing
+    if(!autoplay){P.playing=false;elPlay.textContent='▶'}
+  }else{P.playing=false;elPlay.textContent='▶';updateLabel('End of book')}
+}
 function startPage(page,autoplay){
-  P.page=page;P.started=!!autoplay;
-  setupMode(firstMode(),autoplay);
-  if(!autoplay){P.playing=false;elPlay.textContent='▶'}
+  P.page=page;P.started=!!autoplay;P.summaryDone=false;
+  if(firstMode())setupMode(firstMode(),autoplay);
+  else if(settings.videos){
+    const breaks=JSON.parse(page.dataset.videos||'[]');
+    if(breaks.length)enterVideoFrom(0,autoplay);
+    else{setupMode(null,false);
+      if(autoplay)advancePage(true,false); // no videos here: skip ahead
+      else updateLabel('No videos on this page')}
+  }
+  else setupMode(null,false);
+  if(!autoplay&&!P.inVideo){P.playing=false;elPlay.textContent='▶'}
 }
 function onTime(){
   updateBar();updateHighlight(true);
@@ -5656,10 +5738,17 @@ function pauseCurrentVideo(){
 }
 function resumeFromVideo(){
   if(!P.inVideo)return;
+  const idx=P.videoIdx;
   pauseCurrentVideo();
   P.inVideo=false;P.videoIdx=-1;P.videoIframe=null;elResume.style.display='none';
-  // resume exactly at break point; if a skip range starts there, onTime jumps it
-  updateLabel();P.playing=true;playAudio();
+  if(settings.entire){
+    // resume exactly at break point; if a skip range starts there, onTime jumps it
+    updateLabel();P.playing=true;playAudio();
+  }else if(settings.videos&&idx+1<P.breaks.length){
+    P.playing=true;playVideo(idx+1); // summary+videos / videos-only: next video
+  }else{
+    advancePage(true,true); // last section done: mark read, next page
+  }
 }
 elResume.addEventListener('click',resumeFromVideo);
 window.addEventListener('message',e=>{
@@ -5685,20 +5774,19 @@ window.addEventListener('message',e=>{
 });
 function onEnded(){
   clearHighlight();
-  if(P.mode==='summary'&&settings.entire){setupMode('verbose',P.playing);return}
-  // page finished: mark read, auto-advance
-  read[P.page.id]=true;saveRead();
-  const idx=pages.indexOf(P.page);
-  if(idx>=0&&idx<pages.length-1){
-    const wasPlaying=P.playing;
-    show(pages[idx+1].id); // onPageShow starts it if playing
-    if(!wasPlaying){P.playing=false;elPlay.textContent='▶'}
-  }else{P.playing=false;elPlay.textContent='▶';updateLabel('End of book')}
+  if(P.mode==='summary'){
+    P.summaryDone=true;
+    if(settings.entire){setupMode('verbose',P.playing);return}
+    if(settings.videos&&P.breaks.length){enterVideoFrom(0,P.playing);return}
+  }
+  advancePage(P.playing,true);
 }
 elPlay.addEventListener('click',()=>{
+  if(!settings.summary&&!settings.entire&&!settings.videos){
+    updateLabel('Turn on Summary, Entire Page, or Videos to play');return}
   if(P.inVideo){resumeFromVideo();return}
   const shown=document.querySelector('.page.show');
-  if(!P.page||P.page!==shown){startPage(shown,true);return}
+  if(!P.page||P.page!==shown||!modeAllowed(P.mode)){startPage(shown,true);return}
   if(P.playing)pauseAudio();
   else{
     if(P.audio&&P.audio.ended){startPage(P.page,true);return}
@@ -5714,17 +5802,22 @@ function gotoPage(delta){
 
 // ---- Section navigation: summary -> verbatim part -> video -> verbatim...
 function buildSections(){
+  // summary, then verbatim/video interleaved in body order, each type
+  // included only if its toggle is on (Entire off keeps video sections)
   const secs=[];
   if(settings.summary)secs.push({type:'summary',label:'Summary'});
   const breaks=(P.page?JSON.parse(P.page.dataset.videos||'[]'):[]);
-  if(settings.entire||!settings.summary){
-    for(let i=0;i<=breaks.length;i++){
+  if(settings.entire&&!settings.videos){
+    secs.push({type:'verbatim',part:0,start:0,end:Infinity,label:'Verbatim'});
+    return secs;
+  }
+  for(let i=0;i<=breaks.length;i++){
+    if(settings.entire)
       secs.push({type:'verbatim',part:i,start:i?breaks[i-1]:0,
                  end:i<breaks.length?breaks[i]:Infinity,
-                 label:'Verbatim'+(breaks.length?' part '+(i+1)+' of '+(breaks.length+1):'')});
-      if(i<breaks.length&&settings.videos)
-        secs.push({type:'video',idx:i,start:breaks[i],label:'Video '+(i+1)});
-    }
+                 label:'Verbatim'+(settings.videos&&breaks.length?' part '+(i+1)+' of '+(breaks.length+1):'')});
+    if(i<breaks.length&&settings.videos)
+      secs.push({type:'video',idx:i,start:breaks[i],label:'Video '+(i+1)});
   }
   return secs;
 }
@@ -5759,7 +5852,7 @@ function enterSection(sec,autoplay){
 function gotoSection(delta){
   const shown=document.querySelector('.page.show');
   if(!P.page||P.page!==shown){startPage(shown,false)}
-  const secs=buildSections();if(!secs.length)return;
+  const secs=buildSections();if(!secs.length){updateLabel('Turn on Summary, Entire Page, or Videos to play');return}
   const cur=currentSectionIndex(secs);
   if(delta<0){
     const sec=secs[cur];
@@ -5803,7 +5896,7 @@ window.onPageShow=function(id){
   clearHighlight();
   startPage(page,wasPlaying);
 };
-applySettings();
+applySettings(true);
 
 const start=(location.hash||'').slice(1)||localStorage.getItem('firc2027-last')||pages[0].id;
 refreshChecks();show(start);
