@@ -53,11 +53,14 @@ body.no-summary .peek-summary{display:inline-block}
 #pl-label{font-weight:700;font-size:.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 #pl-time{font-size:.85rem;opacity:.9;white-space:nowrap;font-variant-numeric:tabular-nums;text-align:right}
 #pl-seek{display:block;width:100%;margin:0;accent-color:#ffb703;height:28px;cursor:pointer;box-sizing:border-box}
-#player .row3{display:flex;gap:18px;flex-wrap:wrap;justify-content:center;align-items:center;margin-top:4px;font-size:.88rem}
-#player .row3 label{display:flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap}
+#player .row3{display:flex;gap:14px;flex-wrap:nowrap;justify-content:center;align-items:center;margin-top:4px;font-size:.88rem;white-space:nowrap;overflow:hidden}
+#player .tg-short{display:none}
+#pl-resume{flex:0 1 auto;white-space:nowrap}
+#player .row3 label{display:flex;align-items:center;gap:5px;cursor:pointer;white-space:nowrap;flex:0 1 auto;min-width:0}
 #player .row3 input{width:18px;height:18px;accent-color:#ffb703;flex:0 0 auto}
 #pl-resume{height:30px!important;font-size:.82rem}
-@media(max-width:640px){#pl-label{font-size:.78rem}#pl-time{font-size:.78rem}#player .transport{gap:7px}#player .row3{gap:10px;font-size:.8rem}body{padding-bottom:168px}}
+@media(max-width:640px){#pl-label{font-size:.78rem}#pl-time{font-size:.78rem}#player .transport{gap:7px}#player .row3{gap:9px;font-size:.8rem}body{padding-bottom:168px}}
+@media(max-width:430px){#player .row3{gap:7px;font-size:.76rem}#player .row3 label{gap:3px}#player .row3 input{width:16px;height:16px}#player .tg-full{display:none}#player .tg-short{display:inline}#pl-resume{font-size:.72rem;padding:2px 6px}}
 .dim{color:var(--dim);font-size:.85rem}.audiolist{font-family:system-ui,sans-serif;font-size:.88rem;line-height:1.9}
 #results a{display:block;padding:6px;color:var(--acc);text-decoration:none;font-family:system-ui,sans-serif;font-size:.9rem}
 button{font-family:system-ui,sans-serif;padding:7px 14px;border-radius:16px;border:1px solid #123a5c;background:#fff;cursor:pointer}
@@ -5451,9 +5454,9 @@ button{font-family:system-ui,sans-serif;padding:7px 14px;border-radius:16px;bord
 <span id="pl-time">0:00 / 0:00</span>
 </div>
 <div class="row3">
-<label><input type="checkbox" id="tg-summary"> Read Summary</label>
-<label><input type="checkbox" id="tg-entire" checked> Read Entire Page</label>
-<label><input type="checkbox" id="tg-videos" checked> Watch Videos Inline</label>
+<label><input type="checkbox" id="tg-summary"> Summary</label>
+<label><input type="checkbox" id="tg-entire" checked> <span class="tg-full">Entire Page</span><span class="tg-short">Entire Pg</span></label>
+<label><input type="checkbox" id="tg-videos" checked> <span class="tg-full">Videos Inline</span><span class="tg-short">Videos</span></label>
 <button id="pl-resume" style="display:none">Resume audio</button>
 </div>
 </div>
